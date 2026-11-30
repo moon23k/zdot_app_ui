@@ -11,6 +11,7 @@ import {
   StepScreen,
   SystemTemplate,
   IntroTemplate,
+  DeckTemplate,
 } from '../index';
 
 const rows = [
@@ -277,5 +278,31 @@ describe('IntroTemplate', () => {
     expect(screen.queryByLabelText('건너뛰기')).toBeNull();
     await fireEvent.press(screen.getByText('시작하기'));
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DeckTemplate', () => {
+  const cards = [
+    { key: 'a', title: '첫 장', art: () => null },
+    { key: 'b', title: '둘째 장', art: () => null },
+  ];
+
+  it('moves with dots and keeps the action on every card', async () => {
+    const onPress = jest.fn();
+    await render(
+      <DeckTemplate
+        brand={{ name: '소담', color: '#717A59', onColor: '#FFFFFF' }}
+        cards={cards}
+        primaryAction={{ label: '디자인 고르기', onPress }}
+      />
+    );
+    expect(screen.getByText('소')).toBeTruthy();
+    expect(screen.queryByText('다음')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('2'));
+    expect(screen.getByLabelText('2').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByText('디자인 고르기'));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
