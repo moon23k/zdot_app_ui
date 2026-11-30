@@ -6,6 +6,7 @@ import { useTheme } from '../theme/theme-provider';
 import { StepScreen } from '../blocks/step-screen/step-screen';
 import { AdjustTemplate } from './adjust-template';
 import { AxisAdjust } from './axis-adjust';
+import { AXIS_MAX, AXIS_MID, AXIS_MIN } from './axis-ruler';
 import { AxisDial } from './axis-dial';
 import { AxisDialGroup } from './axis-dial-group';
 import { AxisTabs } from './axis-tabs';
@@ -25,7 +26,7 @@ import {
 
 const axes = [
   { key: 'temperature', label: '색감', neg: '시원한', pos: '따뜻한' },
-  { key: 'energy', label: '움직임', neg: '차분한', pos: '활기찬' },
+  { key: 'energy', label: '밀도', neg: '차분한', pos: '활기찬' },
   { key: 'softness', label: '모양', neg: '반듯한', pos: '둥근' },
   { key: 'era', label: '스타일', neg: '클래식', pos: '모던' },
   { key: 'intensity', label: '존재감', neg: '은은한', pos: '강한' },
@@ -265,9 +266,16 @@ const scenes: Record<string, StoreSampleScene> = {
   intensity: 'power',
 };
 
-const lookOf = (l: Readonly<Record<string, AxisLevel>>): StoreSampleLook => {
+const lookOf = (l: Readonly<Record<string, number>>): StoreSampleLook => {
+  const v = (key: string) => l[key] ?? AXIS_MID;
+  const num = (key: string, [a, b, c]: readonly [number, number, number]) => {
+    const x = v(key);
+    return x <= AXIS_MID
+      ? a + ((b - a) * (x - AXIS_MIN)) / (AXIS_MID - AXIS_MIN)
+      : b + ((c - b) * (x - AXIS_MID)) / (AXIS_MAX - AXIS_MID);
+  };
   const at = <T,>(key: string, values: readonly [T, T, T]): T =>
-    values[(l[key] ?? 0) + 1]!;
+    values[v(key) < 38 ? 0 : v(key) < 63 ? 1 : 2]!;
   return {
     surface: at('temperature', ['#F7F8FB', '#FCFCFC', '#FAF7F3']),
     surfaceAlt: at('temperature', ['#EEF2F6', '#F6F6F6', '#F6F1EA']),
@@ -275,16 +283,16 @@ const lookOf = (l: Readonly<Record<string, AxisLevel>>): StoreSampleLook => {
     muted: '#6b6b6b',
     accent: '#334155',
     onAccent: '#ffffff',
-    radiusSm: at('softness', [2, 4, 11]),
-    radiusMd: at('softness', [4, 8, 22]),
-    radiusLg: at('softness', [7, 14, 38]),
+    radiusSm: num('softness', [2, 4, 11]),
+    radiusMd: num('softness', [4, 8, 22]),
+    radiusLg: num('softness', [7, 14, 38]),
     button: at('softness', ['square', 'rounded', 'pill'] as const),
-    gutter: at('energy', [22, 16, 12]),
-    sectionGap: at('energy', [88, 64, 48]),
+    gutter: num('energy', [22, 16, 12]),
+    sectionGap: num('energy', [88, 64, 48]),
     autoplay: at('energy', [false, false, true]),
-    photoRatio: at('era', [4 / 5, 1, 16 / 9]),
-    tracking: at('era', [0.015, 0, -0.015]),
-    scale: at('intensity', [1.2, 1.25, 1.333]),
+    photoRatio: num('era', [4 / 5, 1, 16 / 9]),
+    tracking: num('era', [0.015, 0, -0.015]),
+    scale: num('intensity', [1.2, 1.25, 1.333]),
     weight: at('intensity', [500, 600, 700] as const),
     area: at('intensity', [0, 1, 2] as const),
     serif: at('era', [true, false, false]),
@@ -302,7 +310,7 @@ const copy = {
 };
 
 function AxisAdjustDemo() {
-  const [value, setValue] = useState<Record<string, AxisLevel>>({});
+  const [value, setValue] = useState<Record<string, number>>({});
   return (
     <View style={styles.fill}>
       <StepScreen
@@ -317,8 +325,6 @@ function AxisAdjustDemo() {
             key: a.key,
             label: a.label,
             title: `${a.label}은 어떤 느낌이 좋으세요?`,
-            startLabel: a.neg,
-            endLabel: a.pos,
           }))}
           levels={value}
           onChange={(key, level) => setValue({ ...value, [key]: level })}

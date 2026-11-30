@@ -5,6 +5,13 @@ export {
   type AxisAdjustProps,
   type AxisLevels,
 } from './axis-adjust';
+export {
+  AXIS_MAX,
+  AXIS_MID,
+  AXIS_MIN,
+  AxisRuler,
+  type AxisRulerProps,
+} from './axis-ruler';
 export { AxisDial, type AxisDialProps } from './axis-dial';
 export {
   AxisDialGroup,

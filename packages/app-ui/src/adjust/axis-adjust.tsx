@@ -13,30 +13,27 @@ import {
 import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
+import { AXIS_MID, AxisRuler } from './axis-ruler';
 import { AxisTabs } from './axis-tabs';
-import { AxisWheel, type AxisLevel } from './axis-wheel';
 
-export type AxisLevels = Readonly<Record<string, AxisLevel>>;
+export type AxisLevels = Readonly<Record<string, number>>;
 
 export type AxisAdjustItem = {
   key: string;
   label: string;
   title: string;
-  startLabel: string;
-  endLabel: string;
 };
 
 export type AxisAdjustProps = {
   items: readonly AxisAdjustItem[];
   levels: AxisLevels;
-  onChange: (key: string, level: AxisLevel) => void;
+  onChange: (key: string, value: number) => void;
   renderPreview: (
     key: string | null,
     levels: AxisLevels,
     size: { width: number; height: number }
   ) => ReactNode;
   wholeLabel?: string;
-  centerLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -65,8 +62,8 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.liftSm,
   },
-  wheel: { marginTop: t.space[6] },
-  tabs: { marginTop: t.space[4], marginBottom: t.space[2] },
+  ruler: { marginTop: t.space[6] - t.space[1] },
+  tabs: { marginTop: t.space[6], marginBottom: t.space[2] },
 }));
 
 const snap = (
@@ -85,7 +82,6 @@ export function AxisAdjust({
   onChange,
   renderPreview,
   wholeLabel = '전체',
-  centerLabel,
   style,
 }: AxisAdjustProps) {
   const t = useTheme();
@@ -103,7 +99,7 @@ export function AxisAdjust({
   const step = card + gap;
   const pages: readonly (string | null)[] = [...items.map((i) => i.key), null];
   const neutral = Object.fromEntries(
-    items.map((i) => [i.key, 0])
+    items.map((i) => [i.key, AXIS_MID])
   ) as AxisLevels;
 
   const select = (key: string) => {
@@ -180,22 +176,17 @@ export function AxisAdjust({
           </ScrollView>
         ) : null}
       </View>
-      <AxisWheel
-        key={item.key}
-        level={levels[item.key] ?? 0}
-        onChange={(level) => onChange(item.key, level)}
-        startLabel={item.startLabel}
-        endLabel={item.endLabel}
-        centerLabel={centerLabel}
-        nudge={item.key === items[0]?.key}
+      <AxisRuler
+        value={levels[item.key] ?? AXIS_MID}
+        onChange={(value) => onChange(item.key, value)}
         accessibilityLabel={item.label}
-        style={s.wheel}
+        style={s.ruler}
       />
       <AxisTabs
         items={items.map((i) => ({
           key: i.key,
           label: i.label,
-          changed: (levels[i.key] ?? 0) !== 0,
+          changed: (levels[i.key] ?? AXIS_MID) !== AXIS_MID,
         }))}
         selected={whole ? null : item.key}
         onSelect={select}

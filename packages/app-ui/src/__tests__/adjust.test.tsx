@@ -5,6 +5,7 @@ import {
   AxisAdjust,
   AxisDial,
   AxisDialGroup,
+  AxisRuler,
   AxisTabs,
   AxisWheel,
   ColorAdjustNote,
@@ -331,38 +332,60 @@ describe('AxisTabs', () => {
   });
 });
 
+describe('AxisRuler', () => {
+  it('steps by one, stays in 1–100 and reports the number', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(
+      <AxisRuler value={100} onChange={onChange} accessibilityLabel="밀도" />
+    );
+    const ruler = screen.getByLabelText('밀도');
+    expect(ruler.props.accessibilityValue).toMatchObject({
+      min: 1,
+      max: 100,
+      now: 100,
+    });
+    await fireEvent(ruler, 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    await fireEvent(ruler, 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(99);
+    await rerender(
+      <AxisRuler value={1} onChange={onChange} accessibilityLabel="밀도" />
+    );
+    await fireEvent(screen.getByLabelText('밀도'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(99);
+  });
+});
+
 describe('AxisAdjust', () => {
-  it('changes the title with the axis and reports the level', async () => {
+  it('changes the title with the axis and reports the value', async () => {
     const onChange = jest.fn();
     await render(
       <AxisAdjust
         items={[
-          {
-            key: 'a',
-            label: '색감',
-            title: '바탕색은 어떤 느낌이 좋으세요?',
-            startLabel: '시원한',
-            endLabel: '따뜻한',
-          },
+          { key: 'a', label: '색감', title: '바탕색은 어떤 느낌이 좋으세요?' },
           {
             key: 'b',
-            label: '모양',
-            title: '사진과 버튼은 어떤 모양이 좋으세요?',
-            startLabel: '반듯한',
-            endLabel: '둥근',
+            label: '밀도',
+            title: '화면을 얼마나 빽빽하게 채울까요?',
           },
         ]}
-        levels={{}}
+        levels={{ b: 63 }}
         onChange={onChange}
         renderPreview={() => null}
       />
     );
     expect(screen.getByText('바탕색은 어떤 느낌이 좋으세요?')).toBeTruthy();
-    await fireEvent.press(screen.getByText('모양'));
-    expect(
-      screen.getByText('사진과 버튼은 어떤 모양이 좋으세요?')
-    ).toBeTruthy();
-    await fireEvent.press(screen.getByText('둥근'));
-    expect(onChange).toHaveBeenCalledWith('b', 1);
+    await fireEvent.press(screen.getByText('밀도'));
+    expect(screen.getByText('화면을 얼마나 빽빽하게 채울까요?')).toBeTruthy();
+    await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
+    expect(onChange).toHaveBeenCalledWith('b', 64);
   });
 });
