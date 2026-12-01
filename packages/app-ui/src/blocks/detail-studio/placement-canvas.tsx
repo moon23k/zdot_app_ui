@@ -201,7 +201,12 @@ export function PlacementCanvas({
   const t = useTheme();
   const s = useStyles();
   const [area, setArea] = useState<Size>({ width: 0, height: 0 });
-  const [live, setLive] = useState<Placement | null>(null);
+  const [live, setLiveState] = useState<Placement | null>(null);
+  const liveRef = useRef<Placement | null>(null);
+  const setLive = (next: Placement | null) => {
+    liveRef.current = next;
+    setLiveState(next);
+  };
   const [guides, setGuides] = useState({ x: false, y: false });
   const shape = ratio ?? aspect;
   const canvas = canvasFit(area, shape, t.space[6]);
@@ -214,10 +219,9 @@ export function PlacementCanvas({
   const { move, resizers } = useMemo(() => {
     const finish = () => {
       setGuides({ x: false, y: false });
-      setLive((now) => {
-        if (now) latest.current.onValueChange(now);
-        return null;
-      });
+      const now = liveRef.current;
+      setLive(null);
+      if (now) latest.current.onValueChange(now);
     };
     const grab = () => {
       begin.current = latest.current.placed;
