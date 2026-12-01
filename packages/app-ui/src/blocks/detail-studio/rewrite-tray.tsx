@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { CreditCost } from '../../components/credit/credit';
 import type { IconSlot } from '../../internal/icon';
 import { makeStyles } from '../../utils/styles';
 import { StudioTools } from './studio-tools';
@@ -12,8 +11,7 @@ export type RewriteTrayProps<T extends string> = {
 };
 
 const useStyles = makeStyles((t) => ({
-  root: { gap: t.space[2], paddingTop: t.space[1] },
-  cost: { alignItems: 'center' },
+  root: { paddingTop: t.space[1] },
 }));
 
 export function RewriteTray<T extends string>({
@@ -25,11 +23,6 @@ export function RewriteTray<T extends string>({
   const s = useStyles();
   return (
     <View style={s.root}>
-      {cost != null ? (
-        <View style={s.cost}>
-          <CreditCost value={cost} />
-        </View>
-      ) : null}
       <StudioTools
         docked={false}
         items={items.map((item) => ({
@@ -37,6 +30,7 @@ export function RewriteTray<T extends string>({
           icon: item.icon,
           label: item.label,
           disabled,
+          cost,
           onPress: () => onPick(item.value),
         }))}
       />

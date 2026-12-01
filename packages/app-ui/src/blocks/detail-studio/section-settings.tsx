@@ -18,13 +18,13 @@ import {
 export type SectionSpace = { top: number; bottom: number };
 
 export type SectionSettingsProps = {
-  layout: DetailLayout | null;
-  layouts: readonly DetailLayout[];
-  onLayoutChange: (layout: DetailLayout) => void;
+  layout?: DetailLayout | null;
+  layouts?: readonly DetailLayout[];
+  onLayoutChange?: (layout: DetailLayout) => void;
   background: string;
   onBackgroundChange: (color: string) => void;
-  space: SectionSpace;
-  onSpaceChange: (space: SectionSpace) => void;
+  space?: SectionSpace;
+  onSpaceChange?: (space: SectionSpace) => void;
   colors?: readonly ColorSwatch[];
 };
 
@@ -107,30 +107,32 @@ export function SectionSettings({
   const s = useStyles();
   return (
     <View style={s.root}>
-      <View accessibilityRole="radiogroup" style={s.grid}>
-        {rows(layouts).map((row, r) => (
-          <View key={r} style={s.row}>
-            {row.map((item, c) =>
-              item ? (
-                <PressableBase
-                  key={item}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: item === layout }}
-                  accessibilityLabel={LAYOUT_LABELS[item]}
-                  onPress={() => onLayoutChange(item)}
-                  style={s.cell}
-                >
-                  <View style={[s.tile, item === layout && s.on]}>
-                    <SoftDiagram layout={item} />
-                  </View>
-                </PressableBase>
-              ) : (
-                <View key={`empty-${c}`} style={s.cell} />
-              )
-            )}
-          </View>
-        ))}
-      </View>
+      {layouts?.length && onLayoutChange ? (
+        <View accessibilityRole="radiogroup" style={s.grid}>
+          {rows(layouts).map((row, r) => (
+            <View key={r} style={s.row}>
+              {row.map((item, c) =>
+                item ? (
+                  <PressableBase
+                    key={item}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: item === layout }}
+                    accessibilityLabel={LAYOUT_LABELS[item]}
+                    onPress={() => onLayoutChange(item)}
+                    style={s.cell}
+                  >
+                    <View style={[s.tile, item === layout && s.on]}>
+                      <SoftDiagram layout={item} />
+                    </View>
+                  </PressableBase>
+                ) : (
+                  <View key={`empty-${c}`} style={s.cell} />
+                )
+              )}
+            </View>
+          ))}
+        </View>
+      ) : null}
       <View style={s.inset}>
         <ColorSwatchPicker
           variant="row"
@@ -140,31 +142,33 @@ export function SectionSettings({
           onValueChange={onBackgroundChange}
         />
       </View>
-      <View accessibilityRole="radiogroup" style={s.spaces}>
-        {SECTION_SPACES.map((item) => {
-          const on = space.top === item.value && space.bottom === item.value;
-          return (
-            <PressableBase
-              key={item.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`여백 ${item.label}`}
-              onPress={() =>
-                onSpaceChange({ top: item.value, bottom: item.value })
-              }
-              style={[s.space, on && s.on]}
-            >
-              <View
-                style={[
-                  s.gap,
-                  { height: item.value * t.space[1] + t.space[1] },
-                  on && s.gapOn,
-                ]}
-              />
-            </PressableBase>
-          );
-        })}
-      </View>
+      {space && onSpaceChange ? (
+        <View accessibilityRole="radiogroup" style={s.spaces}>
+          {SECTION_SPACES.map((item) => {
+            const on = space.top === item.value && space.bottom === item.value;
+            return (
+              <PressableBase
+                key={item.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`여백 ${item.label}`}
+                onPress={() =>
+                  onSpaceChange({ top: item.value, bottom: item.value })
+                }
+                style={[s.space, on && s.on]}
+              >
+                <View
+                  style={[
+                    s.gap,
+                    { height: item.value * t.space[1] + t.space[1] },
+                    on && s.gapOn,
+                  ]}
+                />
+              </PressableBase>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }

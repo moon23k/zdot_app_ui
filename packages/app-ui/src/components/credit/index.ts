@@ -1,6 +1,16 @@
 export {
+  CreditBadge,
+  CreditChip,
   CreditCost,
+  CreditGlyph,
+  CreditMark,
+  CreditMeter,
   CreditPill,
+  type CreditBadgeProps,
+  type CreditChipProps,
   type CreditCostProps,
+  type CreditMarkProps,
+  type CreditMarkTone,
+  type CreditMeterProps,
   type CreditPillProps,
 } from './credit';

@@ -1,5 +1,5 @@
 import { Text as RNText, View } from 'react-native';
-import { CreditCost } from '../../components/credit/credit';
+import { CreditBadge } from '../../components/credit/credit';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -34,7 +34,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md * 2,
     backgroundColor: t.colors.background,
   },
-  cost: { position: 'absolute', top: t.space[2], right: t.space[2] },
+  cost: { position: 'absolute', right: t.space[2], bottom: t.space[2] },
   label: {
     fontFamily: t.fontFamily,
     fontSize: t.typography.eyebrow.fontSize,
@@ -70,9 +70,7 @@ export function AdjustTiles<T extends string>({
               size: t.space[6],
             })}
             {cost != null ? (
-              <View pointerEvents="none" style={s.cost}>
-                <CreditCost value={cost} />
-              </View>
+              <CreditBadge value={cost} disabled={disabled} style={s.cost} />
             ) : null}
           </View>
           <RNText

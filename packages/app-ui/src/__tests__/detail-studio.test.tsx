@@ -397,7 +397,15 @@ it('section settings show layout, color and space in one sheet', async () => {
   expect(onSpaceChange).toHaveBeenCalledWith({ top: 6, bottom: 6 });
 });
 
-it('rewrite tray shows one cost over the request tools', async () => {
+it('section settings can show the background colors alone', async () => {
+  await render(
+    <SectionSettings background="#FFFFFF" onBackgroundChange={jest.fn()} />
+  );
+  expect(screen.queryByLabelText('나란히')).toBeNull();
+  expect(screen.queryByLabelText('여백 넓게')).toBeNull();
+});
+
+it('rewrite tray marks each request tool with its cost', async () => {
   const onPick = jest.fn();
   await render(
     <RewriteTray
@@ -409,7 +417,7 @@ it('rewrite tray shows one cost over the request tools', async () => {
       onPick={onPick}
     />
   );
-  expect(screen.getAllByText('50')).toHaveLength(1);
+  expect(screen.getAllByText('50')).toHaveLength(2);
   expect(screen.queryByLabelText('직접 고치기')).toBeNull();
   await fireEvent.press(screen.getByLabelText('더 자세히'));
   expect(onPick).toHaveBeenCalledWith('long');

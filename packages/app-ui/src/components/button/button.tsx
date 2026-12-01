@@ -15,7 +15,7 @@ import {
 } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { CreditCost } from '../credit/credit';
+import { CreditChip } from '../credit/credit';
 
 import type {
   ButtonSize,
@@ -41,6 +41,7 @@ export type ButtonProps = Omit<
   pill?: boolean;
   steady?: boolean;
   cost?: number | null;
+  was?: number | null;
   children: ReactNode;
 };
 
@@ -128,6 +129,7 @@ export function Button({
   pill = false,
   steady = false,
   cost,
+  was,
   children,
   style,
   accessibilityState,
@@ -232,15 +234,16 @@ export function Button({
         ) : (
           children
         )}
-        {typeof children === 'string' && cost != null ? (
-          <CreditCost
+        {cost != null ? (
+          <CreditChip
             value={cost}
+            was={was}
             tone={
               off
-                ? 'disabled'
-                : variant === 'primary' || variant === 'danger'
-                  ? 'inverse'
-                  : 'muted'
+                ? 'off'
+                : (variant === 'primary' || variant === 'danger') && !point
+                  ? 'onPrimary'
+                  : 'surface'
             }
           />
         ) : null}

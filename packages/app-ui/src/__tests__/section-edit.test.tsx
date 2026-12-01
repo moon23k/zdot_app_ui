@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import {
   Button,
+  CreditMeter,
   CreditPill,
   DetailCanvas,
   type DetailDocValue,
@@ -155,6 +156,31 @@ it('credit marks show the number only', async () => {
   await view.rerender(<CreditPill balance={12950} />);
   expect(screen.getByText('12,950')).toBeTruthy();
   expect(screen.getByLabelText('크레딧 잔액 12,950')).toBeTruthy();
+  await view.rerender(
+    <Button cost={0} was={400} onPress={() => {}}>
+      만들기
+    </Button>
+  );
+  expect(screen.getByText('400')).toHaveStyle({
+    textDecorationLine: 'line-through',
+  });
+  expect(screen.getByText('0')).toBeTruthy();
+});
+
+it('credit meter shows the balance before and after without words', async () => {
+  const view = await render(<CreditMeter balance={2400} cost={400} />);
+  expect(screen.getByText('2,400')).toBeTruthy();
+  expect(screen.getByText('2,000')).toBeTruthy();
+  expect(
+    screen.getByLabelText('크레딧 잔액 2,400, 사용 후 2,000')
+  ).toBeTruthy();
+  await view.rerender(<CreditMeter balance={2400} cost={0} free />);
+  expect(screen.getAllByText('2,400')).toHaveLength(2);
+  await view.rerender(<CreditMeter balance={300} cost={400} />);
+  expect(screen.getByText('300')).toBeTruthy();
+  expect(screen.getByText('\u2212100')).toBeTruthy();
+  expect(screen.getByLabelText('크레딧 잔액 300, 100 부족')).toBeTruthy();
+  expect(screen.queryByText(/부족|크레딧/)).toBeNull();
 });
 
 it('draws an empty bold step 5 text as a title bar and smaller bold text as a line', async () => {

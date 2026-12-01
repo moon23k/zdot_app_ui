@@ -1,6 +1,6 @@
 import { useRef, type ComponentRef } from 'react';
 import { View } from 'react-native';
-import { CreditCost } from '../../components/credit/credit';
+import { CreditBadge } from '../../components/credit/credit';
 import type { SectionAnchor } from '../../components/dropdown-menu/dropdown-menu';
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
@@ -49,14 +49,16 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: t.colors.background,
   },
+  priced: { gap: t.space[3] },
   on: { backgroundColor: t.colors.primaryTint },
-  cost: { position: 'absolute', top: 0, right: 0 },
+  cost: { position: 'absolute', right: -t.space[3], bottom: -t.space[2] },
 }));
 
 export function StudioTools({ items, docked = true }: StudioToolsProps) {
   const t = useTheme();
   const s = useStyles();
   const cells = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+  const priced = items.some((item) => item.cost != null);
   const press = (item: StudioToolItem) => {
     const cell = item.menu ? cells.current[item.key] : null;
     if (!cell) {
@@ -96,10 +98,17 @@ export function StudioTools({ items, docked = true }: StudioToolsProps) {
                   ? undefined
                   : { selected: item.active }
               }
-              style={s.item}
+              style={[s.item, priced && s.priced]}
             >
               <View style={[s.circle, hot && s.on]}>
                 {renderIcon(item.icon, { color, size: t.iconSize.md })}
+                {item.cost != null ? (
+                  <CreditBadge
+                    value={item.cost}
+                    disabled={item.disabled}
+                    style={s.cost}
+                  />
+                ) : null}
               </View>
               <Text
                 variant="caption"
@@ -109,14 +118,6 @@ export function StudioTools({ items, docked = true }: StudioToolsProps) {
               >
                 {item.label}
               </Text>
-              {item.cost != null ? (
-                <View pointerEvents="none" style={s.cost}>
-                  <CreditCost
-                    value={item.cost}
-                    tone={item.disabled ? 'disabled' : 'muted'}
-                  />
-                </View>
-              ) : null}
             </PressableBase>
           </View>
         );

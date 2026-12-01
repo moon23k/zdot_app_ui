@@ -1,25 +1,102 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { Column, Section } from '../../__stories__/helpers';
+import { ConfirmRow } from '../../blocks/detail-studio/confirm-row';
+import { StudioTools } from '../../blocks/detail-studio/studio-tools';
+import { RetryGlyph } from '../../internal/retry-glyph';
+import { SparklesGlyph } from '../../internal/glyphs';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
-import { CreditCost, CreditPill } from './credit';
+import {
+  CreditBadge,
+  CreditChip,
+  CreditCost,
+  CreditGlyph,
+  CreditMark,
+  CreditMeter,
+  CreditPill,
+} from './credit';
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  card: {
+    maxWidth: 360,
+    gap: t.space[3],
+    padding: t.space[4],
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+  },
 }));
 
 function Demo() {
   const s = useStyles();
   return (
     <Column>
-      <Section title="잔량 · 단추">
+      <Section title="표식 · 칩 · 표 · 알약">
         <View style={s.row}>
-          <CreditPill balance={127} />
-          <CreditCost value={1} />
-          <Button variant="secondary" cost={1} onPress={() => {}}>
-            다시 만들기
+          <CreditMark />
+          <CreditMark tone="off" />
+          <CreditCost value={50} />
+          <CreditChip value={50} />
+          <CreditBadge value={50} />
+          <CreditPill balance={2400} />
+        </View>
+      </Section>
+      <Section title="주 버튼 · 잔액 막대">
+        <View style={s.card}>
+          <CreditMeter balance={2400} cost={400} />
+          <Button size="lg" cost={400} onPress={() => {}}>
+            만들기
           </Button>
+        </View>
+      </Section>
+      <Section title="첫 생성 무료">
+        <View style={s.card}>
+          <CreditMeter balance={2400} cost={0} free />
+          <Button size="lg" cost={0} was={400} onPress={() => {}}>
+            만들기
+          </Button>
+        </View>
+      </Section>
+      <Section title="잔액 부족">
+        <View style={s.card}>
+          <CreditMeter balance={300} cost={400} />
+          <Button size="lg" leftIcon={CreditGlyph} onPress={() => {}}>
+            충전
+          </Button>
+        </View>
+      </Section>
+      <Section title="아이콘 버튼 · 보조 버튼">
+        <View style={s.card}>
+          <StudioTools
+            docked={false}
+            items={[
+              {
+                key: 'retry',
+                icon: RetryGlyph,
+                label: '다시 생성',
+                cost: 50,
+                onPress: () => {},
+              },
+              {
+                key: 'ai',
+                icon: SparklesGlyph,
+                label: 'AI',
+                cost: 50,
+                onPress: () => {},
+              },
+            ]}
+          />
+          <ConfirmRow
+            secondary={{
+              label: '다시',
+              icon: RetryGlyph,
+              iconOnly: true,
+              cost: 50,
+              onPress: () => {},
+            }}
+            primary={{ label: '바꾸기', onPress: () => {} }}
+          />
         </View>
       </Section>
     </Column>

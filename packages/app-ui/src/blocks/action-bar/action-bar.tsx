@@ -21,6 +21,8 @@ export type ActionBarAction = {
   loading?: boolean;
   done?: boolean;
   cost?: number | null;
+  was?: number | null;
+  icon?: IconSlot;
   onBlocked?: () => void;
 };
 
@@ -102,6 +104,8 @@ export function ActionBar({
         loading={action.loading}
         done={action.done}
         cost={action.cost}
+        was={action.was}
+        leftIcon={action.icon}
         onBlocked={action.onBlocked}
         style={s.main}
       >
