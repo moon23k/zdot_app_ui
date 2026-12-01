@@ -1,1 +1,5 @@
-export { PhotoSlots, type PhotoSlotsProps } from './photo-slots';
+export {
+  PhotoSlots,
+  type PhotoSlotStatus,
+  type PhotoSlotsProps,
+} from './photo-slots';

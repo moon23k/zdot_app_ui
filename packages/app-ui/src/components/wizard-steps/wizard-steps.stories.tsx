@@ -22,6 +22,12 @@ export const AllVariants: StoryObj<typeof meta> = {
         current={1}
         labeled
       />
+      <WizardSteps
+        steps={['사진', '정보', '상세페이지', '판매']}
+        current={2}
+        labeled
+        onStepPress={() => {}}
+      />
     </Column>
   ),
 };

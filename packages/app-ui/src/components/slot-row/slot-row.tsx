@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { FlushRowContext } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { Switch } from '../switch/switch';
@@ -14,6 +16,7 @@ export type SlotRowProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   switchLabel?: string;
+  switchDisabled?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -37,6 +40,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: ROW_Y,
     paddingHorizontal: ROW_X,
   },
+  flush: { paddingHorizontal: 0 },
   time: {
     width: TIME_WIDTH,
     fontSize: TIME_SIZE,
@@ -80,10 +84,12 @@ export function SlotRow({
   open = true,
   onOpenChange,
   switchLabel = '판매',
+  switchDisabled = false,
   onPress,
   style,
 }: SlotRowProps) {
   const s = useStyles();
+  const flush = useContext(FlushRowContext);
   const max = Math.max(0, capacity);
   const now = Math.min(Math.max(0, booked), max);
   const ratio = max > 0 ? now / max : 0;
@@ -94,7 +100,7 @@ export function SlotRow({
       accessibilityLabel={`${time}, ${now}${unit} 예약, 정원 ${max}${unit}`}
       feedback="row"
       onPress={onPress}
-      style={[s.row, style]}
+      style={[s.row, flush && s.flush, style]}
     >
       <Text numberOfLines={1} style={[s.time, !open && s.timeOff]}>
         {time}
@@ -115,6 +121,7 @@ export function SlotRow({
         <Switch
           value={open}
           onValueChange={onOpenChange}
+          disabled={switchDisabled}
           accessibilityLabel={`${time} ${switchLabel}`}
         />
       ) : null}

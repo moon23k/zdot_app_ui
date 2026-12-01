@@ -179,3 +179,4 @@ export * from './components/member-row';
 export * from './components/store-card';
 export * from './components/grid-bars';
 export * from './components/split-bar';
+export * from './components/total-bar';

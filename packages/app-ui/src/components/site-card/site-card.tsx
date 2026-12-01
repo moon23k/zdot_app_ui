@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import type { IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
@@ -18,6 +19,7 @@ export type SiteCardProps = {
   image?: string | null;
   title: string;
   caption?: string;
+  status?: ReactNode;
   size?: 'md' | 'lg';
   progress?: { done: number; total: number } | null;
   actions?: readonly SiteCardAction[];
@@ -48,7 +50,9 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: BODY_BOTTOM,
   },
   text: { flex: 1, minWidth: 0 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  shrink: { flexShrink: 1 },
   caption: {
     ...t.typography.eyebrow,
     fontWeight: '400',
@@ -61,6 +65,7 @@ export function SiteCard({
   image,
   title,
   caption,
+  status,
   size = 'md',
   progress,
   actions,
@@ -74,9 +79,18 @@ export function SiteCard({
       <SiteThumb uri={image} height={THUMB[size]} radius={THUMB_RADIUS} />
       <View style={s.body}>
         <View style={s.text}>
-          <Text numberOfLines={1} style={s.title}>
-            {title}
-          </Text>
+          {status ? (
+            <View style={s.line}>
+              <Text numberOfLines={1} style={[s.title, s.shrink]}>
+                {title}
+              </Text>
+              <View>{status}</View>
+            </View>
+          ) : (
+            <Text numberOfLines={1} style={s.title}>
+              {title}
+            </Text>
+          )}
           {caption ? (
             <Text numberOfLines={1} style={s.caption}>
               {caption}

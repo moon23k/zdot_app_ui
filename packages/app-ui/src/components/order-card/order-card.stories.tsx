@@ -39,6 +39,30 @@ function Demo() {
         />
         <OrderCard title="아래 줄 없음" caption="손님 · 1개" amount="9,000원" />
       </Section>
+      <Section title="길게 눌러 여러 건 고르기">
+        <OrderCard
+          image={sample(106, 200).uri}
+          title="한정 수제 화병"
+          caption="단골 손님 · 1개"
+          amount="68,000원"
+          flag="3일 남음"
+          footnote="12월 4일까지 발송"
+          selected
+          onPress={noop}
+          onLongPress={noop}
+        />
+        <OrderCard
+          image={sample(30, 200).uri}
+          title="우드 트레이"
+          caption="단골 손님 · 1개"
+          amount="35,000원"
+          flag="3일 남음"
+          footnote="12월 4일까지 발송"
+          selected={false}
+          onPress={noop}
+          onLongPress={noop}
+        />
+      </Section>
     </View>
   );
 }

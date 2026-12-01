@@ -57,6 +57,8 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   inset: { paddingHorizontal: t.layout.screenX },
+  stackSection: { paddingBottom: t.layout.groupGap },
+  stack: { gap: t.layout.groupGap },
   card: {
     marginTop: t.space[2],
     paddingBottom: t.space[2],
@@ -252,6 +254,7 @@ export function ListSection({
   action,
   inset,
   card,
+  stack,
   children,
 }: {
   title?: string;
@@ -259,6 +262,7 @@ export function ListSection({
   action?: ReactNode;
   inset?: boolean;
   card?: boolean;
+  stack?: boolean;
   children: ReactNode;
 }) {
   const s = useStyles();
@@ -289,7 +293,7 @@ export function ListSection({
     );
   }
   return (
-    <View style={s.section}>
+    <View style={[s.section, stack && s.stackSection]}>
       {title ? (
         <View style={s.sectionHead}>
           <Text
@@ -303,7 +307,11 @@ export function ListSection({
           {action}
         </View>
       ) : null}
-      {inset ? <View style={s.inset}>{children}</View> : children}
+      {inset || stack ? (
+        <View style={[inset && s.inset, stack && s.stack]}>{children}</View>
+      ) : (
+        children
+      )}
     </View>
   );
 }

@@ -74,6 +74,31 @@ describe('ListTemplate', () => {
     await render(<List pinned={<ListRow title="오늘 발송 마감" />} />);
     expect(screen.getByText('오늘 발송 마감')).toBeTruthy();
   });
+
+  it('holds the wide floating action while it is loading', async () => {
+    const onPress = jest.fn();
+    const view = await render(
+      <List
+        floatingAction={{ label: '2건 모두 발주 확인', wide: true, onPress }}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('2건 모두 발주 확인'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    await view.rerender(
+      <List
+        floatingAction={{
+          label: '2건 모두 발주 확인',
+          wide: true,
+          loading: true,
+          onPress,
+        }}
+      />
+    );
+    const fab = screen.getByLabelText('2건 모두 발주 확인');
+    expect(fab).toBeBusy();
+    await fireEvent.press(fab);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('ResultTemplate', () => {

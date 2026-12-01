@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
+import { FlushRowContext } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -36,6 +37,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: ROW_Y,
     paddingHorizontal: ROW_X,
   },
+  flush: { paddingHorizontal: 0 },
   text: { flex: 1, minWidth: 0 },
   name: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
   me: { fontWeight: '400', color: t.colors.faint },
@@ -86,8 +88,9 @@ export function MemberRow({
 }: MemberRowProps) {
   const t = useTheme();
   const s = useStyles();
+  const flush = useContext(FlushRowContext);
   return (
-    <View style={[s.row, style]}>
+    <View style={[s.row, flush && s.flush, style]}>
       <Face name={face?.name ?? null} uri={face?.uri} seed={face?.name} />
       <View style={s.text}>
         <Text numberOfLines={1} style={s.name}>

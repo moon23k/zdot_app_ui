@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   RefreshControl,
   View,
@@ -39,6 +40,7 @@ export type ListTemplateProps<T> = {
     label: string;
     icon?: IconSlot;
     wide?: boolean;
+    loading?: boolean;
     onPress: () => void;
   };
   bottomInset?: number;
@@ -84,6 +86,16 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.lift,
   },
   fabText: { color: t.colors.primaryForeground },
+  hidden: { opacity: 0 },
+  spinner: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 }));
 
 export function ListTemplate<T>({
@@ -182,26 +194,39 @@ export function ListTemplate<T>({
         <PressableBase
           feedback="surface"
           onPress={floatingAction.onPress}
+          disabled={!!floatingAction.loading}
+          disabledStyle={{}}
           accessibilityLabel={floatingAction.label}
+          accessibilityState={{ busy: !!floatingAction.loading }}
           style={[
             s.fab,
             floatingAction.wide && s.wide,
             { bottom: t.space[4] + bottomInset },
           ]}
         >
-          {floatingAction.wide && !floatingAction.icon
-            ? null
-            : renderIcon(floatingAction.icon ?? PlusGlyph, {
+          {floatingAction.wide && !floatingAction.icon ? null : (
+            <View style={floatingAction.loading && s.hidden}>
+              {renderIcon(floatingAction.icon ?? PlusGlyph, {
                 color: t.colors.primaryForeground,
                 size: t.iconSize.md,
               })}
+            </View>
+          )}
           <Text
             weight="semibold"
             variant={floatingAction.wide ? 'bodyLg' : 'body'}
-            style={s.fabText}
+            style={[s.fabText, floatingAction.loading && s.hidden]}
           >
             {floatingAction.label}
           </Text>
+          {floatingAction.loading ? (
+            <View pointerEvents="none" style={s.spinner}>
+              <ActivityIndicator
+                size="small"
+                color={t.colors.primaryForeground}
+              />
+            </View>
+          ) : null}
         </PressableBase>
       ) : null}
       {selectionBar}

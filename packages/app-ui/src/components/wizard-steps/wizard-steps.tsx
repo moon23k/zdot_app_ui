@@ -1,4 +1,5 @@
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -6,6 +7,7 @@ export type WizardStepsProps = {
   steps: readonly string[];
   current: number;
   labeled?: boolean;
+  onStepPress?: (index: number) => void;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -50,6 +52,7 @@ export function WizardSteps({
   steps,
   current,
   labeled = false,
+  onStepPress,
   style,
 }: WizardStepsProps) {
   const t = useTheme();
@@ -62,21 +65,40 @@ export function WizardSteps({
     accessibilityValue: { min: 1, max: steps.length, now: index + 1 },
   };
   if (labeled) {
+    const label = (step: string, i: number) => (
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={t.maxFontScale}
+        style={[s.tabLabel, i < index && s.tabPast, i === index && s.tabNow]}
+      >
+        {step}
+      </Text>
+    );
+    if (onStepPress) {
+      return (
+        <View style={[s.tabs, style]}>
+          {steps.map((step, i) => (
+            <PressableBase
+              key={step}
+              accessibilityRole="button"
+              accessibilityLabel={`${steps.length}단계 중 ${i + 1}단계, ${step}`}
+              accessibilityState={{ selected: i === index }}
+              feedback="none"
+              hitSlop={{ top: t.space[2], bottom: t.space[2] }}
+              onPress={i === index ? undefined : () => onStepPress(i)}
+              style={[s.tab, i <= index && s.tabOn]}
+            >
+              {label(step, i)}
+            </PressableBase>
+          ))}
+        </View>
+      );
+    }
     return (
       <View style={[s.tabs, style]} {...a11y}>
         {steps.map((step, i) => (
           <View key={step} style={[s.tab, i <= index && s.tabOn]}>
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[
-                s.tabLabel,
-                i < index && s.tabPast,
-                i === index && s.tabNow,
-              ]}
-            >
-              {step}
-            </Text>
+            {label(step, i)}
           </View>
         ))}
       </View>

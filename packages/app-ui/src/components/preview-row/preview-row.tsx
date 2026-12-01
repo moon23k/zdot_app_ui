@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
+import { FlushRowContext } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -55,6 +56,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: ROW_Y,
     paddingHorizontal: ROW_X,
   },
+  flush: { paddingHorizontal: 0 },
   text: { flex: 1, minWidth: 0 },
   title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
   caption: {
@@ -100,13 +102,14 @@ export function PreviewRow({
 }: PreviewRowProps) {
   const t = useTheme();
   const s = useStyles();
+  const flush = useContext(FlushRowContext);
   return (
     <PressableBase
       accessibilityRole="button"
       accessibilityLabel={caption ? `${title}, ${caption}` : title}
       feedback="row"
       onPress={onPress}
-      style={[s.row, style]}
+      style={[s.row, flush && s.flush, style]}
     >
       <View style={s.text}>
         <Text numberOfLines={1} style={s.title}>

@@ -1,24 +1,31 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
+  ActionRow,
   AmountPicker,
+  Button,
   CircleActions,
   CountTabs,
   CouponTicket,
   defaultThemes,
   Face,
+  FormCard,
   GridBars,
+  ListSection,
   MemberRow,
   OrderCard,
   OrderPhotoCard,
   PhotoSlots,
   PlusGlyph,
   PreviewRow,
+  SiteCard,
   SlotRow,
   SplitBar,
   StepRing,
   StoreCard,
+  TotalBar,
   WeekStrip,
+  WizardSteps,
   compactWon,
 } from '../index';
 
@@ -320,5 +327,213 @@ describe('charts', () => {
     );
     expect(screen.getByText('환불')).toBeTruthy();
     expect(screen.getByText('결제 금액')).toBeTruthy();
+  });
+});
+
+type Host = { parent: Host | null; props: { style?: unknown } };
+
+function rowOf(node: Host) {
+  let at: Host | null = node;
+  while (
+    at &&
+    StyleSheet.flatten(at.props.style as never)?.flexDirection !== 'row'
+  ) {
+    at = at.parent;
+  }
+  return StyleSheet.flatten(at?.props.style as never);
+}
+
+describe('rows inside FormCard', () => {
+  it('drop their own side padding so the card inset applies once', async () => {
+    const rows = (
+      <>
+        <PreviewRow title="배송" />
+        <MemberRow name="김매니저" />
+        <SlotRow time="14:00" booked={2} capacity={10} />
+      </>
+    );
+    const view = await render(rows);
+    for (const name of ['배송', '김매니저', '14:00']) {
+      expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(
+        18
+      );
+    }
+    await view.rerender(<FormCard>{rows}</FormCard>);
+    for (const name of ['배송', '김매니저', '14:00']) {
+      expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(0);
+    }
+  });
+});
+
+describe('ActionRow fill', () => {
+  it('gives each action the same share of the row', async () => {
+    const onPress = jest.fn();
+    await render(
+      <ActionRow fill>
+        <Button variant="secondary" onPress={onPress}>
+          동의 안 함
+        </Button>
+        <Button onPress={onPress}>동의</Button>
+      </ActionRow>
+    );
+    for (const label of ['동의 안 함', '동의']) {
+      const cell = screen.getByRole('button', { name: label })
+        .parent as never as Host;
+      let at: Host | null = cell;
+      while (at && StyleSheet.flatten(at.props.style as never)?.flex !== 1) {
+        at = at.parent;
+      }
+      expect(at).not.toBeNull();
+    }
+    await fireEvent.press(screen.getByText('동의'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SlotRow switchDisabled', () => {
+  it('locks the sale switch', async () => {
+    await render(
+      <SlotRow
+        time="14:00"
+        booked={2}
+        capacity={10}
+        onOpenChange={() => {}}
+        switchDisabled
+      />
+    );
+    expect(screen.getByLabelText('14:00 판매').props.disabled).toBe(true);
+  });
+});
+
+describe('PhotoSlots status', () => {
+  it('marks uploading cells busy and retries a failed one', async () => {
+    const onRetry = jest.fn();
+    const onPressPhoto = jest.fn();
+    await render(
+      <PhotoSlots
+        photos={['a', 'b', 'c']}
+        status={[null, 'uploading', 'failed']}
+        onPressPhoto={onPressPhoto}
+        onRetry={onRetry}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('사진 2, 업로드 중'));
+    await fireEvent.press(
+      screen.getByLabelText('사진 3, 업로드 실패, 다시 시도')
+    );
+    expect(onPressPhoto).not.toHaveBeenCalled();
+    expect(onRetry).toHaveBeenCalledWith(2);
+    expect(screen.getByText('실패')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('대표 사진'));
+    expect(onPressPhoto).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('WizardSteps onStepPress', () => {
+  it('moves to a pressed step but not the current one', async () => {
+    const onStepPress = jest.fn();
+    await render(
+      <WizardSteps
+        steps={['사진', '정보', '상세페이지', '판매']}
+        current={1}
+        labeled
+        onStepPress={onStepPress}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('4단계 중 1단계, 사진'));
+    await fireEvent.press(screen.getByLabelText('4단계 중 2단계, 정보'));
+    expect(onStepPress).toHaveBeenCalledTimes(1);
+    expect(onStepPress).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('SiteCard status', () => {
+  it('shows the status beside the name', async () => {
+    await render(
+      <SiteCard title="주문 데모 리빙" status={<Text>영업 중</Text>} />
+    );
+    expect(screen.getByText('영업 중')).toBeTruthy();
+  });
+});
+
+describe('TotalBar', () => {
+  it('reads the total and runs the action', async () => {
+    const onAction = jest.fn();
+    const view = await render(
+      <TotalBar
+        label="총 견적 금액"
+        value="1,250,000원"
+        actionLabel="견적 보내기"
+        onAction={onAction}
+      />
+    );
+    expect(screen.getByLabelText('총 견적 금액 1,250,000원')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '견적 보내기' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    await view.rerender(
+      <TotalBar
+        label="총 견적 금액"
+        value="1,250,000원"
+        actionLabel="견적 보내기"
+        onAction={onAction}
+        loading
+      />
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '견적 보내기' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('OrderCard selection', () => {
+  it('starts picking on long press and reports the check', async () => {
+    const onLongPress = jest.fn();
+    const onPress = jest.fn();
+    const view = await render(
+      <OrderCard
+        title="우드 트레이"
+        onPress={onPress}
+        onLongPress={onLongPress}
+      />
+    );
+    await fireEvent(
+      screen.getByRole('button', { name: '우드 트레이' }),
+      'longPress'
+    );
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    await view.rerender(
+      <OrderCard
+        title="우드 트레이"
+        selected
+        onPress={onPress}
+        onLongPress={onLongPress}
+      />
+    );
+    expect(screen.getByRole('checkbox', { checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('checkbox'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ListSection stack', () => {
+  it('spaces card groups by the group gap', async () => {
+    const gap = light.layout.groupGap;
+    await render(
+      <ListSection inset stack>
+        <View testID="a" />
+        <View testID="b" />
+      </ListSection>
+    );
+    const holder = StyleSheet.flatten(
+      (screen.getByTestId('a') as never as Host).parent!.props.style as never
+    );
+    expect(holder).toMatchObject({
+      gap,
+      paddingHorizontal: light.layout.screenX,
+    });
+    const section = StyleSheet.flatten(
+      (screen.getByTestId('a') as never as Host).parent!.parent!.props
+        .style as never
+    );
+    expect(section).toMatchObject({ paddingBottom: gap });
   });
 });

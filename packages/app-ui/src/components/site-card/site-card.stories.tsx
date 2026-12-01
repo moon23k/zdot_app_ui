@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Column, Row, Section, sample } from '../../__stories__/helpers';
 import { PencilGlyph, ShareGlyph } from '../../internal/glyphs';
+import { DotLabel } from '../dot-label/dot-label';
 import { SiteCard } from './site-card';
 import { SiteThumb } from './site-thumb';
 import { StepRing } from './step-ring';
@@ -20,12 +21,13 @@ function Demo() {
           onPress={noop}
         />
       </Section>
-      <Section title="메뉴 · 썸네일 132 + 회색 원 단추">
+      <Section title="메뉴 · 썸네일 132 + 상태 점 + 회색 원 단추">
         <SiteCard
           size="lg"
           image={site}
           title="주문 데모 리빙"
           caption="f6-orders.zdot.kr"
+          status={<DotLabel>영업 중</DotLabel>}
           actions={[
             { key: 'edit', icon: PencilGlyph, label: '수정', onPress: noop },
             { key: 'share', icon: ShareGlyph, label: '공유', onPress: noop },

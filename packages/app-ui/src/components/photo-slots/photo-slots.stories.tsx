@@ -38,6 +38,17 @@ function Demo() {
           />
         </Card>
       </Section>
+      <Section title="올리는 중 · 실패(눌러 다시 시도)">
+        <Card>
+          <PhotoSlots
+            photos={pics.slice(0, 4)}
+            status={[null, null, 'uploading', 'failed']}
+            onAdd={noop}
+            onPressPhoto={noop}
+            onRetry={noop}
+          />
+        </Card>
+      </Section>
       <Section title="사진 없음">
         <Card>
           <PhotoSlots photos={[]} onAdd={noop} />

@@ -1,13 +1,24 @@
-import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { CameraGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
+import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { PhotoTag } from '../dot-label/dot-label';
 import { Text } from '../text/text';
 
+export type PhotoSlotStatus = 'uploading' | 'failed';
+
 export type PhotoSlotsProps = {
   photos: readonly string[];
+  status?: readonly (PhotoSlotStatus | null | undefined)[];
+  onRetry?: (index: number) => void;
   max?: number;
   coverLabel?: string;
   addLabel?: string;
@@ -43,6 +54,19 @@ const useStyles = makeStyles((t) => ({
   blank: { backgroundColor: t.colors.recess },
   fill: { width: '100%', height: '100%' },
   tag: { position: 'absolute', top: TAG_INSET, left: TAG_INSET },
+  veil: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.space[1],
+    borderRadius: t.radius.lg,
+  },
+  dim: { backgroundColor: `${t.colors.background}B3` },
+  light: { backgroundColor: `${t.colors.background}D9` },
   count: {
     ...t.typography.eyebrow,
     fontWeight: '400',
@@ -69,6 +93,8 @@ function pad(list: Slot[], size: number): Slot[] {
 
 export function PhotoSlots({
   photos,
+  status,
+  onRetry,
   max = 10,
   coverLabel = '대표',
   addLabel = '사진 추가',
@@ -90,15 +116,33 @@ export function PhotoSlots({
 
   const render = (slot: Slot, key: string, big = false) => {
     if (slot.kind === 'photo') {
+      const state = status?.[slot.index] ?? null;
+      const name =
+        slot.index === 0 ? `${coverLabel} 사진` : `사진 ${slot.index + 1}`;
+      const press =
+        state === 'failed'
+          ? onRetry
+            ? () => onRetry(slot.index)
+            : undefined
+          : state === 'uploading'
+            ? undefined
+            : onPressPhoto
+              ? () => onPressPhoto(slot.index)
+              : undefined;
       return (
         <PressableBase
           key={key}
           accessibilityRole="imagebutton"
           accessibilityLabel={
-            slot.index === 0 ? `${coverLabel} 사진` : `사진 ${slot.index + 1}`
+            state === 'uploading'
+              ? `${name}, 업로드 중`
+              : state === 'failed'
+                ? `${name}, 업로드 실패, 다시 시도`
+                : name
           }
+          accessibilityState={{ busy: state === 'uploading' }}
           feedback="small"
-          onPress={onPressPhoto ? () => onPressPhoto(slot.index) : undefined}
+          onPress={press}
           style={big ? s.cover : s.cell}
         >
           <View style={[s.frame, s.blank]}>
@@ -108,10 +152,23 @@ export function PhotoSlots({
               style={s.fill}
             />
           </View>
-          {big ? (
+          {big && !state ? (
             <PhotoTag tone="default" style={s.tag}>
               {coverLabel}
             </PhotoTag>
+          ) : null}
+          {state === 'uploading' ? (
+            <View style={[s.veil, s.dim]}>
+              <ActivityIndicator color={t.colors.foreground} />
+            </View>
+          ) : null}
+          {state === 'failed' ? (
+            <View style={[s.veil, s.light]}>
+              <RetryGlyph color={t.colors.danger} size={t.iconSize.md} />
+              <Text variant="caption" weight="semibold" tone="danger">
+                실패
+              </Text>
+            </View>
           ) : null}
         </PressableBase>
       );
