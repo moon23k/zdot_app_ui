@@ -130,3 +130,34 @@ export {
   type PlanOutlineProps,
   type PlanOutlineRow,
 } from './outline-card';
+export {
+  PlacementCanvas,
+  canvasFit,
+  defaultPlacement,
+  fitPlacement,
+  movePlacement,
+  resizePlacement,
+  type Placement,
+  type PlacementCanvasProps,
+} from './placement-canvas';
+export {
+  RatioBar,
+  ratioShape,
+  type RatioBarItem,
+  type RatioBarProps,
+} from './ratio-bar';
+export {
+  BackgroundRail,
+  type BackgroundRailItem,
+  type BackgroundRailProps,
+} from './background-rail';
+export {
+  ResultPicker,
+  type ResultPickerItem,
+  type ResultPickerProps,
+} from './result-picker';
+export {
+  PhotoStageTemplate,
+  type PhotoStageTemplateProps,
+} from './photo-stage-template';
+export { ThumbRow, type ThumbRowItem, type ThumbRowProps } from './thumb-row';

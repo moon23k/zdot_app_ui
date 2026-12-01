@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
-import { ChevronGlyph } from '../../internal/glyphs';
+import { ChevronGlyph, SparklesGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
+import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 
 export type ChoiceRailItem = {
@@ -13,6 +14,8 @@ export type ChoiceRailItem = {
   accessibilityLabel?: string;
   selected: boolean;
   disabled?: boolean;
+  made?: boolean;
+  madeLabel?: string;
   onPress?: () => void;
   more?: { label: string; onPress: () => void };
   children: ReactNode;
@@ -29,6 +32,7 @@ export type ChoiceRailProps = {
 const MARK = 16;
 const MARK_RING = 2;
 const MORE = 28;
+const MADE_FILL = 0.45;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -59,6 +63,17 @@ const useStyles = makeStyles((t) => ({
     borderWidth: 1,
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
+  },
+  made: {
+    position: 'absolute',
+    left: t.space[2],
+    bottom: t.space[2],
+    width: t.space[6],
+    height: t.space[6],
+    borderRadius: t.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: withAlpha(t.colors.title, MADE_FILL),
   },
   label: { textAlign: 'center', color: t.colors.mutedForeground },
   labelOn: { color: t.colors.primary, fontWeight: '500' },
@@ -99,6 +114,18 @@ export function ChoiceRail({
             <View pointerEvents="none" style={[s.fill, item.disabled && s.off]}>
               {item.children}
             </View>
+            {item.made ? (
+              <View
+                accessible
+                accessibilityLabel={item.madeLabel ?? 'AI'}
+                style={s.made}
+              >
+                <SparklesGlyph
+                  color={t.colors.primaryForeground}
+                  size={t.iconSize.sm}
+                />
+              </View>
+            ) : null}
             {item.selected ? (
               <CheckDisc size={MARK} ring={MARK_RING} style={s.mark} />
             ) : null}
