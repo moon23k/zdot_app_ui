@@ -13,7 +13,12 @@ import {
   StoreGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
+import { ActionPair } from '../../components/button/action-pair';
+import { FillField } from '../../components/fill-field/fill-field';
+import { AiReplyCard } from './ai-reply-card';
+import { AskedLine } from './asked-line';
 import { AttachDrawer } from './attach-drawer';
+import { DeskDay, DeskMessage } from './desk-message';
 import { ClaimCard } from './claim-card';
 import { BundleRow, DeskRow } from './desk-row';
 import { PinnedRow } from './pinned-row';
@@ -192,6 +197,53 @@ function Settings() {
   );
 }
 
+function Messages() {
+  const t = useTheme();
+  return (
+    <Section title="대화 메시지">
+      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
+        <DeskDay label="오늘" />
+        <DeskMessage
+          body="사진이랑 색이 너무 달라요. 환불 가능할까요?"
+          time="09:38"
+        />
+        <DeskMessage
+          mine
+          ai
+          body="불편을 드려 죄송해요. 받으신 상품 사진을 보내 주시겠어요?"
+          time="09:38"
+        />
+        <DeskMessage photos={['', 'b']} time="09:40" />
+      </View>
+    </Section>
+  );
+}
+
+function Replies() {
+  const t = useTheme();
+  const [text, setText] = useState('세라믹 머그는 350ml예요');
+  return (
+    <Section title="AI가 보낸 답변 · 고치기">
+      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
+        <AiReplyCard
+          image=""
+          caption="세라믹 머그 · 10:31"
+          question="머그컵 용량이 몇 ml인가요?"
+          answer="세라믹 머그는 350ml예요. 전자레인지 · 식기세척기 모두 쓸 수 있어요"
+          onAction={() => {}}
+        />
+        <AskedLine image="" text="머그컵 용량이 몇 ml인가요?" />
+        <FillField value={text} onChangeText={setText} lines={4} editing />
+        <FillField label="용량" value="350ml" onChangeText={() => {}} />
+        <ActionPair
+          secondary={{ label: '닫기', onPress: () => {} }}
+          primary={{ label: '저장', onPress: () => {} }}
+        />
+      </View>
+    </Section>
+  );
+}
+
 const meta = {
   title: 'Blocks/Desk',
   component: Rows,
@@ -206,6 +258,12 @@ export const ClaimCardStory: StoryObj<typeof meta> = {
 };
 export const AttachSheet: StoryObj<typeof meta> = { render: () => <Attach /> };
 export const ReviewDraft: StoryObj<typeof meta> = { render: () => <Review /> };
+export const MessageLines: StoryObj<typeof meta> = {
+  render: () => <Messages />,
+};
+export const ReplyCards: StoryObj<typeof meta> = {
+  render: () => <Replies />,
+};
 export const SettingsGroup: StoryObj<typeof meta> = {
   render: () => <Settings />,
 };

@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
@@ -18,6 +24,9 @@ export type ReviewDraftCardProps = {
   draftLabel?: string;
   editing?: boolean;
   editor?: ReactNode;
+  value?: string;
+  onChangeText?: (text: string) => void;
+  maxLength?: number;
   onDraftPress?: () => void;
   skipLabel?: string;
   submitLabel?: string;
@@ -89,6 +98,7 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fontFamily,
     color: t.colors.foreground,
   },
+  draftInput: { padding: 0, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', gap: t.space[2], marginTop: t.space[3] },
   skip: { flex: 1 },
   submit: { flex: 2 },
@@ -104,6 +114,9 @@ export function ReviewDraftCard({
   draftLabel = '답글 초안',
   editing = false,
   editor,
+  value,
+  onChangeText,
+  maxLength = 1000,
   onDraftPress,
   skipLabel = '안 달기',
   submitLabel = '등록',
@@ -125,9 +138,20 @@ export function ReviewDraftCard({
       </View>
       {editing && editor ? (
         editor
+      ) : editing && onChangeText ? (
+        <TextInput
+          autoFocus
+          multiline
+          value={value ?? draft}
+          onChangeText={onChangeText}
+          maxLength={maxLength}
+          accessibilityLabel={draftLabel}
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={[s.draftText, s.draftInput]}
+        />
       ) : (
         <Text maxFontSizeMultiplier={t.maxFontScale} style={s.draftText}>
-          {draft}
+          {value ?? draft}
         </Text>
       )}
     </>

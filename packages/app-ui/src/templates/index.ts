@@ -56,3 +56,5 @@ export type {
   PreviewEditTemplateProps,
   PreviewEditTool,
 } from './preview-edit-template';
+export { StartTemplate } from './start-template';
+export type { StartItem, StartTemplateProps } from './start-template';

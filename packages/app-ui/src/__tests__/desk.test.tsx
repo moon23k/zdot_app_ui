@@ -1,8 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import {
+  ActionPair,
   AiMark,
+  AiReplyCard,
   AttachDrawer,
+  DeskMessage,
+  FillField,
+  NavHeader,
+  PageHeader,
+  StartTemplate,
   BundleRow,
   ClaimCard,
   DeskRow,
@@ -224,5 +231,92 @@ describe('StatStrip start', () => {
     );
     expect(screen.getByLabelText('이번 주 AI 답변 84건')).toBeTruthy();
     expect(screen.getByText('건')).toBeTruthy();
+  });
+});
+
+describe('desk conversation parts', () => {
+  it('labels AI messages and shows the time', async () => {
+    await render(<DeskMessage mine ai body="안녕하세요" time="09:38" />);
+    expect(screen.getByText('AI가 보냄 · 09:38')).toBeTruthy();
+    expect(screen.getByText('안녕하세요')).toBeTruthy();
+  });
+
+  it('runs the card action', async () => {
+    const fix = jest.fn();
+    await render(
+      <AiReplyCard
+        question="용량?"
+        answer="350ml예요"
+        caption="10:31"
+        onAction={fix}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('고치기'));
+    expect(fix).toHaveBeenCalled();
+  });
+
+  it('pairs a close and a confirm button', async () => {
+    const close = jest.fn();
+    const save = jest.fn();
+    await render(
+      <ActionPair
+        secondary={{ label: '닫기', onPress: close }}
+        primary={{ label: '저장', onPress: save }}
+      />
+    );
+    await fireEvent.press(screen.getByText('저장'));
+    await fireEvent.press(screen.getByText('닫기'));
+    expect(save).toHaveBeenCalled();
+    expect(close).toHaveBeenCalled();
+  });
+
+  it('edits a review draft in place', async () => {
+    const change = jest.fn();
+    await render(
+      <ReviewDraftCard
+        product={{ name: '머그' }}
+        author="이도윤"
+        date="오늘"
+        rating={4}
+        body="좋아요"
+        draft="감사해요"
+        editing
+        value="감사해요"
+        onChangeText={change}
+        onSkip={() => {}}
+        onSubmit={() => {}}
+      />
+    );
+    await fireEvent.changeText(screen.getByLabelText('답글 초안'), '고마워요');
+    expect(change).toHaveBeenCalledWith('고마워요');
+  });
+
+  it('starts from the intro screen', async () => {
+    const start = jest.fn();
+    await render(
+      <StartTemplate
+        title="AI 응대"
+        items={[{ key: 'a', icon: null, label: '바로 답변해요' }]}
+        primaryLabel="시작하기"
+        onPrimary={start}
+        secondaryLabel="나중에"
+        onSecondary={() => {}}
+      />
+    );
+    await fireEvent.press(screen.getByText('시작하기'));
+    expect(start).toHaveBeenCalled();
+  });
+
+  it('shows the header caption and subtitle', async () => {
+    await render(
+      <>
+        <PageHeader title="응대" caption="부재중 · 18:00까지" />
+        <NavHeader title="단골 손님" subtitle="구매 4회" />
+        <FillField label="용량" value="350ml" onChangeText={() => {}} />
+      </>
+    );
+    expect(screen.getByText('부재중 · 18:00까지')).toBeTruthy();
+    expect(screen.getByText('구매 4회')).toBeTruthy();
+    expect(screen.getByLabelText('용량')).toBeTruthy();
   });
 });

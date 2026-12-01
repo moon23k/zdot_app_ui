@@ -43,6 +43,7 @@ type ScrollTemplateProps = {
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   bottomInset?: number;
   footer?: ReactNode;
+  pinned?: ReactNode;
   children: ReactNode;
 };
 
@@ -126,6 +127,7 @@ function ScrollTemplate({
   scrollRef,
   bottomInset = 0,
   footer,
+  pinned,
   children,
 }: ScrollTemplateProps) {
   const t = useTheme();
@@ -133,6 +135,7 @@ function ScrollTemplate({
   const heroCopyIcon = t.iconSize.sm;
   return (
     <KeyboardAvoidingView behavior="padding" style={s.root}>
+      {pinned}
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[
@@ -250,6 +253,7 @@ export type DetailTemplateProps = {
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   bottomInset?: number;
   footer?: ReactNode;
+  pinned?: ReactNode;
   children: ReactNode;
 };
 

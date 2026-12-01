@@ -20,3 +20,11 @@ export {
   type AttachDrawerProps,
   type AttachProduct,
 } from './attach-drawer';
+export {
+  DeskMessage,
+  DeskDay,
+  type DeskMessageProps,
+  type DeskDayProps,
+} from './desk-message';
+export { AiReplyCard, type AiReplyCardProps } from './ai-reply-card';
+export { AskedLine, type AskedLineProps } from './asked-line';

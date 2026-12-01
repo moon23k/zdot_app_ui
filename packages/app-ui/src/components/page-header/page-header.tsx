@@ -19,6 +19,8 @@ export type PageHeaderProps = {
   action?: PageHeaderAction;
   actions?: readonly PageHeaderAction[];
   topInset?: number;
+  caption?: string;
+  captionIcon?: IconSlot;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -44,6 +46,19 @@ const useStyles = makeStyles((t) => ({
     fontWeight: '500',
     letterSpacing: t.typography.screenTitle.letterSpacing,
     color: t.colors.title,
+  },
+  captioned: { paddingBottom: t.space[1] },
+  caption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    paddingHorizontal: t.layout.screenX,
+    paddingBottom: t.space[3],
+  },
+  captionText: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    color: t.colors.mutedForeground,
   },
   actions: {
     flexDirection: 'row',
@@ -189,17 +204,19 @@ export function PageHeader({
   action,
   actions,
   topInset = 0,
+  caption,
+  captionIcon,
   style,
 }: PageHeaderProps) {
   const t = useTheme();
   const s = useStyles();
   const list = (actions ?? (action ? [action] : [])).slice(0, 2);
-  return (
+  const row = (
     <View
       style={[
         s.root,
         { paddingTop: t.space[1] + t.space[1] / 2 + topInset },
-        style,
+        caption ? s.captioned : style,
       ]}
     >
       <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
@@ -216,6 +233,23 @@ export function PageHeader({
           ))}
         </View>
       ) : null}
+    </View>
+  );
+  if (!caption) return row;
+  return (
+    <View style={style}>
+      {row}
+      <View style={s.caption}>
+        {captionIcon
+          ? renderIcon(captionIcon, {
+              color: t.colors.mutedForeground,
+              size: t.iconSize.sm,
+            })
+          : null}
+        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.captionText}>
+          {caption}
+        </Text>
+      </View>
     </View>
   );
 }

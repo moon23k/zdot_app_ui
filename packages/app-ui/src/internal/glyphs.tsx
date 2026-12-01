@@ -36,6 +36,10 @@ import {
   SLIDERS,
   SMS,
   SPARKLES,
+  MOON,
+  BOLT,
+  GEAR,
+  BOX,
   STAR,
   MORE,
   STAR_FILL,
@@ -289,6 +293,10 @@ export const ChartGlyph = imageGlyph(CHART);
 export const CardGlyph = imageGlyph(CARD);
 export const ClockGlyph = imageGlyph(CLOCK);
 export const SparklesGlyph = imageGlyph(SPARKLES);
+export const MoonGlyph = imageGlyph(MOON);
+export const BoltGlyph = imageGlyph(BOLT);
+export const GearGlyph = imageGlyph(GEAR);
+export const BoxGlyph = imageGlyph(BOX);
 export const StoreGlyph = imageGlyph(STORE);
 export const FileGlyph = imageGlyph(FILE);
 export const WalletGlyph = imageGlyph(WALLET);

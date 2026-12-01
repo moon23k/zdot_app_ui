@@ -33,6 +33,7 @@ export type FormCardProps = {
   count?: number | string;
   aside?: ReactNode;
   divided?: boolean;
+  fill?: 'surface' | 'background';
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -81,6 +82,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
+  sunken: { backgroundColor: t.colors.background },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -248,6 +250,7 @@ export function FormCard({
   count,
   aside,
   divided = false,
+  fill = 'surface',
   children,
   style,
 }: FormCardProps) {
@@ -276,7 +279,14 @@ export function FormCard({
   const firstShown = shown[0]?.key;
   const shownKeys = new Set(shown.map((item) => item.key));
   return (
-    <View style={[s.card, { paddingTop, paddingBottom }, style]}>
+    <View
+      style={[
+        s.card,
+        fill === 'background' && s.sunken,
+        { paddingTop, paddingBottom },
+        style,
+      ]}
+    >
       {head ? (
         <View style={s.head}>
           {title ? (

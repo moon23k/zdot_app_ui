@@ -27,6 +27,7 @@ export type NavHeaderOptions = {
 
 export type NavHeaderProps = {
   title?: string;
+  subtitle?: string;
   titleTag?: ReactNode;
   leadingLabel?: string;
   leading?: NavHeaderLeading;
@@ -93,6 +94,13 @@ const useStyles = makeStyles((t) => ({
     letterSpacing: t.typography.bodyLg.letterSpacing,
     fontWeight: '500',
     color: t.colors.title,
+  },
+  stack: { flexShrink: 1, alignItems: 'center' },
+  subtitle: {
+    ...t.typography.caption,
+    fontFamily: t.fontFamily,
+    letterSpacing: 0,
+    color: t.colors.mutedForeground,
   },
   icon: {
     width: t.minTouchSize,
@@ -264,7 +272,25 @@ export function NavHeader(props: NavHeaderProps) {
         </View>
         {title || props.titleTag ? (
           <View style={s.center}>
-            {title ? (
+            {title && props.subtitle ? (
+              <View style={s.stack}>
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={t.maxFontScale}
+                  style={s.title}
+                >
+                  {title}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={t.maxFontScale}
+                  style={s.subtitle}
+                >
+                  {props.subtitle}
+                </Text>
+              </View>
+            ) : title ? (
               <Text
                 accessibilityRole="header"
                 numberOfLines={1}
