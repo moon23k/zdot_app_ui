@@ -3,9 +3,9 @@ import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { FILL_FROM, usePop } from '../../internal/motion';
 import { PressableBase } from '../../internal/pressable-base';
+import { TextActionButton } from '../../internal/text-action';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { Button } from '../button/button';
 import { ItemLine } from '../item-line/item-line';
 import { Text } from '../text/text';
 
@@ -117,9 +117,12 @@ export function OrderCard({
               {footnote ?? ''}
             </Text>
             {actionLabel ? (
-              <Button variant="secondary" size="sm" onPress={onAction}>
-                {actionLabel}
-              </Button>
+              <TextActionButton
+                action={{
+                  label: actionLabel,
+                  onPress: onAction ?? (() => undefined),
+                }}
+              />
             ) : null}
           </View>
         </>
