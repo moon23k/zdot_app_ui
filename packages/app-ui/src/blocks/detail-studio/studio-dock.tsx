@@ -11,11 +11,13 @@ export type StudioDockItem = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  active?: boolean;
 };
 
 export type StudioDockProps = {
   items: readonly StudioDockItem[];
   bottomInset?: number;
+  floating?: boolean;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -27,6 +29,15 @@ const useStyles = makeStyles((t) => ({
     borderTopColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
+  float: { paddingHorizontal: t.space[4] },
+  card: {
+    flexDirection: 'row',
+    paddingVertical: t.space[1],
+    paddingHorizontal: t.space[2],
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+    boxShadow: t.shadow.lift,
+  },
   tool: {
     flex: 1,
     alignItems: 'center',
@@ -37,35 +48,57 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function StudioDock({ items, bottomInset = 0 }: StudioDockProps) {
+export function StudioDock({
+  items,
+  bottomInset = 0,
+  floating,
+}: StudioDockProps) {
   const t = useTheme();
   const s = useStyles();
+  const tools = items.map((item) => {
+    const color = item.disabled
+      ? t.colors.disabledForeground
+      : item.active
+        ? t.colors.primary
+        : t.colors.title;
+    return (
+      <PressableBase
+        key={item.key}
+        onPress={item.onPress}
+        disabled={item.disabled}
+        disabledStyle={{}}
+        accessibilityLabel={item.label}
+        accessibilityState={
+          item.active === undefined ? undefined : { selected: item.active }
+        }
+        feedback="small"
+        style={s.tool}
+      >
+        {renderIcon(item.icon, { color, size: t.space[6] })}
+        <Text variant="caption" numberOfLines={1} style={{ color }}>
+          {item.label}
+        </Text>
+      </PressableBase>
+    );
+  });
+  if (floating) {
+    return (
+      <View
+        pointerEvents="box-none"
+        style={[s.float, { paddingBottom: Math.max(bottomInset, t.space[4]) }]}
+      >
+        <View accessibilityRole="toolbar" style={s.card}>
+          {tools}
+        </View>
+      </View>
+    );
+  }
   return (
     <View
       accessibilityRole="toolbar"
       style={[s.dock, { paddingBottom: Math.max(bottomInset, t.space[2]) }]}
     >
-      {items.map((item) => {
-        const color = item.disabled
-          ? t.colors.disabledForeground
-          : t.colors.title;
-        return (
-          <PressableBase
-            key={item.key}
-            onPress={item.onPress}
-            disabled={item.disabled}
-            disabledStyle={{}}
-            accessibilityLabel={item.label}
-            feedback="small"
-            style={s.tool}
-          >
-            {renderIcon(item.icon, { color, size: t.space[6] })}
-            <Text variant="caption" numberOfLines={1} style={{ color }}>
-              {item.label}
-            </Text>
-          </PressableBase>
-        );
-      })}
+      {tools}
     </View>
   );
 }

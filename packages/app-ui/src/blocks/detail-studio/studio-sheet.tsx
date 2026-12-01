@@ -13,6 +13,7 @@ export type StudioSheetProps = {
   end?: ReactNode;
   bottomInset?: number;
   closeLabel?: string;
+  height?: number;
   children: ReactNode;
 };
 
@@ -38,6 +39,7 @@ export function StudioSheet({
   end,
   bottomInset = 0,
   closeLabel,
+  height,
   children,
 }: StudioSheetProps) {
   const t = useTheme();
@@ -48,6 +50,7 @@ export function StudioSheet({
     <Animated.View
       style={[
         s.sheet,
+        height ? { height } : null,
         {
           paddingBottom: bottomInset + t.space[3],
           opacity: progress,

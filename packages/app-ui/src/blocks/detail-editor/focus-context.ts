@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type DetailFocusRect = { y: number; height: number };
+export type DetailFocusRect = { y: number; height: number; soft?: boolean };
 
 export const DetailFocusContext = createContext<
   ((rect: DetailFocusRect | null) => void) | null

@@ -32,6 +32,7 @@ export type StudioBarProps = {
     loading?: boolean;
   };
   tools?: readonly StudioBarTool[];
+  lead?: readonly StudioBarTool[];
   confirm?: { label: string; onPress: () => void };
 };
 
@@ -95,6 +96,7 @@ export function StudioBar({
   tag,
   action,
   tools,
+  lead: leadTools,
   confirm,
 }: StudioBarProps) {
   const t = useTheme();
@@ -104,13 +106,33 @@ export function StudioBar({
   const back = leading === 'back';
   const Glyph = back ? ChevronGlyph : CloseGlyph;
   const pad = t.space[2];
-  const lead = pad + t.minTouchSize;
+  const lead = pad + t.minTouchSize * (1 + (leadTools?.length ?? 0));
   const trail = pad + end;
   const side = Math.max(lead, trail);
   const even = width - side * 2 >= t.space[16] * 2;
   const center = even
     ? { left: side, right: side }
     : { left: lead, right: trail };
+  const tool = (item: StudioBarTool) => (
+    <PressableBase
+      key={item.key}
+      onPress={item.onPress}
+      disabled={!item.onPress}
+      disabledStyle={{}}
+      accessibilityLabel={item.label}
+      accessibilityState={
+        item.active === undefined ? undefined : { selected: item.active }
+      }
+      style={[s.tool, item.active && s.toolOn]}
+    >
+      <View style={item.mirror && s.mirror}>
+        {renderIcon(item.icon, {
+          color: item.onPress ? t.colors.title : t.colors.disabledForeground,
+          size: t.iconSize.md,
+        })}
+      </View>
+    </PressableBase>
+  );
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -142,29 +164,9 @@ export function StudioBar({
           <Glyph color={t.colors.title} size={t.iconSize.md} />
         </View>
       </PressableBase>
+      {leadTools?.map(tool)}
       <View style={s.end} onLayout={(e) => setEnd(e.nativeEvent.layout.width)}>
-        {tools?.map((tool) => (
-          <PressableBase
-            key={tool.key}
-            onPress={tool.onPress}
-            disabled={!tool.onPress}
-            disabledStyle={{}}
-            accessibilityLabel={tool.label}
-            accessibilityState={
-              tool.active === undefined ? undefined : { selected: tool.active }
-            }
-            style={[s.tool, tool.active && s.toolOn]}
-          >
-            <View style={tool.mirror && s.mirror}>
-              {renderIcon(tool.icon, {
-                color: tool.onPress
-                  ? t.colors.title
-                  : t.colors.disabledForeground,
-                size: t.iconSize.md,
-              })}
-            </View>
-          </PressableBase>
-        ))}
+        {tools?.map(tool)}
         {action ? (
           <Button
             variant="ghost"

@@ -50,7 +50,38 @@ export {
   type StudioStepsProps,
 } from './studio-steps';
 export { SectionCover, type SectionCoverProps } from './section-cover';
-export { DotsGlyph, MinusGlyph, RetryGlyph, WaveGlyph } from './studio-glyphs';
+export {
+  AlignCenterGlyph,
+  ArrowDownGlyph,
+  ArrowDownToLineGlyph,
+  ArrowUpGlyph,
+  ArrowUpToLineGlyph,
+  BoldGlyph,
+  DotsGlyph,
+  FoldVerticalGlyph,
+  LayersGlyph,
+  MinusGlyph,
+  ResetGlyph,
+  RetryGlyph,
+  UnfoldVerticalGlyph,
+  WaveGlyph,
+} from './studio-glyphs';
+export {
+  CanvasTools,
+  RewritePager,
+  type CanvasToolItem,
+  type CanvasToolsProps,
+  type RewritePagerProps,
+} from './canvas-tools';
+export {
+  SpaceSheet,
+  SpaceValueBar,
+  StepSlider,
+  type SpaceSheetProps,
+  type SpaceValueBarProps,
+  type SpaceValueItem,
+  type StepSliderProps,
+} from './space-sheet';
 export {
   AdjustTiles,
   type AdjustTile,
@@ -68,3 +99,4 @@ export {
   type StudioToggleListProps,
   type StudioToggleProps,
 } from './studio-toggle';
+export { StyleSettings, type StyleSettingsProps } from './style-settings';

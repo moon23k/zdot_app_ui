@@ -22,6 +22,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SparklesGlyph } from '../../internal/glyphs';
+import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
@@ -85,6 +86,20 @@ export type DetailCanvasFocus = {
   preview?: string | null;
 };
 
+export type DetailCanvasSection = { id: string; blocks: readonly string[] };
+
+export type DetailCanvasEdgeKind = 'top' | 'bottom' | 'gap';
+
+export type DetailCanvasEdge = {
+  key: string;
+  section: string;
+  kind: DetailCanvasEdgeKind;
+  block: string;
+  value: number;
+  band: number;
+  unit: number;
+};
+
 export type DetailCanvasProps = {
   doc: DetailDocValue;
   selection?: DetailSelection;
@@ -95,6 +110,10 @@ export type DetailCanvasProps = {
   mode?: 'select' | 'edit';
   focus?: DetailCanvasFocus | null;
   onMeasure?: (parts: DetailPart[]) => void;
+  sections?: readonly DetailCanvasSection[];
+  section?: string | null;
+  onSectionPress?: (id: string) => void;
+  renderEdge?: (edge: DetailCanvasEdge) => ReactNode;
 };
 
 const lay = Platform.OS === 'ios' ? (text: string) => text : keepWords;
@@ -104,6 +123,8 @@ const DOT = 6;
 const MAX_TEXT = 2000;
 const RING = 2;
 const HALO = 0.9;
+const SECTION_RING = 1.5;
+const MAX_SPACE = 10;
 
 type PartSink = {
   root: RefObject<ComponentRef<typeof View> | null>;
@@ -343,6 +364,25 @@ const useStyles = makeStyles((t) => ({
     right: t.space[1],
   },
   faded: { opacity: t.opacity.disabled },
+  open: { overflow: 'visible' },
+  lifted: { zIndex: 1 },
+  sectionRing: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    borderWidth: SECTION_RING,
+    borderColor: t.colors.primary,
+  },
+  edge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: t.minTouchSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   handle: {
     position: 'absolute',
     width: HANDLE,
@@ -681,6 +721,172 @@ function FocusText({
   );
 }
 
+type Row = { y: number; height: number };
+
+type SectionGroupProps = {
+  id: string;
+  blocks: readonly DetailBlock[];
+  selected: boolean;
+  scale: number;
+  onPress?: (id: string) => void;
+  renderEdge?: (edge: DetailCanvasEdge) => ReactNode;
+  renderBlock: (
+    block: DetailBlock,
+    onLayout?: (block: string, row: Row) => void
+  ) => ReactNode;
+};
+
+const spacePx = (value: number | undefined, scale: number) =>
+  detailBlockSpace(value) * scale;
+
+export function sectionEdges(
+  id: string,
+  blocks: readonly DetailBlock[],
+  rows: Readonly<Record<string, Row>>,
+  height: number,
+  scale: number
+): { edge: DetailCanvasEdge; y: number }[] {
+  const first = blocks[0];
+  const last = blocks[blocks.length - 1];
+  if (!first || !last) return [];
+  const unit = detailBlockSpace(1) * scale;
+  const out: { edge: DetailCanvasEdge; y: number }[] = [
+    {
+      y: 0,
+      edge: {
+        key: 'top',
+        section: id,
+        kind: 'top',
+        block: first.id,
+        value: first.space_top ?? 0,
+        band: spacePx(first.space_top, scale),
+        unit,
+      },
+    },
+  ];
+  for (let i = 0; i + 1 < blocks.length; i += 1) {
+    const above = blocks[i]!;
+    const below = blocks[i + 1]!;
+    const row = rows[below.id];
+    if (!row) continue;
+    const up = spacePx(above.space_bottom, scale);
+    const down = spacePx(below.space_top, scale);
+    out.push({
+      y: row.y - up + (up + down) / 2,
+      edge: {
+        key: `gap:${above.id}`,
+        section: id,
+        kind: 'gap',
+        block: above.id,
+        value: Math.min(
+          MAX_SPACE,
+          (above.space_bottom ?? 0) + (below.space_top ?? 0)
+        ),
+        band: up + down,
+        unit,
+      },
+    });
+  }
+  out.push({
+    y: height,
+    edge: {
+      key: 'bottom',
+      section: id,
+      kind: 'bottom',
+      block: last.id,
+      value: last.space_bottom ?? 0,
+      band: spacePx(last.space_bottom, scale),
+      unit,
+    },
+  });
+  return out;
+}
+
+function SectionGroup({
+  id,
+  blocks,
+  selected,
+  scale,
+  onPress,
+  renderEdge,
+  renderBlock,
+}: SectionGroupProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const target = useContext(FocusTargetContext);
+  const node = useRef<ComponentRef<typeof View>>(null);
+  const [rows, setRows] = useState<Record<string, Row>>({});
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (!selected) return;
+    return () => target?.report(null);
+  }, [selected, target]);
+
+  const measure = useCallback(() => {
+    const root = target?.root.current;
+    if (!selected || !target || !root || !node.current) return;
+    node.current.measureLayout(
+      root,
+      (_x, y, _w, h) => target.report({ y, height: h, soft: true }),
+      () => undefined
+    );
+  }, [selected, target]);
+
+  useEffect(() => {
+    measure();
+  }, [measure]);
+
+  const put = useCallback((block: string, row: Row) => {
+    setRows((now) => {
+      const was = now[block];
+      if (was && was.y === row.y && was.height === row.height) return now;
+      return { ...now, [block]: row };
+    });
+  }, []);
+
+  const edges =
+    selected && renderEdge ? sectionEdges(id, blocks, rows, height, scale) : [];
+
+  return (
+    <View
+      ref={node}
+      collapsable={false}
+      testID={selected ? 'detail-section-selected' : undefined}
+      onLayout={(e) => {
+        setHeight(e.nativeEvent.layout.height);
+        measure();
+      }}
+      onStartShouldSetResponder={onPress ? () => true : undefined}
+      onResponderRelease={
+        onPress
+          ? () => {
+              haptic('select');
+              onPress(id);
+            }
+          : undefined
+      }
+      accessibilityActions={
+        onPress ? [{ name: 'activate', label: '섹션' }] : undefined
+      }
+      onAccessibilityAction={onPress ? () => onPress(id) : undefined}
+      style={selected && s.lifted}
+    >
+      {blocks.map((block) => renderBlock(block, selected ? put : undefined))}
+      {selected ? <View pointerEvents="none" style={s.sectionRing} /> : null}
+      {edges.map(({ edge, y }) => (
+        <View
+          key={edge.key}
+          pointerEvents="box-none"
+          style={[s.edge, { top: y - t.minTouchSize / 2 }]}
+        >
+          {renderEdge?.(edge)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function DetailCanvas({
   doc,
   selection,
@@ -691,6 +897,10 @@ export function DetailCanvas({
   mode = 'select',
   focus,
   onMeasure,
+  sections,
+  section,
+  onSectionPress,
+  renderEdge,
 }: DetailCanvasProps) {
   const t = useTheme();
   const s = useStyles();
@@ -1109,6 +1319,87 @@ export function DetailCanvas({
     }
   };
 
+  const blockView = (
+    block: DetailBlock,
+    index: number,
+    onRow?: (block: string, row: Row) => void
+  ) => (
+    <View
+      key={block.id}
+      onLayout={(e) => {
+        parts?.again();
+        if (onRow) {
+          const { y, height } = e.nativeEvent.layout;
+          onRow(block.id, { y, height });
+        }
+      }}
+      style={{
+        backgroundColor: block.background?.color ?? undefined,
+        paddingTop: detailBlockSpace(block.space_top) * scale,
+        paddingBottom: detailBlockSpace(block.space_bottom) * scale,
+      }}
+    >
+      {block.background?.url ? (
+        <Image
+          source={{ uri: block.background.url }}
+          resizeMode="cover"
+          style={s.fill}
+        />
+      ) : null}
+      {onSelect && !edit ? (
+        <PressableBase
+          onPress={() => onSelect({ block: block.id })}
+          accessibilityLabel="블록"
+          feedback="none"
+          style={s.fill}
+        />
+      ) : null}
+      {body(block)}
+      {picked(block) ? <Handles /> : null}
+      {!edit && selection?.block === block.id ? (
+        <View pointerEvents="none" style={s.tag}>
+          <RNText style={[s.tagText, { color: t.colors.primaryForeground }]}>
+            {String(index + 1)}
+          </RNText>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const order = new Map(doc.blocks.map((block, index) => [block.id, index]));
+  const grouped = (): ReactNode => {
+    if (!sections) {
+      return doc.blocks.map((block, index) => blockView(block, index));
+    }
+    const byId = new Map(doc.blocks.map((block) => [block.id, block]));
+    const covered = new Set<string>();
+    const groups = sections.map((group) => {
+      const blocks = group.blocks
+        .map((id) => byId.get(id))
+        .filter((block): block is DetailBlock => !!block);
+      blocks.forEach((block) => covered.add(block.id));
+      if (!blocks.length) return null;
+      return (
+        <SectionGroup
+          key={group.id}
+          id={group.id}
+          blocks={blocks}
+          selected={section === group.id}
+          scale={scale}
+          onPress={onSectionPress}
+          renderEdge={renderEdge}
+          renderBlock={(block, onRow) =>
+            blockView(block, order.get(block.id) ?? 0, onRow)
+          }
+        />
+      );
+    });
+    const rest = doc.blocks
+      .filter((block) => !covered.has(block.id))
+      .map((block) => blockView(block, order.get(block.id) ?? 0));
+    return [...groups, ...rest];
+  };
+
   return (
     <PartsContext.Provider value={parts}>
       <FocusTargetContext.Provider value={target}>
@@ -1116,47 +1407,11 @@ export function DetailCanvas({
           ref={root}
           style={[
             s.page,
+            renderEdge && s.open,
             { backgroundColor: doc.background ?? paper ?? t.colors.surface },
           ]}
         >
-          {doc.blocks.map((block, index) => (
-            <View
-              key={block.id}
-              onLayout={parts?.again}
-              style={{
-                backgroundColor: block.background?.color ?? undefined,
-                paddingTop: detailBlockSpace(block.space_top) * scale,
-                paddingBottom: detailBlockSpace(block.space_bottom) * scale,
-              }}
-            >
-              {block.background?.url ? (
-                <Image
-                  source={{ uri: block.background.url }}
-                  resizeMode="cover"
-                  style={s.fill}
-                />
-              ) : null}
-              {onSelect && !edit ? (
-                <PressableBase
-                  onPress={() => onSelect({ block: block.id })}
-                  accessibilityLabel="블록"
-                  feedback="none"
-                  style={s.fill}
-                />
-              ) : null}
-              {body(block)}
-              {picked(block) ? <Handles /> : null}
-              {!edit && selection?.block === block.id ? (
-                <View pointerEvents="none" style={s.tag}>
-                  <RNText
-                    style={[s.tagText, { color: t.colors.primaryForeground }]}
-                  >
-                    {String(index + 1)}
-                  </RNText>
-                </View>
-              ) : null}
-            </View>
-          ))}
+          {grouped()}
         </View>
       </FocusTargetContext.Provider>
     </PartsContext.Provider>

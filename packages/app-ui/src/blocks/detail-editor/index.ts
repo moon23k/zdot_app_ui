@@ -1,7 +1,11 @@
 export {
   DetailCanvas,
+  sectionEdges,
   textStyleOf,
   type DetailCanvasCompare,
+  type DetailCanvasEdge,
+  type DetailCanvasEdgeKind,
+  type DetailCanvasSection,
   type DetailCanvasFocus,
   type DetailCanvasInput,
   type DetailCanvasProps,

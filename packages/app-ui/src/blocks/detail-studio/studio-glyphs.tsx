@@ -1,6 +1,18 @@
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { MoreGlyph } from '../../internal/glyphs';
 import type { IconRenderProps } from '../../internal/icon';
+import {
+  ALIGN_CENTER,
+  ARROW_DOWN,
+  ARROW_DOWN_TO_LINE,
+  ARROW_UP,
+  ARROW_UP_TO_LINE,
+  BOLD,
+  FOLD_VERTICAL,
+  LAYERS,
+  ROTATE_CCW,
+  UNFOLD_VERTICAL,
+} from '../../internal/studio-icons';
 
 export { RetryGlyph } from '../../internal/retry-glyph';
 
@@ -75,3 +87,25 @@ export function DotsGlyph({ color, size }: IconRenderProps) {
     </View>
   );
 }
+
+function lineGlyph(uri: string) {
+  return function Glyph({ color, size }: IconRenderProps) {
+    return (
+      <Image
+        source={{ uri }}
+        style={{ width: size, height: size, tintColor: color }}
+      />
+    );
+  };
+}
+
+export const UnfoldVerticalGlyph = lineGlyph(UNFOLD_VERTICAL);
+export const FoldVerticalGlyph = lineGlyph(FOLD_VERTICAL);
+export const ArrowUpGlyph = lineGlyph(ARROW_UP);
+export const ArrowDownGlyph = lineGlyph(ARROW_DOWN);
+export const ArrowUpToLineGlyph = lineGlyph(ARROW_UP_TO_LINE);
+export const ArrowDownToLineGlyph = lineGlyph(ARROW_DOWN_TO_LINE);
+export const BoldGlyph = lineGlyph(BOLD);
+export const LayersGlyph = lineGlyph(LAYERS);
+export const ResetGlyph = lineGlyph(ROTATE_CCW);
+export const AlignCenterGlyph = lineGlyph(ALIGN_CENTER);

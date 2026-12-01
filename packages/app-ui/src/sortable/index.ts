@@ -11,3 +11,4 @@ export {
   type SectionBoardItem,
   type SectionBoardProps,
 } from './section-board';
+export { SpaceHandle, spaceStep, type SpaceHandleProps } from './space-handle';
