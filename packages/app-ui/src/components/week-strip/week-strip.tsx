@@ -36,7 +36,6 @@ const DAY_LEADING = 22;
 const MARK = 5;
 const ARROW = 18;
 const ARROW_BOX = 32;
-const HEAD_X = 4;
 const HEAD_BOTTOM = 10;
 const SOFT = 0.78;
 
@@ -44,7 +43,6 @@ const useStyles = makeStyles((t) => ({
   head: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: HEAD_X,
     paddingBottom: HEAD_BOTTOM,
   },
   title: {
@@ -84,7 +82,7 @@ const useStyles = makeStyles((t) => ({
   },
   dayOn: { fontWeight: '600', color: t.colors.primaryForeground },
   dayOff: { color: t.colors.disabledForeground },
-  mark: { width: MARK, height: MARK, borderRadius: t.radius.full },
+  mark: { width: MARK, height: MARK, borderRadius: MARK / 2 },
   marked: { backgroundColor: t.colors.primaryEdge },
   markedOn: { backgroundColor: t.colors.primaryForeground },
 }));

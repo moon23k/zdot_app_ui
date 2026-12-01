@@ -11,6 +11,8 @@ import {
   Face,
   FormCard,
   GridBars,
+  Group,
+  Sheet,
   ListSection,
   MemberRow,
   OrderCard,
@@ -362,6 +364,54 @@ describe('rows inside FormCard', () => {
     for (const name of ['배송', '김매니저', '14:00']) {
       expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(0);
     }
+  });
+});
+
+describe('FormCard vertical inset', () => {
+  const pad = () => {
+    const root = screen.toJSON() as unknown as { props: { style: unknown } };
+    return StyleSheet.flatten(root.props.style as never) as {
+      paddingTop?: number;
+      paddingBottom?: number;
+    };
+  };
+
+  it('tightens to the rows when the card holds only rows', async () => {
+    await render(
+      <FormCard>
+        <PreviewRow title="브랜드" />
+        <PreviewRow title="배송" />
+        <Sheet open={false} onOpenChange={() => {}} title="시트">
+          <PreviewRow title="안" />
+        </Sheet>
+      </FormCard>
+    );
+    expect(pad()).toMatchObject({ paddingTop: 4, paddingBottom: 4 });
+  });
+
+  it('keeps 14 above a title and the full inset around other content', async () => {
+    const view = await render(
+      <FormCard title="구성원">
+        <MemberRow name="김매니저" />
+      </FormCard>
+    );
+    expect(pad()).toMatchObject({ paddingTop: 14, paddingBottom: 6 });
+    await view.rerender(
+      <FormCard>
+        <Text>안내</Text>
+        <PreviewRow title="배송" />
+      </FormCard>
+    );
+    expect(pad()).toMatchObject({ paddingTop: 18, paddingBottom: 4 });
+    await view.rerender(
+      <FormCard>
+        <Group>
+          <PreviewRow title="배송" />
+          <Text>안내</Text>
+        </Group>
+      </FormCard>
+    );
+    expect(pad()).toMatchObject({ paddingTop: 18, paddingBottom: 18 });
   });
 });
 

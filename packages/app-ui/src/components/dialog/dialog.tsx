@@ -1,4 +1,5 @@
 import { Animated, Modal, Text, View } from 'react-native';
+import { useRowEdge } from '../../internal/flush-row';
 import { Backdrop, useOverlayTransition } from '../../internal/overlay';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -71,6 +72,7 @@ export function Dialog({
   const t = useTheme();
   const s = useStyles();
   const { mounted, progress } = useOverlayTransition(open);
+  useRowEdge(null);
   const busy = loading || done;
 
   const close = () => {

@@ -1,7 +1,7 @@
 import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
-import { FlushRowContext } from '../../internal/flush-row';
+import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -103,6 +103,7 @@ export function PreviewRow({
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
+  useRowEdge(t.space[1]);
   return (
     <PressableBase
       accessibilityRole="button"

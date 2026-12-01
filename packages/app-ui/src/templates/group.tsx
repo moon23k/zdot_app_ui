@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { RowEdgeContext } from '../internal/flush-row';
 import { Text } from '../components/text/text';
 import { makeStyles } from '../utils/styles';
 
@@ -43,7 +44,7 @@ export function Group({ title, aside, children }: GroupProps) {
           ) : null}
         </View>
       ) : null}
-      {children}
+      <RowEdgeContext.Provider value={null}>{children}</RowEdgeContext.Provider>
     </View>
   );
 }

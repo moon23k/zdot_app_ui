@@ -58,7 +58,7 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
-  notice: { paddingTop: t.layout.groupGap },
+  notice: { paddingVertical: t.layout.groupGap },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',

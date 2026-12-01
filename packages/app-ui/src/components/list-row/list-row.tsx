@@ -12,7 +12,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Photo } from '../photo/photo';
-import { FlushRowContext } from '../../internal/flush-row';
+import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { haptic } from '../../internal/haptics';
 import { Figures, Won, isFigureText, type FiguresScope } from '../text/figures';
 
@@ -149,6 +149,7 @@ export function ListRow({
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
+  useRowEdge(t.space[1]);
   const pop = usePop(selected, FILL_FROM);
   const icon = { color: t.colors.mutedForeground, size: t.iconSize.md };
   const showChevron = chevron ?? !!onPress;

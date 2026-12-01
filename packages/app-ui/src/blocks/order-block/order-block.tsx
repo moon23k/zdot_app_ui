@@ -103,7 +103,6 @@ const useStyles = makeStyles((t) => ({
   markOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
   swipe: {
     flex: 1,
-    marginTop: t.space[2],
     alignItems: 'flex-end',
     justifyContent: 'center',
     paddingHorizontal: t.layout.screenX,

@@ -1,4 +1,15 @@
-import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useCallback,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {
   TextInput,
   View,
@@ -6,7 +17,11 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { FlushRowContext } from '../../internal/flush-row';
+import {
+  FlushRowContext,
+  RowEdgeContext,
+  type RowEdge,
+} from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -46,10 +61,12 @@ const BOX_WIDTH = 112;
 const BOX_HEIGHT = 40;
 const CHIP = 30;
 const EDGE = 1.5;
+const CARD_Y = 18;
+const HEAD_TOP = 14;
 
 const useStyles = makeStyles((t) => ({
   card: {
-    padding: t.space[4] + t.space[1] / 2,
+    paddingHorizontal: t.space[4] + t.space[1] / 2,
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
@@ -132,6 +149,49 @@ const useStyles = makeStyles((t) => ({
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
 }));
 
+type Slot = { rows: number; skips: number; inset: number };
+
+const NO_SLOT: Slot = { rows: 0, skips: 0, inset: 0 };
+
+function useSlots() {
+  const [slots, setSlots] = useState<Record<string, Slot>>({});
+  const marks = useRef<Record<string, RowEdge>>({});
+  const mark = useCallback((key: string) => {
+    marks.current[key] ??= (inset) => {
+      const change = (by: number) =>
+        setSlots((all) => {
+          const slot = all[key] ?? NO_SLOT;
+          return {
+            ...all,
+            [key]:
+              inset === null
+                ? { ...slot, skips: slot.skips + by }
+                : { ...slot, rows: slot.rows + by, inset },
+          };
+        });
+      change(1);
+      return () => change(-1);
+    };
+    return marks.current[key];
+  }, []);
+  return { slots, mark };
+}
+
+function flatten(
+  children: ReactNode,
+  prefix = ''
+): { key: string; node: ReactNode }[] {
+  return Children.toArray(children).flatMap((child, i) => {
+    const key = `${prefix}${isValidElement(child) && child.key !== null ? child.key : i}`;
+    return isValidElement(child) && child.type === Fragment
+      ? flatten(
+          (child as ReactElement<{ children?: ReactNode }>).props.children,
+          `${key}/`
+        )
+      : [{ key, node: child }];
+  });
+}
+
 export function FormCard({
   title,
   count,
@@ -140,9 +200,28 @@ export function FormCard({
   style,
 }: FormCardProps) {
   const s = useStyles();
+  const { slots, mark } = useSlots();
+  const items = flatten(children);
+  const shown = items.filter((item) => {
+    const slot = slots[item.key];
+    return !slot || slot.rows > 0 || slot.skips === 0;
+  });
+  const edgeOf = (key: string | undefined) => {
+    const slot = key ? slots[key] : undefined;
+    return slot?.rows === 1 ? slot.inset : null;
+  };
+  const top = edgeOf(shown[0]?.key);
+  const bottom = edgeOf(shown[shown.length - 1]?.key);
+  const head = !!(title || aside);
+  const paddingTop = head
+    ? top === null
+      ? CARD_Y
+      : HEAD_TOP
+    : (top ?? CARD_Y);
+  const paddingBottom = bottom ?? CARD_Y;
   return (
-    <View style={[s.card, style]}>
-      {title || aside ? (
+    <View style={[s.card, { paddingTop, paddingBottom }, style]}>
+      {head ? (
         <View style={s.head}>
           {title ? (
             <Text
@@ -161,7 +240,13 @@ export function FormCard({
           {aside}
         </View>
       ) : null}
-      <FlushRowContext.Provider value>{children}</FlushRowContext.Provider>
+      <FlushRowContext.Provider value>
+        {items.map((item) => (
+          <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
+            {item.node}
+          </RowEdgeContext.Provider>
+        ))}
+      </FlushRowContext.Provider>
     </View>
   );
 }

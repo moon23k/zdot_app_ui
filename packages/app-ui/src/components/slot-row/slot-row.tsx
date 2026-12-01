@@ -1,7 +1,8 @@
 import { useContext } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { FlushRowContext } from '../../internal/flush-row';
+import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Switch } from '../switch/switch';
 import { Text } from '../text/text';
@@ -88,8 +89,10 @@ export function SlotRow({
   onPress,
   style,
 }: SlotRowProps) {
+  const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
+  useRowEdge(t.space[1]);
   const max = Math.max(0, capacity);
   const now = Math.min(Math.max(0, booked), max);
   const ratio = max > 0 ? now / max : 0;

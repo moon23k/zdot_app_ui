@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useRowEdge } from '../../internal/flush-row';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -57,6 +58,7 @@ export function LedgerRow({
 }: LedgerRowProps) {
   const t = useTheme();
   const s = useStyles();
+  useRowEdge(t.space[1] + t.space[1] / 2);
   return (
     <PressableBase
       accessibilityRole={onPress ? 'button' : undefined}
