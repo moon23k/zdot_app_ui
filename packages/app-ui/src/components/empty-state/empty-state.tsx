@@ -5,7 +5,6 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { TextActionButton } from '../../internal/text-action';
-import { Button } from '../button/button';
 
 export type EmptyStateVariant =
   'default' | 'search' | 'error' | 'section' | 'inline';
@@ -193,29 +192,18 @@ export function EmptyState({
       >
         {title}
       </Text>
-      {action ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={action.icon}
-          style={s.button}
-          onPress={action.onPress}
-        >
-          {action.label}
-        </Button>
-      ) : null}
+      {action ? <TextActionButton action={action} style={s.button} /> : null}
       {actions?.length ? (
         <View style={s.actions}>
           {actions.map((item) => (
-            <Button
+            <TextActionButton
               key={item.label}
-              variant="secondary"
-              size="sm"
-              loading={item.loading}
-              onPress={item.onPress}
-            >
-              {item.label}
-            </Button>
+              action={{
+                label: item.label,
+                onPress: item.onPress,
+                disabled: item.loading,
+              }}
+            />
           ))}
         </View>
       ) : null}
