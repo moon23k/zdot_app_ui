@@ -28,7 +28,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.muted,
+    backgroundColor: t.colors.disabledSurface,
   },
   badge: {
     position: 'absolute',
@@ -69,7 +69,7 @@ export function Avatar({
             onError={() => setFailed(shown)}
           />
         ) : (
-          <PersonGlyph size={px * 0.6} color={t.colors.input} />
+          <PersonGlyph size={px * 0.5} color={t.colors.faint} />
         )}
       </View>
       {editable ? (

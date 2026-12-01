@@ -3,8 +3,10 @@ import { Row } from '../../__stories__/helpers';
 import {
   BellGlyph,
   OpenGlyph,
+  PencilGlyph,
   PhoneGlyph,
   SmsGlyph,
+  TypeGlyph,
 } from '../../internal/glyphs';
 import { IconButton } from './icon-button';
 
@@ -22,6 +24,21 @@ export const Set: StoryObj<typeof meta> = {
       <IconButton icon={SmsGlyph} accessibilityLabel="문자" />
       <IconButton icon={OpenGlyph} accessibilityLabel="사이트 열기" />
       <IconButton icon={BellGlyph} accessibilityLabel="알림" dot />
+    </Row>
+  ),
+};
+
+export const Large: StoryObj<typeof meta> = {
+  render: () => (
+    <Row>
+      <IconButton icon={PencilGlyph} accessibilityLabel="편집" size="lg" />
+      <IconButton icon={TypeGlyph} accessibilityLabel="텍스트" size="lg" />
+      <IconButton
+        icon={TypeGlyph}
+        accessibilityLabel="텍스트"
+        size="lg"
+        disabled
+      />
     </Row>
   ),
 };

@@ -40,7 +40,7 @@ const useStyles = makeStyles((t) => ({
     borderWidth: RING,
     borderColor: t.colors.primary,
   },
-  on: { color: t.colors.selectForeground },
+  on: { color: t.colors.title, fontWeight: '600' },
 }));
 
 export function SampleTiles<T extends string>({

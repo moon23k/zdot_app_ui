@@ -5,22 +5,27 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
-import { ChevronGlyph } from '../internal/glyphs';
-import { PressableBase } from '../internal/pressable-base';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { FlushRowContext } from '../internal/flush-row';
-import { BottomBar, HeaderIconButton, type TemplateAction } from './parts';
+import { BottomBar, type TemplateAction } from './parts';
 
 export type SheetFormTemplateProps = {
   title: string;
   titleTag?: ReactNode;
   onBack?: () => void;
   backLabel?: string;
-  action?: { label: string; onPress: () => void; disabled?: boolean };
+  leading?: 'back' | 'close';
+  action?: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    quiet?: boolean;
+  };
   tabs?: ReactNode;
-  primaryAction: TemplateAction;
+  primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
   topInset?: number;
   bottomInset?: number;
@@ -39,40 +44,15 @@ export type SheetBlockProps = {
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
-  header: {
-    height: t.headerHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: t.space[1],
-    backgroundColor: t.colors.surface,
-  },
-  side: {
-    minWidth: t.minTouchSize * 2,
-    height: t.minTouchSize,
-    justifyContent: 'center',
-  },
-  end: { alignItems: 'flex-end', paddingHorizontal: t.space[3] },
-  titleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.space[2],
-  },
-  shrink: { flex: 0, flexShrink: 1 },
-  title: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: t.typography.title.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.title.letterSpacing,
-    lineHeight: t.typography.title.lineHeight,
-  },
-  body: { padding: t.space[3], gap: t.space[3] },
-  block: {
-    padding: t.space[4],
+  body: {
+    paddingHorizontal: t.space[4],
+    paddingVertical: t.space[3],
     gap: t.space[3],
-    borderRadius: t.radius.lg,
+  },
+  block: {
+    padding: t.space[4] + t.space[1] / 2,
+    gap: t.space[3],
+    borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
   head: {
@@ -122,7 +102,8 @@ export function SheetFormTemplate({
   title,
   titleTag,
   onBack,
-  backLabel = '뒤로',
+  backLabel,
+  leading = 'back',
   action,
   tabs,
   primaryAction,
@@ -137,52 +118,31 @@ export function SheetFormTemplate({
   const s = useStyles();
   return (
     <KeyboardAvoidingView behavior="padding" style={s.root}>
-      <View style={{ paddingTop: topInset, backgroundColor: t.colors.surface }}>
-        <View style={s.header}>
-          <View style={s.side}>
-            {onBack ? (
-              <HeaderIconButton
-                icon={ChevronGlyph}
-                label={backLabel}
-                onPress={onBack}
-                size={24}
-                mirror
-              />
-            ) : null}
-          </View>
-          <View style={s.titleRow}>
-            <Text
-              weight="semibold"
-              numberOfLines={1}
-              accessibilityRole="header"
-              style={[s.title, titleTag ? s.shrink : null]}
-            >
-              {title}
-            </Text>
-            {titleTag}
-          </View>
-          <View style={[s.side, s.end]}>
-            {action ? (
-              <PressableBase
-                accessibilityRole="button"
-                disabled={action.disabled}
-                onPress={action.onPress}
-              >
-                <Text
-                  weight="medium"
-                  tone={action.disabled ? 'muted' : undefined}
-                >
-                  {action.label}
-                </Text>
-              </PressableBase>
-            ) : null}
-          </View>
-        </View>
-      </View>
+      <NavHeader
+        title={title}
+        titleTag={titleTag}
+        leading={onBack ? leading : 'none'}
+        leadingLabel={backLabel}
+        onLeadingPress={onBack}
+        topInset={topInset}
+        right={
+          action ? (
+            <HeaderAction
+              label={action.label}
+              onPress={action.onPress}
+              disabled={action.disabled}
+              quiet={action.quiet}
+            />
+          ) : null
+        }
+      />
       {tabs}
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={s.body}
+        contentContainerStyle={[
+          s.body,
+          primaryAction ? null : { paddingBottom: t.space[6] + bottomInset },
+        ]}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={32}
         onScroll={
@@ -193,12 +153,14 @@ export function SheetFormTemplate({
       >
         {children}
       </ScrollView>
-      <BottomBar
-        split
-        primaryAction={primaryAction}
-        secondaryAction={secondaryAction}
-        bottomInset={bottomInset}
-      />
+      {primaryAction ? (
+        <BottomBar
+          split
+          primaryAction={primaryAction}
+          secondaryAction={secondaryAction}
+          bottomInset={bottomInset}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

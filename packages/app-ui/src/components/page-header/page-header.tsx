@@ -10,46 +10,56 @@ export type PageHeaderAction = {
   label: string;
   badge?: boolean;
   framed?: boolean;
+  round?: boolean;
   onPress: () => void;
 };
 
 export type PageHeaderProps = {
   title: string;
   action?: PageHeaderAction;
+  actions?: readonly PageHeaderAction[];
   topInset?: number;
   style?: StyleProp<ViewStyle>;
 };
 
-const DOT = 6;
+export const HEADER_ICON = 22;
+const DOT = 7;
+const BOX = 40;
+const ROUND = 36;
 
 const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
-    paddingTop: t.space[5],
-    paddingBottom: t.space[2],
+    gap: t.space[2],
+    paddingBottom: t.space[3],
     paddingHorizontal: t.layout.screenX,
   },
   title: {
-    fontSize: t.typography.screenTitle.fontSize,
+    flexShrink: 1,
+    fontSize: t.typography.screenTitle.fontSize + t.space[1] / 2,
     fontFamily: t.fontFamily,
-    lineHeight: t.typography.screenTitle.lineHeight,
-    fontWeight: t.typography.screenTitle.fontWeight,
+    lineHeight: t.typography.screenTitle.lineHeight + t.space[1] / 2,
+    fontWeight: '600',
     letterSpacing: t.typography.screenTitle.letterSpacing,
     color: t.colors.title,
   },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    marginRight: -(t.space[2] + t.space[1] / 2),
+  },
   action: {
-    width: t.minTouchSize,
-    height: t.minTouchSize,
-    marginRight: -t.space[2],
+    width: BOX,
+    height: BOX,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: { paddingHorizontal: t.space[2], width: 'auto' },
   framed: {
     height: t.space[8] + t.space[1],
-    marginVertical: -(t.space[1] / 2),
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
@@ -57,14 +67,32 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
   },
+  round: {
+    width: ROUND,
+    height: ROUND,
+    marginHorizontal: t.space[1] / 2,
+    borderRadius: t.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.colors.disabledSurface,
+  },
+  roundEnd: { marginRight: t.space[2] + t.space[1] / 2 },
   dot: {
     position: 'absolute',
-    top: t.space[2] + t.space[1],
-    right: t.space[2] + t.space[1],
+    top: t.space[2],
+    right: t.space[2],
     width: DOT,
     height: DOT,
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.primary,
+    borderWidth: 1.5,
+    borderColor: t.colors.background,
+    backgroundColor: t.colors.primaryEdge,
+  },
+  button: {
+    minWidth: t.minTouchSize,
+    height: t.minTouchSize,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 }));
 
@@ -88,7 +116,7 @@ export function HeaderButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[s.action, s.text]}
+      style={[s.button, s.text]}
     >
       <Text
         variant="bodyLg"
@@ -107,50 +135,86 @@ export function headerButton(props: HeaderButtonProps) {
   };
 }
 
+export function PageHeaderButton({
+  action,
+  last = false,
+}: {
+  action: PageHeaderAction;
+  last?: boolean;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  if (action.icon && action.framed) {
+    return (
+      <PressableBase
+        onPress={action.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        feedback="small"
+        style={s.framed}
+      >
+        {renderIcon(action.icon, {
+          color: t.colors.title,
+          size: t.iconSize.md,
+        })}
+        <Text variant="body" weight="medium">
+          {action.label}
+        </Text>
+      </PressableBase>
+    );
+  }
+  if (!action.icon) {
+    return <HeaderButton label={action.label} onPress={action.onPress} />;
+  }
+  return (
+    <PressableBase
+      onPress={action.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={action.label}
+      feedback="small"
+      touchHeight={t.minTouchSize}
+      style={action.round ? [s.round, last && s.roundEnd] : s.action}
+    >
+      {renderIcon(action.icon, {
+        color: action.round ? t.colors.mutedForeground : t.colors.title,
+        size: action.round ? t.iconSize.md : HEADER_ICON,
+      })}
+      {action.badge ? <View style={s.dot} /> : null}
+    </PressableBase>
+  );
+}
+
 export function PageHeader({
   title,
   action,
+  actions,
   topInset = 0,
   style,
 }: PageHeaderProps) {
   const t = useTheme();
   const s = useStyles();
+  const list = (actions ?? (action ? [action] : [])).slice(0, 2);
   return (
-    <View style={[s.root, { paddingTop: t.space[5] + topInset }, style]}>
-      <Text accessibilityRole="header" style={s.title}>
+    <View
+      style={[
+        s.root,
+        { paddingTop: t.space[1] + t.space[1] / 2 + topInset },
+        style,
+      ]}
+    >
+      <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
         {title}
       </Text>
-      {action?.icon && action.framed ? (
-        <PressableBase
-          onPress={action.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          feedback="small"
-          style={s.framed}
-        >
-          {renderIcon(action.icon, {
-            color: t.colors.title,
-            size: t.iconSize.md,
-          })}
-          <Text variant="body" weight="medium">
-            {action.label}
-          </Text>
-        </PressableBase>
-      ) : action && !action.icon ? (
-        <HeaderButton label={action.label} onPress={action.onPress} />
-      ) : action ? (
-        <PressableBase
-          onPress={action.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          style={s.action}
-        >
-          {renderIcon(action.icon, {
-            color: t.colors.mutedForeground,
-            size: t.iconSize.md,
-          })}
-          {action.badge ? <View style={s.dot} /> : null}
-        </PressableBase>
+      {list.length ? (
+        <View style={s.actions}>
+          {list.map((item, i) => (
+            <PageHeaderButton
+              key={item.label}
+              action={item}
+              last={i === list.length - 1}
+            />
+          ))}
+        </View>
       ) : null}
     </View>
   );

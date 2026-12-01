@@ -35,7 +35,12 @@ export type ListTemplateProps<T> = {
   onEndReached?: () => void;
   selectionBar?: ReactElement | null;
   columns?: number;
-  floatingAction?: { label: string; icon?: IconSlot; onPress: () => void };
+  floatingAction?: {
+    label: string;
+    icon?: IconSlot;
+    wide?: boolean;
+    onPress: () => void;
+  };
   bottomInset?: number;
 };
 
@@ -69,6 +74,14 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.controlSize.md / 2,
     backgroundColor: t.colors.primary,
     boxShadow: t.shadow.md,
+  },
+  wide: {
+    left: t.space[4],
+    right: t.space[4],
+    justifyContent: 'center',
+    height: t.controlSize.lg,
+    borderRadius: t.radius.lg + t.space[1] / 2,
+    boxShadow: t.shadow.lift,
   },
   fabText: { color: t.colors.primaryForeground },
 }));
@@ -151,7 +164,10 @@ export function ListTemplate<T>({
           selectionBar ? null : { paddingBottom: bottomInset },
           floatingAction
             ? {
-                paddingBottom: bottomInset + t.controlSize.md + t.space[4] * 2,
+                paddingBottom:
+                  bottomInset +
+                  (floatingAction.wide ? t.controlSize.lg : t.controlSize.md) +
+                  t.space[4] * 2,
               }
             : null,
         ]}
@@ -167,13 +183,23 @@ export function ListTemplate<T>({
           feedback="surface"
           onPress={floatingAction.onPress}
           accessibilityLabel={floatingAction.label}
-          style={[s.fab, { bottom: t.space[4] + bottomInset }]}
+          style={[
+            s.fab,
+            floatingAction.wide && s.wide,
+            { bottom: t.space[4] + bottomInset },
+          ]}
         >
-          {renderIcon(floatingAction.icon ?? PlusGlyph, {
-            color: t.colors.primaryForeground,
-            size: t.iconSize.md,
-          })}
-          <Text weight="semibold" style={s.fabText}>
+          {floatingAction.wide && !floatingAction.icon
+            ? null
+            : renderIcon(floatingAction.icon ?? PlusGlyph, {
+                color: t.colors.primaryForeground,
+                size: t.iconSize.md,
+              })}
+          <Text
+            weight="semibold"
+            variant={floatingAction.wide ? 'bodyLg' : 'body'}
+            style={s.fabText}
+          >
             {floatingAction.label}
           </Text>
         </PressableBase>

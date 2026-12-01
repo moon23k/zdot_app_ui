@@ -21,7 +21,7 @@ import Animated, {
   LinearTransition,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { FieldLabel } from '../../internal/field-label';
+import { FieldLabel, OPTIONAL_LABEL } from '../../internal/field-label';
 import { AlertGlyph } from '../../internal/glyphs';
 import { PopCheck } from '../../internal/pop-check';
 import { renderIcon, type IconSlot } from '../../internal/icon';
@@ -46,6 +46,8 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
   trailingLabel?: string;
   valid?: boolean;
   showCount?: boolean;
+  required?: boolean;
+  optional?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -78,11 +80,10 @@ const useStyles = makeStyles((t) => ({
   multiInput: { textAlignVertical: 'top' },
   focused: {
     borderColor: t.colors.primary,
-    boxShadow: `0px 0px 0px 4px ${t.colors.focusRing}`,
   },
   raisedFocused: {
     borderColor: t.colors.primary,
-    boxShadow: `${t.shadow.lift}, 0px 0px 0px 4px ${t.colors.focusRing}`,
+    boxShadow: t.shadow.lift,
   },
   recess: {
     height: RECESS_HEIGHT,
@@ -92,7 +93,6 @@ const useStyles = makeStyles((t) => ({
   recessFocused: {
     borderColor: t.colors.primary,
     backgroundColor: t.colors.raised,
-    boxShadow: `0px 0px 0px 4px ${t.colors.focusRing}`,
   },
   invalid: { borderColor: t.colors.danger },
   disabled: { opacity: t.opacity.disabled, backgroundColor: t.colors.muted },
@@ -142,6 +142,7 @@ const useStyles = makeStyles((t) => ({
 }));
 
 const RETRIES = 3;
+const REQUIRED_LABEL = '필수';
 
 export function Field(props: FieldProps) {
   return <FieldBase {...props} />;
@@ -161,6 +162,8 @@ export function FieldBase({
   trailingLabel,
   valid,
   showCount = false,
+  required = false,
+  optional = false,
   style,
   editable = true,
   onFocus,
@@ -177,6 +180,7 @@ export function FieldBase({
   const warn = error ? undefined : warning;
   const note = error ?? warn ?? hint;
   const thick = useSwitch(!!error || !!warn, 'press');
+  const ring = useSwitch(focused, 'short');
   const shake = useShake(error);
   useEffect(() => {
     if (error) haptic('error');
@@ -217,8 +221,8 @@ export function FieldBase({
   };
   const inset = t.space[4];
   const edge = useAnimatedStyle(() => ({
-    borderWidth: 1 + thick.value,
-    paddingHorizontal: inset - thick.value,
+    borderWidth: 1 + Math.max(thick.value, ring.value / 2),
+    paddingHorizontal: inset - Math.max(thick.value, ring.value / 2),
     transform: [{ translateX: shake.value }],
   }));
 
@@ -235,6 +239,8 @@ export function FieldBase({
             : undefined
         }
         error={!!error}
+        required={required}
+        optional={optional}
       />
       <Animated.View
         style={[
@@ -258,7 +264,13 @@ export function FieldBase({
           selectionColor={t.colors.primary}
           cursorColor={t.colors.primary}
           maxFontSizeMultiplier={t.maxFontScale}
-          accessibilityLabel={label}
+          accessibilityLabel={
+            label && required
+              ? `${label}, ${REQUIRED_LABEL}`
+              : label && optional
+                ? `${label}, ${OPTIONAL_LABEL}`
+                : label
+          }
           accessibilityHint={note}
           {...input}
           ref={attach}

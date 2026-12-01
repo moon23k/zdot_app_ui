@@ -32,6 +32,7 @@ export type ListRowProps = Omit<
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
+  valueTone?: 'default' | 'muted';
   meta?: string;
   highlighted?: boolean;
   strong?: boolean;
@@ -67,6 +68,11 @@ const useStyles = makeStyles((t) => ({
     ...t.typography.bodyLg,
     fontFamily: t.fontFamily,
     color: t.colors.foreground,
+  },
+  quietValue: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    color: t.colors.faint,
   },
   meta: {
     ...t.typography.label,
@@ -127,6 +133,7 @@ export function ListRow({
   trailing,
   chevron,
   value,
+  valueTone = 'default',
   meta,
   highlighted = false,
   strong = false,
@@ -245,14 +252,23 @@ export function ListRow({
               maxFontSizeMultiplier={t.maxFontScale}
               style={[
                 s.value,
+                valueTone === 'muted' && s.quietValue,
                 strong && s.strong,
                 strong && s.money,
                 strong && isFigureText(value) && s.strongFigure,
               ]}
             >
               <Won
-                size={t.typography.bodyLg.fontSize}
-                tracking={t.typography.bodyLg.letterSpacing}
+                size={
+                  valueTone === 'muted'
+                    ? t.typography.label.fontSize
+                    : t.typography.bodyLg.fontSize
+                }
+                tracking={
+                  valueTone === 'muted'
+                    ? t.typography.label.letterSpacing
+                    : t.typography.bodyLg.letterSpacing
+                }
               >
                 {value}
               </Won>

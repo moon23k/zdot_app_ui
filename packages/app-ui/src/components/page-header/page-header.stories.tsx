@@ -1,40 +1,81 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Column, Section } from '../../__stories__/helpers';
-import { BellGlyph, ColumnsGlyph } from '../../internal/glyphs';
+import {
+  BellGlyph,
+  ChecklistGlyph,
+  OpenGlyph,
+  PersonGlyph,
+  SearchGlyph,
+  ShareGlyph,
+  TrashGlyph,
+} from '../../internal/glyphs';
 import { HeaderButton, PageHeader } from './page-header';
+import { HeaderAction, HeaderIcon, HeaderMenu, NavHeader } from './nav-header';
+import { StoreHeader } from './store-header';
 
 function Demo() {
   return (
-    <Section title="action">
+    <Section title="header">
       <Column>
-        <PageHeader
-          title="홈"
-          action={{
-            icon: BellGlyph,
-            label: '알림',
-            badge: true,
-            onPress: () => {},
-          }}
-        />
-        <PageHeader
-          title="홈"
-          action={{ icon: BellGlyph, label: '알림', onPress: () => {} }}
+        <StoreHeader
+          name="주문 데모 리빙"
+          onPress={() => {}}
+          actions={[
+            { icon: OpenGlyph, label: '사이트 열기', onPress: () => {} },
+            { icon: BellGlyph, label: '알림', badge: true, onPress: () => {} },
+          ]}
         />
         <PageHeader
           title="주문"
-          action={{ label: '일괄 발송', onPress: () => {} }}
+          actions={[
+            { icon: SearchGlyph, label: '검색', onPress: () => {} },
+            { icon: ChecklistGlyph, label: '일괄 처리', onPress: () => {} },
+          ]}
         />
         <PageHeader
-          title="상품"
+          title="메뉴"
           action={{
-            icon: ColumnsGlyph,
-            label: '진열',
-            framed: true,
+            icon: PersonGlyph,
+            label: '내 정보',
+            round: true,
             onPress: () => {},
           }}
         />
+        <NavHeader
+          title="배송"
+          leading="back"
+          onLeadingPress={() => {}}
+          right={<HeaderAction label="저장" onPress={() => {}} />}
+        />
+        <NavHeader
+          title="상품 등록"
+          leading="close"
+          onLeadingPress={() => {}}
+          right={<HeaderAction label="임시저장" quiet onPress={() => {}} />}
+        />
+        <NavHeader
+          title="주문 상세"
+          leading="back"
+          onLeadingPress={() => {}}
+          right={
+            <>
+              <HeaderIcon icon={ShareGlyph} label="공유" onPress={() => {}} />
+              <HeaderMenu
+                items={[
+                  {
+                    key: 'delete',
+                    icon: TrashGlyph,
+                    label: '주문 취소',
+                    tone: 'danger',
+                    onPress: () => {},
+                  },
+                ]}
+              />
+            </>
+          }
+        />
+        <HeaderAction label="저장" disabled onPress={() => {}} />
         <HeaderButton label="저장" onPress={() => {}} />
-        <HeaderButton label="저장" disabled onPress={() => {}} />
       </Column>
     </Section>
   );

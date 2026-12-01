@@ -23,8 +23,10 @@ const DOT = 8;
 const NOW = 8;
 const LINE = 2;
 const CHECK = 12;
-const HDOT = 12;
-const HALO = 4;
+const HDOT = 8;
+const HNOW = 10;
+const HRING = 3;
+const HLINE = 1.5;
 const SPREAD = 7;
 
 const useStyles = makeStyles((t) => ({
@@ -32,10 +34,10 @@ const useStyles = makeStyles((t) => ({
   step: { flex: 1, alignItems: 'center', gap: t.space[1] + t.space[1] / 2 },
   line: {
     position: 'absolute',
-    top: MARK / 2 - LINE / 2,
-    height: LINE,
+    top: MARK / 2 - HLINE / 2,
+    height: HLINE,
     width: '50%',
-    backgroundColor: t.colors.muted,
+    backgroundColor: t.colors.line,
   },
   left: { left: 0 },
   right: { right: 0 },
@@ -84,13 +86,12 @@ const useStyles = makeStyles((t) => ({
   },
   hdotOn: { backgroundColor: t.colors.primary },
   hdotNow: {
-    width: HDOT + HALO * 2,
-    height: HDOT + HALO * 2,
-    borderRadius: (HDOT + HALO * 2) / 2,
-    borderWidth: HALO,
-    borderColor: t.colors.raised,
-    backgroundColor: t.colors.primary,
-    boxShadow: t.shadow.liftSm,
+    width: HNOW,
+    height: HNOW,
+    borderRadius: HNOW / 2,
+    borderWidth: HRING,
+    borderColor: t.colors.primary,
+    backgroundColor: t.colors.surface,
   },
   dotNow: {
     width: NOW,
@@ -117,6 +118,9 @@ const useStyles = makeStyles((t) => ({
   label: { flex: 1 },
   title: { color: t.colors.title },
   todo: { color: t.colors.ring },
+  past: { color: t.colors.mutedForeground },
+  now: { color: t.colors.primary },
+  ahead: { color: t.colors.faint },
   due: { color: t.colors.warningText },
   small: {
     fontSize: t.typography.eyebrow.fontSize,
@@ -145,17 +149,9 @@ function Fill({ on, axis }: { on: boolean; axis: 'x' | 'y' }) {
 }
 
 function Dot({ state }: { state: State }) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.mark}>
-      {state === 'now' ? (
-        <Pulse
-          size={HDOT + HALO * 2}
-          spread={SPREAD}
-          color={t.colors.primary}
-        />
-      ) : null}
       <View
         style={
           state === 'now' ? s.hdotNow : [s.hdot, state === 'done' && s.hdotOn]
@@ -277,7 +273,10 @@ export function StatusSteps({
             <Dot state={state} />
             <Text
               weight={state === 'now' ? 'semibold' : undefined}
-              style={[s.small, state === 'now' ? s.title : s.todo]}
+              style={[
+                s.small,
+                state === 'now' ? s.now : state === 'done' ? s.past : s.ahead,
+              ]}
               numberOfLines={1}
             >
               {label}

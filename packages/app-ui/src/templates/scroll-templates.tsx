@@ -271,7 +271,7 @@ export function DetailTemplate({
 
 export type FormTemplateProps = {
   notice?: TemplateNotice;
-  saveAction: TemplateAction;
+  saveAction?: TemplateAction;
   secondaryAction?: TemplateAction;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   bottomInset?: number;

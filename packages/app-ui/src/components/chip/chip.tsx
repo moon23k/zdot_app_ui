@@ -39,9 +39,11 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.full,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   lg: { paddingHorizontal: t.space[4] },
-  picked: { boxShadow: t.shadow.liftSm },
+  picked: { borderColor: t.colors.input },
   mark: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -52,7 +54,7 @@ const useStyles = makeStyles((t) => ({
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
-    backgroundColor: t.colors.primary,
+    backgroundColor: t.colors.primaryEdge,
   },
   label: {
     fontFamily: t.fontFamily,

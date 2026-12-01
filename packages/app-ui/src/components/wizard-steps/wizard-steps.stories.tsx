@@ -17,6 +17,11 @@ export const AllVariants: StoryObj<typeof meta> = {
       <WizardSteps steps={steps} current={0} />
       <WizardSteps steps={steps} current={2} />
       <WizardSteps steps={steps} current={4} />
+      <WizardSteps
+        steps={['사진', '정보', '상세페이지', '판매']}
+        current={1}
+        labeled
+      />
     </Column>
   ),
 };

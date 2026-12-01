@@ -9,6 +9,8 @@ export type IconButtonProps = {
   accessibilityLabel: string;
   onPress?: () => void;
   dot?: boolean;
+  size?: 'md' | 'lg';
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -23,6 +25,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: t.colors.muted,
+  },
+  lg: {
+    width: t.controlSize.lg,
+    height: t.controlSize.lg,
+    borderRadius: t.controlSize.lg / 2,
   },
   dot: {
     position: 'absolute',
@@ -42,21 +49,28 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   dot,
+  size = 'md',
+  disabled,
   style,
 }: IconButtonProps) {
   const t = useTheme();
   const s = useStyles();
+  const large = size === 'lg';
   return (
     <PressableBase
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      touchHeight={SIZE}
+      touchHeight={large ? t.controlSize.lg : SIZE}
       onPress={onPress}
+      disabled={disabled}
+      disabledStyle={{}}
       feedback="small"
-      style={[s.root, style]}
+      style={[s.root, large && s.lg, style]}
     >
       {renderIcon(icon, {
-        color: t.colors.mutedForeground,
+        color: disabled
+          ? t.colors.disabledForeground
+          : t.colors.mutedForeground,
         size: t.iconSize.md,
       })}
       {dot ? <View style={s.dot} /> : null}

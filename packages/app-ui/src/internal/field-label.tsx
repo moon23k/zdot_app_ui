@@ -19,6 +19,26 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.foreground,
   },
   error: { color: t.colors.danger },
+  head: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1] + t.space[1] / 2,
+  },
+  need: {
+    width: t.space[1] + t.space[1] / 2,
+    height: t.space[1] + t.space[1] / 2,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.primaryEdge,
+  },
+  optional: {
+    fontFamily: t.fontFamily,
+    fontSize: t.typography.label.fontSize,
+    letterSpacing: t.typography.label.letterSpacing,
+    lineHeight: t.typography.label.lineHeight,
+    fontWeight: '400',
+    color: t.colors.mutedForeground,
+  },
   count: {
     marginLeft: 'auto',
     fontFamily: t.fontFamily,
@@ -30,14 +50,20 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
+export const OPTIONAL_LABEL = '선택';
+
 export function FieldLabel({
   label,
   count,
   error = false,
+  required = false,
+  optional = false,
 }: {
   label?: string;
   count?: string;
   error?: boolean;
+  required?: boolean;
+  optional?: boolean;
 }) {
   const t = useTheme();
   const s = useStyles();
@@ -45,12 +71,20 @@ export function FieldLabel({
   return (
     <View style={s.row}>
       {label ? (
-        <Text
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.label, error && s.error]}
-        >
-          {label}
-        </Text>
+        <View style={s.head}>
+          <Text
+            maxFontSizeMultiplier={t.maxFontScale}
+            style={[s.label, error && s.error]}
+          >
+            {label}
+          </Text>
+          {required ? <View style={s.need} /> : null}
+          {optional && !required ? (
+            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.optional}>
+              {OPTIONAL_LABEL}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
       {count ? (
         <Text maxFontSizeMultiplier={t.maxFontScale} style={s.count}>

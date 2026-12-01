@@ -21,23 +21,23 @@ export type SegmentedControlProps<T extends string> = {
 const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
-    padding: t.space[1],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.muted,
+    padding: t.space[1] - 1,
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.recess,
   },
   item: {
     flex: 1,
-    height: t.space[8],
+    height: t.space[8] + t.space[1],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: t.radius.sm,
+    borderRadius: t.radius.lg - t.space[1] / 2,
   },
   on: { backgroundColor: t.colors.surface, boxShadow: t.shadow.sm },
   label: {
-    fontSize: t.typography.eyebrow.fontSize,
+    fontSize: t.typography.label.fontSize,
     fontFamily: t.fontFamily,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
+    letterSpacing: t.typography.label.letterSpacing,
+    lineHeight: t.typography.label.lineHeight,
     color: t.colors.mutedForeground,
   },
   labelOn: { color: t.colors.title, fontWeight: '600' },
@@ -61,7 +61,7 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={item.label}
-            touchHeight={t.space[8]}
+            touchHeight={t.space[8] + t.space[1]}
             onPress={() => {
               if (!on) onValueChange(item.value);
             }}

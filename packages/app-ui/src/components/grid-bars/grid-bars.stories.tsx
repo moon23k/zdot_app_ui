@@ -1,0 +1,57 @@
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { View } from 'react-native';
+import { Section } from '../../__stories__/helpers';
+import { useTheme } from '../../theme/theme-provider';
+import { GridBars } from './grid-bars';
+
+const MONTH = [
+  13500, 0, 31500, 0, 0, 49500, 0, 20250, 0, 0, 0, 67500, 0, 27000, 0, 0, 40500,
+  0, 0, 58500, 0, 0, 18000, 0, 0, 36000, 18000, 0, 0, 225000,
+];
+
+function Demo() {
+  const t = useTheme();
+  const card = {
+    maxWidth: 358,
+    padding: t.space[4] + 2,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+  };
+  return (
+    <>
+      <Section title="최근 30일 · 오늘만 주황">
+        <View style={card}>
+          <GridBars
+            data={MONTH}
+            axisLabels={['11.2', '11.12', '11.22', '12.1']}
+            accessibilityLabel="최근 30일 순매출"
+          />
+        </View>
+      </Section>
+      <Section title="7일 · 눈금 3줄 · 강조 없음">
+        <View style={card}>
+          <GridBars
+            data={[22, 40, 14, 52, 34, 46, 30]}
+            ticks={3}
+            highlight={null}
+            formatTick={(v) => `${Math.round(v)}건`}
+            axisLabels={['월', '화', '수', '목', '금', '토', '일']}
+          />
+        </View>
+      </Section>
+      <Section title="값 없음">
+        <View style={card}>
+          <GridBars data={[0, 0, 0, 0, 0, 0, 0]} />
+        </View>
+      </Section>
+    </>
+  );
+}
+
+const meta = {
+  title: 'Components/GridBars',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
+export default meta;
+
+export const AllVariants: StoryObj<typeof meta> = {};

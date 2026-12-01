@@ -138,10 +138,10 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.sm,
   },
   compareOn: {
-    borderColor: t.colors.primaryEdge,
-    backgroundColor: t.colors.selectSurface,
+    borderColor: t.colors.primary,
+    backgroundColor: t.colors.surface,
   },
-  compareLabelOn: { color: t.colors.selectForeground },
+  compareLabelOn: { color: t.colors.title, fontWeight: '600' },
   card: {
     flex: 1,
     minHeight: 0,
@@ -176,8 +176,8 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   tileOn: {
-    borderColor: t.colors.primaryEdge,
-    backgroundColor: t.colors.selectSurface,
+    borderColor: t.colors.primary,
+    backgroundColor: t.colors.surface,
   },
   tileLabel: {
     fontFamily: t.fontFamily,
@@ -187,7 +187,7 @@ const useStyles = makeStyles((t) => ({
     fontWeight: '400',
     color: t.colors.title,
   },
-  tileLabelOn: { fontWeight: '600', color: t.colors.selectForeground },
+  tileLabelOn: { fontWeight: '600', color: t.colors.title },
   tabs: {
     flexDirection: 'row',
     marginTop: t.space[2],

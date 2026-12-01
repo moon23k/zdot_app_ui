@@ -1,0 +1,116 @@
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import type { IconSlot } from '../../internal/icon';
+import { PressableBase } from '../../internal/pressable-base';
+import { makeStyles } from '../../utils/styles';
+import { IconButton } from '../icon-button/icon-button';
+import { Text } from '../text/text';
+import { SiteThumb } from './site-thumb';
+import { StepRing } from './step-ring';
+
+export type SiteCardAction = {
+  key: string;
+  icon: IconSlot;
+  label: string;
+  onPress: () => void;
+};
+
+export type SiteCardProps = {
+  image?: string | null;
+  title: string;
+  caption?: string;
+  size?: 'md' | 'lg';
+  progress?: { done: number; total: number } | null;
+  actions?: readonly SiteCardAction[];
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+const THUMB = { md: 84, lg: 132 } as const;
+const INSET = 10;
+const THUMB_RADIUS = 14;
+const BODY_X = 6;
+const BODY_TOP = 10;
+const BODY_BOTTOM = 2;
+
+const useStyles = makeStyles((t) => ({
+  root: {
+    padding: INSET,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+  },
+  body: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+    paddingHorizontal: BODY_X,
+    paddingTop: BODY_TOP,
+    paddingBottom: BODY_BOTTOM,
+  },
+  text: { flex: 1, minWidth: 0 },
+  title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  caption: {
+    ...t.typography.eyebrow,
+    fontWeight: '400',
+    color: t.colors.faint,
+  },
+  actions: { flexDirection: 'row', gap: t.space[2] },
+}));
+
+export function SiteCard({
+  image,
+  title,
+  caption,
+  size = 'md',
+  progress,
+  actions,
+  onPress,
+  accessibilityLabel,
+  style,
+}: SiteCardProps) {
+  const s = useStyles();
+  const content = (
+    <>
+      <SiteThumb uri={image} height={THUMB[size]} radius={THUMB_RADIUS} />
+      <View style={s.body}>
+        <View style={s.text}>
+          <Text numberOfLines={1} style={s.title}>
+            {title}
+          </Text>
+          {caption ? (
+            <Text numberOfLines={1} style={s.caption}>
+              {caption}
+            </Text>
+          ) : null}
+        </View>
+        {progress ? (
+          <StepRing done={progress.done} total={progress.total} />
+        ) : null}
+        {actions?.length ? (
+          <View style={s.actions}>
+            {actions.map((action) => (
+              <IconButton
+                key={action.key}
+                icon={action.icon}
+                accessibilityLabel={action.label}
+                onPress={action.onPress}
+              />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </>
+  );
+  if (!onPress) return <View style={[s.root, style]}>{content}</View>;
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      feedback="surface"
+      onPress={onPress}
+      style={[s.root, style]}
+    >
+      {content}
+    </PressableBase>
+  );
+}

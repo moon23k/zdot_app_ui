@@ -471,17 +471,29 @@ describe('Slider', () => {
 });
 
 describe('StatusBadge', () => {
-  it('shows the point badge as a raised chip with ink text', async () => {
-    const { colors, shadow } = defaultThemes.light;
-    await render(<StatusBadge tone="point">신청 완료</StatusBadge>);
+  it('shows a status as a dot and text without a face', async () => {
+    const { colors } = defaultThemes.light;
+    await render(<StatusBadge tone="success">영업 중</StatusBadge>);
     const root = screen.toJSON();
     const face = StyleSheet.flatten(
       root && !Array.isArray(root) ? root.props.style : undefined
     );
-    expect(face).toMatchObject({
-      backgroundColor: colors.raised,
-      boxShadow: shadow.liftSm,
-    });
-    expect(screen.getByText('신청 완료')).toHaveStyle({ color: colors.title });
+    expect(face.backgroundColor).toBeUndefined();
+    expect(screen.getByText('영업 중')).toHaveStyle({ color: colors.success });
+  });
+
+  it('puts a white face under the badge only on a photo', async () => {
+    const { colors } = defaultThemes.light;
+    await render(
+      <StatusBadge tone="point" onPhoto>
+        신규 주문
+      </StatusBadge>
+    );
+    const root = screen.toJSON();
+    const face = StyleSheet.flatten(
+      root && !Array.isArray(root) ? root.props.style : undefined
+    );
+    expect(face.backgroundColor).toBe(colors.surface);
+    expect(screen.getByText('신규 주문')).toHaveStyle({ color: colors.title });
   });
 });

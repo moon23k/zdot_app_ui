@@ -78,3 +78,32 @@ export const AllVariants: StoryObj<typeof meta> = {
 };
 
 export const Playground: StoryObj<typeof meta> = {};
+
+function Marks() {
+  const [name, setName] = useState('cinnalo');
+  const [slogan, setSlogan] = useState('');
+  return (
+    <Column>
+      <Field
+        label="브랜드 이름"
+        required
+        showCount
+        maxLength={20}
+        value={name}
+        onChangeText={setName}
+      />
+      <Field
+        label="슬로건"
+        optional
+        showCount
+        maxLength={30}
+        value={slogan}
+        onChangeText={setSlogan}
+      />
+    </Column>
+  );
+}
+
+export const RequiredOptional: StoryObj<typeof meta> = {
+  render: () => <Marks />,
+};

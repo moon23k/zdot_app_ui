@@ -70,9 +70,9 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   sm: {
-    height: t.controlSize.sm,
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.md,
+    height: t.space[8] + t.space[1],
+    paddingHorizontal: t.space[3] + t.space[1] / 2,
+    borderRadius: t.radius.lg - t.space[1] / 2,
   },
   md: {
     height: t.controlSize.md,
@@ -82,12 +82,12 @@ const useStyles = makeStyles((t) => ({
   lg: {
     height: t.controlSize.lg,
     paddingHorizontal: t.space[5],
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.lg + t.space[1] / 2,
   },
   primary: { backgroundColor: t.colors.primary },
   off: { backgroundColor: t.colors.disabledSurface },
   soft: { backgroundColor: t.colors.muted },
-  secondary: { backgroundColor: t.colors.muted },
+  secondary: { backgroundColor: t.colors.recess },
   bare: { paddingHorizontal: 0 },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: t.colors.danger },
@@ -223,7 +223,7 @@ export function Button({
             style={[
               s.label,
               s[`${size}Label`],
-              (variant === 'secondary' || point) && s.quiet,
+              point && s.quiet,
               { color: ink },
             ]}
           >
