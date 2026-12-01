@@ -15,8 +15,26 @@ function Demo() {
   const [fee, setFee] = useState('3,000');
   const [free, setFree] = useState('50,000');
   const [island, setIsland] = useState(false);
+  const [rate, setRate] = useState('1');
+  const [days, setDays] = useState('365');
   return (
     <Column>
+      <FormCard divided>
+        <InlineField
+          variant="plain"
+          label="적립률"
+          unit="%"
+          value={rate}
+          onChangeText={setRate}
+        />
+        <InlineField
+          variant="plain"
+          label="유효 기간"
+          unit="일"
+          value={days}
+          onChangeText={setDays}
+        />
+      </FormCard>
       <FormCard>
         <SegmentedControl
           items={[

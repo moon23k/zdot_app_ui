@@ -1,16 +1,86 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { demoProducts, Section } from '../../__stories__/helpers';
+import { View } from 'react-native';
+import { CopyGlyph, StoreGlyph, TruckGlyph } from '../../internal/glyphs';
+import { useTheme } from '../../theme/theme-provider';
 import { Divider } from '../divider/divider';
+import { FormCard } from '../form-card/form-card';
 import { StatusBadge } from '../status-badge/status-badge';
 import { Switch } from '../switch/switch';
 import { Text } from '../text/text';
 import { ListRow } from './list-row';
 
+function Grouped() {
+  const t = useTheme();
+  const [parcel, setParcel] = useState(true);
+  const [pickup, setPickup] = useState(true);
+  const page = {
+    maxWidth: 390,
+    gap: t.space[3],
+    padding: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  return (
+    <View style={page}>
+      <FormCard divided>
+        <ListRow title="결제 수단" value="신한카드 5555" onPress={() => {}} />
+        <ListRow title="청구 내역" onPress={() => {}} />
+        <ListRow title="매월 크레딧" value="3,000" />
+        <ListRow
+          title="쿠폰 코드"
+          value="SPRING3000"
+          valueTone="ink"
+          trailing={CopyGlyph}
+        />
+      </FormCard>
+      <FormCard divided>
+        <ListRow
+          title="택배"
+          leading={TruckGlyph}
+          leadingCircle
+          trailing={
+            <Switch
+              value={parcel}
+              onValueChange={setParcel}
+              accessibilityLabel="택배"
+            />
+          }
+        />
+        <ListRow
+          title="매장 픽업"
+          leading={StoreGlyph}
+          leadingCircle
+          trailing={
+            <Switch
+              value={pickup}
+              onValueChange={setPickup}
+              accessibilityLabel="매장 픽업"
+            />
+          }
+        />
+      </FormCard>
+      <FormCard divided>
+        <ListRow
+          title="매니저 초대 링크"
+          description="12월 6일까지"
+          action={{ label: '공유', onPress: () => {} }}
+        />
+      </FormCard>
+      <FormCard divided>
+        <ListRow title="구독 해지" tone="danger" onPress={() => {}} />
+      </FormCard>
+    </View>
+  );
+}
+
 function Demo() {
   const [notify, setNotify] = useState(true);
   return (
     <>
+      <Section title="묶음 카드 안 · 값 · 글자 동작 · 아이콘 원 · 위험 줄">
+        <Grouped />
+      </Section>
       <Section title="pressable · chevron">
         <ListRow
           title="스토어 정보"

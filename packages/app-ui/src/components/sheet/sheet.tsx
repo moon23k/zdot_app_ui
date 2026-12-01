@@ -218,30 +218,47 @@ export function Sheet({
 }
 
 export type SheetOptionsProps<T extends string> = {
-  items: readonly { value: T; label: string }[];
+  items: readonly { value: T; label: string; hint?: string }[];
   value: T | null;
   onValueChange: (value: T) => void;
+  mark?: 'check' | 'radio';
 };
 
 export function SheetOptions<T extends string>({
   items,
   value,
   onValueChange,
+  mark = 'check',
 }: SheetOptionsProps<T>) {
   const s = useStyles();
   return (
     <ScrollView accessibilityRole="radiogroup" style={s.options}>
-      {items.map((item) => (
-        <ListRow
-          key={item.value}
-          title={item.label}
-          chevron={false}
-          trailing={item.value === value ? CheckGlyph : undefined}
-          accessibilityRole="radio"
-          accessibilityState={{ checked: item.value === value }}
-          onPress={() => onValueChange(item.value)}
-        />
-      ))}
+      {items.map((item) => {
+        const on = item.value === value;
+        return mark === 'radio' ? (
+          <ListRow
+            key={item.value}
+            title={item.label}
+            chevron={false}
+            selection="radio"
+            selected={on}
+            strong={on}
+            value={item.hint}
+            valueTone="muted"
+            onPress={() => onValueChange(item.value)}
+          />
+        ) : (
+          <ListRow
+            key={item.value}
+            title={item.label}
+            chevron={false}
+            trailing={on ? CheckGlyph : undefined}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            onPress={() => onValueChange(item.value)}
+          />
+        );
+      })}
     </ScrollView>
   );
 }

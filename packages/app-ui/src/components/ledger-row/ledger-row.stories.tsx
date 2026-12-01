@@ -1,45 +1,80 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { Section } from '../../__stories__/helpers';
-import { ClockGlyph, SparklesGlyph } from '../../internal/glyphs';
+import {
+  CardGlyph,
+  ClockGlyph,
+  ReturnGlyph,
+  WandGlyph,
+} from '../../internal/glyphs';
+import { ListSection } from '../../templates/parts';
 import { useTheme } from '../../theme/theme-provider';
+import { FormCard } from '../form-card/form-card';
 import { LedgerRow } from './ledger-row';
 
 function Demo() {
   const t = useTheme();
+  const page = {
+    maxWidth: 390,
+    paddingBottom: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  const card = { marginHorizontal: t.space[4] };
   return (
-    <Section title="내역 줄 · 아이콘 칸 + 이름 · 날짜 + 금액">
-      <View
-        style={{
-          maxWidth: 358,
-          paddingHorizontal: t.space[4] + 2,
-          borderRadius: t.radius.xl,
-          backgroundColor: t.colors.surface,
-        }}
-      >
-        <LedgerRow
-          icon={SparklesGlyph}
-          title="구독 포함"
-          caption="12월 1일"
-          amount="+3,000"
-        />
-        <View style={{ height: 1, backgroundColor: t.colors.line }} />
-        <LedgerRow
-          icon={ClockGlyph}
-          title="소멸"
-          caption="12월 1일"
-          amount="−3,000"
-          muted
-        />
-        <View style={{ height: 1, backgroundColor: t.colors.line }} />
-        <LedgerRow
-          title="12월 정기결제"
-          caption="테스트카드 5555"
-          amount="9,900원"
-          onPress={() => {}}
-        />
-      </View>
-    </Section>
+    <>
+      <Section title="내역 줄 · 아이콘 원 + 시각 + 금액(+ 초록 · − 잉크)">
+        <View style={page}>
+          <ListSection title="12월 1일">
+            <FormCard divided style={card}>
+              <LedgerRow
+                icon={WandGlyph}
+                title="AI 이미지"
+                caption="12:14"
+                amount="−600"
+              />
+              <LedgerRow
+                icon={CardGlyph}
+                title="구독 포함"
+                caption="09:35"
+                amount="+3,000"
+              />
+              <LedgerRow
+                icon={ClockGlyph}
+                title="소멸"
+                caption="09:35"
+                amount="−3,000"
+              />
+              <LedgerRow
+                icon={ReturnGlyph}
+                title="사용 취소"
+                caption="09:35 · 주문 20261201-00018"
+                amount="+2,000"
+              />
+            </FormCard>
+          </ListSection>
+        </View>
+      </Section>
+      <Section title="청구 내역 · 금액 + 꺾쇠">
+        <View style={page}>
+          <ListSection title="2026년 10월">
+            <FormCard divided style={card}>
+              <LedgerRow
+                title="자사닷 구독"
+                caption="10월 31일 · 결제 완료"
+                amount="9,900원"
+                onPress={() => {}}
+              />
+              <LedgerRow
+                title="크레딧 충전"
+                caption="10월 12일 · 결제 완료"
+                amount="33,000원"
+                onPress={() => {}}
+              />
+            </FormCard>
+          </ListSection>
+        </View>
+      </Section>
+    </>
   );
 }
 

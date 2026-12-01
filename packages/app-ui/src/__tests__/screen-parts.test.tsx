@@ -138,11 +138,11 @@ describe('StepRing', () => {
 });
 
 describe('Face', () => {
-  it('shows the first letter of the name', async () => {
+  it('draws a person instead of the name initial', async () => {
     await render(<Face name="김매니저" />);
     expect(
-      screen.getByText('김', { includeHiddenElements: true })
-    ).toBeTruthy();
+      screen.queryByText('김', { includeHiddenElements: true })
+    ).toBeNull();
   });
 });
 
@@ -196,7 +196,7 @@ describe('CouponTicket', () => {
     );
     await fireEvent.press(screen.getByLabelText('SPRING3000 복사'));
     expect(onCopyCode).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('사용 1 / 발급 2')).toBeTruthy();
+    expect(screen.getByText('1장 사용 · 2장 발급')).toBeTruthy();
   });
 });
 
@@ -270,11 +270,11 @@ describe('MemberRow', () => {
     await render(
       <>
         <MemberRow name="김매니저" role="매니저" onRolePress={onRolePress} />
-        <MemberRow name="직원 초대" onDismiss={onDismiss} />
+        <MemberRow name="직원 링크" onDismiss={onDismiss} />
       </>
     );
     await fireEvent.press(screen.getByLabelText('김매니저 역할, 매니저'));
-    await fireEvent.press(screen.getByLabelText('직원 초대 취소'));
+    await fireEvent.press(screen.getByLabelText('직원 링크 초대 취소'));
     expect(onRolePress).toHaveBeenCalledTimes(1);
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });

@@ -1,1 +1,6 @@
-export { ListRow, type ListRowProps, type ListRowTone } from './list-row';
+export {
+  ListRow,
+  type ListRowAction,
+  type ListRowProps,
+  type ListRowTone,
+} from './list-row';

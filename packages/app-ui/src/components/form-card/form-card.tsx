@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import {
   FlushRowContext,
+  GroupRowContext,
   RowEdgeContext,
   type RowEdge,
 } from '../../internal/flush-row';
@@ -31,6 +32,7 @@ export type FormCardProps = {
   title?: string;
   count?: number | string;
   aside?: ReactNode;
+  divided?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -48,10 +50,13 @@ export type QuickChipsProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+export type InlineFieldVariant = 'box' | 'plain';
+
 export type InlineFieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   unit?: string;
+  variant?: InlineFieldVariant;
   quick?: readonly QuickChip[];
   error?: string;
   style?: StyleProp<ViewStyle>;
@@ -62,11 +67,17 @@ const BOX_HEIGHT = 40;
 const CHIP = 30;
 const EDGE = 1.5;
 const CARD_Y = 18;
+const CARD_X = 18;
 const HEAD_TOP = 14;
+const PLAIN_ROW = 56;
+const PLAIN_LABEL = 16;
+const PLAIN_LEADING = 22;
+const PLAIN_MIN = 64;
+const UNIT_GAP = 3;
 
 const useStyles = makeStyles((t) => ({
   card: {
-    paddingHorizontal: t.space[4] + t.space[1] / 2,
+    paddingHorizontal: CARD_X,
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
@@ -147,6 +158,46 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.mutedForeground,
   },
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
+  line: {
+    height: 1,
+    marginHorizontal: -CARD_X,
+    backgroundColor: t.colors.muted,
+  },
+  plainRow: { minHeight: PLAIN_ROW },
+  plainLabel: {
+    fontSize: PLAIN_LABEL,
+    lineHeight: PLAIN_LEADING,
+    color: t.colors.title,
+  },
+  plainBox: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    minWidth: PLAIN_MIN,
+    maxWidth: '60%',
+    minHeight: t.minTouchSize,
+  },
+  plainInput: {
+    flexGrow: 1,
+    flexShrink: 1,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    textAlign: 'right',
+    fontFamily: t.fontFamily,
+    fontSize: PLAIN_LABEL,
+    letterSpacing: t.typography.body.letterSpacing,
+    fontWeight: '500',
+    color: t.colors.title,
+  },
+  plainFocused: { color: t.colors.primary },
+  plainInvalid: { color: t.colors.danger },
+  plainUnit: {
+    ...t.typography.body,
+    marginLeft: UNIT_GAP,
+    fontFamily: t.fontFamily,
+    color: t.colors.mutedForeground,
+  },
 }));
 
 type Slot = { rows: number; skips: number; inset: number };
@@ -196,6 +247,7 @@ export function FormCard({
   title,
   count,
   aside,
+  divided = false,
   children,
   style,
 }: FormCardProps) {
@@ -214,11 +266,15 @@ export function FormCard({
   const bottom = edgeOf(shown[shown.length - 1]?.key);
   const head = !!(title || aside);
   const paddingTop = head
-    ? top === null
+    ? top === null && !divided
       ? CARD_Y
       : HEAD_TOP
-    : (top ?? CARD_Y);
-  const paddingBottom = bottom ?? CARD_Y;
+    : divided
+      ? 0
+      : (top ?? CARD_Y);
+  const paddingBottom = divided ? 0 : (bottom ?? CARD_Y);
+  const firstShown = shown[0]?.key;
+  const shownKeys = new Set(shown.map((item) => item.key));
   return (
     <View style={[s.card, { paddingTop, paddingBottom }, style]}>
       {head ? (
@@ -241,11 +297,18 @@ export function FormCard({
         </View>
       ) : null}
       <FlushRowContext.Provider value>
-        {items.map((item) => (
-          <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
-            {item.node}
-          </RowEdgeContext.Provider>
-        ))}
+        <GroupRowContext.Provider value={divided}>
+          {items.map((item) => (
+            <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
+              {divided &&
+              shownKeys.has(item.key) &&
+              (item.key !== firstShown || head) ? (
+                <View style={s.line} />
+              ) : null}
+              {item.node}
+            </RowEdgeContext.Provider>
+          ))}
+        </GroupRowContext.Provider>
       </FlushRowContext.Provider>
     </View>
   );
@@ -259,6 +322,78 @@ export function FormRow({ label, children, style }: FormRowProps) {
         {label}
       </Text>
       {children}
+    </View>
+  );
+}
+
+function PlainField({
+  ref,
+  label,
+  unit,
+  error,
+  style,
+  editable = true,
+  keyboardType = 'number-pad',
+  onFocus,
+  onBlur,
+  accessibilityLabel,
+  ...input
+}: Omit<InlineFieldProps, 'quick' | 'variant'>) {
+  const t = useTheme();
+  const s = useStyles();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={style}>
+      <View style={[s.row, s.plainRow]}>
+        <Text numberOfLines={2} style={[s.label, s.plainLabel]}>
+          {label}
+        </Text>
+        <View
+          testID="inline-field-box"
+          style={[s.plainBox, !editable && s.off]}
+        >
+          <TextInput
+            ref={ref}
+            placeholderTextColor={t.colors.faint}
+            selectionColor={t.colors.primary}
+            cursorColor={t.colors.primary}
+            maxFontSizeMultiplier={t.maxFontScale}
+            accessibilityLabel={accessibilityLabel ?? label}
+            accessibilityHint={error}
+            keyboardType={keyboardType}
+            editable={editable}
+            {...input}
+            style={[
+              s.plainInput,
+              focused && s.plainFocused,
+              !!error && s.plainInvalid,
+            ]}
+            onFocus={(e) => {
+              setFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              onBlur?.(e);
+            }}
+          />
+          {unit ? (
+            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.plainUnit}>
+              {unit}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      {error ? (
+        <Text
+          variant="label"
+          tone="danger"
+          accessibilityLiveRegion="polite"
+          style={s.error}
+        >
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -288,6 +423,15 @@ export function QuickChips({ items, style }: QuickChipsProps) {
 }
 
 export function InlineField({
+  variant = 'box',
+  quick,
+  ...props
+}: InlineFieldProps) {
+  if (variant === 'plain') return <PlainField {...props} />;
+  return <BoxField {...props} quick={quick} />;
+}
+
+function BoxField({
   ref,
   label,
   unit,
@@ -300,7 +444,7 @@ export function InlineField({
   onBlur,
   accessibilityLabel,
   ...input
-}: InlineFieldProps) {
+}: Omit<InlineFieldProps, 'variant'>) {
   const t = useTheme();
   const s = useStyles();
   const [focused, setFocused] = useState(false);

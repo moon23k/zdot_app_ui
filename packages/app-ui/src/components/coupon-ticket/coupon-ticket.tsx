@@ -168,7 +168,7 @@ export function CouponTicket({
   const total = issued ?? 0;
   const count = Math.min(Math.max(0, used ?? 0), total);
   const ratio = total > 0 ? count / total : 0;
-  const label = usageLabel ?? `사용 ${count} / 발급 ${total}`;
+  const label = usageLabel ?? `${count}장 사용 · ${total}장 발급`;
   const content = (
     <>
       <View style={[s.stub, ended && s.stubOff]}>

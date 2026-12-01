@@ -63,7 +63,7 @@ export function Dialog({
   description,
   onConfirm,
   confirmLabel = '확인',
-  cancelLabel = '취소',
+  cancelLabel = '닫기',
   danger = false,
   loading = false,
   done = false,

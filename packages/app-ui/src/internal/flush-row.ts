@@ -10,3 +10,5 @@ export function useRowEdge(inset: number | null) {
   const edge = useContext(RowEdgeContext);
   useLayoutEffect(() => edge?.(inset), [edge, inset]);
 }
+
+export const GroupRowContext = createContext(false);

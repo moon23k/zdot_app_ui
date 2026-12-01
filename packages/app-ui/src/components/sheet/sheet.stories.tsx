@@ -11,6 +11,8 @@ function Demo() {
   const [confirm, setConfirm] = useState(false);
   const [pick, setPick] = useState(false);
   const [carrier, setCarrier] = useState<string | null>('cj');
+  const [charge, setCharge] = useState(false);
+  const [amount, setAmount] = useState<string | null>('30000');
   return (
     <Row>
       <Button variant="secondary" onPress={() => setMemo(true)}>
@@ -22,6 +24,26 @@ function Demo() {
       <Button variant="secondary" onPress={() => setPick(true)}>
         하나 고르기
       </Button>
+      <Button variant="secondary" onPress={() => setCharge(true)}>
+        라디오 · 보조 값
+      </Button>
+
+      <Sheet open={charge} onOpenChange={setCharge} title="충전할 금액">
+        <SheetOptions
+          mark="radio"
+          items={[
+            { value: '10000', label: '10,000', hint: '부가세 포함 11,000원' },
+            { value: '30000', label: '30,000', hint: '부가세 포함 33,000원' },
+            { value: '50000', label: '50,000', hint: '부가세 포함 55,000원' },
+            { value: 'custom', label: '직접 입력' },
+          ]}
+          value={amount}
+          onValueChange={setAmount}
+        />
+        <Button size="lg" onPress={() => setCharge(false)}>
+          33,000원 결제
+        </Button>
+      </Sheet>
 
       <Sheet open={pick} onOpenChange={setPick} title="택배사">
         <SheetOptions

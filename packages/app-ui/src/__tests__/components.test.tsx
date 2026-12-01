@@ -165,7 +165,7 @@ describe('Dialog', () => {
     );
     await fireEvent.press(screen.getByText('삭제'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByText('취소'));
+    await fireEvent.press(screen.getByText('닫기'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

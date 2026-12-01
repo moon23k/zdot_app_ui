@@ -4,9 +4,11 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { TextActionButton } from '../../internal/text-action';
 import { Button } from '../button/button';
 
-export type EmptyStateVariant = 'default' | 'search' | 'error' | 'section';
+export type EmptyStateVariant =
+  'default' | 'search' | 'error' | 'section' | 'inline';
 
 export type EmptyStateProps = {
   title: string;
@@ -21,7 +23,9 @@ export type EmptyStateProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ICON = { screen: 40, section: 20 };
+const ICON = { screen: 40, section: 20, inline: 24 };
+const CIRCLE = 56;
+const INLINE_GAP = 10;
 
 const useStyles = makeStyles((t) => ({
   screen: {
@@ -63,6 +67,29 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fontFamily,
     color: t.colors.mutedForeground,
   },
+  inline: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: INLINE_GAP,
+    padding: t.space[6],
+  },
+  circle: {
+    width: CIRCLE,
+    height: CIRCLE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.background,
+  },
+  inlineTitle: {
+    ...t.typography.bodyLg,
+    fontFamily: t.fontFamily,
+    fontWeight: '600',
+    color: t.colors.title,
+    textAlign: 'center',
+  },
+  inlineAction: { marginTop: t.space[1] },
   link: {
     minHeight: t.minTouchSize,
     justifyContent: 'center',
@@ -117,6 +144,31 @@ export function EmptyState({
               {action.label}
             </Text>
           </PressableBase>
+        ) : null}
+      </View>
+    );
+  }
+
+  if (variant === 'inline') {
+    return (
+      <View accessibilityLiveRegion="polite" style={[s.inline, style]}>
+        {slot ? (
+          <View style={s.circle}>
+            {renderIcon(slot, {
+              color: t.colors.mutedForeground,
+              size: ICON.inline,
+            })}
+          </View>
+        ) : null}
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={s.inlineTitle}
+        >
+          {title}
+        </Text>
+        {action ? (
+          <TextActionButton action={action} style={s.inlineAction} />
         ) : null}
       </View>
     );

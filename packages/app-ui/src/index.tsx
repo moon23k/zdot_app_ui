@@ -180,3 +180,7 @@ export * from './components/store-card';
 export * from './components/grid-bars';
 export * from './components/split-bar';
 export * from './components/total-bar';
+export * from './components/balance-hero';
+export * from './components/notice-row';
+export * from './components/stat-strip';
+export * from './components/payment-card-face';

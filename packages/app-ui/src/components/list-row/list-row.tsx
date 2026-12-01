@@ -12,11 +12,18 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Photo } from '../photo/photo';
-import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
+import {
+  FlushRowContext,
+  GroupRowContext,
+  useRowEdge,
+} from '../../internal/flush-row';
+import { TextActionButton, type TextAction } from '../../internal/text-action';
 import { haptic } from '../../internal/haptics';
 import { Figures, Won, isFigureText, type FiguresScope } from '../text/figures';
 
 export type ListRowTone = 'muted' | 'warning' | 'danger';
+
+export type ListRowAction = TextAction;
 
 export type ListRowProps = Omit<
   PressableBaseProps,
@@ -32,7 +39,7 @@ export type ListRowProps = Omit<
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
-  valueTone?: 'default' | 'muted';
+  valueTone?: 'default' | 'muted' | 'ink';
   meta?: string;
   highlighted?: boolean;
   strong?: boolean;
@@ -41,11 +48,20 @@ export type ListRowProps = Omit<
   titleFigures?: FiguresScope;
   selection?: 'check' | 'radio';
   selected?: boolean;
+  action?: ListRowAction;
+  tone?: 'default' | 'danger';
+  leadingCircle?: boolean;
 };
 
 const IMAGE = 48;
 const IMAGE_LG = 56;
 const MARK = 22;
+const CIRCLE = 40;
+const GROUP_TWO = 64;
+const GROUP_Y = 10;
+const GROUP_TITLE = 16;
+const GROUP_LEADING = 22;
+const CAPTION_GAP = 1;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -114,6 +130,30 @@ const useStyles = makeStyles((t) => ({
   checkOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
   radioOn: { borderWidth: 6, borderColor: t.colors.primary },
   strong: { color: t.colors.title, fontWeight: '600' },
+  semibold: { fontWeight: '600' },
+  circle: {
+    width: CIRCLE,
+    height: CIRCLE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.background,
+  },
+  groupRow: { paddingVertical: GROUP_Y },
+  groupTwo: { minHeight: GROUP_TWO },
+  groupTitle: {
+    fontSize: GROUP_TITLE,
+    lineHeight: GROUP_LEADING,
+    color: t.colors.title,
+  },
+  groupDescription: {
+    ...t.typography.eyebrow,
+    fontWeight: '400',
+    marginTop: CAPTION_GAP,
+    color: t.colors.faint,
+  },
+  groupValue: { ...t.typography.body, color: t.colors.mutedForeground },
+  inkValue: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   strongFigure: { fontWeight: '500' },
   titleLg: {
     ...t.typography.bodyLg,
@@ -142,6 +182,9 @@ export function ListRow({
   titleFigures,
   selection,
   selected = false,
+  action,
+  tone = 'default',
+  leadingCircle = false,
   onPress,
   style,
   ...rest
@@ -149,12 +192,27 @@ export function ListRow({
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
+  const group = useContext(GroupRowContext);
   useRowEdge(t.space[1]);
   const pop = usePop(selected, FILL_FROM);
   const icon = { color: t.colors.mutedForeground, size: t.iconSize.md };
-  const showChevron = chevron ?? !!onPress;
+  const danger = tone === 'danger';
+  const showChevron = !danger && !action && (chevron ?? !!onPress);
   const lines = [overline, description].filter(Boolean).length;
-  const height = lines === 2 ? s.threeLine : lines === 1 ? s.twoLine : null;
+  const height = group
+    ? [s.groupRow, lines > 0 && s.groupTwo]
+    : lines === 2
+      ? s.threeLine
+      : lines === 1
+        ? s.twoLine
+        : null;
+  const valueSize =
+    valueTone === 'muted'
+      ? t.typography.label
+      : group || valueTone === 'ink'
+        ? t.typography.body
+        : t.typography.bodyLg;
+  const titlePx = group ? GROUP_TITLE : t.typography.bodyLg.fontSize;
 
   const selectionProps = selection
     ? ({
@@ -183,7 +241,11 @@ export function ListRow({
           ) : null}
         </Animated.View>
       ) : null}
-      {leading ? renderIcon(leading, icon) : null}
+      {leading && leadingCircle ? (
+        <View style={s.circle}>{renderIcon(leading, icon)}</View>
+      ) : leading ? (
+        renderIcon(leading, icon)
+      ) : null}
       {image !== undefined ? (
         <Photo
           source={{ uri: image ?? '' }}
@@ -207,8 +269,10 @@ export function ListRow({
           maxFontSizeMultiplier={t.maxFontScale}
           style={[
             s.title,
+            group && s.groupTitle,
             strong && s.strong,
             titleSize === 'lg' && s.titleLg,
+            danger && s.danger,
             (strong || titleSize === 'lg') &&
               isFigureText(title) &&
               s.strongFigure,
@@ -216,17 +280,14 @@ export function ListRow({
         >
           {titleFigures ? (
             <Figures
-              size={t.typography.bodyLg.fontSize}
+              size={titlePx}
               tracking={t.typography.bodyLg.letterSpacing}
               scope={titleFigures}
             >
               {title}
             </Figures>
           ) : (
-            <Won
-              size={t.typography.bodyLg.fontSize}
-              tracking={t.typography.bodyLg.letterSpacing}
-            >
+            <Won size={titlePx} tracking={t.typography.bodyLg.letterSpacing}>
               {title}
             </Won>
           )}
@@ -235,7 +296,7 @@ export function ListRow({
           <Text
             numberOfLines={2}
             maxFontSizeMultiplier={t.maxFontScale}
-            style={s.description}
+            style={[s.description, group && s.groupDescription]}
           >
             {description}
           </Text>
@@ -246,39 +307,31 @@ export function ListRow({
           {meta}
         </Text>
       ) : null}
-      {trailing || value || showChevron ? (
+      {trailing || value || showChevron || action ? (
         <View style={s.trailing}>
           {value ? (
             <Text
               maxFontSizeMultiplier={t.maxFontScale}
               style={[
                 s.value,
+                group && s.groupValue,
+                valueTone === 'ink' && s.inkValue,
                 valueTone === 'muted' && s.quietValue,
-                strong && s.strong,
-                strong && s.money,
+                strong && valueTone === 'muted' && s.semibold,
+                strong && valueTone !== 'muted' && [s.strong, s.money],
                 strong && isFigureText(value) && s.strongFigure,
               ]}
             >
-              <Won
-                size={
-                  valueTone === 'muted'
-                    ? t.typography.label.fontSize
-                    : t.typography.bodyLg.fontSize
-                }
-                tracking={
-                  valueTone === 'muted'
-                    ? t.typography.label.letterSpacing
-                    : t.typography.bodyLg.letterSpacing
-                }
-              >
+              <Won size={valueSize.fontSize} tracking={valueSize.letterSpacing}>
                 {value}
               </Won>
             </Text>
           ) : null}
           {trailing ? renderIcon(trailing, icon) : null}
+          {action ? <TextActionButton action={action} /> : null}
           {showChevron ? (
             <ChevronGlyph
-              color={t.colors.mutedForeground}
+              color={group ? t.colors.arcMuted : t.colors.mutedForeground}
               size={t.iconSize.sm}
             />
           ) : null}

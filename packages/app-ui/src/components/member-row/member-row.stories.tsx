@@ -1,59 +1,62 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { Section } from '../../__stories__/helpers';
+import { LinkGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
-import { Button } from '../button/button';
+import { FormCard } from '../form-card/form-card';
 import { MemberRow } from './member-row';
 
 const noop = () => {};
 
 function Demo() {
   const t = useTheme();
-  const card = {
+  const page = {
     maxWidth: 390,
-    paddingVertical: t.space[1] + 2,
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    padding: t.space[4],
+    backgroundColor: t.colors.background,
   };
   return (
     <>
-      <Section title="구성원 · 대표는 글자, 나머지는 바꿀 수 있는 칩">
-        <View style={card}>
-          <MemberRow
-            name="주문 데모 리빙 대표"
-            me="나"
-            caption="f6-orders@demo.zdot"
-            face={{ name: '대표' }}
-            role="대표"
-          />
-          <MemberRow
-            name="김매니저"
-            caption="f15-manager@demo.zdot"
-            face={{ name: '김매니저' }}
-            role="매니저"
-            onRolePress={noop}
-          />
-          <MemberRow
-            name="두 곳을 운영하는 스토어 대표"
-            caption="f15-branch@demo.zdot"
-            face={{ name: '두' }}
-            role="직원"
-            onRolePress={noop}
-          />
+      <Section title="구성원 · 회색 원 + 역할 글자">
+        <View style={page}>
+          <FormCard divided>
+            <MemberRow
+              name="주문 데모 리빙 대표"
+              me="나"
+              caption="f6-orders@demo.zdot"
+              role="대표"
+            />
+            <MemberRow
+              name="김매니저"
+              caption="f15-manager@demo.zdot"
+              role="매니저"
+              onRolePress={noop}
+            />
+            <MemberRow
+              name="이직원"
+              caption="f15-staff@demo.zdot"
+              role="직원"
+              onRolePress={noop}
+            />
+          </FormCard>
         </View>
       </Section>
-      <Section title="초대 중 · 중립 단추 + ✕">
-        <View style={card}>
-          <MemberRow
-            name="매니저 초대"
-            caption="12월 6일까지"
-            action={
-              <Button variant="secondary" size="sm" onPress={noop}>
-                링크 공유
-              </Button>
-            }
-            onDismiss={noop}
-          />
+      <Section title="초대 중 · 링크 아이콘 + 주황 글자 동작">
+        <View style={page}>
+          <FormCard divided>
+            <MemberRow
+              name="매니저 초대 링크"
+              caption="12월 6일까지"
+              icon={LinkGlyph}
+              action={{ label: '공유', onPress: noop }}
+            />
+            <MemberRow
+              name="직원 초대 링크"
+              caption="12월 6일까지"
+              icon={LinkGlyph}
+              action={{ label: '공유', onPress: noop }}
+            />
+          </FormCard>
         </View>
       </Section>
     </>
