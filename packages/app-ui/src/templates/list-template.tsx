@@ -44,10 +44,12 @@ export type ListTemplateProps<T> = {
     onPress: () => void;
   };
   bottomInset?: number;
+  fill?: 'background' | 'surface';
 };
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
+  surface: { backgroundColor: t.colors.surface },
   filters: {
     gap: t.layout.groupGap,
     paddingTop: t.space[2],
@@ -115,6 +117,7 @@ export function ListTemplate<T>({
   columns = 1,
   floatingAction,
   bottomInset = 0,
+  fill = 'background',
 }: ListTemplateProps<T>) {
   const t = useTheme();
   const s = useStyles();
@@ -135,7 +138,7 @@ export function ListTemplate<T>({
     );
 
   return (
-    <View style={s.root}>
+    <View style={[s.root, fill === 'surface' && s.surface]}>
       {header}
       <FlatList
         key={columns}
