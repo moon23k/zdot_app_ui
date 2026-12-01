@@ -63,6 +63,7 @@ export {
   DotsGlyph,
   FoldVerticalGlyph,
   LayersGlyph,
+  LockGlyph,
   MinusGlyph,
   ResetGlyph,
   RetryGlyph,
@@ -103,3 +104,29 @@ export {
   type StudioToggleProps,
 } from './studio-toggle';
 export { StyleSettings, type StyleSettingsProps } from './style-settings';
+export {
+  ChoiceRail,
+  type ChoiceRailItem,
+  type ChoiceRailProps,
+} from './choice-rail';
+export {
+  ChoiceSummary,
+  CostIconButton,
+  NumberTabs,
+  OutlineCard,
+  OutlineList,
+  OutlineRows,
+  OutlineStep,
+  OutlineText,
+  PlanOutline,
+  type ChoiceSummaryItem,
+  type ChoiceSummaryProps,
+  type CostIconButtonProps,
+  type NumberTabsProps,
+  type OutlineCardProps,
+  type OutlineRowsProps,
+  type OutlineStepProps,
+  type OutlineTextProps,
+  type PlanOutlineProps,
+  type PlanOutlineRow,
+} from './outline-card';

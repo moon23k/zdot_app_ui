@@ -22,6 +22,7 @@ const g = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   arc: { position: 'absolute', transform: [{ rotate: '45deg' }] },
   turn: { transform: [{ rotate: '90deg' }] },
+  open: { borderBottomWidth: 0 },
 });
 
 export function MinusGlyph({ color, size }: IconRenderProps) {
@@ -109,3 +110,37 @@ export const BoldGlyph = lineGlyph(BOLD);
 export const LayersGlyph = lineGlyph(LAYERS);
 export const ResetGlyph = lineGlyph(ROTATE_CCW);
 export const AlignCenterGlyph = lineGlyph(ALIGN_CENTER);
+
+export function LockGlyph({ color, size }: IconRenderProps) {
+  const stroke = Math.max(1.5, size / 12);
+  const body = size * 0.72;
+  const tall = size * 0.5;
+  const loop = size * 0.44;
+  return (
+    <View style={[g.center, { width: size, height: size }]}>
+      <View
+        style={[
+          {
+            width: loop,
+            height: size * 0.4,
+            marginBottom: -stroke,
+            borderWidth: stroke,
+            borderColor: color,
+            borderTopLeftRadius: loop / 2,
+            borderTopRightRadius: loop / 2,
+          },
+          g.open,
+        ]}
+      />
+      <View
+        style={{
+          width: body,
+          height: tall,
+          borderWidth: stroke,
+          borderColor: color,
+          borderRadius: stroke * 1.5,
+        }}
+      />
+    </View>
+  );
+}

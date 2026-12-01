@@ -25,6 +25,7 @@ export type StudioBarProps = {
   topInset?: number;
   tone?: 'background' | 'surface';
   tag?: ReactNode;
+  end?: ReactNode;
   action?: {
     label: string;
     onPress: () => void;
@@ -94,6 +95,7 @@ export function StudioBar({
   topInset = 0,
   tone = 'background',
   tag,
+  end: trailing,
   action,
   tools,
   lead: leadTools,
@@ -166,6 +168,7 @@ export function StudioBar({
       </PressableBase>
       {leadTools?.map(tool)}
       <View style={s.end} onLayout={(e) => setEnd(e.nativeEvent.layout.width)}>
+        {trailing}
         {tools?.map(tool)}
         {action ? (
           <Button
