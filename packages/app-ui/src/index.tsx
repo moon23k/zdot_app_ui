@@ -88,6 +88,7 @@ export {
 } from './internal/glyphs';
 export { contrastRatio, pickForeground } from './utils/color';
 
+export * from './components/ai-mark';
 export * from './components/avatar';
 export * from './components/button';
 export * from './components/check-list';

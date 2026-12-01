@@ -125,7 +125,7 @@ export function SummaryHeader({
         ) : null}
         {avatar !== undefined ? <Avatar size="md" uri={avatar} /> : null}
         <View style={s.grow}>
-          <Text variant="title" weight="semibold" numberOfLines={1}>
+          <Text variant="title" weight="medium" numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
@@ -304,7 +304,7 @@ export function TimeSpanCard({
           <Text variant="label" tone="muted">
             {startLabel}
           </Text>
-          <Text variant="title" weight="semibold">
+          <Text variant="title" weight="medium">
             {start}
           </Text>
         </PressableBase>
@@ -324,7 +324,7 @@ export function TimeSpanCard({
           <Text variant="label" tone="muted">
             {endLabel}
           </Text>
-          <Text variant="title" weight="semibold">
+          <Text variant="title" weight="medium">
             {end}
           </Text>
         </PressableBase>
@@ -371,7 +371,7 @@ export function UsageCard({ title, used, total, caption }: UsageCardProps) {
   return (
     <Panel>
       <View style={s.between}>
-        <Text variant="bodyLg" weight="semibold">
+        <Text variant="bodyLg" weight="medium">
           {title}
         </Text>
         <Text variant="label" tone="muted">
@@ -403,7 +403,7 @@ export function ToggleCard({
     <Panel>
       <View style={s.between}>
         <View style={s.grow}>
-          <Text variant="bodyLg" weight="semibold">
+          <Text variant="bodyLg" weight="medium">
             {title}
           </Text>
           {description ? (

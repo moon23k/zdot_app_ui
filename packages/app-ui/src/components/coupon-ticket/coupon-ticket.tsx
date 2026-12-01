@@ -99,7 +99,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: BODY_Y,
     paddingHorizontal: t.space[4],
   },
-  title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   condition: {
     ...t.typography.eyebrow,
     fontWeight: '400',

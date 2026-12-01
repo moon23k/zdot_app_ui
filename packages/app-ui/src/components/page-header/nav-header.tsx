@@ -91,7 +91,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.bodyLg.fontSize,
     lineHeight: t.typography.bodyLg.lineHeight,
     letterSpacing: t.typography.bodyLg.letterSpacing,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   icon: {

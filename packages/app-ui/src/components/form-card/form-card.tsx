@@ -280,11 +280,7 @@ export function FormCard({
       {head ? (
         <View style={s.head}>
           {title ? (
-            <Text
-              weight="semibold"
-              accessibilityRole="header"
-              style={s.heading}
-            >
+            <Text weight="medium" accessibilityRole="header" style={s.heading}>
               {title}
               {count !== undefined ? (
                 <Text weight="semibold" tone="primary">{` ${count}`}</Text>

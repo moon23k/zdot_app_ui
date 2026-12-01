@@ -56,7 +56,7 @@ export function SliderList({
               >
                 {item.startLabel}
               </Text>
-              <Text weight="semibold" numberOfLines={1}>
+              <Text weight="medium" numberOfLines={1}>
                 {item.label}
               </Text>
               <Text

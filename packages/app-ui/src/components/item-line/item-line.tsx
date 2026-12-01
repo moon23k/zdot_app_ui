@@ -25,7 +25,7 @@ const TEXT_GAP = 2;
 const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[3] },
   text: { flex: 1, minWidth: 0, gap: TEXT_GAP },
-  title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   caption: {
     ...t.typography.eyebrow,
     fontWeight: '400',

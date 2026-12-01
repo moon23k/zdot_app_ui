@@ -44,7 +44,7 @@ const useStyles = makeStyles((t) => ({
   name: {
     ...t.typography.bodyLg,
     marginTop: t.space[3],
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   email: {

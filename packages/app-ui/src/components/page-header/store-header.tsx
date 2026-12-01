@@ -51,7 +51,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.title.fontSize + t.space[1] / 2,
     lineHeight: t.typography.title.lineHeight + t.space[1] / 2,
     letterSpacing: t.typography.title.letterSpacing,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   down: { transform: [{ rotate: '90deg' }] },

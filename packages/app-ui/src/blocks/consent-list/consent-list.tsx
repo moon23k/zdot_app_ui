@@ -91,7 +91,7 @@ export function ConsentList({
             size={t.iconSize.sm}
           />
         </Animated.View>
-        <Text variant="bodyLg" weight="semibold" style={s.label}>
+        <Text variant="bodyLg" weight="medium" style={s.label}>
           {allLabel}
         </Text>
       </PressableBase>

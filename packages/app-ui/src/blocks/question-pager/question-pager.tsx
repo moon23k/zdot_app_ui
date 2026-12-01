@@ -365,7 +365,7 @@ export function QuestionPager({
                   accessibilityLabel={q.label}
                   style={s.question}
                 >
-                  <Text weight="semibold">{q.label}</Text>
+                  <Text weight="medium">{q.label}</Text>
                   <View style={s.grid}>
                     {rows(q.options).map((row) => (
                       <View key={row[0]!.value} style={s.row}>

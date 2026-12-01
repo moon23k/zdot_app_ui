@@ -171,7 +171,7 @@ const Row = memo(function SectionRow({
             )}
           </View>
           <View style={s.text}>
-            <Text weight="semibold" tone="muted" numberOfLines={1}>
+            <Text weight="medium" tone="muted" numberOfLines={1}>
               {item.title}
             </Text>
             <Skeleton
@@ -219,7 +219,7 @@ const Row = memo(function SectionRow({
       >
         <View style={[s.thumb, hidden && s.faded]}>{item.thumb}</View>
         <View style={s.text}>
-          <Text weight="semibold" numberOfLines={1} style={hidden && s.faded}>
+          <Text weight="medium" numberOfLines={1} style={hidden && s.faded}>
             {item.title}
           </Text>
           {item.snippet ? (

@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
   },
   on: { borderColor: t.colors.primary },
   text: { flex: 1, minWidth: 0 },
-  name: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  name: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   address: {
     ...t.typography.eyebrow,
     fontWeight: '400',

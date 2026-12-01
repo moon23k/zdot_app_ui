@@ -81,7 +81,7 @@ export function PhotoGrid({ items, addLabel, onAdd, onPress }: PhotoGridProps) {
             style={s.photo}
           />
           <View style={s.body}>
-            <Text variant="label" weight="semibold" numberOfLines={1}>
+            <Text variant="label" weight="medium" numberOfLines={1}>
               {item.title}
             </Text>
             {item.caption ? (

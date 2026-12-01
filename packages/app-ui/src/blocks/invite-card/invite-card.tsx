@@ -89,7 +89,7 @@ export function InviteCard({
           </Text>
         </View>
         <View style={s.body}>
-          <Text variant="body" weight="semibold">
+          <Text variant="body" weight="medium">
             {title}
           </Text>
           {description ? (

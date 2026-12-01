@@ -1,4 +1,9 @@
-import { View, type TextStyle } from 'react-native';
+import {
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -10,12 +15,15 @@ export type SegmentedControlItem<T extends string> = {
   label: string;
   icon?: IconSlot;
   weight?: TextStyle['fontWeight'];
+  count?: number;
 };
 
 export type SegmentedControlProps<T extends string> = {
   items: readonly SegmentedControlItem<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  size?: 'md' | 'lg';
+  style?: StyleProp<ViewStyle>;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -27,6 +35,8 @@ const useStyles = makeStyles((t) => ({
   },
   item: {
     flex: 1,
+    flexDirection: 'row',
+    gap: t.space[1],
     height: t.space[8] + t.space[1],
     alignItems: 'center',
     justifyContent: 'center',
@@ -41,31 +51,52 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.mutedForeground,
   },
   labelOn: { color: t.colors.title, fontWeight: '600' },
+  lgRoot: {
+    padding: t.space[1],
+    borderRadius: t.radius.xl,
+  },
+  lgItem: {
+    height: t.controlSize.sm,
+    borderRadius: t.radius.xl - t.space[1],
+  },
+  lgLabel: {
+    fontSize: t.typography.body.fontSize,
+    letterSpacing: t.typography.body.letterSpacing,
+    lineHeight: t.typography.body.lineHeight,
+  },
+  count: { color: t.colors.faint },
 }));
 
 export function SegmentedControl<T extends string>({
   items,
   value,
   onValueChange,
+  size = 'md',
+  style,
 }: SegmentedControlProps<T>) {
   const t = useTheme();
   const s = useStyles();
+  const lg = size === 'lg';
+  const height = lg ? t.controlSize.sm : t.space[8] + t.space[1];
   return (
-    <View accessibilityRole="tablist" style={s.root}>
+    <View accessibilityRole="tablist" style={[s.root, lg && s.lgRoot, style]}>
       {items.map((item) => {
         const on = item.value === value;
+        const count = item.count ? item.count : null;
         return (
           <PressableBase
             key={item.value}
             feedback="none"
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={item.label}
-            touchHeight={t.space[8] + t.space[1]}
+            accessibilityLabel={
+              count === null ? item.label : `${item.label} ${count}`
+            }
+            touchHeight={height}
             onPress={() => {
               if (!on) onValueChange(item.value);
             }}
-            style={[s.item, on && s.on]}
+            style={[s.item, lg && s.lgItem, on && s.on]}
           >
             {item.icon ? (
               renderIcon(item.icon, {
@@ -73,16 +104,24 @@ export function SegmentedControl<T extends string>({
                 size: t.iconSize.md,
               })
             ) : (
-              <Text
-                numberOfLines={1}
-                style={[
-                  s.label,
-                  on && s.labelOn,
-                  item.weight ? { fontWeight: item.weight } : null,
-                ]}
-              >
-                {item.label}
-              </Text>
+              <>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    s.label,
+                    lg && s.lgLabel,
+                    on && s.labelOn,
+                    item.weight ? { fontWeight: item.weight } : null,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+                {count === null ? null : (
+                  <Text style={[s.label, lg && s.lgLabel, s.count]}>
+                    {String(count)}
+                  </Text>
+                )}
+              </>
             )}
           </PressableBase>
         );

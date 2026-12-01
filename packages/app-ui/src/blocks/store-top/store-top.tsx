@@ -75,7 +75,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.bodyLg.fontSize,
     letterSpacing: t.typography.bodyLg.letterSpacing,
     lineHeight: t.typography.bodyLg.lineHeight,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   chevron: { transform: [{ rotate: '90deg' }] },

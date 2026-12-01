@@ -51,7 +51,7 @@ const useStyles = makeStyles((t) => ({
   },
   text: { flex: 1, minWidth: 0 },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   shrink: { flexShrink: 1 },
   caption: {
     ...t.typography.eyebrow,

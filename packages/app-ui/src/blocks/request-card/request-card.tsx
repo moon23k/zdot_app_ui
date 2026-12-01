@@ -60,12 +60,7 @@ export function RequestCard({
       style={[s.card, style]}
     >
       <View style={s.head}>
-        <Text
-          variant="bodyLg"
-          weight="semibold"
-          numberOfLines={1}
-          style={s.name}
-        >
+        <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>
           {name}
         </Text>
         {tag ? <StatusBadge>{tag}</StatusBadge> : null}

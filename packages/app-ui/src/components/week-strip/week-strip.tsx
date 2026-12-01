@@ -48,7 +48,7 @@ const useStyles = makeStyles((t) => ({
   title: {
     ...t.typography.body,
     flex: 1,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   arrow: {

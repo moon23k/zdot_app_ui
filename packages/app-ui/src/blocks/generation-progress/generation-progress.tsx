@@ -122,7 +122,7 @@ export function GenerationProgress({
     <Card style={style}>
       <Text
         variant="bodyLg"
-        weight="semibold"
+        weight="medium"
         accessibilityRole="header"
         accessibilityLiveRegion="polite"
       >

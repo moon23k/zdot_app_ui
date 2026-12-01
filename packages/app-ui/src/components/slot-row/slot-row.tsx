@@ -47,7 +47,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: TIME_SIZE,
     lineHeight: TIME_LEADING,
     letterSpacing: TIME_TRACKING,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   timeOff: { color: t.colors.faint },

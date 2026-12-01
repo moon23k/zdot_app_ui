@@ -58,7 +58,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: NAME_SIZE,
     lineHeight: NAME_LEADING,
     letterSpacing: NAME_TRACKING,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   reset: {

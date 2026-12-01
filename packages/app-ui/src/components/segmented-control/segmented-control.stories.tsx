@@ -5,6 +5,7 @@ import { SegmentedControl } from './segmented-control';
 
 function Demo() {
   const [tab, setTab] = useState<'layout' | 'background' | 'space'>('layout');
+  const [desk, setDesk] = useState<'all' | 'ask' | 'claim' | 'review'>('all');
   return (
     <Column>
       <Section title="구획">
@@ -16,6 +17,19 @@ function Demo() {
           ]}
           value={tab}
           onValueChange={setTab}
+        />
+      </Section>
+      <Section title="분할 막대 · 칸 = 글자 + 수">
+        <SegmentedControl
+          size="lg"
+          items={[
+            { value: 'all', label: '전체' },
+            { value: 'ask', label: '문의', count: 3 },
+            { value: 'claim', label: '클레임', count: 2 },
+            { value: 'review', label: '리뷰', count: 2 },
+          ]}
+          value={desk}
+          onValueChange={setDesk}
         />
       </Section>
     </Column>

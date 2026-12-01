@@ -86,7 +86,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.screenTitle.fontSize,
     letterSpacing: t.typography.screenTitle.letterSpacing,
     lineHeight: t.typography.screenTitle.lineHeight,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   heroCaption: {

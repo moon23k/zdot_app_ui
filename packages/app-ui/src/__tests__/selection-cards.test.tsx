@@ -176,12 +176,12 @@ describe('TileGrid', () => {
     expect(onValueChange).toHaveBeenCalledWith('perfume');
   });
 
-  it('keeps the chosen tile name within the 600 weight cap', async () => {
+  it('keeps the chosen tile name at 600 and the others at 500', async () => {
     await render(
       <TileGrid items={tiles} value="flower" onValueChange={() => {}} />
     );
     expect(screen.getByText('플라워 숍')).toHaveStyle({ fontWeight: '600' });
-    expect(screen.getByText('베이커리')).toHaveStyle({ fontWeight: '600' });
+    expect(screen.getByText('베이커리')).toHaveStyle({ fontWeight: '500' });
   });
 });
 

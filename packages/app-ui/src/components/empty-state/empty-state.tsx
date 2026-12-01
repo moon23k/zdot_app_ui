@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
     ...t.typography.bodyLg,
     marginTop: t.space[4],
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
     textAlign: 'center',
   },
@@ -84,7 +84,7 @@ const useStyles = makeStyles((t) => ({
   inlineTitle: {
     ...t.typography.bodyLg,
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
     textAlign: 'center',
   },

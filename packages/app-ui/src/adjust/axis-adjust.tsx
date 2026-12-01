@@ -51,7 +51,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: TITLE_SIZE,
     lineHeight: TITLE_LEADING,
     letterSpacing: TITLE_TRACKING,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   rail: { flex: 1, minHeight: 0 },

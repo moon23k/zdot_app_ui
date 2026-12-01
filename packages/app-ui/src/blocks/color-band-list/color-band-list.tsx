@@ -74,7 +74,7 @@ export function ColorBandList({
             <View style={s.names}>
               <Text
                 variant="body"
-                weight="semibold"
+                weight="medium"
                 numberOfLines={1}
                 style={ink}
               >

@@ -277,7 +277,7 @@ export function ListSection({
       <View style={s.card}>
         {title ? (
           <View style={s.cardHead}>
-            <Text variant="body" weight="semibold" accessibilityRole="header">
+            <Text variant="body" weight="medium" accessibilityRole="header">
               {title}
               {count !== undefined ? (
                 <Text variant="body" tone="muted">

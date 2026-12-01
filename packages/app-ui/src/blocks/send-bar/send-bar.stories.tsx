@@ -14,3 +14,11 @@ const meta = {
 export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
+
+export const Desk: StoryObj<typeof meta> = {
+  args: {
+    value: '사진 잘 받았어요. 확인 후 바로 안내해 드릴게요',
+    onAttach: () => {},
+    ai: true,
+  },
+};

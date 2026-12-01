@@ -2,8 +2,8 @@ export const semantic = {
   light: {
     background: '#f4f4f5',
     surface: '#ffffff',
-    foreground: '#1a1a1a',
-    title: '#2a2d33',
+    foreground: '#34383e',
+    title: '#30343a',
     selectSurface: '#fdf6f2',
     selectForeground: '#9a3412',
     muted: '#f0f0f0',
@@ -151,19 +151,19 @@ export const typography = {
   title: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: -0.44,
   },
   screenTitle: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: -0.53,
   },
   display: {
     fontSize: 28,
     lineHeight: 34,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: -0.84,
   },
 } as const;

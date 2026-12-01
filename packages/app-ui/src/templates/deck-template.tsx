@@ -237,12 +237,7 @@ export function DeckTemplate({
             </Text>
           )}
         </View>
-        <Text
-          variant="bodyLg"
-          weight="semibold"
-          numberOfLines={1}
-          style={s.name}
-        >
+        <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>
           {brand.name}
         </Text>
       </View>

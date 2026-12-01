@@ -111,7 +111,7 @@ function Viewer({
           label={closeLabel}
           onPress={onClose}
         />
-        <Text variant="bodyLg" weight="semibold" accessibilityRole="header">
+        <Text variant="bodyLg" weight="medium" accessibilityRole="header">
           {current
             ? `${current.label} · ${index + 1} / ${previews.length}`
             : ''}
@@ -216,7 +216,7 @@ export function ResultTemplate({
                   </PressableBase>
                   {captions ? (
                     <View style={s.caption}>
-                      <Text variant="label" weight="semibold">
+                      <Text variant="label" weight="medium">
                         {preview.label}
                       </Text>
                       <Text variant="label" tone="muted">

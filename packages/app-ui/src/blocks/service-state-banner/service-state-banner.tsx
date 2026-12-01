@@ -56,7 +56,7 @@ export function ServiceStateBanner({
       accessibilityRole="alert"
       style={[s.root, { backgroundColor: bg }, style]}
     >
-      <Text weight="semibold" style={{ color: fg }}>
+      <Text weight="medium" style={{ color: fg }}>
         {title(state, daysLeft)}
       </Text>
       {state === 'stopped' && reason ? (

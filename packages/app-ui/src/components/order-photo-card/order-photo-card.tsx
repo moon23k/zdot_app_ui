@@ -56,7 +56,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: BODY_Y,
   },
   text: { flex: 1, minWidth: 0 },
-  title: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
+  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   caption: {
     ...t.typography.eyebrow,
     fontWeight: '400',

@@ -1,0 +1,211 @@
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { Section } from '../../__stories__/helpers';
+import { FormCard } from '../../components/form-card/form-card';
+import { ListRow } from '../../components/list-row/list-row';
+import { Switch } from '../../components/switch/switch';
+import {
+  ImagesGlyph,
+  MessageGlyph,
+  ReceiptGlyph,
+  ReturnGlyph,
+  StoreGlyph,
+} from '../../internal/glyphs';
+import { useTheme } from '../../theme/theme-provider';
+import { AttachDrawer } from './attach-drawer';
+import { ClaimCard } from './claim-card';
+import { BundleRow, DeskRow } from './desk-row';
+import { PinnedRow } from './pinned-row';
+import { ReviewDraftCard } from './review-draft-card';
+
+function usePage(fill: 'surface' | 'background') {
+  const t = useTheme();
+  return {
+    maxWidth: 390,
+    paddingVertical: t.space[4],
+    gap: t.space[3],
+    backgroundColor: t.colors[fill],
+  };
+}
+
+function Rows() {
+  return (
+    <Section title="응대 줄 · 묶음 줄">
+      <View style={usePage('surface')}>
+        <View>
+          <BundleRow
+            title="AI가 보낸 답변"
+            summary="머그 용량 · 주말 발송 · 영업시간 외 9건"
+            count={12}
+            onPress={() => {}}
+          />
+          <DeskRow
+            unread
+            name="단골 손님"
+            due="D-2"
+            title="반품 요청 · 색상이 사진과 달라요"
+            draft
+            preview="사진 확인했어요. 반품 접수해 드릴게요"
+            onPress={() => {}}
+          />
+          <DeskRow
+            unread
+            name="이도윤"
+            time="08:50"
+            title="배송이 하루 늦었어요. 컵은 예뻐요"
+            rating={4}
+            draft
+            preview="기다리게 해 죄송해요"
+            onPress={() => {}}
+          />
+          <DeskRow
+            name="박서연"
+            time="어제"
+            title="머그 두 개 묶음 배송 되나요?"
+            draft
+            preview="한 상자에 담아 보내 드려요"
+            divider={false}
+            onPress={() => {}}
+          />
+        </View>
+      </View>
+    </Section>
+  );
+}
+
+function Pinned() {
+  return (
+    <Section title="대화 고정 줄">
+      <View style={usePage('background')}>
+        <PinnedRow
+          title="우드 트레이 외 1개"
+          caption="32,000원 · 배송 완료"
+          image=""
+          onPress={() => {}}
+        />
+      </View>
+    </Section>
+  );
+}
+
+function Claim() {
+  const t = useTheme();
+  return (
+    <Section title="클레임 카드">
+      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
+        <ClaimCard
+          icon={ReturnGlyph}
+          title="반품 요청"
+          due="D-2"
+          rows={[
+            { label: '사유', value: '색상이 사진과 달라요' },
+            { label: '환불 예정', value: '32,000원', emphasis: true },
+          ]}
+          reject={{ label: '거부', onPress: () => {} }}
+          approve={{ label: '승인', onPress: () => {} }}
+        />
+      </View>
+    </Section>
+  );
+}
+
+function Attach() {
+  const t = useTheme();
+  return (
+    <Section title="보내기 서랍">
+      <View style={[usePage('surface'), { paddingHorizontal: t.space[4] }]}>
+        <AttachDrawer
+          actions={[
+            { key: 'photo', icon: ImagesGlyph, label: '사진' },
+            { key: 'quick', icon: MessageGlyph, label: '빠른 답장' },
+            { key: 'product', icon: StoreGlyph, label: '상품' },
+            { key: 'order', icon: ReceiptGlyph, label: '주문' },
+          ]}
+          products={[
+            { key: 'a', name: '한정 수제 화병', price: '68,000원' },
+            { key: 'b', name: '세라믹 머그', price: '18,000원' },
+            { key: 'c', name: '우드 트레이', price: '35,000원' },
+          ]}
+        />
+      </View>
+    </Section>
+  );
+}
+
+function Review() {
+  const t = useTheme();
+  const [editing, setEditing] = useState(false);
+  return (
+    <Section title="리뷰 초안 카드">
+      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
+        <ReviewDraftCard
+          product={{ name: '세라믹 머그' }}
+          author="이도윤"
+          date="오늘"
+          rating={4}
+          body="배송이 하루 늦었어요. 컵은 정말 예뻐요"
+          draft="늦은 배송으로 기다리게 해 죄송해요. 마음에 드셨다니 다행이에요"
+          onDraftPress={() => setEditing(true)}
+          onSkip={() => {}}
+          onSubmit={() => {}}
+        />
+        <ReviewDraftCard
+          product={{ name: '우드 트레이' }}
+          author="정유나"
+          date="어제"
+          rating={2}
+          body="마감이 거칠어서 손에 가시가 걸려요"
+          draft="불편을 드려 죄송해요. 사진과 함께 문의 남겨 주시면 바로 확인할게요"
+          editing={editing}
+          onSkip={() => setEditing(false)}
+          onSubmit={() => {}}
+        />
+      </View>
+    </Section>
+  );
+}
+
+function Settings() {
+  const t = useTheme();
+  const [auto, setAuto] = useState(true);
+  return (
+    <Section title="설정 묶음 줄 · FormCard + ListRow">
+      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
+        <FormCard>
+          <ListRow
+            title="AI 자동 답변"
+            trailing={<Switch value={auto} onValueChange={setAuto} />}
+          />
+        </FormCard>
+        <FormCard divided>
+          <ListRow title="상품 정보" value="빈 항목 5" onPress={() => {}} />
+          <ListRow title="배송 정보" onPress={() => {}} />
+          <ListRow
+            title="영업시간"
+            value="평일 09:00 – 18:00"
+            onPress={() => {}}
+          />
+        </FormCard>
+      </View>
+    </Section>
+  );
+}
+
+const meta = {
+  title: 'Blocks/Desk',
+  component: Rows,
+} satisfies Meta<typeof Rows>;
+export default meta;
+
+export const DeskRows: StoryObj<typeof meta> = {};
+export const PinnedLine: StoryObj<typeof meta> = { render: () => <Pinned /> };
+export const ClaimCardStory: StoryObj<typeof meta> = {
+  name: 'ClaimCard',
+  render: () => <Claim />,
+};
+export const AttachSheet: StoryObj<typeof meta> = { render: () => <Attach /> };
+export const ReviewDraft: StoryObj<typeof meta> = { render: () => <Review /> };
+export const SettingsGroup: StoryObj<typeof meta> = {
+  render: () => <Settings />,
+};

@@ -22,6 +22,15 @@ function Demo() {
           ]}
         />
       </View>
+      <View style={page}>
+        <StatStrip
+          layout="start"
+          items={[
+            { label: '이번 주 AI 답변', value: '84', unit: '건' },
+            { label: '직접 답변', value: '15', unit: '건' },
+          ]}
+        />
+      </View>
     </Section>
   );
 }

@@ -83,11 +83,7 @@ export function SheetBlock({
       <View style={s.head}>
         <View style={s.lead}>
           {lead}
-          <Text
-            weight="semibold"
-            accessibilityRole="header"
-            style={s.blockTitle}
-          >
+          <Text weight="medium" accessibilityRole="header" style={s.blockTitle}>
             {title}
           </Text>
         </View>

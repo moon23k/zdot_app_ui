@@ -30,7 +30,7 @@ export function Group({ title, aside, children }: GroupProps) {
           {title ? (
             <Text
               variant="bodyLg"
-              weight="semibold"
+              weight="medium"
               accessibilityRole="header"
               style={s.title}
             >

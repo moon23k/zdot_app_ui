@@ -131,6 +131,7 @@ const useStyles = makeStyles((t) => ({
   radioOn: { borderWidth: 6, borderColor: t.colors.primary },
   strong: { color: t.colors.title, fontWeight: '600' },
   semibold: { fontWeight: '600' },
+  strongTitle: { color: t.colors.title, fontWeight: '500' },
   circle: {
     width: CIRCLE,
     height: CIRCLE,
@@ -158,7 +159,7 @@ const useStyles = makeStyles((t) => ({
   titleLg: {
     ...t.typography.bodyLg,
     color: t.colors.title,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 }));
 
@@ -270,7 +271,7 @@ export function ListRow({
           style={[
             s.title,
             group && s.groupTitle,
-            strong && s.strong,
+            strong && s.strongTitle,
             titleSize === 'lg' && s.titleLg,
             danger && s.danger,
             (strong || titleSize === 'lg') &&

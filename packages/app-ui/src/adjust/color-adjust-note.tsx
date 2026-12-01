@@ -51,7 +51,7 @@ export function ColorAdjustNote({
       ) : null}
       <View style={[s.sw, { backgroundColor: applied }]} />
       <Text variant="caption" style={s.text} numberOfLines={2}>
-        <Text variant="caption" weight="semibold">
+        <Text variant="caption" weight="medium">
           {title}
         </Text>
         {detail ? ` · ${detail}` : ''}

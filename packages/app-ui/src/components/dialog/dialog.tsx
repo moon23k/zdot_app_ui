@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.title.fontSize,
     letterSpacing: t.typography.title.letterSpacing,
     lineHeight: t.typography.title.lineHeight,
-    fontWeight: '600',
+    fontWeight: '500',
     textAlign: 'center',
     color: t.colors.title,
   },

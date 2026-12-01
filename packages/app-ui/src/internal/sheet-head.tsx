@@ -40,7 +40,7 @@ const useStyles = makeStyles((t) => ({
   title: {
     ...t.typography.bodyLg,
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
     flexShrink: 1,
   },

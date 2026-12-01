@@ -3,7 +3,8 @@ import Animated, {
   interpolateColor,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { SendGlyph } from '../../internal/glyphs';
+import { AiMark } from '../../components/ai-mark/ai-mark';
+import { PlusGlyph, SendGlyph } from '../../internal/glyphs';
 import { useSwitch } from '../../internal/motion';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -17,11 +18,15 @@ export type SendBarProps = {
   sendLabel?: string;
   disabled?: boolean;
   bottomInset?: number;
+  onAttach?: () => void;
+  attachLabel?: string;
+  ai?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
 const FIELD = 44;
 const SEND_FROM = 0.82;
+const MARK = 20;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -35,20 +40,37 @@ const useStyles = makeStyles((t) => ({
     borderTopWidth: 1,
     borderTopColor: t.colors.muted,
   },
+  attach: {
+    width: FIELD,
+    height: FIELD,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  field: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    borderRadius: FIELD / 2,
+    backgroundColor: t.colors.muted,
+  },
+  mark: {
+    marginLeft: t.space[3],
+    marginBottom: (FIELD - MARK) / 2,
+  },
   input: {
     flex: 1,
     minHeight: FIELD,
     maxHeight: FIELD * 3,
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[2] + t.space[1] / 2,
-    borderRadius: FIELD / 2,
-    backgroundColor: t.colors.muted,
     fontFamily: t.fontFamily,
     fontSize: t.typography.body.fontSize,
     letterSpacing: t.typography.body.letterSpacing,
     lineHeight: t.typography.body.lineHeight,
     color: t.colors.title,
   },
+  inputAi: { paddingLeft: t.space[2] },
+  rootAttach: { paddingLeft: t.space[2] },
   send: {
     width: FIELD,
     height: FIELD,
@@ -66,6 +88,9 @@ export function SendBar({
   sendLabel = '전송',
   disabled,
   bottomInset = 0,
+  onAttach,
+  attachLabel = '첨부',
+  ai = false,
   style,
 }: SendBarProps) {
   const t = useTheme();
@@ -83,17 +108,38 @@ export function SendBar({
     transform: [{ scale: SEND_FROM + (1 - SEND_FROM) * live.value }],
   }));
   return (
-    <View style={[s.root, { paddingBottom: t.space[3] + bottomInset }, style]}>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={t.colors.ring}
-        multiline
-        maxLength={1000}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={s.input}
-      />
+    <View
+      style={[
+        s.root,
+        !!onAttach && s.rootAttach,
+        { paddingBottom: t.space[3] + bottomInset },
+        style,
+      ]}
+    >
+      {onAttach ? (
+        <PressableBase
+          accessibilityRole="button"
+          accessibilityLabel={attachLabel}
+          feedback="small"
+          onPress={onAttach}
+          style={s.attach}
+        >
+          <PlusGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+        </PressableBase>
+      ) : null}
+      <View style={s.field}>
+        {ai ? <AiMark size={MARK} style={s.mark} /> : null}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={t.colors.ring}
+          multiline
+          maxLength={1000}
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={[s.input, ai && s.inputAi]}
+        />
+      </View>
       <PressableBase
         accessibilityRole="button"
         accessibilityLabel={sendLabel}

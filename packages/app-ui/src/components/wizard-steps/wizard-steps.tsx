@@ -28,7 +28,7 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fontFamily,
     color: t.colors.mutedForeground,
   },
-  name: { color: t.colors.title, fontWeight: '600' },
+  name: { color: t.colors.title, fontWeight: '500' },
   tabs: { flexDirection: 'row', gap: t.space[1] + t.space[1] / 2 },
   tab: {
     flex: 1,

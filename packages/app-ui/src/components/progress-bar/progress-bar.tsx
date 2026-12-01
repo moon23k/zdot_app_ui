@@ -21,7 +21,7 @@ const useStyles = makeStyles((t) => ({
     ...t.typography.body,
     flex: 1,
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: '500',
     color: t.colors.title,
   },
   count: {
