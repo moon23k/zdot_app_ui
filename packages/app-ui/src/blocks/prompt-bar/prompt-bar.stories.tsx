@@ -1,0 +1,51 @@
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { useState } from 'react';
+import { sample, Section } from '../../__stories__/helpers';
+import { PromptBar } from './prompt-bar';
+
+function Demo() {
+  const [value, setValue] = useState('잎사귀를 조금 줄여 주세요');
+  const [attached, setAttached] = useState(true);
+  return (
+    <>
+      <Section title="첨부 · 크레딧">
+        <PromptBar
+          value={value}
+          onChangeText={setValue}
+          onSend={() => {}}
+          placeholder="요청"
+          attachment={
+            attached ? { label: '로고 후보 1', ...sample(225) } : null
+          }
+          onRemoveAttachment={() => setAttached(false)}
+          cost={200}
+        />
+      </Section>
+      <Section title="빈 입력">
+        <PromptBar
+          value=""
+          onChangeText={() => {}}
+          onSend={() => {}}
+          placeholder="요청"
+          cost={200}
+        />
+      </Section>
+      <Section title="보내는 중">
+        <PromptBar
+          value="글자를 조금 키워 주세요"
+          onChangeText={() => {}}
+          onSend={() => {}}
+          loading
+        />
+      </Section>
+    </>
+  );
+}
+
+const meta = {
+  title: 'Blocks/PromptBar',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
+export default meta;
+
+export const AllVariants: StoryObj<typeof meta> = {};
