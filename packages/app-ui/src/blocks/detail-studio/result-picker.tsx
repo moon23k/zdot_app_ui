@@ -35,6 +35,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[4],
   },
+  slot: { flex: 1 },
   thumb: {
     flex: 1,
     aspectRatio: 1,
@@ -79,6 +80,7 @@ export function ResultPicker({
         uri: null,
       }))
     : items;
+  const single = count === 1;
   const off = !!retry && (retry.disabled || retry.loading || pending);
   return (
     <View style={s.root}>
@@ -94,7 +96,10 @@ export function ResultPicker({
         )}
       </View>
       <View accessibilityRole="radiogroup" style={s.row}>
-        {slots.map((item, index) => {
+        {single
+          ? [0, 1, 2, 3].map((i) => <View key={i} style={s.slot} />)
+          : null}
+        {(single ? [] : slots).map((item, index) => {
           if (pending) {
             return (
               <View key={item.key} style={s.thumb}>

@@ -23,6 +23,7 @@ export type SegmentedControlProps<T extends string> = {
   value: T;
   onValueChange: (value: T) => void;
   size?: 'md' | 'lg';
+  tone?: 'neutral' | 'primary';
   style?: StyleProp<ViewStyle>;
 };
 
@@ -51,6 +52,7 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.mutedForeground,
   },
   labelOn: { color: t.colors.title, fontWeight: '600' },
+  labelPrimary: { color: t.colors.primary },
   lgRoot: {
     padding: t.space[1],
     borderRadius: t.radius.xl,
@@ -72,11 +74,14 @@ export function SegmentedControl<T extends string>({
   value,
   onValueChange,
   size = 'md',
+  tone = 'neutral',
   style,
 }: SegmentedControlProps<T>) {
   const t = useTheme();
   const s = useStyles();
   const lg = size === 'lg';
+  const primary = tone === 'primary';
+  const onColor = primary ? t.colors.primary : t.colors.title;
   const height = lg ? t.controlSize.sm : t.space[8] + t.space[1];
   return (
     <View accessibilityRole="tablist" style={[s.root, lg && s.lgRoot, style]}>
@@ -100,7 +105,7 @@ export function SegmentedControl<T extends string>({
           >
             {item.icon ? (
               renderIcon(item.icon, {
-                color: on ? t.colors.title : t.colors.mutedForeground,
+                color: on ? onColor : t.colors.mutedForeground,
                 size: t.iconSize.md,
               })
             ) : (
@@ -111,6 +116,7 @@ export function SegmentedControl<T extends string>({
                     s.label,
                     lg && s.lgLabel,
                     on && s.labelOn,
+                    on && primary && s.labelPrimary,
                     item.weight ? { fontWeight: item.weight } : null,
                   ]}
                 >

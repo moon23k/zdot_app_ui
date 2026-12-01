@@ -173,6 +173,23 @@ describe('ResultPicker', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
+  it('shows one result without a thumbnail row and keeps the retry', async () => {
+    const retry = jest.fn();
+    await render(
+      <ResultPicker
+        count={1}
+        items={[{ key: 'a', uri: 'https://x/a.jpg' }]}
+        value="a"
+        onValueChange={() => {}}
+        retry={{ label: '다시 생성', cost: 100, onPress: retry }}
+      />
+    );
+    expect(screen.queryByLabelText('결과 1')).toBeNull();
+    expect(screen.getByText('100')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('다시 생성'));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
   it('holds the retry while results are coming', async () => {
     const retry = jest.fn();
     await render(

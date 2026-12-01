@@ -17,6 +17,7 @@ import {
   PinnedRow,
   ReviewDraftCard,
   SegmentedControl,
+  defaultThemes,
   SendBar,
   StatStrip,
 } from '../index';
@@ -40,6 +41,25 @@ describe('SegmentedControl lg', () => {
     expect(screen.queryByText('0')).toBeNull();
     await fireEvent.press(screen.getByLabelText('문의 3'));
     expect(change).toHaveBeenCalledWith('ask');
+  });
+});
+
+describe('SegmentedControl primary', () => {
+  it('marks the picked number in the primary colour', async () => {
+    const { primary, mutedForeground } = defaultThemes.light.colors;
+    await render(
+      <SegmentedControl
+        tone="primary"
+        value="1"
+        onValueChange={jest.fn()}
+        items={[
+          { value: '1', label: '1' },
+          { value: '4', label: '4' },
+        ]}
+      />
+    );
+    expect(screen.getByText('1')).toHaveStyle({ color: primary });
+    expect(screen.getByText('4')).toHaveStyle({ color: mutedForeground });
   });
 });
 
