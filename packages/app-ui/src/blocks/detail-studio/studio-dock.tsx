@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
@@ -99,6 +100,24 @@ export function StudioDock({
       style={[s.dock, { paddingBottom: Math.max(bottomInset, t.space[2]) }]}
     >
       {tools}
+    </View>
+  );
+}
+
+export type FloatingDockProps = {
+  children: ReactNode;
+  bottomInset?: number;
+};
+
+export function FloatingDock({ children, bottomInset = 0 }: FloatingDockProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[s.float, { paddingBottom: Math.max(bottomInset, t.space[4]) }]}
+    >
+      {children}
     </View>
   );
 }

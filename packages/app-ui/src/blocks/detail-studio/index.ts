@@ -13,10 +13,13 @@ export {
   type StudioBarTool,
 } from './studio-bar';
 export {
+  FloatingDock,
   StudioDock,
+  type FloatingDockProps,
   type StudioDockItem,
   type StudioDockProps,
 } from './studio-dock';
+export { DetailReveal, type DetailRevealProps } from './detail-reveal';
 export {
   ConfirmRow,
   type ConfirmAction,

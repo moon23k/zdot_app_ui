@@ -8,6 +8,8 @@ import { ProgressCapsule } from '../charts';
 import {
   CanvasTools,
   DetailCanvas,
+  DetailReveal,
+  FloatingDock,
   RewritePager,
   SpaceSheet,
   SpaceValueBar,
@@ -406,5 +408,51 @@ describe('progress capsule', () => {
     expect(screen.queryByText('100')).toBeNull();
     await fireEvent.press(screen.getByLabelText('다음'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('detail reveal', () => {
+  it('shows a placeholder until ready, then the page under a sweeping curtain that leaves', async () => {
+    jest.useFakeTimers();
+    const view = await render(
+      <DetailReveal ready={false} cover="https://x/cover.jpg">
+        <DetailCanvas doc={doc} />
+      </DetailReveal>
+    );
+    expect(screen.queryByText('a1 글')).toBeNull();
+    await view.rerender(
+      <DetailReveal ready cover="https://x/cover.jpg">
+        <DetailCanvas doc={doc} />
+      </DetailReveal>
+    );
+    expect(screen.getByText('a1 글')).toBeTruthy();
+    expect(screen.getByTestId('detail-reveal-curtain')).toBeTruthy();
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    expect(screen.queryByTestId('detail-reveal-curtain')).toBeNull();
+    jest.useRealTimers();
+  });
+
+  it('shows the page at once when it was ready from the start', async () => {
+    await render(
+      <DetailReveal ready>
+        <DetailCanvas doc={doc} />
+      </DetailReveal>
+    );
+    expect(screen.getByText('a1 글')).toBeTruthy();
+    expect(screen.queryByTestId('detail-reveal-curtain')).toBeNull();
+  });
+
+  it('keeps the floating dock content', async () => {
+    await render(
+      <FloatingDock bottomInset={20}>
+        <ProgressCapsule
+          value={0.2}
+          steps={[{ key: 'p', label: '사진', value: 1 }]}
+        />
+      </FloatingDock>
+    );
+    expect(screen.getByText('20')).toBeTruthy();
   });
 });

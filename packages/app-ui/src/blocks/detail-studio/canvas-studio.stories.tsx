@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   CopyGlyph,
@@ -22,11 +22,13 @@ import {
   type DetailDocValue,
   type DetailFont,
 } from '../detail-editor/detail-types';
+import { ProgressCapsule } from '../../charts/progress-capsule';
 import { CanvasTools, RewritePager } from './canvas-tools';
+import { DetailReveal } from './detail-reveal';
 import { SectionEditTemplate } from './section-edit-template';
 import { SpaceSheet, SpaceValueBar, StepSlider } from './space-sheet';
 import { StudioBar } from './studio-bar';
-import { StudioDock } from './studio-dock';
+import { FloatingDock, StudioDock } from './studio-dock';
 import {
   AlignCenterGlyph,
   ArrowDownGlyph,
@@ -371,6 +373,46 @@ function SliderScreen() {
   );
 }
 
+const GENERATING = ['사진', '글', '구성', '마무리'];
+const TICK = 600;
+
+function GeneratingScreen() {
+  const [at, setAt] = useState(0);
+  const doc = useMemo(() => ({ blocks: startBlocks() }), []);
+  useEffect(() => {
+    if (at >= GENERATING.length) return;
+    const timer = setTimeout(() => setAt((n) => n + 1), TICK);
+    return () => clearTimeout(timer);
+  }, [at]);
+  const done = at >= GENERATING.length;
+  const steps = GENERATING.map((label, index) => ({
+    key: label,
+    label,
+    value: index < at ? 1 : index === at ? 0.5 : 0,
+  }));
+  return (
+    <Phone>
+      <SectionEditTemplate
+        bar={<StudioBar title="상세페이지" onClose={() => {}} />}
+        dock={
+          <FloatingDock>
+            <ProgressCapsule
+              value={done ? 1 : (at + 0.5) / GENERATING.length}
+              steps={steps}
+              done={done}
+              onPress={done ? () => setAt(0) : undefined}
+            />
+          </FloatingDock>
+        }
+      >
+        <DetailReveal ready={done}>
+          <DetailCanvas doc={doc} scale={WIDTH / BASE} />
+        </DetailReveal>
+      </SectionEditTemplate>
+    </Phone>
+  );
+}
+
 const meta = {
   title: 'Blocks/Detail/Canvas',
   component: CanvasScreen,
@@ -396,4 +438,7 @@ export const Style: StoryObj<typeof meta> = {
 };
 export const Steps: StoryObj<typeof meta> = {
   render: () => <SliderScreen />,
+};
+export const Generating: StoryObj<typeof meta> = {
+  render: () => <GeneratingScreen />,
 };
