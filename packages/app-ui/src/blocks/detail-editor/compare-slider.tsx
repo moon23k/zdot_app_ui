@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import {
   Image,
   PanResponder,
-  Text as RNText,
   View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
 } from 'react-native';
+import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
@@ -66,14 +66,6 @@ const useStyles = makeStyles((t) => ({
   },
   tagStart: { left: t.space[4] },
   tagEnd: { right: t.space[4] },
-  tagText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
 }));
 
 export function CompareSlider({
@@ -147,14 +139,14 @@ export function CompareSlider({
       {labels ? (
         <>
           <View pointerEvents="none" style={[s.tag, s.tagStart]}>
-            <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.tagText}>
+            <Text variant="caption" tone="title" weight="medium">
               {labels.before}
-            </RNText>
+            </Text>
           </View>
           <View pointerEvents="none" style={[s.tag, s.tagEnd]}>
-            <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.tagText}>
+            <Text variant="caption" tone="title" weight="medium">
               {labels.after}
-            </RNText>
+            </Text>
           </View>
         </>
       ) : null}

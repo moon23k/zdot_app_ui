@@ -1,6 +1,7 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -31,12 +32,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   bubbleMine: { backgroundColor: t.colors.primaryEdge },
-  body: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
-  bodyMine: { color: t.colors.primaryForeground },
   photos: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -53,17 +48,9 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     paddingHorizontal: t.space[1],
   },
-  time: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    letterSpacing: 0,
-    color: t.colors.faint,
-  },
+  time: { letterSpacing: 0 },
   day: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
     letterSpacing: 0,
-    color: t.colors.faint,
     textAlign: 'center',
     paddingVertical: t.space[2],
   },
@@ -85,12 +72,7 @@ export function DeskMessage({
     <View style={[s.root, mine ? s.mine : s.theirs, style]}>
       {body ? (
         <View style={[s.bubble, mine && s.bubbleMine]}>
-          <Text
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={[s.body, mine && s.bodyMine]}
-          >
-            {body}
-          </Text>
+          <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
         </View>
       ) : null}
       {photos.length ? (
@@ -108,7 +90,7 @@ export function DeskMessage({
       {meta ? (
         <View style={s.meta}>
           {ai ? <AiMark size={MARK} /> : null}
-          <Text maxFontSizeMultiplier={t.maxFontScale} style={s.time}>
+          <Text variant="caption" tone="muted" style={s.time}>
             {meta}
           </Text>
         </View>
@@ -118,10 +100,9 @@ export function DeskMessage({
 }
 
 export function DeskDay({ label, style }: DeskDayProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
-    <Text maxFontSizeMultiplier={t.maxFontScale} style={[s.day, style]}>
+    <Text variant="caption" tone="muted" style={[s.day, style]}>
       {label}
     </Text>
   );

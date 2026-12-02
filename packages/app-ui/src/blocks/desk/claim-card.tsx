@@ -1,10 +1,5 @@
-import {
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -41,19 +36,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
     paddingTop: t.space[3] + t.space[1] / 2,
   },
-  title: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-    flex: 1,
-  },
-  due: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    color: t.colors.primary,
-  },
+  title: { flex: 1 },
   rows: { paddingHorizontal: t.space[4], paddingTop: t.space[1] },
   row: {
     flexDirection: 'row',
@@ -61,20 +44,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     marginTop: t.space[2],
   },
-  label: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
-  value: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  emphasis: { fontWeight: t.figure.emphasisWeight },
+  value: { flexShrink: 1, textAlign: 'right' },
   actions: {
     flexDirection: 'row',
     marginTop: t.space[3] + t.space[1] / 2,
@@ -91,13 +61,6 @@ const useStyles = makeStyles((t) => ({
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: t.colors.line,
   },
-  actionLabel: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    color: t.colors.foreground,
-  },
-  approveLabel: { color: t.colors.primary },
   pad: { height: t.space[4] },
 }));
 
@@ -121,13 +84,14 @@ export function ClaimCard({
         <Text
           numberOfLines={1}
           accessibilityRole="header"
-          maxFontSizeMultiplier={t.maxFontScale}
+          tone="title"
+          weight="medium"
           style={s.title}
         >
           {title}
         </Text>
         {due ? (
-          <Text maxFontSizeMultiplier={t.maxFontScale} style={s.due}>
+          <Text variant="eyebrow" tone="primary" weight="medium">
             {due}
           </Text>
         ) : null}
@@ -135,13 +99,15 @@ export function ClaimCard({
       <View style={s.rows}>
         {rows.map((row) => (
           <View key={row.label} style={s.row}>
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
+            <Text variant="label" tone="muted">
               {row.label}
             </Text>
             <Text
               numberOfLines={2}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.value, row.emphasis && s.emphasis]}
+              variant="label"
+              tone="title"
+              weight={row.emphasis ? 'strong' : 'regular'}
+              style={s.value}
             >
               {row.value}
             </Text>
@@ -159,12 +125,7 @@ export function ClaimCard({
               onPress={reject.onPress}
               style={s.action}
             >
-              <Text
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={s.actionLabel}
-              >
-                {reject.label}
-              </Text>
+              <Text weight="medium">{reject.label}</Text>
             </PressableBase>
           ) : null}
           {approve ? (
@@ -176,10 +137,7 @@ export function ClaimCard({
               onPress={approve.onPress}
               style={[s.action, !!reject && s.split]}
             >
-              <Text
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={[s.actionLabel, s.approveLabel]}
-              >
+              <Text tone="primary" weight="medium">
                 {approve.label}
               </Text>
             </PressableBase>

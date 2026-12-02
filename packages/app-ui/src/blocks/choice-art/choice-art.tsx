@@ -1,4 +1,5 @@
 import { Text as RNText, View, type ViewStyle } from 'react-native';
+import { Text } from '../../components/text/text';
 import { CheckGlyph, ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
@@ -227,15 +228,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primaryEdge,
     backgroundColor: t.colors.selectSurface,
   },
-  chipLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
-  chipLabelOn: { color: t.colors.selectForeground },
 }));
 
 export function ColumnsArt({ count, color }: ColumnsArtProps) {
@@ -488,13 +480,14 @@ export function ChoiceChips({ items }: ChoiceChipsProps) {
           {item.selected ? (
             <CheckGlyph color={t.colors.primaryEdge} size={t.iconSize.sm} />
           ) : null}
-          <RNText
+          <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={[s.chipLabel, item.selected && s.chipLabelOn]}
+            variant="eyebrow"
+            tone={item.selected ? 'selected' : 'title'}
+            weight="regular"
           >
             {item.label}
-          </RNText>
+          </Text>
         </PressableBase>
       ))}
     </View>

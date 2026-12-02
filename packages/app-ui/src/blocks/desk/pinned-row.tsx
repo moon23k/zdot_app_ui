@@ -1,11 +1,6 @@
-import {
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -34,18 +29,7 @@ const useStyles = makeStyles((t) => ({
   },
   thumb: { width: THUMB },
   body: { flex: 1, minWidth: 0 },
-  title: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
-  caption: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    letterSpacing: 0,
-    color: t.colors.mutedForeground,
-  },
+  caption: { letterSpacing: 0 },
 }));
 
 export function PinnedRow({
@@ -76,17 +60,14 @@ export function PinnedRow({
         />
       ) : null}
       <View style={s.body}>
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={s.title}
-        >
+        <Text numberOfLines={1} variant="label" tone="title" weight="regular">
           {title}
         </Text>
         {caption ? (
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="caption"
+            tone="muted"
             style={s.caption}
           >
             {caption}

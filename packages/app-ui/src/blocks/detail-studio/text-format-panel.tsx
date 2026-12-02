@@ -1,12 +1,12 @@
-import { Text as RNText, View, type TextStyle } from 'react-native';
+import { View, type TextStyle } from 'react-native';
 import { SegmentedControl } from '../../components/segmented-control/segmented-control';
 import { Slider } from '../../components/slider/slider';
+import { Text } from '../../components/text/text';
 import {
   AlignGlyph,
   AlignLeftGlyph,
   AlignRightGlyph,
 } from '../../internal/glyphs';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import {
   ColorSwatchPicker,
@@ -70,21 +70,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
     gap: t.space[3],
   },
-  small: {
-    fontSize: t.typography.eyebrow.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
   swatches: { paddingTop: t.space[4], paddingHorizontal: t.space[1] },
-  large: {
-    fontSize: t.typography.screenTitle.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.screenTitle.letterSpacing,
-    lineHeight: t.typography.screenTitle.lineHeight,
-    color: t.colors.title,
-  },
 }));
 
 const round = (value: number) => String(Math.round(value));
@@ -100,7 +86,6 @@ export function TextFormatPanel({
   colors,
   bottomInset = 0,
 }: TextFormatPanelProps) {
-  const t = useTheme();
   const s = useStyles();
   const size = value.size ?? 5;
   const line = value.line ?? 5;
@@ -129,14 +114,14 @@ export function TextFormatPanel({
               onChange={(v) => onChange({ size: v }, 'size')}
               onSlidingStart={onSlidingStart}
               start={
-                <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.small}>
+                <Text variant="eyebrow" tone="muted" weight="regular">
                   가
-                </RNText>
+                </Text>
               }
               end={
-                <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.large}>
+                <Text variant="screenTitle" weight="regular">
                   가
-                </RNText>
+                </Text>
               }
               accessibilityLabel="글자 크기"
             />

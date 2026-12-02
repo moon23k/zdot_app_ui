@@ -1,5 +1,6 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -21,11 +22,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg + t.space[1] / 2,
     backgroundColor: t.colors.recess,
   },
-  text: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
 }));
 
 export function AskedLine({ text, image, style }: AskedLineProps) {
@@ -42,9 +38,7 @@ export function AskedLine({ text, image, style }: AskedLineProps) {
         />
       ) : null}
       <View style={s.bubble}>
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.text}>
-          {text}
-        </Text>
+        <Text variant="label">{text}</Text>
       </View>
     </View>
   );

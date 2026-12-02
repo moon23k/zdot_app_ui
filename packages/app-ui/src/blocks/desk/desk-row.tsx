@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { ChevronGlyph, StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -82,27 +77,9 @@ const useStyles = makeStyles((t) => ({
   plain: { borderBottomWidth: 0 },
   grow: { flex: 1, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  name: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-    flex: 1,
-  },
+  name: { flex: 1 },
   bundleName: { flex: 0 },
-  time: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    color: t.colors.mutedForeground,
-  },
-  due: { fontWeight: t.weight.medium, color: t.colors.primary },
-  title: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-    marginTop: LINE_GAP,
-  },
+  title: { marginTop: LINE_GAP },
   previewLine: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -110,18 +87,7 @@ const useStyles = makeStyles((t) => ({
     marginTop: LINE_GAP,
   },
   stars: { flexDirection: 'row' },
-  preview: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-    flex: 1,
-  },
-  draft: { fontWeight: t.weight.medium, color: t.colors.primary },
-  count: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  preview: { flex: 1 },
 }));
 
 export function DeskRow({
@@ -171,25 +137,24 @@ export function DeskRow({
         <View style={s.head}>
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="bodyLg"
+            tone="title"
+            weight="regular"
             style={s.name}
           >
             {name}
           </Text>
           {due || time ? (
             <Text
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.time, !!due && s.due]}
+              variant="eyebrow"
+              tone={due ? 'primary' : 'muted'}
+              weight={due ? 'medium' : 'regular'}
             >
               {due ?? time}
             </Text>
           ) : null}
         </View>
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={s.title}
-        >
+        <Text numberOfLines={1} style={s.title}>
           {title}
         </Text>
         {preview || stars > 0 ? (
@@ -208,10 +173,15 @@ export function DeskRow({
             {preview ? (
               <Text
                 numberOfLines={1}
-                maxFontSizeMultiplier={t.maxFontScale}
+                variant="label"
+                tone="muted"
                 style={s.preview}
               >
-                {draft ? <Text style={s.draft}>{`${draftLabel} `}</Text> : null}
+                {draft ? (
+                  <Text variant="label" tone="primary" weight="medium">
+                    {`${draftLabel} `}
+                  </Text>
+                ) : null}
                 {preview}
               </Text>
             ) : null}
@@ -253,7 +223,9 @@ export function BundleRow({
         <View style={s.grow}>
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="bodyLg"
+            tone="title"
+            weight="regular"
             style={[s.name, s.bundleName]}
           >
             {title}
@@ -261,7 +233,8 @@ export function BundleRow({
           {summary ? (
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
+              variant="label"
+              tone="muted"
               style={[s.preview, s.bundleName]}
             >
               {summary}
@@ -269,7 +242,7 @@ export function BundleRow({
           ) : null}
         </View>
         {count === undefined ? null : (
-          <Text maxFontSizeMultiplier={t.maxFontScale} style={s.count}>
+          <Text variant="label" tone="muted">
             {String(count)}
           </Text>
         )}

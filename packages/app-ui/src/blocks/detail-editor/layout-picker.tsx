@@ -1,4 +1,4 @@
-import { ScrollView, Text as RNText, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -28,9 +28,6 @@ export const LABELS: Record<DetailLayout, string> = {
 const DIAGRAM_ROWS = [0, 1, 2];
 const SOFT_TITLE = 6;
 const SOFT_LINE = 4;
-const SOFT_LABEL = 11;
-const SOFT_LABEL_TRACKING = 0.11;
-const SOFT_LABEL_LINE = 1.35;
 
 const useStyles = makeStyles((t) => ({
   row: { gap: t.space[2], paddingHorizontal: t.space[3] },
@@ -53,7 +50,6 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
   },
-  onLabel: { color: t.colors.selectForeground },
   photo: {
     flex: 1,
     borderRadius: t.radius.sm,
@@ -112,14 +108,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: t.colors.background,
   },
-  softLabel: {
-    textAlign: 'center',
-    color: t.colors.title,
-    fontFamily: t.fontFamily,
-    fontSize: SOFT_LABEL,
-    lineHeight: SOFT_LABEL * SOFT_LABEL_LINE,
-    letterSpacing: SOFT_LABEL_TRACKING,
-  },
+  softLabel: { textAlign: 'center' },
   softTitle: {
     width: '56%',
     height: SOFT_TITLE,
@@ -387,7 +376,6 @@ export function LayoutPicker({
   items = DETAIL_LAYOUTS,
   variant = 'default',
 }: LayoutPickerProps) {
-  const t = useTheme();
   const s = useStyles();
   const soft = variant === 'soft';
   return (
@@ -420,13 +408,14 @@ export function LayoutPicker({
               {on ? <View pointerEvents="none" style={s.on} /> : null}
             </View>
             {soft ? (
-              <RNText
+              <Text
+                variant="micro"
+                tone={on ? 'selected' : 'title'}
                 numberOfLines={1}
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={[s.softLabel, on && s.onLabel]}
+                style={s.softLabel}
               >
                 {label}
-              </RNText>
+              </Text>
             ) : (
               <Text
                 variant="caption"

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Text as RNText, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { haptic } from '../../internal/haptics';
 import { useSwitch } from '../../internal/motion';
+import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -36,12 +37,7 @@ const useStyles = makeStyles((t) => {
       gap: t.space[3],
       paddingHorizontal: t.space[5],
     },
-    label: {
-      ...t.typography.body,
-      flex: 1,
-      fontFamily: t.fontFamily,
-      color: t.colors.title,
-    },
+    label: { flex: 1 },
     track: {
       width: t.controlSize.sm,
       height: TRACK,
@@ -93,7 +89,6 @@ export function StudioToggle({
   disabled,
   children,
 }: StudioToggleProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View>
@@ -110,13 +105,9 @@ export function StudioToggle({
         }}
         style={s.row}
       >
-        <RNText
-          numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={s.label}
-        >
+        <Text numberOfLines={1} tone="title" style={s.label}>
           {label}
-        </RNText>
+        </Text>
         <Knob on={value} />
       </PressableBase>
       {children ? <View style={s.extra}>{children}</View> : null}
