@@ -31,7 +31,13 @@ export type TextTone =
   | 'warning'
   | 'danger'
   | 'success'
-  | 'disabled';
+  | 'disabled'
+  | 'inverse'
+  | 'inverseLink'
+  | 'onDanger'
+  | 'onWarning'
+  | 'onSuccess'
+  | 'info';
 
 export type TextWeight = WeightName;
 
@@ -53,15 +59,7 @@ export type TextProps = Omit<RNTextProps, 'style'> & {
 };
 
 const useStyles = makeStyles((t) => ({
-  caption: t.typography.caption,
-  label: t.typography.label,
-  body: t.typography.body,
-  bodyLg: t.typography.bodyLg,
-  eyebrow: t.typography.eyebrow,
-  question: t.typography.question,
-  title: t.typography.title,
-  screenTitle: t.typography.screenTitle,
-  display: t.typography.display,
+  ...t.typography,
   font: { fontFamily: t.fontFamily },
   regular: { fontWeight: t.weight.regular },
   medium: { fontWeight: t.weight.medium },
@@ -83,6 +81,12 @@ const useTones = makeStyles((t) => ({
   danger: { color: t.colors.danger },
   success: { color: t.colors.success },
   disabled: { color: t.colors.disabledForeground },
+  inverse: { color: t.colors.background },
+  inverseLink: { color: t.colors.inverseLink },
+  onDanger: { color: t.colors.dangerForeground },
+  onWarning: { color: t.colors.warningForeground },
+  onSuccess: { color: t.colors.successForeground },
+  info: { color: t.colors.info },
 }));
 
 const HEAVY = new Set(['600', '700', '800', '900', 'bold', 600, 700, 800, 900]);
@@ -115,7 +119,8 @@ export function Text({
     tone === 'default' &&
       (variant === 'screenTitle' ||
         variant === 'title' ||
-        variant === 'display') &&
+        variant === 'display' ||
+        variant === 'hero') &&
       ink.title,
     weight && s[weight],
     style,

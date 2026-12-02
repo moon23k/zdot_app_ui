@@ -170,6 +170,30 @@ export const typography = {
     fontWeight: '400',
     letterSpacing: -0.84,
   },
+  hero: {
+    fontSize: 34,
+    lineHeight: 42,
+    fontWeight: '500',
+    letterSpacing: -1.02,
+  },
+  amount: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '400',
+    letterSpacing: -0.48,
+  },
+  callout: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '400',
+    letterSpacing: -0.19,
+  },
+  micro: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '400',
+    letterSpacing: 0.11,
+  },
 } as const;
 
 export const shadow = {
