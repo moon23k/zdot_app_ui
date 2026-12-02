@@ -17,11 +17,18 @@ import { timing } from '../../internal/motion';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
+export type SelectionBarAction = {
+  label: string;
+  onPress: () => void;
+  tone?: 'default' | 'danger';
+};
+
 export type SelectionBarProps = {
   count: number;
   max?: number;
-  actionLabel: string;
-  onAction: () => void;
+  actionLabel?: string;
+  onAction?: () => void;
+  actions?: readonly SelectionBarAction[];
   onClear: () => void;
   clearLabel?: string;
   disabled?: boolean;
@@ -56,6 +63,7 @@ export function SelectionBar({
   max,
   actionLabel,
   onAction,
+  actions,
   onClear,
   clearLabel = '선택 취소',
   disabled,
@@ -68,6 +76,11 @@ export function SelectionBar({
   if (visible) last.current = count;
   const shown = visible ? count : last.current;
   const full = max !== undefined && shown >= max;
+  const buttons: readonly SelectionBarAction[] =
+    actions ??
+    (actionLabel && onAction
+      ? [{ label: actionLabel, onPress: onAction }]
+      : []);
 
   const [height, setHeight] = useState(0);
   const rise = useSharedValue(visible ? 1 : 0);
@@ -132,9 +145,23 @@ export function SelectionBar({
         <Button variant="ghost" size="sm" onPress={onClear}>
           {clearLabel}
         </Button>
-        <Button size="sm" onPress={onAction} disabled={disabled || count === 0}>
-          {actionLabel}
-        </Button>
+        {buttons.map((action, index) => (
+          <Button
+            key={action.label}
+            size="sm"
+            variant={
+              action.tone === 'danger'
+                ? 'danger'
+                : index === buttons.length - 1
+                  ? 'primary'
+                  : 'secondary'
+            }
+            onPress={action.onPress}
+            disabled={disabled || count === 0}
+          >
+            {action.label}
+          </Button>
+        ))}
       </Animated.View>
     </Animated.View>
   );

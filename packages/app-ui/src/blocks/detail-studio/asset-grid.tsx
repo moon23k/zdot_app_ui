@@ -183,7 +183,7 @@ export function AssetGrid({
         }
         onLongPress={onLongPress ? () => onLongPress(item.key) : undefined}
         feedback="small"
-        accessibilityLabel={item.made ? '만든 이미지' : '사진'}
+        accessibilityLabel={item.made ? 'AI 이미지' : '사진'}
         accessibilityRole={picking ? 'radio' : 'button'}
         accessibilityState={picking ? { checked: selected } : undefined}
         style={[s.cell, slot]}

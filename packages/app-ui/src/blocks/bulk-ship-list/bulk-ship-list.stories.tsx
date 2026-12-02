@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ListRow } from '../../components/list-row/list-row';
-import { StatusBadge } from '../../components/status-badge/status-badge';
 import { Text } from '../../components/text/text';
 import { demoProducts, Section } from '../../__stories__/helpers';
 import { BulkShipList, type BulkShipRow } from './bulk-ship-list';
@@ -73,17 +72,20 @@ function ResultDemo() {
         <ListRow
           title={demoProducts.shirt}
           description="CJ대한통운 6012-3456-7891"
-          trailing={<StatusBadge tone="success">등록</StatusBadge>}
+          value="등록"
+          valueTone="muted"
         />
         <ListRow
           title={demoProducts.beans}
           description="CJ대한통운 6012-3456-7890"
-          trailing={<StatusBadge tone="success">등록</StatusBadge>}
+          value="등록"
+          valueTone="muted"
         />
         <ListRow
           title={demoProducts.mug}
           description="이미 취소된 주문이에요"
-          trailing={<StatusBadge tone="danger">실패</StatusBadge>}
+          value="실패"
+          valueTone="danger"
         />
       </View>
     </Section>

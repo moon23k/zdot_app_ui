@@ -532,7 +532,7 @@ function CompareScreen() {
 const libraryTabs = [
   { value: 'all', label: '전체' },
   { value: 'upload', label: '올린 사진' },
-  { value: 'made', label: '만든 이미지' },
+  { value: 'made', label: 'AI 이미지' },
 ] as const;
 
 const libraryItems = [

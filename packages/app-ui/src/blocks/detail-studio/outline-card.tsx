@@ -1,22 +1,12 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  ScrollView,
-  TextInput,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 import { CreditBadge } from '../../components/credit/credit';
 import { Text } from '../../components/text/text';
-import { ImageGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
-import { SectionCover } from './section-cover';
 import { LockGlyph } from './studio-glyphs';
 
 export type PlanOutlineRow = { text: string; sub?: string };
@@ -73,25 +63,9 @@ export type OutlineStepProps = {
   children: ReactNode;
 };
 
-export type ChoiceSummaryItem = {
-  key: string;
-  icon: IconSlot;
-  accessibilityLabel: string;
-  image?: string | null;
-  swatch?: { color: string; ground?: string | null };
-  value?: string;
-  onPress?: () => void;
-};
-
-export type ChoiceSummaryProps = {
-  items: readonly ChoiceSummaryItem[];
-  style?: StyleProp<ViewStyle>;
-};
-
 const NUMBER = 18;
 const TAB = 40;
 const ICON_BOX = 32;
-const DOT = 24;
 const MAX_TEXT = 2000;
 
 const OUTLINE_TEXT = {
@@ -169,30 +143,6 @@ const useStyles = makeStyles((t) => ({
   pair: { flexDirection: 'row', gap: t.space[3] },
   pairLabel: { width: t.space[16] + t.space[4] },
   pairValue: { flex: 1 },
-  chips: {
-    gap: t.space[4],
-    paddingHorizontal: t.layout.screenX,
-    paddingVertical: t.space[3],
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[2],
-    height: TAB,
-    paddingRight: t.space[2],
-  },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
-  },
-  swatch: { flex: 1, flexDirection: 'row' },
-  half: { flex: 1 },
-  value: { minWidth: DOT, textAlign: 'center' },
 }));
 
 export function PlanOutline({ title, rows }: PlanOutlineProps) {
@@ -425,62 +375,5 @@ export function OutlineStep({ index, children }: OutlineStepProps) {
       </View>
       <View style={s.rowBody}>{children}</View>
     </View>
-  );
-}
-
-function Swatch({ color, ground }: { color: string; ground?: string | null }) {
-  const t = useTheme();
-  const s = useStyles();
-  return (
-    <View style={s.dot}>
-      <View style={s.swatch}>
-        <View style={[s.half, { backgroundColor: color }]} />
-        <View
-          style={[s.half, { backgroundColor: ground ?? t.colors.surface }]}
-        />
-      </View>
-    </View>
-  );
-}
-
-export function ChoiceSummary({ items, style }: ChoiceSummaryProps) {
-  const t = useTheme();
-  const s = useStyles();
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={s.chips}
-      style={style}
-    >
-      {items.map((item) => (
-        <PressableBase
-          key={item.key}
-          onPress={item.onPress}
-          disabled={!item.onPress}
-          disabledStyle={{}}
-          accessibilityRole="button"
-          accessibilityLabel={item.accessibilityLabel}
-          feedback="small"
-          style={s.chip}
-        >
-          {renderIcon(item.icon, {
-            color: t.icon.default,
-            size: t.iconSize.sm,
-          })}
-          {item.image !== undefined ? (
-            <View style={s.dot}>
-              <SectionCover uri={item.image} icon={ImageGlyph} />
-            </View>
-          ) : null}
-          {item.swatch ? <Swatch {...item.swatch} /> : null}
-          {item.value ? (
-            <Text variant="label" tone="title" style={s.value}>
-              {item.value}
-            </Text>
-          ) : null}
-        </PressableBase>
-      ))}
-    </ScrollView>
   );
 }

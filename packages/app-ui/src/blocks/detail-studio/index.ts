@@ -110,7 +110,6 @@ export {
   type ChoiceRailProps,
 } from './choice-rail';
 export {
-  ChoiceSummary,
   CostIconButton,
   NumberTabs,
   OutlineCard,
@@ -119,8 +118,6 @@ export {
   OutlineStep,
   OutlineText,
   PlanOutline,
-  type ChoiceSummaryItem,
-  type ChoiceSummaryProps,
   type CostIconButtonProps,
   type NumberTabsProps,
   type OutlineCardProps,

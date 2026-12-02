@@ -19,7 +19,6 @@ import {
   ListRow,
   ScanGlyph,
   Slider,
-  StatusBadge,
 } from '../index';
 
 describe('Button', () => {
@@ -412,6 +411,25 @@ describe('selection and trailing action', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('marks a warning value in danger and shows a spinner while loading', async () => {
+    const { colors } = defaultThemes.light;
+    await render(
+      <>
+        <ListRow
+          title="상품정보제공고시"
+          value="빠진 항목 2개"
+          valueTone="danger"
+          onPress={() => {}}
+        />
+        <ListRow title="배경 지우기" loading onPress={() => {}} />
+      </>
+    );
+    expect(screen.getByText('빠진 항목 2개')).toHaveStyle({
+      color: colors.danger,
+    });
+    expect(screen.getAllByTestId('list-row-loading')).toHaveLength(1);
+  });
+
   it('keeps the trailing action available beside an error', async () => {
     const onScan = jest.fn();
     await render(
@@ -507,35 +525,5 @@ describe('Slider', () => {
     expect(fill.left).toBe(0);
     expect(fill.width).toBeCloseTo(164);
     expect(screen.queryByTestId('slider-origin')).toBeNull();
-  });
-});
-
-describe('StatusBadge', () => {
-  it('shows a status as plain gray text without a dot or face', async () => {
-    const { colors } = defaultThemes.light;
-    await render(<StatusBadge tone="success">영업 중</StatusBadge>);
-    const root = screen.toJSON();
-    const face = StyleSheet.flatten(
-      root && !Array.isArray(root) ? root.props.style : undefined
-    );
-    expect(face.backgroundColor).toBeUndefined();
-    expect(screen.getByText('영업 중')).toHaveStyle({
-      color: colors.mutedForeground,
-    });
-  });
-
-  it('keeps no face on a photo and marks only warnings in danger', async () => {
-    const { colors } = defaultThemes.light;
-    await render(
-      <StatusBadge tone="warning" onPhoto>
-        확인 대기
-      </StatusBadge>
-    );
-    const root = screen.toJSON();
-    const face = StyleSheet.flatten(
-      root && !Array.isArray(root) ? root.props.style : undefined
-    );
-    expect(face.backgroundColor).toBeUndefined();
-    expect(screen.getByText('확인 대기')).toHaveStyle({ color: colors.danger });
   });
 });

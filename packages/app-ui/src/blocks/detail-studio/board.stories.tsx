@@ -11,7 +11,6 @@ import { makeStyles } from '../../utils/styles';
 import { studioPage, studioSections } from './__stories__/studio-fixture';
 import { ChoiceRail } from './choice-rail';
 import {
-  ChoiceSummary,
   CostIconButton,
   NumberTabs,
   OutlineCard,
@@ -275,34 +274,6 @@ function ConfirmScreen() {
         }
         dock={<ActionBar action={{ label: '만들기', onPress: () => {} }} />}
       >
-        <ChoiceSummary
-          items={[
-            {
-              key: 'photo',
-              icon: ImageGlyph,
-              accessibilityLabel: '사진',
-              image: sample(demoPhotoList[0]!, 120).uri,
-            },
-            {
-              key: 'plan',
-              icon: TypeGlyph,
-              accessibilityLabel: '글 2',
-              value: '2',
-            },
-            {
-              key: 'theme',
-              icon: LayoutGlyph,
-              accessibilityLabel: '스타일 클래식',
-              swatch: { color: '#C54211', ground: '#FBEFE9' },
-            },
-            {
-              key: 'sections',
-              icon: LayersGlyph,
-              accessibilityLabel: '구성 4',
-              value: '4',
-            },
-          ]}
-        />
         <DetailCanvas doc={studioPage} scale={1} />
       </SectionEditTemplate>
     </View>

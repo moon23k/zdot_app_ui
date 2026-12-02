@@ -2,10 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import {
   ChoiceRail,
-  ChoiceSummary,
   CostIconButton,
   CreditPill,
-  ImageGlyph,
   LayersGlyph,
   NumberTabs,
   OutlineCard,
@@ -180,39 +178,16 @@ describe('OutlineCard', () => {
   });
 });
 
-describe('ChoiceSummary · StudioBar end', () => {
-  it('presses a summary chip and puts the balance at the bar end', async () => {
-    const back = jest.fn();
+describe('StudioBar end', () => {
+  it('puts the balance at the bar end', async () => {
     await render(
-      <>
-        <StudioBar
-          title="확인"
-          leading="back"
-          onClose={() => {}}
-          end={<CreditPill balance={2400} />}
-        />
-        <ChoiceSummary
-          items={[
-            {
-              key: 'photo',
-              icon: ImageGlyph,
-              accessibilityLabel: '사진',
-              image: null,
-              onPress: back,
-            },
-            {
-              key: 'plan',
-              icon: TypeGlyph,
-              accessibilityLabel: '글 2',
-              value: '2',
-            },
-          ]}
-        />
-      </>
+      <StudioBar
+        title="확인"
+        leading="back"
+        onClose={() => {}}
+        end={<CreditPill balance={2400} />}
+      />
     );
     expect(screen.getByLabelText('크레딧 잔액 2,400')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('사진'));
-    expect(back).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('2')).toBeTruthy();
   });
 });

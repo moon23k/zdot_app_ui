@@ -6,7 +6,6 @@ import { CopyGlyph, StoreGlyph, TruckGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { Divider } from '../divider/divider';
 import { FormCard } from '../form-card/form-card';
-import { StatusBadge } from '../status-badge/status-badge';
 import { Switch } from '../switch/switch';
 import { Text } from '../text/text';
 import { ListRow } from './list-row';
@@ -124,7 +123,8 @@ function Demo() {
         <ListRow
           title="#20261023-0012"
           description={`${demoProducts.shirt} 외 1건 · 42,000원`}
-          trailing={<StatusBadge tone="info">배송중</StatusBadge>}
+          value="배송중"
+          valueTone="muted"
           onPress={() => {}}
         />
       </Section>

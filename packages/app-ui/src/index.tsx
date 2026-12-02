@@ -131,7 +131,6 @@ export * from './components/segmented-tabs';
 export * from './components/tile-grid';
 export * from './components/sheet';
 export * from './components/skeleton';
-export * from './components/status-badge';
 export * from './components/pill';
 export * from './components/bubble';
 export * from './components/icon';

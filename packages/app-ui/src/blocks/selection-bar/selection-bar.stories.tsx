@@ -36,6 +36,16 @@ function Demo() {
           onClear={() => {}}
         />
       </Section>
+      <Section title="동작 여러 개">
+        <SelectionBar
+          count={4}
+          actions={[
+            { label: '숨기기', onPress: () => {} },
+            { label: '삭제', onPress: () => {}, tone: 'danger' },
+          ]}
+          onClear={() => {}}
+        />
+      </Section>
       <Section title="긴 동작 이름">
         <SelectionBar
           count={1280}

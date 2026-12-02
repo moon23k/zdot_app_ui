@@ -9,7 +9,6 @@ import {
 } from '../__stories__/helpers';
 import { ListRow } from '../components/list-row/list-row';
 import { Photo } from '../components/photo/photo';
-import { StatusBadge } from '../components/status-badge/status-badge';
 import { Text } from '../components/text/text';
 import { makeStyles } from '../utils/styles';
 import { SortableGrid, SortableHandle } from './sortable-grid';
@@ -21,7 +20,6 @@ type Shot = { id: string; uri: string };
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, maxWidth: 420 },
   grip: { paddingHorizontal: t.space[2] },
-  cover: { position: 'absolute', top: t.space[1], left: t.space[1] },
 }));
 
 function Demo() {
@@ -69,14 +67,7 @@ function Demo() {
           keyExtractor={(p) => p.id}
           onDataChange={setShots}
           itemLabel={(p) => `사진 ${shots.indexOf(p) + 1}`}
-          renderItem={({ item, index }) => (
-            <>
-              <Photo source={{ uri: item.uri }} />
-              {index === 0 ? (
-                <StatusBadge style={s.cover}>대표</StatusBadge>
-              ) : null}
-            </>
-          )}
+          renderItem={({ item }) => <Photo source={{ uri: item.uri }} />}
         />
       </Section>
     </GestureHandlerRootView>

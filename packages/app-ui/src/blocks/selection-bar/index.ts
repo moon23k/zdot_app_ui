@@ -1,1 +1,5 @@
-export { SelectionBar, type SelectionBarProps } from './selection-bar';
+export {
+  SelectionBar,
+  type SelectionBarAction,
+  type SelectionBarProps,
+} from './selection-bar';

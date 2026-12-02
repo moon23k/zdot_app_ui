@@ -217,6 +217,25 @@ describe('SelectionBar', () => {
     expect(screen.getByText(/최대 50개/)).toBeTruthy();
   });
 
+  it('fires each of several actions', async () => {
+    const hide = jest.fn();
+    const remove = jest.fn();
+    await render(
+      <SelectionBar
+        count={2}
+        actions={[
+          { label: '숨기기', onPress: hide },
+          { label: '삭제', onPress: remove, tone: 'danger' },
+        ]}
+        onClear={() => {}}
+      />
+    );
+    await fireEvent.press(screen.getByText('숨기기'));
+    await fireEvent.press(screen.getByText('삭제'));
+    expect(hide).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
   it('hides and disables the action at zero', async () => {
     const onAction = jest.fn();
     await render(

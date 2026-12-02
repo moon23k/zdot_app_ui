@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { ChevronGlyph } from '../../internal/glyphs';
@@ -40,7 +40,8 @@ export type ListRowProps = Omit<
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
-  valueTone?: 'default' | 'muted' | 'ink';
+  valueTone?: 'default' | 'muted' | 'ink' | 'danger';
+  loading?: boolean;
   meta?: string;
   highlighted?: boolean;
   strong?: boolean;
@@ -121,6 +122,7 @@ export function ListRow({
   chevron,
   value,
   valueTone = 'default',
+  loading = false,
   meta,
   highlighted = false,
   strong = false,
@@ -144,7 +146,7 @@ export function ListRow({
   const pop = usePop(selected, FILL_FROM);
   const icon = { color: t.icon.default, size: t.iconSize.md };
   const danger = tone === 'danger';
-  const showChevron = !danger && !action && (chevron ?? !!onPress);
+  const showChevron = !danger && !action && !loading && (chevron ?? !!onPress);
   const lines = [overline, description].filter(Boolean).length;
   const height = group
     ? [s.groupRow, lines > 0 && s.groupTwo]
@@ -161,22 +163,24 @@ export function ListRow({
       ? 'title'
       : 'foreground';
   const valueVariant =
-    valueTone === 'muted'
+    valueTone === 'muted' || valueTone === 'danger'
       ? 'label'
       : group || valueTone === 'ink'
         ? 'body'
         : 'bodyLg';
   const valueSize = t.typography[valueVariant];
   const valueInk: TextTone =
-    strong && valueTone !== 'muted'
-      ? 'point'
-      : valueTone === 'muted'
-        ? 'muted'
-        : valueTone === 'ink'
-          ? 'title'
-          : group
-            ? 'muted'
-            : 'foreground';
+    valueTone === 'danger'
+      ? 'danger'
+      : strong && valueTone !== 'muted'
+        ? 'point'
+        : valueTone === 'muted'
+          ? 'muted'
+          : valueTone === 'ink'
+            ? 'title'
+            : group
+              ? 'muted'
+              : 'foreground';
 
   const selectionProps = selection
     ? ({
@@ -269,7 +273,7 @@ export function ListRow({
           {meta}
         </Text>
       ) : null}
-      {trailing || value || showChevron || action ? (
+      {trailing || value || showChevron || action || loading ? (
         <View style={s.trailing}>
           {value ? (
             <Text
@@ -282,7 +286,14 @@ export function ListRow({
               </Won>
             </Text>
           ) : null}
-          {trailing ? renderIcon(trailing, icon) : null}
+          {trailing && !loading ? renderIcon(trailing, icon) : null}
+          {loading ? (
+            <ActivityIndicator
+              testID="list-row-loading"
+              size="small"
+              color={t.icon.default}
+            />
+          ) : null}
           {action ? <TextActionButton action={action} /> : null}
           {showChevron ? (
             <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
