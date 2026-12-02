@@ -98,14 +98,13 @@ describe('OrderPhotoCard and OrderCard', () => {
     const onAction = jest.fn();
     await render(
       <OrderPhotoCard
-        badge="신규 주문"
         title="한정 수제 화병"
         amount="68,000원"
         actionLabel="발주 확인"
         onAction={onAction}
       />
     );
-    expect(screen.getByText('신규 주문')).toBeTruthy();
+    expect(screen.getByText('한정 수제 화병')).toBeTruthy();
     await fireEvent.press(screen.getByText('발주 확인'));
     expect(onAction).toHaveBeenCalledTimes(1);
   });

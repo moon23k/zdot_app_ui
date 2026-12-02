@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
-import { DotLabel, type DotLabelTone } from '../dot-label/dot-label';
+import type { DotLabelTone } from '../dot-label/dot-label';
 import { Won } from '../text/figures';
 import { Text } from '../text/text';
 
@@ -27,12 +21,6 @@ export type StatusHeadProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const HERO_SIZE = 34;
-const HERO_LEADING = 42;
-const HERO_TRACKING = -0.8;
-const STATUS_SIZE = 28;
-const STATUS_LEADING = 36;
-const STATUS_TRACKING = -0.6;
 const EYEBROW_GAP = 10;
 
 const useStyles = makeStyles((t) => ({
@@ -42,23 +30,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  xl: {
-    fontFamily: t.fontFamily,
-    fontSize: HERO_SIZE,
-    lineHeight: HERO_LEADING,
-    letterSpacing: HERO_TRACKING,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
-  title: {
-    marginTop: EYEBROW_GAP,
-    fontFamily: t.fontFamily,
-    fontSize: STATUS_SIZE,
-    lineHeight: STATUS_LEADING,
-    letterSpacing: STATUS_TRACKING,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
+  title: { marginTop: EYEBROW_GAP },
   bare: { marginTop: 0 },
   caption: { marginTop: t.space[1] },
 }));
@@ -70,7 +42,6 @@ export function FigureHead({
   trailing,
   style,
 }: FigureHeadProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={style}>
@@ -86,50 +57,43 @@ export function FigureHead({
           {trailing}
         </View>
       ) : null}
-      {size === 'xl' ? (
-        <RNText
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={s.xl}
-        >
-          <Won size={HERO_SIZE} tracking={HERO_TRACKING}>
-            {value}
-          </Won>
-        </RNText>
-      ) : (
-        <Text numberOfLines={1} adjustsFontSizeToFit variant="display">
-          <Won>{value}</Won>
-        </Text>
-      )}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        variant={size === 'xl' ? 'hero' : 'display'}
+      >
+        <Won>{value}</Won>
+      </Text>
     </View>
   );
 }
 
 export function StatusHead({
   eyebrow,
-  eyebrowTone = 'primary',
+  eyebrowTone = 'muted',
   title,
   caption,
   style,
 }: StatusHeadProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={style}>
       {eyebrow ? (
-        <DotLabel tone={eyebrowTone} dot={eyebrowTone === 'success'}>
+        <Text
+          numberOfLines={1}
+          variant="label"
+          tone={eyebrowTone === 'warning' ? 'danger' : 'muted'}
+        >
           {eyebrow}
-        </DotLabel>
+        </Text>
       ) : null}
-      <RNText
+      <Text
         accessibilityRole="header"
-        maxFontSizeMultiplier={t.maxFontScale}
-        lineBreakStrategyIOS="hangul-word"
+        variant="display"
         style={[s.title, !eyebrow && s.bare]}
       >
         {title}
-      </RNText>
+      </Text>
       {caption ? (
         <Text variant="label" tone="muted" style={s.caption}>
           {caption}

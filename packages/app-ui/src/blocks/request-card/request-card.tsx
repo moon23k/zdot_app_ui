@@ -1,13 +1,11 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
-import { StatusBadge } from '../../components/status-badge/status-badge';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 
 export type RequestCardProps = {
   name: string;
-  tag?: string;
   due?: string;
   urgent?: boolean;
   summary?: string;
@@ -40,7 +38,6 @@ const useStyles = makeStyles((t) => ({
 
 export function RequestCard({
   name,
-  tag,
   due,
   urgent = false,
   summary,
@@ -54,7 +51,7 @@ export function RequestCard({
   return (
     <PressableBase
       accessibilityRole="button"
-      accessibilityLabel={[name, tag, due, summary].filter(Boolean).join(' ')}
+      accessibilityLabel={[name, due, summary].filter(Boolean).join(' ')}
       onPress={onPress}
       feedback="row"
       style={[s.card, style]}
@@ -63,7 +60,6 @@ export function RequestCard({
         <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>
           {name}
         </Text>
-        {tag ? <StatusBadge>{tag}</StatusBadge> : null}
         <View style={s.space} />
         {due ? (
           <Text

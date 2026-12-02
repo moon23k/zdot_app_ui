@@ -33,16 +33,14 @@ describe('ConsentList', () => {
 });
 
 describe('InviteCard', () => {
-  it('shows store, tags and rows', async () => {
+  it('shows store and rows', async () => {
     await render(
       <InviteCard
         title="모먼트 스토어"
-        tags={['직원으로 초대']}
         rows={[{ label: '초대한 사람', value: '김사장' }]}
       />
     );
     expect(screen.getByRole('header')).toBeTruthy();
-    expect(screen.getByText('직원으로 초대')).toBeTruthy();
     expect(screen.getByText('김사장')).toBeTruthy();
   });
 });

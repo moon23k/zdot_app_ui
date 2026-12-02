@@ -1,7 +1,1 @@
-export {
-  DotLabel,
-  PhotoTag,
-  type DotLabelProps,
-  type DotLabelTone,
-  type PhotoTagProps,
-} from './dot-label';
+export { DotLabel, type DotLabelProps, type DotLabelTone } from './dot-label';

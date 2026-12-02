@@ -7,7 +7,6 @@ import { makeStyles } from '../../utils/styles';
 
 export type InviteCardProps = {
   title: string;
-  tags?: readonly string[];
   rows?: readonly { label: string; value: string }[];
   compact?: boolean;
   description?: string;
@@ -31,18 +30,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.recess,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  tags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: t.space[1],
-  },
-  tag: {
-    paddingHorizontal: t.space[2],
-    paddingVertical: t.space[1] / 2,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.muted,
   },
   rows: { alignSelf: 'stretch', gap: t.space[1] },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -71,7 +58,6 @@ const initial = (title: string) => Array.from(title.trim())[0] ?? '';
 
 export function InviteCard({
   title,
-  tags = [],
   rows = [],
   compact,
   description,
@@ -99,7 +85,7 @@ export function InviteCard({
           ) : null}
         </View>
         {onPress ? (
-          <ChevronGlyph color={t.colors.mutedForeground} size={t.iconSize.sm} />
+          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
         ) : null}
       </>
     );
@@ -124,15 +110,6 @@ export function InviteCard({
       <Text variant="title" accessibilityRole="header">
         {title}
       </Text>
-      {tags.length ? (
-        <View style={s.tags}>
-          {tags.map((tag) => (
-            <View key={tag} style={s.tag}>
-              <Text variant="caption">{tag}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
       {rows.length ? (
         <View style={s.rows}>
           {rows.map((row) => (

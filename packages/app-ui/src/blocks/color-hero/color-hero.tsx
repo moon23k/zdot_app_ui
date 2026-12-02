@@ -55,7 +55,7 @@ export function ColorHero({
   keywords,
   topInset = 0,
   onBack,
-  backLabel = '이전',
+  backLabel = '뒤로',
 }: ColorHeroProps) {
   const t = useTheme();
   const s = useStyles();

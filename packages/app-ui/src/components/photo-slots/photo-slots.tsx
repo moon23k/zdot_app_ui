@@ -10,7 +10,6 @@ import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { PhotoTag } from '../dot-label/dot-label';
 import { Text } from '../text/text';
 
 export type PhotoSlotStatus = 'uploading' | 'failed';
@@ -35,7 +34,6 @@ type Slot =
 
 const CELL = 76;
 const ICON = 22;
-const TAG_INSET = 8;
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2] },
@@ -53,7 +51,7 @@ const useStyles = makeStyles((t) => ({
   add: { backgroundColor: t.colors.background },
   blank: { backgroundColor: t.colors.recess },
   fill: { width: '100%', height: '100%' },
-  tag: { position: 'absolute', top: TAG_INSET, left: TAG_INSET },
+  coverHead: { flex: 2 },
   veil: {
     position: 'absolute',
     top: 0,
@@ -147,11 +145,6 @@ export function PhotoSlots({
               style={s.fill}
             />
           </View>
-          {big && !state ? (
-            <PhotoTag tone="default" style={s.tag}>
-              {coverLabel}
-            </PhotoTag>
-          ) : null}
           {state === 'uploading' ? (
             <View style={[s.veil, s.dim]}>
               <ActivityIndicator color={t.colors.foreground} />
@@ -203,6 +196,14 @@ export function PhotoSlots({
 
   return (
     <View style={[s.root, style]}>
+      {first !== undefined ? (
+        <View style={s.row}>
+          <Text variant="label" tone="muted" style={s.coverHead}>
+            {coverLabel}
+          </Text>
+          <View style={s.side} />
+        </View>
+      ) : null}
       <View style={s.row}>
         {render(cover, 'cover', true)}
         <View style={s.side}>

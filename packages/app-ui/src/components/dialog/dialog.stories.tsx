@@ -15,6 +15,7 @@ function Demo() {
   const [sheet, setSheet] = useState(false);
   const [nested, setNested] = useState(false);
   const [gift, setGift] = useState(false);
+  const [plan, setPlan] = useState(false);
 
   return (
     <Row>
@@ -30,6 +31,22 @@ function Demo() {
       <Button variant="secondary" onPress={() => setGift(true)}>
         그림
       </Button>
+      <Button variant="secondary" onPress={() => setPlan(true)}>
+        값 줄
+      </Button>
+
+      <Dialog
+        open={plan}
+        onOpenChange={setPlan}
+        title="구독할까요?"
+        confirmLabel="구독하기"
+        rows={[
+          { label: '결제 금액', value: '9,900원' },
+          { label: '결제 카드', value: '신한카드 1234' },
+          { label: '결제일', value: '매월 2일' },
+        ]}
+        onConfirm={() => setPlan(false)}
+      />
 
       <Dialog
         open={gift}

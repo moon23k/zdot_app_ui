@@ -85,7 +85,7 @@ export function SendBar({
   onChangeText,
   onSend,
   placeholder,
-  sendLabel = '전송',
+  sendLabel = '보내기',
   disabled,
   bottomInset = 0,
   onAttach,

@@ -4,14 +4,12 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
-import { PhotoTag } from '../dot-label/dot-label';
 import { Photo } from '../photo/photo';
 import { Text } from '../text/text';
 import { Won } from '../text/figures';
 
 export type OrderPhotoCardProps = {
   image?: string | null;
-  badge?: string;
   title: string;
   caption?: string;
   amount?: string;
@@ -36,7 +34,6 @@ const PHOTO_RADIUS = 14;
 const PHOTO_ASPECT = 4 / 3;
 const BODY_X = 6;
 const BODY_Y = 10;
-const TAG_INSET = 8;
 const RAIL_GAP = 10;
 
 const useStyles = makeStyles((t) => ({
@@ -47,7 +44,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
-  tag: { position: 'absolute', top: TAG_INSET, left: TAG_INSET },
   body: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,7 +58,6 @@ const useStyles = makeStyles((t) => ({
 
 export function OrderPhotoCard({
   image,
-  badge,
   title,
   caption,
   amount,
@@ -75,15 +70,12 @@ export function OrderPhotoCard({
   const s = useStyles();
   const content = (
     <>
-      <View>
-        <Photo
-          source={{ uri: image ?? '' }}
-          aspectRatio={PHOTO_ASPECT}
-          radius={PHOTO_RADIUS}
-          seed={title}
-        />
-        {badge ? <PhotoTag style={s.tag}>{badge}</PhotoTag> : null}
-      </View>
+      <Photo
+        source={{ uri: image ?? '' }}
+        aspectRatio={PHOTO_ASPECT}
+        radius={PHOTO_RADIUS}
+        seed={title}
+      />
       <View style={s.body}>
         <View style={s.text}>
           <Text numberOfLines={1} tone="title" weight="medium">

@@ -189,6 +189,24 @@ describe('Dialog', () => {
     expect(tree).toContain('https://a.test/3.png');
     expect(tree).not.toContain('https://a.test/4.png');
   });
+
+  it('lists label and value rows under the title', async () => {
+    await render(
+      <Dialog
+        open
+        onOpenChange={jest.fn()}
+        title="구독할까요?"
+        onConfirm={jest.fn()}
+        confirmLabel="구독하기"
+        rows={[
+          { label: '결제 카드', value: '신한카드 1234' },
+          { label: '결제일', value: '매월 2일' },
+        ]}
+      />
+    );
+    expect(screen.getByText('결제 카드')).toBeTruthy();
+    expect(screen.getByText('매월 2일')).toBeTruthy();
+  });
 });
 
 describe('SegmentedTabs', () => {
@@ -493,7 +511,7 @@ describe('Slider', () => {
 });
 
 describe('StatusBadge', () => {
-  it('shows a status as a dot and text without a face', async () => {
+  it('shows a status as plain gray text without a dot or face', async () => {
     const { colors } = defaultThemes.light;
     await render(<StatusBadge tone="success">영업 중</StatusBadge>);
     const root = screen.toJSON();
@@ -501,21 +519,23 @@ describe('StatusBadge', () => {
       root && !Array.isArray(root) ? root.props.style : undefined
     );
     expect(face.backgroundColor).toBeUndefined();
-    expect(screen.getByText('영업 중')).toHaveStyle({ color: colors.success });
+    expect(screen.getByText('영업 중')).toHaveStyle({
+      color: colors.mutedForeground,
+    });
   });
 
-  it('puts a white face under the badge only on a photo', async () => {
+  it('keeps no face on a photo and marks only warnings in danger', async () => {
     const { colors } = defaultThemes.light;
     await render(
-      <StatusBadge tone="point" onPhoto>
-        신규 주문
+      <StatusBadge tone="warning" onPhoto>
+        확인 대기
       </StatusBadge>
     );
     const root = screen.toJSON();
     const face = StyleSheet.flatten(
       root && !Array.isArray(root) ? root.props.style : undefined
     );
-    expect(face.backgroundColor).toBe(colors.surface);
-    expect(screen.getByText('신규 주문')).toHaveStyle({ color: colors.title });
+    expect(face.backgroundColor).toBeUndefined();
+    expect(screen.getByText('확인 대기')).toHaveStyle({ color: colors.danger });
   });
 });

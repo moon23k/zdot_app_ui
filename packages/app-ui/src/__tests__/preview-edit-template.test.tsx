@@ -88,7 +88,7 @@ describe('PreviewEditTemplate', () => {
   it('holds compare only while pressed and marks the button meanwhile', async () => {
     const { props, view } = setup();
     await view;
-    const button = () => screen.getByRole('button', { name: '원래와 비교' });
+    const button = () => screen.getByRole('button', { name: '원본과 비교' });
     expect(button().props.accessibilityState).toMatchObject({
       selected: false,
     });

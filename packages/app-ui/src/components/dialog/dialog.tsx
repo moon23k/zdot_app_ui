@@ -6,6 +6,7 @@ import { Button } from '../button/button';
 import { Photo } from '../photo/photo';
 import { Text } from '../text/text';
 import { ToastHost } from '../toast/toast';
+import { ValueRows, type ValueRow } from '../value-rows/value-rows';
 
 export type DialogProps = {
   open: boolean;
@@ -20,6 +21,7 @@ export type DialogProps = {
   done?: boolean;
   dismissible?: boolean;
   images?: string[];
+  rows?: readonly ValueRow[];
 };
 
 const useStyles = makeStyles((t) => ({
@@ -57,6 +59,7 @@ export function Dialog({
   done = false,
   dismissible = true,
   images,
+  rows,
 }: DialogProps) {
   const s = useStyles();
   const { mounted, progress } = useOverlayTransition(open);
@@ -119,6 +122,7 @@ export function Dialog({
               </Text>
             ) : null}
           </View>
+          {rows?.length ? <ValueRows rows={rows} /> : null}
           <View style={s.actions}>
             <Button
               variant="ghost"

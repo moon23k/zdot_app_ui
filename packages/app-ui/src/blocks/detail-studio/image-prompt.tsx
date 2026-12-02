@@ -1,9 +1,10 @@
-import { Image, Text, TextInput, View } from 'react-native';
+import { Image, TextInput, View } from 'react-native';
+import { Text } from '../../components/text/text';
+import { TextActions } from '../../components/text-actions/text-actions';
 import { PencilGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { ActionChips } from './action-chips';
 
 export type ImagePromptProps = {
   source: string | null;
@@ -49,12 +50,7 @@ const useStyles = makeStyles((t) => ({
     letterSpacing: t.typography.body.letterSpacing,
     color: t.colors.title,
   },
-  text: {
-    ...t.typography.body,
-    flex: 1,
-    fontFamily: t.fontFamily,
-    color: t.colors.title,
-  },
+  text: { flex: 1 },
   edit: {
     width: t.minTouchSize,
     height: t.minTouchSize,
@@ -62,8 +58,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderRadius: t.radius.full,
   },
-  chips: { paddingTop: t.space[1] },
-  track: { paddingHorizontal: t.space[5] },
+  chips: { paddingTop: t.space[1], paddingHorizontal: t.space[5] },
 }));
 
 export function ImagePrompt({
@@ -92,11 +87,7 @@ export function ImagePrompt({
     return (
       <View style={[s.row, s.read]}>
         {thumb}
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={s.text}
-        >
+        <Text numberOfLines={1} tone="title" style={s.text}>
           {value}
         </Text>
         <PressableBase
@@ -134,13 +125,13 @@ export function ImagePrompt({
         />
       </View>
       {suggestions?.length ? (
-        <View style={s.chips}>
-          <ActionChips
-            items={suggestions.map((word) => ({ value: word, label: word }))}
-            onPick={onChangeText}
-            inset={s.track}
-          />
-        </View>
+        <TextActions
+          items={suggestions.map((word) => ({
+            label: word,
+            onPress: () => onChangeText?.(word),
+          }))}
+          style={s.chips}
+        />
       ) : null}
     </View>
   );

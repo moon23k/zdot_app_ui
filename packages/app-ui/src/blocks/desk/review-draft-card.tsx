@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
-import {
-  Text,
-  TextInput,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -50,25 +45,8 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   thumb: { width: THUMB },
   who: { flex: 1, minWidth: 0 },
-  name: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
-  meta: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    color: t.colors.mutedForeground,
-  },
   stars: { flexDirection: 'row', marginTop: t.space[3] },
-  body: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-    marginTop: t.space[1],
-  },
+  body: { marginTop: t.space[1] },
   draft: {
     marginTop: t.space[3],
     paddingHorizontal: t.space[3] + t.space[1] / 2,
@@ -85,19 +63,14 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1] + t.space[1] / 2,
     marginBottom: t.space[1],
   },
-  draftLabel: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.regular,
-    letterSpacing: 0,
-    color: t.colors.mutedForeground,
-  },
-  draftText: {
+  draftLabel: { letterSpacing: 0 },
+  draftInput: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
     color: t.colors.foreground,
+    padding: 0,
+    textAlignVertical: 'top',
   },
-  draftInput: { padding: 0, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', gap: t.space[2], marginTop: t.space[3] },
   skip: { flex: 1 },
   submit: { flex: 2 },
@@ -117,7 +90,7 @@ export function ReviewDraftCard({
   onChangeText,
   maxLength = 1000,
   onDraftPress,
-  skipLabel = '안 달기',
+  skipLabel = '건너뛰기',
   submitLabel = '등록',
   onSkip,
   onSubmit,
@@ -131,7 +104,7 @@ export function ReviewDraftCard({
     <>
       <View style={s.draftHead}>
         <AiMark size={MARK} />
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.draftLabel}>
+        <Text variant="caption" tone="muted" style={s.draftLabel}>
           {draftLabel}
         </Text>
       </View>
@@ -146,10 +119,10 @@ export function ReviewDraftCard({
           maxLength={maxLength}
           accessibilityLabel={draftLabel}
           maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.draftText, s.draftInput]}
+          style={s.draftInput}
         />
       ) : (
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.draftText}>
+        <Text variant="label" tone="foreground">
           {value ?? draft}
         </Text>
       )}
@@ -165,17 +138,14 @@ export function ReviewDraftCard({
           style={s.thumb}
         />
         <View style={s.who}>
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={s.name}
-          >
+          <Text numberOfLines={1} weight="medium" tone="title">
             {product.name}
           </Text>
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={s.meta}
+            variant="eyebrow"
+            weight="regular"
+            tone="muted"
           >
             {`${author} · ${date}`}
           </Text>
@@ -190,7 +160,7 @@ export function ReviewDraftCard({
           />
         ))}
       </View>
-      <Text maxFontSizeMultiplier={t.maxFontScale} style={s.body}>
+      <Text tone="foreground" style={s.body}>
         {body}
       </Text>
       {onDraftPress && !editing ? (

@@ -318,7 +318,7 @@ export function PreviewEditTemplate({
   device,
   onDeviceChange,
   deviceNotes,
-  compareLabel = '원래와 비교',
+  compareLabel = '원본과 비교',
   onCompareChange,
   children,
   choices,

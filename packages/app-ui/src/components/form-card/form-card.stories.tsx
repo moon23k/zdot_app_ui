@@ -33,6 +33,7 @@ function Demo() {
           unit="일"
           value={days}
           onChangeText={setDays}
+          onClear={() => setDays('')}
         />
       </FormCard>
       <FormCard>

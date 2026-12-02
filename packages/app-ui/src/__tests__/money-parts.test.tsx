@@ -41,8 +41,8 @@ describe('BalanceHero', () => {
       />
     );
     expect(screen.getByLabelText('자사닷 구독 9,900원 / 월')).toBeTruthy();
-    expect(styleOf('9,900')).toMatchObject({ fontSize: 34, fontWeight: '600' });
-    expect(styleOf('이용 중')).toMatchObject({ color: colors.success });
+    expect(styleOf('9,900')).toMatchObject({ fontSize: 34, fontWeight: '500' });
+    expect(styleOf('이용 중')).toMatchObject({ color: colors.mutedForeground });
     expect(screen.queryByText('셋째')).toBeNull();
     await fireEvent.press(screen.getByText('충전'));
     expect(onCharge).toHaveBeenCalledTimes(1);

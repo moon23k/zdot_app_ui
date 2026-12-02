@@ -4,7 +4,6 @@ import { Avatar } from '../../components/avatar/avatar';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
 import { ProgressBar } from '../../components/progress-bar/progress-bar';
-import { StatusBadge } from '../../components/status-badge/status-badge';
 import { Switch } from '../../components/switch/switch';
 import { Text } from '../../components/text/text';
 import { Won } from '../../components/text/figures';
@@ -145,7 +144,11 @@ export function SummaryHeader({
             </View>
           ) : null}
         </View>
-        {badge ? <StatusBadge tone="point">{badge}</StatusBadge> : null}
+        {badge ? (
+          <Text variant="label" tone="muted" numberOfLines={1}>
+            {badge}
+          </Text>
+        ) : null}
       </View>
       {actions?.length ? (
         <View style={s.buttons}>
@@ -311,7 +314,9 @@ export function TimeSpanCard({
           accessibilityLabel={middle}
           onPress={onMiddlePress}
         >
-          <StatusBadge>{middle}</StatusBadge>
+          <Text variant="label" tone="muted">
+            {middle}
+          </Text>
         </PressableBase>
         <PressableBase
           accessibilityRole="button"

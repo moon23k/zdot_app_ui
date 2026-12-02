@@ -50,7 +50,7 @@ const useStyles = makeStyles((t) => ({
 export function AdjustTemplate({
   preview,
   label,
-  compareLabel = '원래와 비교',
+  compareLabel = '원본과 비교',
   onCompareChange,
   controls,
   primaryAction,

@@ -27,8 +27,6 @@ export type ChipProps = Omit<PressableBaseProps, 'children' | 'touchHeight'> & {
 };
 
 const HEIGHT: Record<ChipSize, number> = { sm: 32, md: 36, lg: 40 };
-const DOT = 6;
-const MIN_WIDTH: Record<ChipSize, number> = { sm: 44, md: 48, lg: 52 };
 
 const useStyles = makeStyles((t) => ({
   base: {
@@ -37,24 +35,13 @@ const useStyles = makeStyles((t) => ({
     alignSelf: 'flex-start',
     justifyContent: 'center',
     gap: t.space[1],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.full,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    paddingHorizontal: t.space[1],
   },
-  lg: { paddingHorizontal: t.space[4] },
-  picked: { borderColor: t.colors.input },
   mark: {
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
     marginRight: -t.space[1],
-  },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    backgroundColor: t.colors.primaryEdge,
   },
   label: {
     fontFamily: t.fontFamily,
@@ -67,7 +54,7 @@ const useStyles = makeStyles((t) => ({
 
 export function Chip({
   selected = false,
-  check = false,
+  check: _check,
   size = 'sm',
   leftIcon,
   count,
@@ -81,17 +68,12 @@ export function Chip({
   const t = useTheme();
   const s = useStyles();
   const color = selected ? t.icon.strong : t.icon.default;
-  const off = t.colors.recess;
-  const on = t.colors.raised;
   const ink = t.colors.mutedForeground;
   const point = t.colors.title;
-  const reach = (check ? t.iconSize.sm : DOT) + t.space[1];
+  const reach = t.iconSize.sm + t.space[1];
 
   const pick = useSwitch(selected, 'base');
   const mark = useSwitch(selected, 'base');
-  const face = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(pick.value, [0, 1], [off, on]),
-  }));
   const tone = useAnimatedStyle(() => ({
     color: interpolateColor(pick.value, [0, 1], [ink, point]),
   }));
@@ -113,21 +95,10 @@ export function Chip({
       }
       accessibilityState={accessibilityState ?? { selected }}
       touchHeight={HEIGHT[size]}
-      style={[
-        s.base,
-        { height: HEIGHT[size], minWidth: MIN_WIDTH[size] },
-        size === 'lg' && s.lg,
-        selected && s.picked,
-        style,
-      ]}
-      animatedStyle={face}
+      style={[s.base, { height: HEIGHT[size] }, style]}
     >
       <Animated.View style={[s.mark, open]}>
-        {check ? (
-          <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
-        ) : (
-          <View style={s.dot} />
-        )}
+        <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
       </Animated.View>
       {leftIcon ? (
         <View>{renderIcon(leftIcon, { color, size: t.iconSize.sm })}</View>

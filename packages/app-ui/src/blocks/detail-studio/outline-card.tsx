@@ -170,7 +170,7 @@ const useStyles = makeStyles((t) => ({
   pairLabel: { width: t.space[16] + t.space[4] },
   pairValue: { flex: 1 },
   chips: {
-    gap: t.space[2],
+    gap: t.space[4],
     paddingHorizontal: t.layout.screenX,
     paddingVertical: t.space[3],
   },
@@ -179,10 +179,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[2],
     height: TAB,
-    paddingLeft: t.space[3],
     paddingRight: t.space[2],
-    borderRadius: TAB / 2,
-    backgroundColor: t.colors.muted,
   },
   dot: {
     width: DOT,

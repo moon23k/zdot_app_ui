@@ -54,16 +54,7 @@ const useStyles = makeStyles((t) => ({
   },
   dim: { backgroundColor: `${t.colors.background}B3` },
   light: { gap: t.space[1], backgroundColor: `${t.colors.background}D9` },
-  rep: {
-    position: 'absolute',
-    left: t.space[2],
-    bottom: t.space[2],
-    minHeight: t.space[5],
-    justifyContent: 'center',
-    paddingHorizontal: t.space[2],
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.surface,
-  },
+  rep: { paddingTop: t.space[1] },
   remove: {
     position: 'absolute',
     top: 0,
@@ -118,23 +109,35 @@ export function PhotoField<T extends FieldPhoto>({
     onPhotosChange(moveItem(photos, from, to));
   };
 
+  const repLine = (on: boolean) =>
+    many ? (
+      <Text variant="caption" tone="muted" style={s.rep}>
+        {on ? '대표' : ' '}
+      </Text>
+    ) : null;
+
   const addTile = (
-    <SortableHandle mode="fixed-order">
-      <PressableBase
-        accessibilityLabel={
-          many ? `${name} 추가, ${max}장 중 ${photos.length}장` : `${name} 추가`
-        }
-        onPress={onAdd}
-        style={s.add}
-      >
-        <CameraGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
-        {many ? (
-          <Text variant="caption" tone="muted" style={s.count}>
-            {photos.length}/{max}
-          </Text>
-        ) : null}
-      </PressableBase>
-    </SortableHandle>
+    <View>
+      <SortableHandle mode="fixed-order">
+        <PressableBase
+          accessibilityLabel={
+            many
+              ? `${name} 추가, ${max}장 중 ${photos.length}장`
+              : `${name} 추가`
+          }
+          onPress={onAdd}
+          style={s.add}
+        >
+          <CameraGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          {many ? (
+            <Text variant="caption" tone="muted" style={s.count}>
+              {photos.length}/{max}
+            </Text>
+          ) : null}
+        </PressableBase>
+      </SortableHandle>
+      {repLine(false)}
+    </View>
   );
 
   const photoTile = (item: T) => {
@@ -150,13 +153,6 @@ export function PhotoField<T extends FieldPhoto>({
     const body = (
       <>
         <Photo source={{ uri: item.uri }} radius={t.radius.md} />
-        {cover && !item.status ? (
-          <View style={s.rep}>
-            <Text variant="caption" weight="medium">
-              대표
-            </Text>
-          </View>
-        ) : null}
         {item.status === 'uploading' ? (
           <View style={[s.fill, s.dim]}>
             <ActivityIndicator color={t.colors.foreground} />
@@ -190,31 +186,34 @@ export function PhotoField<T extends FieldPhoto>({
     );
     return (
       <View>
-        {sortable ? <SortableHandle>{photo}</SortableHandle> : photo}
-        {item.status === 'failed' ? (
-          <PressableBase
-            accessibilityLabel={`${prefix} 업로드 실패, 다시 시도`}
-            disabled={!onRetry}
-            onPress={() => onRetry?.(item.id)}
-            style={[s.fill, s.light]}
-          >
-            <RetryGlyph color={t.colors.danger} size={t.iconSize.md} />
-            <Text variant="caption" weight="medium" tone="danger">
-              실패
-            </Text>
-          </PressableBase>
-        ) : null}
-        {onRemove && item.status !== 'uploading' ? (
-          <PressableBase
-            accessibilityLabel={`${prefix} 삭제`}
-            onPress={() => onRemove(item.id)}
-            style={s.remove}
-          >
-            <View style={s.dot}>
-              <CloseGlyph color={t.colors.foreground} size={t.space[3]} />
-            </View>
-          </PressableBase>
-        ) : null}
+        <View>
+          {sortable ? <SortableHandle>{photo}</SortableHandle> : photo}
+          {item.status === 'failed' ? (
+            <PressableBase
+              accessibilityLabel={`${prefix} 업로드 실패, 다시 시도`}
+              disabled={!onRetry}
+              onPress={() => onRetry?.(item.id)}
+              style={[s.fill, s.light]}
+            >
+              <RetryGlyph color={t.colors.danger} size={t.iconSize.md} />
+              <Text variant="caption" weight="medium" tone="danger">
+                실패
+              </Text>
+            </PressableBase>
+          ) : null}
+          {onRemove && item.status !== 'uploading' ? (
+            <PressableBase
+              accessibilityLabel={`${prefix} 삭제`}
+              onPress={() => onRemove(item.id)}
+              style={s.remove}
+            >
+              <View style={s.dot}>
+                <CloseGlyph color={t.colors.foreground} size={t.space[3]} />
+              </View>
+            </PressableBase>
+          ) : null}
+        </View>
+        {repLine(cover && !item.status)}
       </View>
     );
   };

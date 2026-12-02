@@ -21,7 +21,6 @@ function Demo() {
       <View style={{ padding: t.layout.screenX, gap: t.layout.groupGap }}>
         <InviteCard
           title="모먼트 스토어"
-          tags={['직원으로 초대', '11월 10일까지']}
           rows={[{ label: '초대한 사람', value: '김사장' }]}
         />
         <InviteCard compact title="모먼트 스토어" description="직원으로 합류" />

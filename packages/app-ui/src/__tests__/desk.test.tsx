@@ -169,7 +169,7 @@ describe('SendBar desk', () => {
       />
     );
     await fireEvent.press(screen.getByLabelText('첨부'));
-    await fireEvent.press(screen.getByLabelText('전송'));
+    await fireEvent.press(screen.getByLabelText('보내기'));
     expect(attach).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledTimes(1);
   });
@@ -216,7 +216,7 @@ describe('ReviewDraftCard', () => {
     );
     expect(screen.getByLabelText('별 4개')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('답글 초안 감사해요'));
-    await fireEvent.press(screen.getByText('안 달기'));
+    await fireEvent.press(screen.getByText('건너뛰기'));
     await fireEvent.press(screen.getByText('등록'));
     expect(edit).toHaveBeenCalledTimes(1);
     expect(skip).toHaveBeenCalledTimes(1);
@@ -271,7 +271,7 @@ describe('desk conversation parts', () => {
         onAction={fix}
       />
     );
-    await fireEvent.press(screen.getByLabelText('고치기'));
+    await fireEvent.press(screen.getByLabelText('수정'));
     expect(fix).toHaveBeenCalled();
   });
 

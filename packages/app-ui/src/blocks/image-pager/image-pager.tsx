@@ -17,7 +17,6 @@ import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { PageDots } from '../../templates/parts';
 import { useTheme } from '../../theme/theme-provider';
-import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 import { imageSource } from '../image-tile-grid/image-tile-grid';
 
@@ -44,22 +43,10 @@ export type ImagePagerProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const VEIL = 0.88;
-
 const useStyles = makeStyles((t) => ({
   frame: { position: 'relative' },
   card: { overflow: 'hidden', borderRadius: t.radius.xl },
-  tag: {
-    position: 'absolute',
-    top: t.space[3],
-    height: t.space[6],
-    paddingHorizontal: t.space[2],
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: withAlpha(t.colors.surface, VEIL),
-  },
-  count: { fontVariant: ['tabular-nums'] },
+  primary: { paddingBottom: t.space[2] },
   dots: { paddingTop: t.space[3] },
 }));
 
@@ -121,9 +108,6 @@ export function ImagePager({
     if (name === 'activate' && item && onPress) onPress(item.key);
   };
 
-  const tagSpot = { left: pad + t.space[3] };
-  const countSpot = { right: pad + t.space[3] };
-
   if (loading) {
     return (
       <View
@@ -170,6 +154,17 @@ export function ImagePager({
       onAccessibilityAction={act}
       style={style}
     >
+      {primaryKey ? (
+        <Text
+          variant="label"
+          tone="muted"
+          style={[s.primary, { paddingHorizontal: pad }]}
+        >
+          {item && item.key === primaryKey && !item.pending
+            ? primaryLabel
+            : ' '}
+        </Text>
+      ) : null}
       <View style={s.frame}>
         <ScrollView
           ref={scroller}
@@ -211,24 +206,10 @@ export function ImagePager({
                 ) : (
                   <View style={s.card}>{face}</View>
                 )}
-                {page.key === primaryKey && !page.pending ? (
-                  <View pointerEvents="none" style={[s.tag, tagSpot]}>
-                    <Text variant="caption" tone="primary" weight="medium">
-                      {primaryLabel}
-                    </Text>
-                  </View>
-                ) : null}
               </View>
             );
           })}
         </ScrollView>
-        {count > 1 ? (
-          <View pointerEvents="none" style={[s.tag, countSpot]}>
-            <Text variant="caption" tone="muted" style={s.count}>
-              {`${current + 1}/${count}`}
-            </Text>
-          </View>
-        ) : null}
       </View>
       {count > 1 ? (
         <PageDots

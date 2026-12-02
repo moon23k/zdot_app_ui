@@ -212,21 +212,12 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.space[1],
     backgroundColor: t.colors.faint,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: t.space[4] },
   chip: {
     height: t.space[8] + t.space[1],
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.full,
-    borderWidth: t.lineWidth.focus,
-    borderColor: t.colors.line,
-    backgroundColor: t.colors.surface,
-  },
-  chipOn: {
-    borderColor: t.colors.primaryEdge,
-    backgroundColor: t.colors.selectSurface,
   },
 }));
 
@@ -475,10 +466,10 @@ export function ChoiceChips({ items }: ChoiceChipsProps) {
             haptic('select');
             item.onPress();
           }}
-          style={[s.chip, item.selected && s.chipOn]}
+          style={s.chip}
         >
           {item.selected ? (
-            <CheckGlyph color={t.colors.primaryEdge} size={t.iconSize.sm} />
+            <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
           ) : null}
           <Text
             numberOfLines={1}

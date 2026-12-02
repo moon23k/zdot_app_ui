@@ -102,7 +102,7 @@ export function QuestionAccordion({
   onOpenChange,
   onValueChange,
   onOtherChange,
-  otherLabel = '기타 · 직접 입력',
+  otherLabel = '직접 입력',
   otherMax = 20,
   style,
 }: QuestionAccordionProps) {

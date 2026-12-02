@@ -28,7 +28,7 @@ export type GenerationProgressProps = {
 type StepState = 'done' | 'active' | 'waiting' | 'pending' | 'failed';
 
 const HEADLINE: Record<GenerationStatus, string> = {
-  queued: '접수했어요. 곧 시작해요',
+  queued: '곧 시작해요',
   running: '만들고 있어요',
   done: '다 만들었어요',
   failed: '만들지 못했어요',
@@ -36,8 +36,8 @@ const HEADLINE: Record<GenerationStatus, string> = {
 
 const STATE_LABEL: Record<StepState, string> = {
   done: '완료',
-  active: '진행 중',
-  waiting: '대기 중',
+  active: '만드는 중',
+  waiting: '대기',
   pending: '대기',
   failed: '실패',
 };

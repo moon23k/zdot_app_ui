@@ -91,7 +91,7 @@ export function LogoCandidateGrid({
                 <Button
                   size="sm"
                   variant="secondary"
-                  accessibilityLabel="로고 다시 만들기"
+                  accessibilityLabel="다시 시도"
                   onPress={() => onRetry(c.id)}
                   style={s.retry}
                 >

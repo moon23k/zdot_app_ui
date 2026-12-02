@@ -1,6 +1,7 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -33,40 +34,19 @@ const useStyles = makeStyles((t) => ({
     marginBottom: t.space[2],
   },
   thumb: { width: THUMB },
-  caption: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    letterSpacing: 0,
-    color: t.colors.faint,
-  },
-  question: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  caption: { letterSpacing: 0 },
   answer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: t.space[2] + t.space[1] / 2,
     marginTop: t.space[2],
   },
-  answerText: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-    flex: 1,
-  },
+  answerText: { flex: 1 },
   foot: { alignItems: 'flex-end' },
   action: {
     minHeight: t.minTouchSize,
     justifyContent: 'center',
     paddingHorizontal: t.space[1],
-  },
-  actionLabel: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    color: t.colors.foreground,
   },
 }));
 
@@ -75,7 +55,7 @@ export function AiReplyCard({
   answer,
   caption,
   image,
-  actionLabel = '고치기',
+  actionLabel = '수정',
   onAction,
   style,
 }: AiReplyCardProps) {
@@ -95,19 +75,20 @@ export function AiReplyCard({
           ) : null}
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="caption"
+            tone="muted"
             style={s.caption}
           >
             {caption}
           </Text>
         </View>
       ) : null}
-      <Text maxFontSizeMultiplier={t.maxFontScale} style={s.question}>
+      <Text variant="label" tone="muted">
         {question}
       </Text>
       <View style={s.answer}>
         <AiMark size={MARK} />
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.answerText}>
+        <Text tone="foreground" style={s.answerText}>
           {answer}
         </Text>
       </View>
@@ -120,7 +101,7 @@ export function AiReplyCard({
             onPress={onAction}
             style={s.action}
           >
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.actionLabel}>
+            <Text weight="medium" tone="foreground">
               {actionLabel}
             </Text>
           </PressableBase>

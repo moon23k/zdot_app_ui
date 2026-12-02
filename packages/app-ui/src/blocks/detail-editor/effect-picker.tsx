@@ -14,7 +14,7 @@ const NAMES: Record<DetailEffect, string> = {
   none: '없음',
   shadow: '그림자',
   outline: '테두리',
-  band: '띠',
+  band: '배경',
 };
 
 const ORDER: DetailEffect[] = ['none', 'shadow', 'outline', 'band'];

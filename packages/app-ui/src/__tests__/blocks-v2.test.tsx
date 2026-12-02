@@ -200,9 +200,9 @@ describe('SelectionBar', () => {
       />
     );
     expect(screen.getByText('3개 선택됨')).toBeTruthy();
-    expect(screen.queryByText(/최대 50건/)).toBeNull();
+    expect(screen.queryByText(/최대 50개/)).toBeNull();
     await fireEvent.press(screen.getByText('송장 입력'));
-    await fireEvent.press(screen.getByText('선택 해제'));
+    await fireEvent.press(screen.getByText('선택 취소'));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onClear).toHaveBeenCalledTimes(1);
     await rerender(
@@ -214,7 +214,7 @@ describe('SelectionBar', () => {
         onClear={onClear}
       />
     );
-    expect(screen.getByText(/최대 50건/)).toBeTruthy();
+    expect(screen.getByText(/최대 50개/)).toBeTruthy();
   });
 
   it('hides and disables the action at zero', async () => {
@@ -247,7 +247,7 @@ describe('GenerationProgress', () => {
       <GenerationProgress steps={steps} current="b" status="running" />
     );
     expect(screen.getByLabelText('접수, 완료')).toBeTruthy();
-    expect(screen.getByLabelText('작성, 진행 중')).toBeTruthy();
+    expect(screen.getByLabelText('작성, 만드는 중')).toBeTruthy();
     expect(screen.getByLabelText('검사, 대기')).toBeTruthy();
     expect(screen.queryByText('다시 시도')).toBeNull();
   });
@@ -286,8 +286,9 @@ describe('limits and states', () => {
     await render(
       <ServiceStateBanner state="stopped" reason="상품 정보 불일치" />
     );
-    expect(screen.getByText('운영 정책에 따라 판매가 중지됐어요')).toBeTruthy();
-    expect(screen.getByText('사유: 상품 정보 불일치')).toBeTruthy();
+    expect(screen.getByText('판매가 중지됐어요')).toBeTruthy();
+    expect(screen.getByText('사유')).toBeTruthy();
+    expect(screen.getByText('상품 정보 불일치')).toBeTruthy();
   });
 });
 

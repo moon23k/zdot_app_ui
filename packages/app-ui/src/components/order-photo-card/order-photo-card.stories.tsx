@@ -14,7 +14,6 @@ function Demo() {
         <CardRail>
           <OrderPhotoCard
             image={sample(106, 600, 450).uri}
-            badge="신규 주문"
             title="한정 수제 화병"
             caption="단골 손님 · 1개"
             amount="68,000원"
@@ -24,7 +23,6 @@ function Demo() {
           />
           <OrderPhotoCard
             image={sample(30, 600, 450).uri}
-            badge="신규 주문"
             title="우드 트레이"
             caption="단골 손님 · 1개"
             amount="35,000원"
@@ -32,7 +30,6 @@ function Demo() {
             onAction={noop}
           />
           <OrderPhotoCard
-            badge="배송 준비"
             title="사진 없는 상품 이름이 길어서 줄이 넘치는 경우"
             caption="손님 · 3개"
             amount="128,000원"

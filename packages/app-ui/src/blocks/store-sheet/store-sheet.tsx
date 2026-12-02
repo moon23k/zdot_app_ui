@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
 export function StoreSheet({
   open,
   onOpenChange,
-  title = '스토어 전환',
+  title = '스토어 선택',
   stores,
   value,
   onValueChange,

@@ -222,9 +222,9 @@ describe('AdjustTemplate', () => {
         primaryAction={{ label: '사이트에 반영', onPress }}
       />
     );
-    await fireEvent(screen.getByLabelText('원래와 비교'), 'pressIn');
+    await fireEvent(screen.getByLabelText('원본과 비교'), 'pressIn');
     expect(onCompare).toHaveBeenCalledWith(true);
-    await fireEvent(screen.getByLabelText('원래와 비교'), 'pressOut');
+    await fireEvent(screen.getByLabelText('원본과 비교'), 'pressOut');
     expect(onCompare).toHaveBeenLastCalledWith(false);
     await fireEvent.press(screen.getByText('사이트에 반영'));
     expect(onPress).toHaveBeenCalled();

@@ -1,9 +1,4 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { CopyGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -33,9 +28,6 @@ const DASH = 4;
 const DASH_GAP = 3;
 const DASHES = 40;
 const DASH_WIDTH = 1.5;
-const VALUE_SIZE = 22;
-const VALUE_LEADING = 28;
-const VALUE_TRACKING = -0.4;
 const STUB_Y = 16;
 const STUB_X = 6;
 const BODY_Y = 14;
@@ -60,21 +52,6 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: STUB_X,
   },
   stubOff: { backgroundColor: t.colors.recess },
-  value: {
-    fontFamily: t.fontFamily,
-    fontSize: VALUE_SIZE,
-    lineHeight: VALUE_LEADING,
-    letterSpacing: VALUE_TRACKING,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
-  unit: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    letterSpacing: 0,
-    color: t.colors.title,
-  },
-  off: { color: t.colors.disabledForeground },
   flat: { letterSpacing: 0 },
   dashes: {
     position: 'absolute',
@@ -107,9 +84,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     height: CODE_HEIGHT,
     marginTop: t.space[2],
-    paddingHorizontal: t.space[2] + 2,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.background,
   },
   codeLabel: { letterSpacing: CODE_TRACKING },
   usage: {
@@ -157,16 +131,19 @@ export function CouponTicket({
   const content = (
     <>
       <View style={[s.stub, ended && s.stubOff]}>
-        <RNText
+        <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.value, ended && s.off]}
+          variant="amount"
+          weight="medium"
+          tone={ended ? 'disabled' : 'title'}
         >
           {value}
           {unit ? (
-            <RNText style={[s.unit, ended && s.off]}>{unit}</RNText>
+            <Text variant="eyebrow" tone={ended ? 'disabled' : 'title'}>
+              {unit}
+            </Text>
           ) : null}
-        </RNText>
+        </Text>
         <Text numberOfLines={1} variant="caption" tone="muted" style={s.flat}>
           {kind}
         </Text>

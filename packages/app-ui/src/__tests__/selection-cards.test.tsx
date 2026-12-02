@@ -117,7 +117,7 @@ describe('single choice reads as a checked radio', () => {
     expect(chosen.props.accessibilityState.selected).toBeUndefined();
   });
 
-  it('ChipGroup outlines the chosen chip and keeps the rest sunken', async () => {
+  it('ChipGroup shows choices as plain text, the chosen one in title color', async () => {
     const { colors } = defaultThemes.light;
     await render(
       <ChipGroup
@@ -131,9 +131,9 @@ describe('single choice reads as a checked radio', () => {
     );
     const face = (name: string) =>
       StyleSheet.flatten(screen.getByRole('radio', { name }).props.style);
-    expect(face('택배').borderColor).toBe(colors.input);
-    expect(face('택배').boxShadow).toBeUndefined();
-    expect(face('방문 수령').borderColor).toBe('transparent');
+    expect(face('택배').borderColor).toBeUndefined();
+    expect(face('택배').backgroundColor).toBeUndefined();
+    expect(face('방문 수령').borderRadius).toBeUndefined();
     expect(screen.getByText('택배')).toHaveStyle({ fontWeight: '500' });
   });
 

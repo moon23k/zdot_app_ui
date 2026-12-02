@@ -1,7 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
-import { DotLabel } from '../dot-label/dot-label';
 import { Photo } from '../photo/photo';
 import { Won } from '../text/figures';
 import { Text } from '../text/text';
@@ -78,9 +77,9 @@ export function ItemLine({
         ) : null}
       </View>
       {flag ? (
-        <DotLabel tone="primary" dot={false}>
+        <Text numberOfLines={1} variant="label" tone="danger">
           {flag}
-        </DotLabel>
+        </Text>
       ) : null}
     </PressableBase>
   );

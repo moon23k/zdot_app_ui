@@ -144,6 +144,7 @@ export * from './components/thumb-strip';
 export * from './components/switch';
 export * from './components/text';
 export * from './components/text-links';
+export * from './components/text-actions';
 export * from './components/toast';
 export * from './components/wizard-steps';
 

@@ -60,7 +60,7 @@ export function ColorTune<P extends string = string>({
   palette,
   onPaletteChange,
   sample,
-  resetLabel = '처음 색으로',
+  resetLabel = '되돌리기',
   toneLabel = '톤',
   style,
 }: ColorTuneProps<P>) {

@@ -4,7 +4,6 @@ import {
   type ImageSourcePropType,
   KeyboardAvoidingView,
   ScrollView,
-  Text as RNText,
   View,
 } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -53,16 +52,10 @@ export type StepScreenProps = {
   children?: ReactNode;
 };
 
-const TITLE_SIZE = 26;
-const TITLE_LEADING = 34;
-const TITLE_TRACKING = -0.57;
 const DOCK = 68;
 const DOCK_GO = 112;
 const DOCK_RADIUS = 14;
 const DOCK_THUMB = 44;
-const DOCK_LABEL_SIZE = 16;
-const DOCK_LABEL_LEADING = 22;
-const DOCK_LABEL_TRACKING = -0.19;
 const THUMB_INSET = '14%';
 const THUMB_PHOTO = '72%';
 
@@ -93,14 +86,6 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[1],
   },
   fillTitled: { gap: t.layout.titleGap, paddingTop: t.layout.screenTop },
-  title: {
-    fontFamily: t.fontFamily,
-    fontSize: TITLE_SIZE,
-    lineHeight: TITLE_LEADING,
-    letterSpacing: TITLE_TRACKING,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
   footer: {
     gap: t.layout.itemGap,
     paddingHorizontal: t.layout.screenX,
@@ -161,15 +146,7 @@ const useStyles = makeStyles((t) => ({
     width: THUMB_PHOTO,
     height: THUMB_PHOTO,
   },
-  chosen: {
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontSize: DOCK_LABEL_SIZE,
-    lineHeight: DOCK_LABEL_LEADING,
-    letterSpacing: DOCK_LABEL_TRACKING,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
+  chosen: { flex: 1 },
   go: { width: DOCK_GO, borderRadius: DOCK_RADIUS },
 }));
 
@@ -188,13 +165,15 @@ function Dock({ chosen, action }: { chosen: StepChosen; action: StepAction }) {
           <Image source={photo} style={s.thumbPhoto} resizeMode="contain" />
         ) : null}
       </View>
-      <RNText
+      <Text
         numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
+        variant="callout"
+        weight="medium"
+        tone="title"
         style={s.chosen}
       >
         {chosen.label}
-      </RNText>
+      </Text>
       <Button
         size="lg"
         onPress={action.onPress}
@@ -214,7 +193,7 @@ export function StepScreen({
   total,
   current = 0,
   onBack,
-  backLabel = '이전',
+  backLabel = '뒤로',
   primaryAction,
   floatingAction = false,
   chosen,
@@ -242,14 +221,9 @@ export function StepScreen({
     <>
       {top}
       {title ? (
-        <RNText
-          accessibilityRole="header"
-          maxFontSizeMultiplier={t.maxFontScale}
-          lineBreakStrategyIOS="hangul-word"
-          style={s.title}
-        >
+        <Text accessibilityRole="header" variant="screenTitle">
           {title}
-        </RNText>
+        </Text>
       ) : null}
       {children}
     </>

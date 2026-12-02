@@ -61,7 +61,7 @@ describe('ImagePager', () => {
     { key: 'b', label: '로고 후보 2', uri: 'https://example.com/b.png' },
   ];
 
-  it('shows the counter and the primary mark', async () => {
+  it('shows the primary mark outside the photo and no counter pill', async () => {
     await render(
       <ImagePager
         items={pages}
@@ -70,7 +70,7 @@ describe('ImagePager', () => {
         primaryKey="a"
       />
     );
-    expect(screen.getByText('1/2')).toBeTruthy();
+    expect(screen.queryByText('1/2')).toBeNull();
     expect(screen.getByText('대표')).toBeTruthy();
     expect(screen.getByLabelText('로고 후보 1, 대표')).toBeTruthy();
   });

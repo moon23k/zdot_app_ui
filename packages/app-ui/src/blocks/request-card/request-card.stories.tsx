@@ -5,7 +5,6 @@ function Demo() {
   return (
     <RequestCard
       name="박비회원"
-      tag="입주"
       due="D-13"
       urgent
       summary="원룸 · 10평 이하 · 서울 마포구"

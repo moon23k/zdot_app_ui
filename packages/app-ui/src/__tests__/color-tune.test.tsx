@@ -174,7 +174,7 @@ describe('ColorTune', () => {
   it('shows the reset only after the color moved away', async () => {
     await render(<Harness />);
     expect(screen.getByText('VELVET')).toBeTruthy();
-    expect(screen.queryByLabelText('처음 색으로')).toBeNull();
+    expect(screen.queryByLabelText('되돌리기')).toBeNull();
     await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
       nativeEvent: { actionName: 'decrement' },
     });
@@ -182,9 +182,9 @@ describe('ColorTune', () => {
     expect(screen.getByTestId('swatch-card-face')).toHaveStyle({
       backgroundColor: '#933521',
     });
-    await fireEvent.press(screen.getByLabelText('처음 색으로'));
+    await fireEvent.press(screen.getByLabelText('되돌리기'));
     expect(screen.getByText('VELVET')).toBeTruthy();
-    expect(screen.queryByLabelText('처음 색으로')).toBeNull();
+    expect(screen.queryByLabelText('되돌리기')).toBeNull();
   });
 
   it('picks a palette strip as a radio', async () => {

@@ -85,6 +85,27 @@ const DIALS = [`${SRC}/adjust/**`];
 
 const DRAWING = [`${SRC}/charts/**`, `${SRC}/blocks/color-swatch-picker/**`];
 
+const RAW_TEXT = [
+  `${SRC}/components/text/**`,
+  `${SRC}/internal/steady-text.tsx`,
+  `${SRC}/adjust/axis-dial.tsx`,
+  `${SRC}/adjust/brand-feel-art.tsx`,
+  `${SRC}/adjust/store-sample.tsx`,
+  `${SRC}/blocks/brand-palette-art/**`,
+  `${SRC}/blocks/choice-art/**`,
+  `${SRC}/blocks/color-band-list/**`,
+  `${SRC}/blocks/color-hero/**`,
+  `${SRC}/blocks/color-swatch-picker/**`,
+  `${SRC}/blocks/color-tune/store-sample.tsx`,
+  `${SRC}/blocks/detail-editor/detail-canvas.tsx`,
+  `${SRC}/blocks/detail-editor/effect-picker.tsx`,
+  `${SRC}/blocks/detail-editor/font-picker.tsx`,
+  `${SRC}/blocks/oauth-buttons/**`,
+  `${SRC}/components/circle-grid/**`,
+  `${SRC}/components/segmented-control/**`,
+  `${SRC}/templates/deck-template.tsx`,
+];
+
 const restrict = (...rules) => ({
   'no-restricted-syntax': ['error', ...rules],
 });
@@ -117,6 +138,25 @@ export default defineConfig([
     files: DRAWING,
     ignores: NOT_SOURCE,
     rules: restrict(...WEIGHT),
+  },
+  {
+    files: [`${SRC}/**/*.{ts,tsx}`],
+    ignores: [...NOT_SOURCE, ...RAW_TEXT],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: ['Text'],
+              message:
+                '글자는 app-ui Text(variant · tone · weight)를 쓰세요. 그림 · 데이터 색 견본만 RAW_TEXT 예외.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     ignores: ['**/node_modules/', '**/lib/', 'storybook-static/'],

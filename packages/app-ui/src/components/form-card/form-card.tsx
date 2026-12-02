@@ -23,10 +23,12 @@ import {
   RowEdgeContext,
   type RowEdge,
 } from '../../internal/flush-row';
-import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { CloseGlyph } from '../../internal/glyphs';
+import { PressableBase } from '../../internal/pressable-base';
 import { Text } from '../text/text';
+import { TextActions } from '../text-actions/text-actions';
 
 export type FormCardProps = {
   title?: string;
@@ -59,13 +61,14 @@ export type InlineFieldProps = Omit<TextInputProps, 'style'> & {
   unit?: string;
   variant?: InlineFieldVariant;
   quick?: readonly QuickChip[];
+  onClear?: () => void;
+  clearLabel?: string;
   error?: string;
   style?: StyleProp<ViewStyle>;
 };
 
 const BOX_WIDTH = 112;
 const BOX_HEIGHT = 40;
-const CHIP = 30;
 const EDGE = 1.5;
 const CARD_Y = 18;
 const CARD_X = 18;
@@ -129,20 +132,10 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.title,
   },
   unit: { marginLeft: t.space[1] - 1 },
+  clear: { marginLeft: t.space[2] },
   quick: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    gap: t.space[1] + t.space[1] / 2,
-    paddingTop: t.space[1] / 2,
-    paddingBottom: t.space[2],
-  },
-  chip: {
-    height: CHIP,
-    justifyContent: 'center',
-    paddingHorizontal: t.space[3] - 1,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.background,
+    paddingTop: t.space[1],
+    paddingBottom: t.space[3],
   },
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
   line: {
@@ -307,10 +300,38 @@ export function FormRow({ label, children, style }: FormRowProps) {
   );
 }
 
+function ClearButton({
+  shown,
+  label,
+  onPress,
+}: {
+  shown: boolean;
+  label: string;
+  onPress?: () => void;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  if (!onPress || !shown) return null;
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      touchHeight={t.iconSize.md}
+      hitSlop={t.space[3]}
+      onPress={onPress}
+      style={s.clear}
+    >
+      <CloseGlyph color={t.icon.default} size={t.iconSize.sm} />
+    </PressableBase>
+  );
+}
+
 function PlainField({
   ref,
   label,
   unit,
+  onClear,
+  clearLabel = '지우기',
   error,
   style,
   editable = true,
@@ -363,6 +384,11 @@ function PlainField({
               {unit}
             </Text>
           ) : null}
+          <ClearButton
+            shown={!!input.value && editable}
+            label={clearLabel}
+            onPress={onClear}
+          />
         </View>
       </View>
       {error ? (
@@ -380,27 +406,8 @@ function PlainField({
 }
 
 export function QuickChips({ items, style }: QuickChipsProps) {
-  const t = useTheme();
   const s = useStyles();
-  return (
-    <View style={[s.quick, style]}>
-      {items.map((item) => (
-        <PressableBase
-          key={item.label}
-          onPress={item.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={item.label}
-          feedback="small"
-          touchHeight={t.minTouchSize}
-          style={s.chip}
-        >
-          <Text variant="eyebrow" weight="medium" tone="muted">
-            {item.label}
-          </Text>
-        </PressableBase>
-      ))}
-    </View>
-  );
+  return <TextActions align="end" items={items} style={[s.quick, style]} />;
 }
 
 export function InlineField({
@@ -417,6 +424,8 @@ function BoxField({
   label,
   unit,
   quick,
+  onClear,
+  clearLabel = '지우기',
   error,
   style,
   editable = true,
@@ -467,6 +476,11 @@ function BoxField({
               {unit}
             </Text>
           ) : null}
+          <ClearButton
+            shown={!!input.value && editable}
+            label={clearLabel}
+            onPress={onClear}
+          />
         </View>
       </FormRow>
       {error ? (

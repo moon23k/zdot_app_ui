@@ -14,7 +14,7 @@ function Demo() {
           amount="32,000원"
         />
       </Section>
-      <Section title="목록 줄 · 사진 64 + 오른쪽 위 주황 글자">
+      <Section title="목록 줄 · 사진 64">
         <ItemLine
           image={sample(106, 200).uri}
           title="한정 수제 화병"

@@ -107,7 +107,7 @@ export function StoreHeader({
         <PressableBase
           onPress={onPress}
           accessibilityRole="button"
-          accessibilityLabel={`${name} 스토어 전환`}
+          accessibilityLabel={`${name} 스토어 선택`}
           style={s.store}
         >
           {store}

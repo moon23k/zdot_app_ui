@@ -106,6 +106,21 @@ describe('PageHeader · StoreHeader', () => {
 });
 
 describe('InlineField', () => {
+  it('clears the value from the end of the row', async () => {
+    const onClear = jest.fn();
+    await render(
+      <InlineField
+        variant="plain"
+        label="유효 기간"
+        value="365"
+        onChangeText={() => {}}
+        onClear={onClear}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('지우기'));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
   it('shows quick amounts only while focused and outlines the box', async () => {
     const onAdd = jest.fn();
     await render(

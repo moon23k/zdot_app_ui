@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { Pill, type PillTone } from '../../components/pill/pill';
+import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -36,21 +37,7 @@ const useStyles = makeStyles((t) => ({
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   stars: { flexDirection: 'row', gap: STAR_GAP },
-  author: {
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  body: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    color: t.colors.title,
-  },
+  author: { flex: 1 },
   photos: { flexDirection: 'row', gap: t.space[1] + t.space[1] / 2 },
   photo: { width: PHOTO, height: PHOTO },
   product: {
@@ -60,24 +47,12 @@ const useStyles = makeStyles((t) => ({
     marginTop: t.space[1],
   },
   thumb: { width: THUMB, height: THUMB },
-  productName: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
+  productName: { flexShrink: 1 },
   reply: {
     marginTop: t.space[1],
     paddingLeft: t.space[3],
     borderLeftWidth: t.lineWidth.selected,
     borderLeftColor: t.colors.muted,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    color: t.colors.mutedForeground,
   },
 }));
 
@@ -113,17 +88,17 @@ export function ReviewCard({
           ))}
         </View>
         <Text
-          style={s.author}
+          variant="eyebrow"
+          weight="regular"
+          tone="muted"
           numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
+          style={s.author}
         >
           {author}
         </Text>
         {status ? <Pill tone={status.tone}>{status.label}</Pill> : null}
       </View>
-      <Text style={s.body} maxFontSizeMultiplier={t.maxFontScale}>
-        {body}
-      </Text>
+      <Text tone="title">{body}</Text>
       {photos.length ? (
         <View style={s.photos}>
           {photos.map((uri) => (
@@ -145,16 +120,18 @@ export function ReviewCard({
             style={s.thumb}
           />
           <Text
-            style={s.productName}
+            variant="eyebrow"
+            weight="regular"
+            tone="muted"
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            style={s.productName}
           >
             {product.name}
           </Text>
         </View>
       ) : null}
       {reply ? (
-        <Text style={s.reply} maxFontSizeMultiplier={t.maxFontScale}>
+        <Text variant="label" tone="muted" style={s.reply}>
           {reply}
         </Text>
       ) : null}

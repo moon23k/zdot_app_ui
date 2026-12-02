@@ -1,4 +1,5 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '../../components/text/text';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { UndoGlyph } from '../../internal/undo-glyph';
@@ -17,12 +18,7 @@ export type SwatchCardProps = {
 const RADIUS = 22;
 const FACE = 104;
 const BODY = 76;
-const CODE_SIZE = 13;
-const CODE_LEADING = 18;
 const CODE_TRACKING = 0.8;
-const NAME_SIZE = 22;
-const NAME_LEADING = 28;
-const NAME_TRACKING = -0.48;
 const LINE_GAP = 2;
 const RESET = 36;
 const RESET_ICON = 18;
@@ -45,22 +41,7 @@ const useStyles = makeStyles((t) => ({
     paddingRight: t.space[4],
   },
   words: { flex: 1, minWidth: 0, gap: LINE_GAP },
-  code: {
-    fontFamily: t.fontFamily,
-    fontSize: CODE_SIZE,
-    lineHeight: CODE_LEADING,
-    letterSpacing: CODE_TRACKING,
-    fontWeight: t.weight.medium,
-    color: t.colors.mutedForeground,
-  },
-  name: {
-    fontFamily: t.fontFamily,
-    fontSize: NAME_SIZE,
-    lineHeight: NAME_LEADING,
-    letterSpacing: NAME_TRACKING,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
+  code: { letterSpacing: CODE_TRACKING },
   reset: {
     width: RESET,
     height: RESET,
@@ -76,7 +57,7 @@ export function SwatchCard({
   code,
   name,
   onReset,
-  resetLabel = '처음 색으로',
+  resetLabel = '되돌리기',
   style,
 }: SwatchCardProps) {
   const t = useTheme();
@@ -92,16 +73,13 @@ export function SwatchCard({
           <View style={s.words}>
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
+              variant="eyebrow"
+              tone="muted"
               style={s.code}
             >
               {code}
             </Text>
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={s.name}
-            >
+            <Text numberOfLines={1} variant="amount" tone="title">
               {name}
             </Text>
           </View>

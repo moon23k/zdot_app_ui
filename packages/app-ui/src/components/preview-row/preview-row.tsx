@@ -70,14 +70,7 @@ const useStyles = makeStyles((t) => ({
   },
   swatchOverlap: { marginLeft: -SWATCH_OVERLAP - RING },
   faceOverlap: { marginLeft: -FACE_OVERLAP - RING },
-  chip: {
-    height: CHIP_HEIGHT,
-    justifyContent: 'center',
-    paddingHorizontal: t.space[2],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.background,
-  },
-  chipLabel: { letterSpacing: 0 },
+  chip: { height: CHIP_HEIGHT, justifyContent: 'center' },
 }));
 
 export function PreviewRow({
@@ -173,12 +166,7 @@ export function MiniChip({ children, style }: MiniChipProps) {
   const s = useStyles();
   return (
     <View style={[s.chip, style]}>
-      <Text
-        numberOfLines={1}
-        variant="caption"
-        tone="muted"
-        style={s.chipLabel}
-      >
+      <Text numberOfLines={1} variant="label" tone="muted">
         {children}
       </Text>
     </View>

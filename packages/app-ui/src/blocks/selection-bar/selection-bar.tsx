@@ -57,7 +57,7 @@ export function SelectionBar({
   actionLabel,
   onAction,
   onClear,
-  clearLabel = '선택 해제',
+  clearLabel = '선택 취소',
   disabled,
   style,
 }: SelectionBarProps) {
@@ -125,7 +125,7 @@ export function SelectionBar({
           </Animated.View>
           {full ? (
             <Text variant="caption" tone="muted" numberOfLines={2}>
-              최대 {max}건까지 선택할 수 있어요
+              최대 {max}개
             </Text>
           ) : null}
         </View>

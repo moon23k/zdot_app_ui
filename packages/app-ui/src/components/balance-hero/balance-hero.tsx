@@ -1,10 +1,4 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Text } from '../text/text';
@@ -31,13 +25,6 @@ export type BalanceHeroProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const VALUE = 34;
-const VALUE_LEADING = 42;
-const VALUE_TRACKING = -0.8;
-const UNIT = 20;
-const DOT = 6;
-const STATUS_GAP = 5;
-
 const useStyles = makeStyles((t) => ({
   head: {
     paddingTop: t.space[2],
@@ -49,33 +36,13 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[1] + t.space[1] / 2,
   },
-  status: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: STATUS_GAP,
-  },
-  dot: { width: DOT, height: DOT, borderRadius: t.radius.full },
   figure: {
     flexDirection: 'row',
     alignItems: 'baseline',
     marginTop: t.space[1],
   },
-  value: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily,
-    fontSize: VALUE,
-    lineHeight: VALUE_LEADING,
-    letterSpacing: VALUE_TRACKING,
-    fontWeight: t.weight.strong,
-    color: t.colors.title,
-  },
-  unit: {
-    marginLeft: t.space[1] / 2,
-    fontFamily: t.fontFamily,
-    fontSize: UNIT,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
+  value: { flexShrink: 1 },
+  unit: { marginLeft: t.space[1] / 2 },
   caption: { marginTop: t.space[1] + t.space[1] / 2 },
   actions: {
     flexDirection: 'row',
@@ -94,15 +61,8 @@ export function BalanceHero({
   actions,
   style,
 }: BalanceHeroProps) {
-  const t = useTheme();
   const s = useStyles();
-  const tones: Record<BalanceHeroTone, string> = {
-    success: t.colors.success,
-    warning: t.colors.warningText,
-    danger: t.colors.danger,
-    muted: t.colors.mutedForeground,
-  };
-  const tone = tones[status?.tone ?? 'success'];
+  const alert = status?.tone === 'warning' || status?.tone === 'danger';
   const shown = actions?.slice(0, 2) ?? [];
   return (
     <View style={style}>
@@ -112,16 +72,9 @@ export function BalanceHero({
             {label}
           </Text>
           {status ? (
-            <View style={s.status}>
-              <View style={[s.dot, { backgroundColor: tone }]} />
-              <Text
-                variant="eyebrow"
-                tone={status.tone ?? 'success'}
-                weight="medium"
-              >
-                {status.label}
-              </Text>
-            </View>
+            <Text variant="label" tone={alert ? 'danger' : 'muted'}>
+              {status.label}
+            </Text>
           ) : null}
         </View>
         <View
@@ -129,18 +82,18 @@ export function BalanceHero({
           accessibilityLabel={`${label} ${value}${unit ?? ''}`}
           style={s.figure}
         >
-          <RNText
+          <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="hero"
             style={s.value}
           >
             {value}
-          </RNText>
+          </Text>
           {unit ? (
-            <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.unit}>
+            <Text variant="title" weight="medium" style={s.unit}>
               {unit}
-            </RNText>
+            </Text>
           ) : null}
         </View>
         {caption ? (
