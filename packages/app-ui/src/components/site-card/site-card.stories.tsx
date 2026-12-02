@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Column, Row, Section, sample } from '../../__stories__/helpers';
 import { PencilGlyph, ShareGlyph } from '../../internal/glyphs';
-import { DotLabel } from '../dot-label/dot-label';
+import { Text } from '../text/text';
 import { SiteCard } from './site-card';
 import { SiteThumb } from './site-thumb';
 import { StepRing } from './step-ring';
@@ -27,7 +27,11 @@ function Demo() {
           image={site}
           title="주문 데모 리빙"
           caption="f6-orders.zdot.kr"
-          status={<DotLabel>영업 중</DotLabel>}
+          status={
+            <Text variant="label" tone="muted">
+              영업 중
+            </Text>
+          }
           actions={[
             { key: 'edit', icon: PencilGlyph, label: '수정', onPress: noop },
             { key: 'share', icon: ShareGlyph, label: '공유', onPress: noop },
@@ -54,3 +58,37 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Column>
+      <Section title="홈 · 불러오는 중">
+        <SiteCard loading title="내 사이트" progress />
+        <SiteCard
+          image={site}
+          title="내 사이트"
+          caption="메인 배너 1개 남음"
+          progress={{ done: 4, total: 5 }}
+          onPress={noop}
+        />
+      </Section>
+      <Section title="메뉴 · 불러오는 중">
+        <SiteCard
+          loading
+          size="lg"
+          status
+          actions={[
+            { key: 'edit', icon: PencilGlyph, label: '수정' },
+            { key: 'share', icon: ShareGlyph, label: '공유' },
+          ]}
+        />
+      </Section>
+      <Section title="썸네일 · 불러오는 중">
+        <Row>
+          <SiteThumb loading height={62} width={92} radius={10} />
+          <SiteThumb height={62} width={92} radius={10} />
+        </Row>
+      </Section>
+    </Column>
+  ),
+};

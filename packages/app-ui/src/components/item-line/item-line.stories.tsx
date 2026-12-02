@@ -40,3 +40,24 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Column>
+      <Section title="주문 상세 상품 줄 · 불러오는 중">
+        <ItemLine loading size="lg" />
+        <ItemLine
+          size="lg"
+          image={sample(30, 240).uri}
+          title="우드 트레이"
+          caption="1개"
+          amount="32,000원"
+        />
+      </Section>
+      <Section title="목록 줄 · 불러오는 중">
+        <ItemLine loading flag />
+        <ItemLine loading />
+      </Section>
+    </Column>
+  ),
+};

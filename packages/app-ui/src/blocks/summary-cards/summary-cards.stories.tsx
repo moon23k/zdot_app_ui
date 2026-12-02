@@ -2,19 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { Stepper } from '../../components/stepper/stepper';
 import {
-  MetricCard,
   Panel,
   SummaryHeader,
   TimeSpanCard,
-  ToggleCard,
-  UsageCard,
   ValueTiles,
   YearBand,
 } from './summary-cards';
 
 function Demo() {
   const [units, setUnits] = useState(2);
-  const [on, setOn] = useState(true);
   return (
     <>
       <SummaryHeader
@@ -43,19 +39,10 @@ function Demo() {
           { key: 'b', label: '주말', value: '130,000원' },
         ]}
       />
-      <MetricCard label="견적 금액" value="720,000원" emphasis />
-      <MetricCard label="희망 날짜" value="2026-11-19" aside="D-13" />
       <YearBand
         label="2026년"
         months={Array.from({ length: 12 }, (_, i) => i > 9)}
       />
-      <UsageCard
-        title="오늘 응대"
-        used={12}
-        total={100}
-        caption="100건 중 12건"
-      />
-      <ToggleCard title="AI 응대" value={on} onValueChange={setOn} />
       <Panel>
         <Stepper
           label="계약금"
@@ -76,3 +63,23 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <>
+      <ValueTiles
+        loading
+        items={[
+          { key: 'orders', label: '주문' },
+          { key: 'average', label: '객단가' },
+        ]}
+      />
+      <ValueTiles
+        items={[
+          { key: 'orders', label: '주문', value: '8건' },
+          { key: 'average', label: '객단가', value: '28,125원' },
+        ]}
+      />
+    </>
+  ),
+};

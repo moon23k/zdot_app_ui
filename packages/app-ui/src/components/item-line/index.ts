@@ -1,1 +1,5 @@
-export { ItemLine, type ItemLineProps } from './item-line';
+export {
+  ItemLine,
+  type ItemLineLoadingProps,
+  type ItemLineProps,
+} from './item-line';

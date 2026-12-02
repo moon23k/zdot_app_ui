@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../../components/text/text';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -18,6 +19,13 @@ export type FeedRowProps = {
   icon?: IconSlot;
   unread?: boolean;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type FeedRowLoadingProps = {
+  loading: true;
+  body?: boolean;
+  note?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -60,9 +68,41 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     marginTop: t.space[1] / 2,
   },
+  fit: { maxWidth: '100%' },
 }));
 
-export function FeedRow({
+export function FeedRow(props: FeedRowProps | FeedRowLoadingProps) {
+  if ('loading' in props) return <FeedRowLoading {...props} />;
+  return <FeedRowContent {...props} />;
+}
+
+function FeedRowLoading({
+  body = false,
+  note = false,
+  style,
+}: FeedRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={[s.root, s.read, style]}>
+      <Skeleton shape="media" width={LEAD} radius={t.radius.md} />
+      <View style={s.body}>
+        <SkeletonText variant="caption" span="mid" style={s.fit} />
+        <SkeletonText span="long" style={[s.fit, s.title]} />
+        {body ? (
+          <SkeletonText variant="label" span="mid" style={s.fit} />
+        ) : null}
+        {note ? (
+          <View style={s.note}>
+            <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function FeedRowContent({
   overline,
   title,
   titleLines = 2,

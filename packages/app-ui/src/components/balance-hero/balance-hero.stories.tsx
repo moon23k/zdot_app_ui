@@ -64,3 +64,34 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  const page = {
+    maxWidth: 390,
+    paddingVertical: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  return (
+    <>
+      <Section title="크레딧 · 불러오는 중">
+        <View style={page}>
+          <BalanceHero
+            loading
+            label="잔액"
+            actions={[{ label: '충전', onPress: noop }, { label: '내역' }]}
+          />
+        </View>
+      </Section>
+      <Section title="요금제 · 불러오는 중">
+        <View style={page}>
+          <BalanceHero loading label="자사닷 구독" status unit="원 / 월" />
+        </View>
+      </Section>
+    </>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

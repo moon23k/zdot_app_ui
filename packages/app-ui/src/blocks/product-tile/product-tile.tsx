@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { Won } from '../../components/text/figures';
 import { PressableBase } from '../../internal/pressable-base';
@@ -11,6 +12,13 @@ export type ProductTileProps = {
   state?: string;
   image?: string | null;
   onPress?: () => void;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ProductTileLoadingProps = {
+  loading: true;
+  state?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -19,7 +27,26 @@ const useStyles = makeStyles((t) => ({
   body: { gap: t.space[1] / 2, paddingTop: t.space[1] },
 }));
 
-export function ProductTile({
+export function ProductTile(props: ProductTileProps | ProductTileLoadingProps) {
+  if (props.loading) return <ProductTileLoading {...props} />;
+  return <ProductTileView {...props} />;
+}
+
+function ProductTileLoading({ state = true, style }: ProductTileLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <Skeleton shape="media" />
+      <View style={s.body}>
+        <SkeletonText variant="body" span="long" />
+        <SkeletonText variant="body" span="short" />
+        {state ? <SkeletonText variant="caption" span="mid" /> : null}
+      </View>
+    </View>
+  );
+}
+
+function ProductTileView({
   name,
   price,
   state,

@@ -3,8 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Avatar } from '../../components/avatar/avatar';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
-import { ProgressBar } from '../../components/progress-bar/progress-bar';
-import { Switch } from '../../components/switch/switch';
+import { SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { Won } from '../../components/text/figures';
 import { UsersGlyph } from '../../internal/glyphs';
@@ -21,12 +20,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
-  between: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: t.space[3],
-  },
   grow: { flex: 1, gap: t.space[1] },
   buttons: { flexDirection: 'row', gap: t.space[2] },
   meta: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
@@ -170,57 +163,6 @@ export function SummaryHeader({
   );
 }
 
-export type MetricCardProps = {
-  label: string;
-  value: string;
-  caption?: string;
-  aside?: string;
-  emphasis?: boolean;
-  action?: ReactNode;
-  children?: ReactNode;
-};
-
-export function MetricCard({
-  label,
-  value,
-  caption,
-  aside,
-  emphasis = false,
-  action,
-  children,
-}: MetricCardProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <View style={s.between}>
-        <View style={s.grow}>
-          <Text variant="label" tone="muted">
-            {label}
-          </Text>
-          <Text
-            variant={emphasis ? 'screenTitle' : 'title'}
-            tone={emphasis ? 'point' : undefined}
-          >
-            <Won>{value}</Won>
-          </Text>
-          {caption ? (
-            <Text variant="label" tone="muted">
-              {caption}
-            </Text>
-          ) : null}
-        </View>
-        {aside ? (
-          <Text variant="bodyLg" weight="medium" tone="point">
-            <Won>{aside}</Won>
-          </Text>
-        ) : null}
-        {action}
-      </View>
-      {children}
-    </Panel>
-  );
-}
-
 export type ValueTile = {
   key: string;
   label: string;
@@ -229,9 +171,35 @@ export type ValueTile = {
   onPress?: () => void;
 };
 
-export type ValueTilesProps = { items: readonly ValueTile[] };
+export type ValueTilesProps = { items: readonly ValueTile[]; loading?: false };
 
-export function ValueTiles({ items }: ValueTilesProps) {
+export type ValueTilesLoadingProps = {
+  loading: true;
+  items: readonly Pick<ValueTile, 'key' | 'label'>[];
+};
+
+export function ValueTiles(props: ValueTilesProps | ValueTilesLoadingProps) {
+  if (props.loading) return <ValueTilesLoading {...props} />;
+  return <ValueTilesView {...props} />;
+}
+
+function ValueTilesLoading({ items }: ValueTilesLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={s.tiles}>
+      {items.map((item) => (
+        <View key={item.key} style={s.tile}>
+          <Text variant="label" tone="muted" numberOfLines={1}>
+            {item.label}
+          </Text>
+          <SkeletonText variant="bodyLg" span="short" />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function ValueTilesView({ items }: ValueTilesProps) {
   const s = useStyles();
   return (
     <View style={s.tiles}>
@@ -357,70 +325,6 @@ export function YearBand({ label, months }: YearBandProps) {
             </Text>
           </View>
         ))}
-      </View>
-    </Panel>
-  );
-}
-
-export type UsageCardProps = {
-  title: string;
-  used: number;
-  total: number;
-  caption: string;
-};
-
-export function UsageCard({ title, used, total, caption }: UsageCardProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <View style={s.between}>
-        <Text variant="bodyLg" weight="medium">
-          {title}
-        </Text>
-        <Text variant="label" tone="muted">
-          {caption}
-        </Text>
-      </View>
-      <ProgressBar done={used} total={total} plain />
-    </Panel>
-  );
-}
-
-export type ToggleCardProps = {
-  title: string;
-  description?: string;
-  value: boolean;
-  disabled?: boolean;
-  onValueChange: (value: boolean) => void;
-};
-
-export function ToggleCard({
-  title,
-  description,
-  value,
-  disabled,
-  onValueChange,
-}: ToggleCardProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <View style={s.between}>
-        <View style={s.grow}>
-          <Text variant="bodyLg" weight="medium">
-            {title}
-          </Text>
-          {description ? (
-            <Text variant="label" tone="muted">
-              {description}
-            </Text>
-          ) : null}
-        </View>
-        <Switch
-          accessibilityLabel={title}
-          value={value}
-          disabled={disabled}
-          onValueChange={onValueChange}
-        />
       </View>
     </Panel>
   );

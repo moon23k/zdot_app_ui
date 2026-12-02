@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
@@ -10,6 +11,15 @@ export type GridBarsProps = {
   formatTick?: (value: number) => string;
   height?: number;
   accessibilityLabel?: string;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type GridBarsLoadingProps = {
+  loading: true;
+  axisLabels?: readonly string[] | boolean;
+  ticks?: number;
+  height?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -78,7 +88,54 @@ function scaleTop(max: number, ticks: number): number {
   return Math.ceil(max / unit) * unit;
 }
 
-export function GridBars({
+export function GridBars(props: GridBarsProps | GridBarsLoadingProps) {
+  if (props.loading) return <GridBarsLoading {...props} />;
+  return <GridBarsView {...props} />;
+}
+
+function GridBarsLoading({
+  axisLabels,
+  ticks = 2,
+  height = HEIGHT,
+  style,
+}: GridBarsLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const lines = Math.max(1, ticks);
+  const marks = Array.from({ length: lines }, (_, i) => lines - i);
+  const labels = Array.isArray(axisLabels) ? axisLabels : [];
+  return (
+    <View style={style}>
+      <View style={[s.plot, { height }]}>
+        {marks.map((step) => (
+          <View
+            key={step}
+            style={[s.grid, { top: height - (height * step) / lines }]}
+          />
+        ))}
+        <View style={[s.grid, s.base]} />
+      </View>
+      {labels.length ? (
+        <View style={s.axis}>
+          {labels.map((label, i) => (
+            <Text
+              key={`${label}-${i}`}
+              allowFontScaling={false}
+              variant="micro"
+              tone="muted"
+            >
+              {label}
+            </Text>
+          ))}
+        </View>
+      ) : axisLabels === true ? (
+        <View style={[s.axis, { height: t.typography.micro.lineHeight }]} />
+      ) : null}
+    </View>
+  );
+}
+
+function GridBarsView({
   data,
   highlight,
   axisLabels,

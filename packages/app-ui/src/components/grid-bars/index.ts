@@ -1,1 +1,6 @@
-export { GridBars, compactWon, type GridBarsProps } from './grid-bars';
+export {
+  GridBars,
+  compactWon,
+  type GridBarsLoadingProps,
+  type GridBarsProps,
+} from './grid-bars';

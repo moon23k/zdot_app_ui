@@ -5,6 +5,7 @@ import { FILL_FROM, usePop, useSwitch } from '../../internal/motion';
 import { Pulse } from '../../internal/pulse';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type StatusStepsProps = {
@@ -15,6 +16,15 @@ export type StatusStepsProps = {
   notes?: readonly (string | null | undefined)[];
   done?: boolean;
   due?: boolean;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type StatusStepsLoadingProps = {
+  loading: true;
+  steps: readonly string[];
+  orientation?: 'horizontal' | 'vertical';
+  times?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -178,7 +188,56 @@ function Mark({ state }: { state: State }) {
   );
 }
 
-export function StatusSteps({
+export function StatusSteps(props: StatusStepsProps | StatusStepsLoadingProps) {
+  if (props.loading) return <StatusStepsLoading {...props} />;
+  return <StatusStepsView {...props} />;
+}
+
+function StatusStepsLoading({
+  steps,
+  orientation = 'horizontal',
+  times = 0,
+  style,
+}: StatusStepsLoadingProps) {
+  const s = useStyles();
+  const last = steps.length - 1;
+  if (orientation === 'vertical') {
+    return (
+      <View style={[s.column, style]}>
+        {steps.map((label, i) => (
+          <View key={`${label}-${i}`} style={[s.item, i === last && s.last]}>
+            {i < last ? <View style={s.rail} /> : null}
+            <View style={s.mark}>
+              <View style={s.dot} />
+            </View>
+            <Text tone="muted" style={s.label} numberOfLines={1}>
+              {label}
+            </Text>
+            {i < times ? <SkeletonText variant="caption" span="short" /> : null}
+          </View>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={[s.row, style]}>
+      {steps.map((label, i) => (
+        <View key={`${label}-${i}`} style={s.step}>
+          {i > 0 ? <View style={[s.line, s.left]} /> : null}
+          {i < last ? <View style={[s.line, s.right]} /> : null}
+          <View style={s.mark}>
+            <View style={s.hdot} />
+          </View>
+          <Text variant="eyebrow" tone="muted" numberOfLines={1}>
+            {label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function StatusStepsView({
   steps,
   current,
   orientation = 'horizontal',

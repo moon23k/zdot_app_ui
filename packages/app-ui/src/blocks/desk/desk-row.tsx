@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { ChevronGlyph, StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -31,6 +32,24 @@ export type BundleRowProps = {
   lead?: ReactNode;
   divider?: boolean;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type DeskRowLoadingProps = {
+  loading: true;
+  time?: boolean;
+  preview?: boolean;
+  divider?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type BundleRowLoadingProps = {
+  loading: true;
+  title?: string;
+  summary?: boolean;
+  count?: boolean;
+  lead?: ReactNode;
+  divider?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -88,9 +107,94 @@ const useStyles = makeStyles((t) => ({
   },
   stars: { flexDirection: 'row' },
   preview: { flex: 1 },
+  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  fit: { maxWidth: '100%' },
 }));
 
-export function DeskRow({
+export function DeskRow(props: DeskRowProps | DeskRowLoadingProps) {
+  if ('loading' in props) return <DeskRowLoading {...props} />;
+  return <DeskRowContent {...props} />;
+}
+
+export function BundleRow(props: BundleRowProps | BundleRowLoadingProps) {
+  if ('loading' in props) return <BundleRowLoading {...props} />;
+  return <BundleRowContent {...props} />;
+}
+
+function DeskRowLoading({
+  time = false,
+  preview = false,
+  divider = true,
+  style,
+}: DeskRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <View style={s.dotCol} />
+      <Skeleton
+        shape="media"
+        width={THUMB}
+        radius={t.radius.lg + t.space[1] / 2}
+      />
+      <View style={[s.body, !divider && s.plain]}>
+        <View style={s.head}>
+          <View style={s.name}>
+            <SkeletonText variant="bodyLg" span="mid" style={s.fit} />
+          </View>
+          {time ? <SkeletonText variant="eyebrow" span="short" /> : null}
+        </View>
+        <SkeletonText span="long" style={[s.fit, s.title]} />
+        {preview ? (
+          <View style={s.previewLine}>
+            <SkeletonText variant="label" span="mid" style={s.fit} />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function BundleRowLoading({
+  title,
+  summary = false,
+  count = false,
+  lead,
+  divider = true,
+  style,
+}: BundleRowLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <View style={s.dotCol} />
+      {lead ?? <AiMark size={THUMB} />}
+      <View style={[s.body, s.bundleBody, !divider && s.plain]}>
+        <View style={s.grow}>
+          {title ? (
+            <Text
+              numberOfLines={1}
+              variant="bodyLg"
+              tone="title"
+              weight="regular"
+              style={[s.name, s.bundleName]}
+            >
+              {title}
+            </Text>
+          ) : (
+            <SkeletonText variant="bodyLg" span="long" style={s.fit} />
+          )}
+          {summary ? (
+            <SkeletonText variant="label" span="mid" style={s.fit} />
+          ) : null}
+        </View>
+        {count ? <SkeletonText variant="label" span="short" /> : null}
+        <View style={s.chevronSpace} />
+      </View>
+    </View>
+  );
+}
+
+function DeskRowContent({
   name,
   title,
   image,
@@ -192,7 +296,7 @@ export function DeskRow({
   );
 }
 
-export function BundleRow({
+function BundleRowContent({
   title,
   summary,
   count,

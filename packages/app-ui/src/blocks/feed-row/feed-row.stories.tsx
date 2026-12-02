@@ -3,15 +3,8 @@ import { Column } from '../../__stories__/helpers';
 import { CardGlyph, ClockGlyph } from '../../internal/glyphs';
 import { FeedRow } from './feed-row';
 
-const meta = {
-  title: 'Blocks/FeedRow',
-  component: FeedRow,
-  args: { overline: '주문 · 12분 전', title: '새 주문 · 유리 화병 외 1건' },
-} satisfies Meta<typeof FeedRow>;
-export default meta;
-
-export const States: StoryObj<typeof meta> = {
-  render: () => (
+function Demo() {
+  return (
     <Column>
       <FeedRow
         unread
@@ -31,6 +24,23 @@ export const States: StoryObj<typeof meta> = {
         body="자사닷 구독 · 29,000원"
         icon={CardGlyph}
       />
+    </Column>
+  );
+}
+
+const meta = {
+  title: 'Blocks/FeedRow',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
+export default meta;
+
+export const States: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Column>
+      <FeedRow loading body note />
+      <FeedRow loading body />
     </Column>
   ),
 };

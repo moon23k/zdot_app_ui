@@ -244,6 +244,34 @@ function Replies() {
   );
 }
 
+function LoadingLines() {
+  const t = useTheme();
+  return (
+    <>
+      <Section title="응대 줄 불러오는 중">
+        <View style={usePage('surface')}>
+          <View>
+            <BundleRow loading summary count />
+            <DeskRow loading time preview />
+            <DeskRow loading time preview divider={false} />
+          </View>
+        </View>
+      </Section>
+      <Section title="대화 불러오는 중">
+        <View style={usePage('background')}>
+          <PinnedRow loading image caption chevron />
+        </View>
+        <View
+          style={[usePage('background'), { paddingHorizontal: t.space[4] }]}
+        >
+          <DeskMessage loading time />
+          <DeskMessage loading mine time />
+        </View>
+      </Section>
+    </>
+  );
+}
+
 const meta = {
   title: 'Blocks/Desk',
   component: Rows,
@@ -266,4 +294,8 @@ export const ReplyCards: StoryObj<typeof meta> = {
 };
 export const SettingsGroup: StoryObj<typeof meta> = {
   render: () => <Settings />,
+};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingLines />,
 };

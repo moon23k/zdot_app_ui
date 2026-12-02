@@ -64,6 +64,27 @@ function Arc({
   );
 }
 
+export function StepRingTrack({
+  size = SIZE,
+  style,
+}: {
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, { width: size, height: size }, style]}>
+      <View
+        style={[
+          s.layer,
+          s.track,
+          { width: size, height: size, borderRadius: size / 2 },
+        ]}
+      />
+    </View>
+  );
+}
+
 export function StepRing({
   done,
   total,

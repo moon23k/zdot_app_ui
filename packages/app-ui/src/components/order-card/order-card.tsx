@@ -7,6 +7,7 @@ import { TextActionButton } from '../../internal/text-action';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ItemLine } from '../item-line/item-line';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type OrderCardProps = {
@@ -24,8 +25,22 @@ export type OrderCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+export type OrderCardLoadingProps = {
+  loading: true;
+  caption?: boolean;
+  amount?: boolean;
+  flag?: boolean;
+  footnote?: boolean;
+  actionLabel?: string;
+  picking?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
 const INSET = 14;
 const PHOTO = 64;
+const PHOTO_RADIUS = 14;
+const TEXT_GAP = 2;
+const AMOUNT_GAP = 5;
 const MARK = 22;
 const MARK_EDGE = 1.5;
 
@@ -56,9 +71,84 @@ const useStyles = makeStyles((t) => ({
   },
   foot: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   footnote: { flex: 1 },
+  markSpace: { width: MARK },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[3] },
+  text: { flex: 1, minWidth: 0, gap: TEXT_GAP },
+  amount: { marginTop: AMOUNT_GAP },
+  fit: { maxWidth: '100%' },
 }));
 
-export function OrderCard({
+export function OrderCard(props: OrderCardProps | OrderCardLoadingProps) {
+  if ('loading' in props) return <OrderCardLoading {...props} />;
+  return <OrderCardContent {...props} />;
+}
+
+function OrderCardLoading({
+  caption = false,
+  amount = false,
+  flag = false,
+  footnote = false,
+  actionLabel,
+  picking = false,
+  style,
+}: OrderCardLoadingProps) {
+  const s = useStyles();
+  const line = (
+    <View style={[s.item, picking && s.line]}>
+      <Skeleton shape="media" width={PHOTO} radius={PHOTO_RADIUS} />
+      <View style={s.text}>
+        <SkeletonText span="long" style={s.fit} />
+        {caption ? (
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+        ) : null}
+        {amount ? (
+          <SkeletonText span="short" style={[s.fit, s.amount]} />
+        ) : null}
+      </View>
+      {flag ? <SkeletonText variant="label" span="mid" /> : null}
+    </View>
+  );
+  return (
+    <View style={[s.root, style]}>
+      {picking ? (
+        <View style={s.head}>
+          <View style={[s.markBox, s.markSpace]} />
+          {line}
+        </View>
+      ) : (
+        line
+      )}
+      {footnote || actionLabel ? (
+        <>
+          <View style={s.rule} />
+          <View style={s.foot}>
+            {footnote ? (
+              <View style={s.footnote}>
+                <SkeletonText variant="label" span="mid" style={s.fit} />
+              </View>
+            ) : (
+              <Text
+                numberOfLines={1}
+                variant="label"
+                tone="muted"
+                style={s.footnote}
+              >
+                {''}
+              </Text>
+            )}
+            {actionLabel ? (
+              <Text tone="primary" weight="medium">
+                {actionLabel}
+              </Text>
+            ) : null}
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+function OrderCardContent({
   image,
   title,
   caption,

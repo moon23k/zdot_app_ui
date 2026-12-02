@@ -5,6 +5,7 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type LedgerRowProps = {
@@ -15,6 +16,14 @@ export type LedgerRowProps = {
   muted?: boolean;
   chevron?: boolean;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type LedgerRowLoadingProps = {
+  loading: true;
+  icon?: boolean;
+  caption?: boolean;
+  chevron?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -45,9 +54,44 @@ const useStyles = makeStyles((t) => ({
   },
   text: { flex: 1, minWidth: 0 },
   caption: { marginTop: CAPTION_GAP },
+  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  fit: { maxWidth: '100%' },
 }));
 
-export function LedgerRow({
+export function LedgerRow(props: LedgerRowProps | LedgerRowLoadingProps) {
+  if ('loading' in props) return <LedgerRowLoading {...props} />;
+  return <LedgerRowContent {...props} />;
+}
+
+function LedgerRowLoading({
+  icon = false,
+  caption = false,
+  chevron = false,
+  style,
+}: LedgerRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  useRowEdge(t.space[1] + t.space[1] / 2);
+  return (
+    <View style={[s.row, caption && s.two, style]}>
+      {icon ? <Skeleton shape="circle" width={CIRCLE} /> : null}
+      <View style={s.text}>
+        <SkeletonText span="long" style={s.fit} />
+        {caption ? (
+          <SkeletonText
+            variant="eyebrow"
+            span="mid"
+            style={[s.fit, s.caption]}
+          />
+        ) : null}
+      </View>
+      <SkeletonText span="short" />
+      {chevron ? <View style={s.chevronSpace} /> : null}
+    </View>
+  );
+}
+
+function LedgerRowContent({
   icon,
   title,
   caption,

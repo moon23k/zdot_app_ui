@@ -42,3 +42,23 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="2열 상품 · 불러오는 중">
+      <View style={styles.row}>
+        <ProductTile loading />
+        <ProductTile loading />
+      </View>
+      <View style={styles.row}>
+        <ProductTile
+          name="원목 트레이"
+          price="26,000원"
+          state="판매 중"
+          onPress={() => {}}
+        />
+        <ProductTile loading />
+      </View>
+    </Section>
+  ),
+};

@@ -139,9 +139,24 @@ function Demo() {
   );
 }
 
+function LoadingDemo() {
+  return (
+    <Section title="불러오는 중">
+      <ListRow loading leading description value chevron />
+      <ListRow loading image description value chevron />
+      <ListRow loading label="적립금" value chevron />
+      <ListRow loading label="결제 금액" value strong />
+    </Section>
+  );
+}
+
 const meta = { title: 'Components/ListRow', component: Demo } satisfies Meta<
   typeof Demo
 >;
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

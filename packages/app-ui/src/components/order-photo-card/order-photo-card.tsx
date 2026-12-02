@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Photo } from '../photo/photo';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 import { Won } from '../text/figures';
 
@@ -16,6 +17,14 @@ export type OrderPhotoCardProps = {
   actionLabel?: string;
   onAction?: () => void;
   onPress?: () => void;
+  width?: number;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type OrderPhotoCardLoadingProps = {
+  loading: true;
+  actionLabel?: string;
   width?: number;
   style?: StyleProp<ViewStyle>;
 };
@@ -56,7 +65,43 @@ const useStyles = makeStyles((t) => ({
   action: { height: t.controlSize.sm, borderRadius: t.radius.lg },
 }));
 
-export function OrderPhotoCard({
+export function OrderPhotoCard(
+  props: OrderPhotoCardProps | OrderPhotoCardLoadingProps
+) {
+  if (props.loading) return <OrderPhotoCardLoading {...props} />;
+  return <OrderPhotoCardView {...props} />;
+}
+
+function OrderPhotoCardLoading({
+  actionLabel,
+  width = CARD_WIDTH,
+  style,
+}: OrderPhotoCardLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, { width }, style]}>
+      <Skeleton
+        shape="media"
+        aspectRatio={PHOTO_ASPECT}
+        radius={PHOTO_RADIUS}
+      />
+      <View style={s.body}>
+        <View style={s.text}>
+          <SkeletonText variant="body" span="long" />
+          <SkeletonText variant="eyebrow" span="mid" />
+        </View>
+        <SkeletonText variant="body" span="short" />
+      </View>
+      {actionLabel ? (
+        <Button size="md" style={s.action}>
+          {actionLabel}
+        </Button>
+      ) : null}
+    </View>
+  );
+}
+
+function OrderPhotoCardView({
   image,
   title,
   caption,

@@ -3,8 +3,7 @@ import { View } from 'react-native';
 import { Section } from '../../__stories__/helpers';
 import { TruckGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
-import { DotLabel } from '../dot-label/dot-label';
-import { FaceStack, MiniChip, PreviewRow, SwatchStack } from './preview-row';
+import { PreviewRow, SwatchStack } from './preview-row';
 
 const noop = () => {};
 
@@ -27,44 +26,51 @@ function Demo() {
           onPress={noop}
         />
         <PreviewRow
-          title="쿠폰"
-          caption="진행 중 5"
-          preview={
-            <>
-              <MiniChip>10%</MiniChip>
-              <MiniChip>무료배송</MiniChip>
-            </>
-          }
-          onPress={noop}
-        />
-        <PreviewRow
           title="배송"
           caption="5만 원 이상 무료"
           preview={<TruckGlyph size={22} color={t.colors.faint} />}
           onPress={noop}
         />
-        <PreviewRow
-          title="구성원"
-          caption="대표 1 · 매니저 1 · 직원 2"
-          preview={
-            <FaceStack
-              faces={[
-                { key: '1', name: '김' },
-                { key: '2', name: '이' },
-                { key: '3', name: '박' },
-                { key: '4', name: '최' },
-              ]}
-            />
-          }
-          onPress={noop}
-        />
-        <PreviewRow
-          title="요금제"
-          caption="다음 결제 12월 31일"
-          preview={<DotLabel>구독 중</DotLabel>}
-          onPress={noop}
-        />
         <PreviewRow title="값 없음" />
+      </View>
+    </Section>
+  );
+}
+
+function LoadingDemo() {
+  const t = useTheme();
+  return (
+    <Section title="불러오는 중">
+      <View
+        style={{
+          maxWidth: 360,
+          paddingVertical: t.space[1],
+          borderRadius: t.radius.xl,
+          backgroundColor: t.colors.surface,
+        }}
+      >
+        <PreviewRow
+          loading
+          title="매출"
+          caption="최근 30일 순매출"
+          preview="value"
+          onPress={noop}
+        />
+        <PreviewRow loading title="배송" caption onPress={noop} />
+        <PreviewRow
+          loading
+          title="요금제"
+          caption
+          preview="badge"
+          onPress={noop}
+        />
+        <PreviewRow
+          loading
+          title="브랜드"
+          caption="로고 · 컬러 · 글꼴"
+          preview="swatches"
+          onPress={noop}
+        />
       </View>
     </Section>
   );
@@ -77,3 +83,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

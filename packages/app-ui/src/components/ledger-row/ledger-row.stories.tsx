@@ -78,6 +78,29 @@ function Demo() {
   );
 }
 
+function LoadingDemo() {
+  const t = useTheme();
+  const page = {
+    maxWidth: 390,
+    paddingBottom: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  const card = { marginHorizontal: t.space[4] };
+  return (
+    <Section title="불러오는 중">
+      <View style={page}>
+        <ListSection title="12월 1일">
+          <FormCard divided style={card}>
+            <LedgerRow loading icon caption />
+            <LedgerRow loading icon caption />
+            <LedgerRow loading caption chevron />
+          </FormCard>
+        </ListSection>
+      </View>
+    </Section>
+  );
+}
+
 const meta = {
   title: 'Components/LedgerRow',
   component: Demo,
@@ -85,3 +108,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

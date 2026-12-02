@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { GlobeGlyph } from '../../internal/glyphs';
+import { Skeleton } from '../skeleton/skeleton';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -16,6 +17,15 @@ export type SiteThumbProps = {
   width?: number;
   radius?: number;
   aspectRatio?: number;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type SiteThumbLoadingProps = {
+  loading: true;
+  height: number;
+  width?: number;
+  radius?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -32,7 +42,30 @@ const useStyles = makeStyles((t) => ({
   image: { width: '100%' },
 }));
 
-export function SiteThumb({
+export function SiteThumb(props: SiteThumbProps | SiteThumbLoadingProps) {
+  if (props.loading) return <SiteThumbLoading {...props} />;
+  return <SiteThumbView {...props} />;
+}
+
+function SiteThumbLoading({
+  height,
+  width,
+  radius,
+  style,
+}: SiteThumbLoadingProps) {
+  const t = useTheme();
+  return (
+    <Skeleton
+      shape="media"
+      height={height}
+      width={width}
+      radius={radius ?? t.radius.lg}
+      style={style}
+    />
+  );
+}
+
+function SiteThumbView({
   uri,
   height,
   width,

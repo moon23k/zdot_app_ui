@@ -67,6 +67,32 @@ function Demo() {
   );
 }
 
+function LoadingDemo() {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        gap: t.space[3],
+        padding: t.space[4],
+        maxWidth: 390,
+        backgroundColor: t.colors.background,
+      }}
+    >
+      <Section title="불러오는 중">
+        <OrderCard
+          loading
+          caption
+          amount
+          flag
+          footnote
+          actionLabel="발주 확인"
+        />
+        <OrderCard loading caption amount footnote />
+      </Section>
+    </View>
+  );
+}
+
 const meta = {
   title: 'Components/OrderCard',
   component: Demo,
@@ -74,3 +100,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

@@ -4,9 +4,10 @@ import type { IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { IconButton } from '../icon-button/icon-button';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 import { SiteThumb } from './site-thumb';
-import { StepRing } from './step-ring';
+import { StepRing, StepRingTrack } from './step-ring';
 
 export type SiteCardAction = {
   key: string;
@@ -25,6 +26,17 @@ export type SiteCardProps = {
   actions?: readonly SiteCardAction[];
   onPress?: () => void;
   accessibilityLabel?: string;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type SiteCardLoadingProps = {
+  loading: true;
+  title?: string;
+  status?: boolean;
+  size?: 'md' | 'lg';
+  progress?: boolean;
+  actions?: readonly Omit<SiteCardAction, 'onPress'>[];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -55,7 +67,60 @@ const useStyles = makeStyles((t) => ({
   actions: { flexDirection: 'row', gap: t.space[2] },
 }));
 
-export function SiteCard({
+export function SiteCard(props: SiteCardProps | SiteCardLoadingProps) {
+  if (props.loading) return <SiteCardLoading {...props} />;
+  return <SiteCardView {...props} />;
+}
+
+function SiteCardLoading({
+  title,
+  status,
+  size = 'md',
+  progress,
+  actions,
+  style,
+}: SiteCardLoadingProps) {
+  const s = useStyles();
+  const name = title ? (
+    <Text numberOfLines={1} tone="title" weight="medium" style={s.shrink}>
+      {title}
+    </Text>
+  ) : (
+    <SkeletonText variant="body" span="long" />
+  );
+  return (
+    <View style={[s.root, style]}>
+      <SiteThumb loading height={THUMB[size]} radius={THUMB_RADIUS} />
+      <View style={s.body}>
+        <View style={s.text}>
+          {status ? (
+            <View style={s.line}>
+              {name}
+              <Skeleton shape="badge" />
+            </View>
+          ) : (
+            name
+          )}
+          <SkeletonText variant="eyebrow" span="mid" />
+        </View>
+        {progress ? <StepRingTrack /> : null}
+        {actions?.length ? (
+          <View style={s.actions}>
+            {actions.map((action) => (
+              <IconButton
+                key={action.key}
+                icon={action.icon}
+                accessibilityLabel={action.label}
+              />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function SiteCardView({
   image,
   title,
   caption,

@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type BalanceHeroTone = 'success' | 'warning' | 'danger' | 'muted';
@@ -22,6 +23,19 @@ export type BalanceHeroProps = {
   unit?: string;
   caption?: string;
   actions?: readonly BalanceHeroAction[];
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type BalanceHeroLoadingProps = {
+  loading: true;
+  label: string;
+  status?: boolean;
+  unit?: string;
+  caption?: boolean;
+  actions?: readonly (Pick<BalanceHeroAction, 'label' | 'variant'> & {
+    onPress?: () => void;
+  })[];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -41,6 +55,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'baseline',
     marginTop: t.space[1],
   },
+  figureLoading: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginTop: t.space[1],
+  },
   value: { flexShrink: 1 },
   unit: { marginLeft: t.space[1] / 2 },
   caption: { marginTop: t.space[1] + t.space[1] / 2 },
@@ -52,7 +71,62 @@ const useStyles = makeStyles((t) => ({
   action: { flex: 1 },
 }));
 
-export function BalanceHero({
+export function BalanceHero(props: BalanceHeroProps | BalanceHeroLoadingProps) {
+  if (props.loading) return <BalanceHeroLoading {...props} />;
+  return <BalanceHeroView {...props} />;
+}
+
+function BalanceHeroLoading({
+  label,
+  status,
+  unit,
+  caption = true,
+  actions,
+  style,
+}: BalanceHeroLoadingProps) {
+  const s = useStyles();
+  const shown = actions?.slice(0, 2) ?? [];
+  return (
+    <View style={style}>
+      <View style={s.head}>
+        <View style={s.labelRow}>
+          <Text variant="label" tone="muted">
+            {label}
+          </Text>
+          {status ? <Skeleton shape="badge" /> : null}
+        </View>
+        <View style={s.figureLoading}>
+          <SkeletonText variant="hero" span="short" />
+          {unit ? (
+            <Text variant="title" weight="medium" style={s.unit}>
+              {unit}
+            </Text>
+          ) : null}
+        </View>
+        {caption ? (
+          <SkeletonText variant="label" span="mid" style={s.caption} />
+        ) : null}
+      </View>
+      {shown.length ? (
+        <View style={s.actions}>
+          {shown.map((action, i) => (
+            <Button
+              key={action.label}
+              size="lg"
+              variant={action.variant ?? (i === 0 ? 'primary' : 'secondary')}
+              onPress={action.onPress}
+              style={s.action}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function BalanceHeroView({
   label,
   status,
   value,

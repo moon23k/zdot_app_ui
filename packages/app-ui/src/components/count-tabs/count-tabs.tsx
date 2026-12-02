@@ -1,9 +1,16 @@
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { useSlide } from '../../internal/use-slide';
 import { makeStyles } from '../../utils/styles';
+import { Skeleton } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type CountTabsItem<T extends string> = {
@@ -16,6 +23,7 @@ export type CountTabsProps<T extends string> = {
   items: readonly CountTabsItem<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  loading?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -43,12 +51,30 @@ const useStyles = makeStyles((t) => ({
     borderRadius: LINE,
     backgroundColor: t.colors.primary,
   },
+  ghost: { opacity: 0 },
 }));
+
+function CountBlank() {
+  const s = useStyles();
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <Text weight="medium" style={s.ghost}>
+        0
+      </Text>
+      <Skeleton text="body" style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
 
 export function CountTabs<T extends string>({
   items,
   value,
   onValueChange,
+  loading = false,
   style,
 }: CountTabsProps<T>) {
   const s = useStyles();
@@ -63,7 +89,7 @@ export function CountTabs<T extends string>({
       >
         {items.map((item) => {
           const selected = item.value === value;
-          const count = item.count ? item.count : null;
+          const count = !loading && item.count ? item.count : null;
           return (
             <PressableBase
               key={item.value}
@@ -84,7 +110,9 @@ export function CountTabs<T extends string>({
               <Text weight="medium" tone={selected ? 'title' : 'muted'}>
                 {item.label}
               </Text>
-              {count === null ? null : (
+              {loading ? (
+                <CountBlank />
+              ) : count === null ? null : (
                 <Text weight="medium" tone={selected ? 'primary' : 'muted'}>
                   {String(count)}
                 </Text>

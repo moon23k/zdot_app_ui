@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { Photo } from '../photo/photo';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Won } from '../text/figures';
 import { Text } from '../text/text';
 
@@ -13,6 +14,14 @@ export type ItemLineProps = {
   flag?: string;
   size?: 'md' | 'lg';
   onPress?: () => void;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ItemLineLoadingProps = {
+  loading: true;
+  size?: 'md' | 'lg';
+  flag?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,7 +35,37 @@ const useStyles = makeStyles((t) => ({
   text: { flex: 1, minWidth: 0, gap: TEXT_GAP },
 }));
 
-export function ItemLine({
+export function ItemLine(props: ItemLineProps | ItemLineLoadingProps) {
+  if (props.loading) return <ItemLineLoading {...props} />;
+  return <ItemLineView {...props} />;
+}
+
+function ItemLineLoading({ size = 'md', flag, style }: ItemLineLoadingProps) {
+  const s = useStyles();
+  const side = PHOTO[size];
+  return (
+    <View style={[s.root, style]}>
+      <Skeleton
+        shape="media"
+        width={side}
+        height={side}
+        radius={PHOTO_RADIUS}
+      />
+      <View style={s.text}>
+        <SkeletonText variant="body" span="long" />
+        <SkeletonText variant="eyebrow" span="mid" />
+        <SkeletonText
+          variant="body"
+          span="short"
+          style={{ marginTop: AMOUNT_GAP[size] }}
+        />
+      </View>
+      {flag ? <SkeletonText variant="label" span="short" /> : null}
+    </View>
+  );
+}
+
+function ItemLineView({
   image,
   title,
   caption,

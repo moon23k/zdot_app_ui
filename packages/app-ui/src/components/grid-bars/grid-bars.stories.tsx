@@ -55,3 +55,35 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  const card = {
+    maxWidth: 358,
+    padding: t.space[4] + 2,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+  };
+  return (
+    <>
+      <Section title="최근 30일 · 불러오는 중">
+        <View style={card}>
+          <GridBars loading axisLabels />
+        </View>
+      </Section>
+      <Section title="7일 · 눈금 3줄 · 불러오는 중">
+        <View style={card}>
+          <GridBars
+            loading
+            ticks={3}
+            axisLabels={['월', '화', '수', '목', '금', '토', '일']}
+          />
+        </View>
+      </Section>
+    </>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

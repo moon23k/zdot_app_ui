@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { RollText } from '../../internal/roll-text';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type AmountLine = {
@@ -14,6 +15,14 @@ export type AmountSummaryProps = {
   label: string;
   value: string;
   lines?: readonly AmountLine[];
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type AmountSummaryLoadingProps = {
+  loading: true;
+  label: string;
+  lines?: readonly { label: string; link?: { label: string } }[];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -61,7 +70,53 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function AmountSummary({
+export function AmountSummary(
+  props: AmountSummaryProps | AmountSummaryLoadingProps
+) {
+  if (props.loading) return <AmountSummaryLoading {...props} />;
+  return <AmountSummaryView {...props} />;
+}
+
+function AmountSummaryLoading({
+  label,
+  lines = [],
+  style,
+}: AmountSummaryLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      {lines.length ? (
+        <View style={s.lines}>
+          {lines.map((line) => (
+            <View key={line.label} style={s.line}>
+              <View style={s.lineHead}>
+                <Text variant="label" tone="muted">
+                  {line.label}
+                </Text>
+                {line.link ? (
+                  <View style={s.link}>
+                    <Text variant="label" tone="muted">
+                      {line.link.label}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <SkeletonText variant="label" span="short" />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={[s.head, lines.length > 0 && s.total]}>
+        <Text tone="title" weight="medium">
+          {label}
+        </Text>
+        <SkeletonText variant="title" span="short" />
+      </View>
+    </View>
+  );
+}
+
+function AmountSummaryView({
   label,
   value,
   lines = [],

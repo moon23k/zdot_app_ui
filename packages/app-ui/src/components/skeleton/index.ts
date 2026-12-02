@@ -8,3 +8,4 @@ export {
   type SkeletonSpan,
   type SkeletonTextProps,
 } from './skeleton';
+export { Settle } from '../../internal/settle';

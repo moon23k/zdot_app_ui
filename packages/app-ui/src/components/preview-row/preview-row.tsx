@@ -5,7 +5,7 @@ import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { Face } from '../face/face';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type PreviewRowProps = {
@@ -16,23 +16,19 @@ export type PreviewRowProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+export type PreviewRowLoadingProps = {
+  loading: true;
+  title: string;
+  caption?: string | true;
+  preview?: 'value' | 'badge' | 'swatches';
+  onPress?: () => void;
+  chevron?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
 export type SwatchStackProps = {
   colors: readonly string[];
   size?: number;
-  style?: StyleProp<ViewStyle>;
-};
-
-export type FaceStackItem = { key: string; name?: string; uri?: string | null };
-
-export type FaceStackProps = {
-  faces: readonly FaceStackItem[];
-  max?: number;
-  size?: number;
-  style?: StyleProp<ViewStyle>;
-};
-
-export type MiniChipProps = {
-  children: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -41,10 +37,7 @@ const ROW_X = 18;
 const CHEVRON = 18;
 const SWATCH = 18;
 const SWATCH_OVERLAP = 5;
-const FACE = 26;
-const FACE_OVERLAP = 7;
 const RING = 2;
-const CHIP_HEIGHT = 26;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -69,11 +62,80 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.surface,
   },
   swatchOverlap: { marginLeft: -SWATCH_OVERLAP - RING },
-  faceOverlap: { marginLeft: -FACE_OVERLAP - RING },
-  chip: { height: CHIP_HEIGHT, justifyContent: 'center' },
+  chevronSpace: { width: CHEVRON, height: CHEVRON },
 }));
 
-export function PreviewRow({
+const STACK = 3;
+const SWATCH_SIDE = SWATCH + RING * 2;
+
+export function PreviewRow(props: PreviewRowProps | PreviewRowLoadingProps) {
+  if ('loading' in props) return <PreviewRowLoading {...props} />;
+  return <PreviewRowContent {...props} />;
+}
+
+function PreviewRowLoading({
+  title,
+  caption,
+  preview,
+  onPress,
+  chevron,
+  style,
+}: PreviewRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const flush = useContext(FlushRowContext);
+  useRowEdge(t.space[1]);
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={
+        typeof caption === 'string' ? `${title}, ${caption}` : title
+      }
+      feedback="row"
+      onPress={onPress}
+      style={[s.row, flush && s.flush, style]}
+    >
+      <View style={s.text}>
+        <Text numberOfLines={1} tone="title">
+          {title}
+        </Text>
+        {caption === true ? (
+          <SkeletonText variant="eyebrow" span="mid" />
+        ) : caption ? (
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
+          >
+            {caption}
+          </Text>
+        ) : null}
+      </View>
+      {preview ? (
+        <View style={s.preview}>
+          {preview === 'value' ? (
+            <SkeletonText span="short" />
+          ) : preview === 'badge' ? (
+            <Skeleton shape="badge" />
+          ) : (
+            <Skeleton
+              width={
+                SWATCH_SIDE +
+                (SWATCH_SIDE - SWATCH_OVERLAP - RING) * (STACK - 1)
+              }
+              height={SWATCH_SIDE}
+              radius={t.radius.full}
+            />
+          )}
+        </View>
+      ) : null}
+      {(chevron ?? !!onPress) ? <View style={s.chevronSpace} /> : null}
+    </PressableBase>
+  );
+}
+
+function PreviewRowContent({
   title,
   caption,
   preview,
@@ -135,40 +197,6 @@ export function SwatchStack({
           ]}
         />
       ))}
-    </View>
-  );
-}
-
-export function FaceStack({
-  faces,
-  max = 3,
-  size = FACE,
-  style,
-}: FaceStackProps) {
-  const s = useStyles();
-  return (
-    <View style={[s.stack, style]}>
-      {faces.slice(0, max).map((face, i) => (
-        <Face
-          key={face.key}
-          name={face.name}
-          uri={face.uri}
-          size={size + RING * 2}
-          ring
-          style={i > 0 && s.faceOverlap}
-        />
-      ))}
-    </View>
-  );
-}
-
-export function MiniChip({ children, style }: MiniChipProps) {
-  const s = useStyles();
-  return (
-    <View style={[s.chip, style]}>
-      <Text numberOfLines={1} variant="label" tone="muted">
-        {children}
-      </Text>
     </View>
   );
 }

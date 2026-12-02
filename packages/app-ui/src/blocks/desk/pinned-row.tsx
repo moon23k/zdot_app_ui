@@ -1,5 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -11,6 +12,14 @@ export type PinnedRowProps = {
   caption?: string;
   image?: string | null;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type PinnedRowLoadingProps = {
+  loading: true;
+  image?: boolean;
+  caption?: boolean;
+  chevron?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -30,9 +39,40 @@ const useStyles = makeStyles((t) => ({
   thumb: { width: THUMB },
   body: { flex: 1, minWidth: 0 },
   caption: { letterSpacing: 0 },
+  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  fit: { maxWidth: '100%' },
 }));
 
-export function PinnedRow({
+export function PinnedRow(props: PinnedRowProps | PinnedRowLoadingProps) {
+  if ('loading' in props) return <PinnedRowLoading {...props} />;
+  return <PinnedRowContent {...props} />;
+}
+
+function PinnedRowLoading({
+  image = false,
+  caption = false,
+  chevron = false,
+  style,
+}: PinnedRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      {image ? (
+        <Skeleton shape="media" width={THUMB} radius={t.radius.md} />
+      ) : null}
+      <View style={s.body}>
+        <SkeletonText variant="label" span="long" style={s.fit} />
+        {caption ? (
+          <SkeletonText variant="caption" span="short" style={s.fit} />
+        ) : null}
+      </View>
+      {chevron ? <View style={s.chevronSpace} /> : null}
+    </View>
+  );
+}
+
+function PinnedRowContent({
   title,
   caption,
   image,

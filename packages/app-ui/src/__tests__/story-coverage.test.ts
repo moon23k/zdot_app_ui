@@ -61,17 +61,27 @@ function sourceFiles(dir: string): string[] {
 function loadingComponents(file: string): string[] {
   const code = fs.readFileSync(file, 'utf8');
   const drawsSkeleton = /from '[^']*\/skeleton(\/skeleton)?'/.test(code);
-  return [
+  const declared = [
     ...code.matchAll(
-      /^export type (\w+)Props(?:<\w+>)? = \{\n([\s\S]*?)^\};/gm
+      /^export type (\w+)Props(?:<[^>\n]+>)? = \{\n([\s\S]*?)^\};/gm
     ),
-  ]
+  ];
+  const union = declared
     .filter(
-      ([, , body]) =>
-        /^ {2}status\?: LoadStatus;/m.test(body!) ||
-        (drawsSkeleton && /^ {2}loading\?: boolean;/m.test(body!))
+      ([, name, body]) =>
+        name!.endsWith('Loading') && /^ {2}loading: true;/m.test(body!)
     )
-    .map(([, name]) => name!)
+    .map(([, name]) => name!.slice(0, -'Loading'.length));
+  return [
+    ...declared
+      .filter(
+        ([, , body]) =>
+          /^ {2}status\?: LoadStatus;/m.test(body!) ||
+          (drawsSkeleton && /^ {2}loading\?: boolean;/m.test(body!))
+      )
+      .map(([, name]) => name!),
+    ...union,
+  ]
     .filter((name) =>
       new RegExp(`^export function ${name}\\b`, 'm').test(code)
     );

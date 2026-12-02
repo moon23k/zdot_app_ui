@@ -49,3 +49,28 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  return (
+    <View style={{ backgroundColor: t.colors.background, maxWidth: 390 }}>
+      <Section title="새 주문 · 불러오는 중">
+        <CardRail>
+          <OrderPhotoCard loading actionLabel="발주 확인" />
+          <OrderPhotoCard
+            image={sample(30, 600, 450).uri}
+            title="우드 트레이"
+            caption="단골 손님 · 1개"
+            amount="35,000원"
+            actionLabel="발주 확인"
+            onAction={noop}
+          />
+        </CardRail>
+      </Section>
+    </View>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

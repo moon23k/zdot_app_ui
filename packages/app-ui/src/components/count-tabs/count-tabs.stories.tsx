@@ -23,6 +23,25 @@ function Demo() {
   );
 }
 
+function LoadingDemo() {
+  const [value, setValue] = useState<Stage>('new');
+  return (
+    <Section title="건수 불러오는 중">
+      <CountTabs
+        loading
+        value={value}
+        onValueChange={setValue}
+        items={[
+          { value: 'new', label: '신규 주문' },
+          { value: 'ready', label: '배송 준비' },
+          { value: 'shipping', label: '배송 중' },
+          { value: 'claim', label: '클레임' },
+        ]}
+      />
+    </Section>
+  );
+}
+
 const meta = {
   title: 'Components/CountTabs',
   component: Demo,
@@ -30,3 +49,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

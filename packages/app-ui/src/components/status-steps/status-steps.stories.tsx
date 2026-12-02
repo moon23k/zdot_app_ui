@@ -32,3 +32,18 @@ export const Vertical: StoryObj<typeof meta> = {
     />
   ),
 };
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="주문 진행 · 불러오는 중">
+      <StatusSteps loading steps={STEPS} />
+      <StatusSteps steps={STEPS} current={1} />
+      <StatusSteps
+        loading
+        orientation="vertical"
+        steps={['결제', '발주 확인', '상품 준비 중', '배송 중', '배송 완료']}
+        times={3}
+      />
+    </Section>
+  ),
+};

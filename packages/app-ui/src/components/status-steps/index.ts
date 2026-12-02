@@ -1,1 +1,5 @@
-export { StatusSteps, type StatusStepsProps } from './status-steps';
+export {
+  StatusSteps,
+  type StatusStepsLoadingProps,
+  type StatusStepsProps,
+} from './status-steps';

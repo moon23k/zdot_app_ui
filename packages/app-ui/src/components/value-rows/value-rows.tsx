@@ -3,6 +3,7 @@ import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Won } from '../text/figures';
 import { Text, type TextTone } from '../text/text';
 
@@ -18,6 +19,13 @@ export type ValueRow = {
 
 export type ValueRowsProps = {
   rows: readonly ValueRow[];
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ValueRowsLoadingProps = {
+  loading: true;
+  rows: readonly string[] | number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -30,9 +38,45 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[4],
   },
   value: { flex: 1, textAlign: 'right' },
+  rowLoading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: t.space[4],
+  },
+  valueLoading: { flex: 1, alignItems: 'flex-end' },
 }));
 
-export function ValueRows({ rows, style }: ValueRowsProps) {
+export function ValueRows(props: ValueRowsProps | ValueRowsLoadingProps) {
+  if (props.loading) return <ValueRowsLoading {...props} />;
+  return <ValueRowsView {...props} />;
+}
+
+function ValueRowsLoading({ rows, style }: ValueRowsLoadingProps) {
+  const s = useStyles();
+  const labels =
+    typeof rows === 'number' ? Array.from({ length: rows }, () => null) : rows;
+  return (
+    <View style={[s.root, style]}>
+      {labels.map((label, i) => (
+        <View key={label ?? i} style={s.rowLoading}>
+          {label ? (
+            <Text variant="label" tone="muted">
+              {label}
+            </Text>
+          ) : (
+            <SkeletonText variant="label" span="short" />
+          )}
+          <View style={s.valueLoading}>
+            <SkeletonText variant="label" span="mid" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function ValueRowsView({ rows, style }: ValueRowsProps) {
   const t = useTheme();
   const s = useStyles();
   const tone = (value?: ValueTone): TextTone =>

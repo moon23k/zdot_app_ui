@@ -1,5 +1,10 @@
 import { useContext } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import {
+  ActivityIndicator,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { ChevronGlyph } from '../../internal/glyphs';
@@ -12,6 +17,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Photo } from '../photo/photo';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import {
   FlushRowContext,
   GroupRowContext,
@@ -53,6 +59,30 @@ export type ListRowProps = Omit<
   action?: ListRowAction;
   tone?: 'default' | 'danger';
   leadingCircle?: boolean;
+};
+
+export type ListRowLoadingProps = {
+  loading: true;
+  title?: never;
+  label?: string;
+  description?: string | true;
+  overline?: string | true;
+  overlineTone?: ListRowTone;
+  leading?: IconSlot;
+  leadingCircle?: boolean;
+  image?: boolean;
+  imageSize?: 'md' | 'lg';
+  trailing?: IconSlot;
+  value?: boolean;
+  valueTone?: ListRowProps['valueTone'];
+  meta?: boolean;
+  chevron?: boolean;
+  selection?: 'check' | 'radio';
+  highlighted?: boolean;
+  strong?: boolean;
+  titleSize?: 'md' | 'lg';
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
 };
 
 const IMAGE = 48;
@@ -108,9 +138,157 @@ const useStyles = makeStyles((t) => ({
   groupRow: { paddingVertical: GROUP_Y },
   groupTwo: { minHeight: GROUP_TWO },
   groupDescription: { marginTop: CAPTION_GAP },
+  markSpace: { width: MARK, height: MARK },
+  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  fit: { maxWidth: '100%' },
 }));
 
-export function ListRow({
+type ValueTone = NonNullable<ListRowProps['valueTone']>;
+
+function valueVariantOf(tone: ValueTone, group: boolean) {
+  return tone === 'muted' || tone === 'danger'
+    ? 'label'
+    : group || tone === 'ink'
+      ? 'body'
+      : 'bodyLg';
+}
+
+export function ListRow(props: ListRowProps | ListRowLoadingProps) {
+  if (props.title === undefined) return <ListRowLoading {...props} />;
+  return <ListRowContent {...props} />;
+}
+
+function ListRowLoading({
+  label,
+  description,
+  overline,
+  overlineTone = 'muted',
+  leading,
+  leadingCircle = false,
+  image = false,
+  imageSize,
+  trailing,
+  value = false,
+  valueTone = 'default',
+  meta = false,
+  chevron = false,
+  selection,
+  highlighted = false,
+  strong = false,
+  titleSize = 'md',
+  testID,
+  style,
+}: ListRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const flush = useContext(FlushRowContext);
+  const group = useContext(GroupRowContext);
+  useRowEdge(t.space[1]);
+  const icon = { color: t.icon.default, size: t.iconSize.md };
+  const lines = [overline, description].filter(Boolean).length;
+  const height = group
+    ? [s.groupRow, lines > 0 && s.groupTwo]
+    : lines === 2
+      ? s.threeLine
+      : lines === 1
+        ? s.twoLine
+        : null;
+  const titleVariant = group ? 'body' : 'bodyLg';
+  const titleTone: TextTone =
+    group || strong || titleSize === 'lg' ? 'title' : 'foreground';
+  const descriptionVariant = group ? 'eyebrow' : 'label';
+  return (
+    <View
+      testID={testID}
+      style={[
+        s.row,
+        flush && s.flush,
+        height,
+        meta && s.top,
+        highlighted && s.highlighted,
+        style,
+      ]}
+    >
+      {selection ? <View style={s.markSpace} /> : null}
+      {leading === true ? (
+        leadingCircle ? (
+          <Skeleton shape="circle" width={CIRCLE} />
+        ) : (
+          <Skeleton shape="media" width={t.iconSize.md} radius={t.radius.sm} />
+        )
+      ) : leading && leadingCircle ? (
+        <View style={s.circle}>{renderIcon(leading, icon)}</View>
+      ) : leading ? (
+        renderIcon(leading, icon)
+      ) : null}
+      {image ? (
+        <Skeleton
+          shape="media"
+          width={imageSize === 'lg' ? IMAGE_LG : IMAGE}
+          radius={t.radius.md}
+        />
+      ) : null}
+      <View style={s.body}>
+        {overline === true ? (
+          <SkeletonText variant="caption" span="mid" style={s.fit} />
+        ) : overline ? (
+          <Text
+            numberOfLines={1}
+            variant="caption"
+            weight="medium"
+            tone={overlineTone}
+          >
+            {overline}
+          </Text>
+        ) : null}
+        {label ? (
+          <Text
+            numberOfLines={1}
+            variant={titleVariant}
+            tone={titleTone}
+            weight={strong || titleSize === 'lg' ? 'medium' : undefined}
+          >
+            {label}
+          </Text>
+        ) : (
+          <SkeletonText variant={titleVariant} span="long" style={s.fit} />
+        )}
+        {description === true ? (
+          <SkeletonText
+            variant={descriptionVariant}
+            span="mid"
+            style={[s.fit, group && s.groupDescription]}
+          />
+        ) : description ? (
+          <Text
+            numberOfLines={2}
+            variant={descriptionVariant}
+            weight="regular"
+            tone="muted"
+            style={group ? s.groupDescription : undefined}
+          >
+            {description}
+          </Text>
+        ) : null}
+      </View>
+      {meta ? <SkeletonText variant="label" span="short" /> : null}
+      {trailing || value || chevron ? (
+        <View style={s.trailing}>
+          {value ? (
+            <SkeletonText
+              variant={valueVariantOf(valueTone, group)}
+              span="short"
+            />
+          ) : null}
+          {trailing ? renderIcon(trailing, icon) : null}
+          {chevron ? <View style={s.chevronSpace} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function ListRowContent({
   title,
   description,
   overline,
@@ -162,12 +340,7 @@ export function ListRow({
     : group || strong || titleSize === 'lg'
       ? 'title'
       : 'foreground';
-  const valueVariant =
-    valueTone === 'muted' || valueTone === 'danger'
-      ? 'label'
-      : group || valueTone === 'ink'
-        ? 'body'
-        : 'bodyLg';
+  const valueVariant = valueVariantOf(valueTone, group);
   const valueSize = t.typography[valueVariant];
   const valueInk: TextTone =
     valueTone === 'danger'

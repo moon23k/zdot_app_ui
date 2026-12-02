@@ -5,6 +5,7 @@ import { Group } from '../../templates/group';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { ListRow } from '../list-row/list-row';
+import { Settle } from '../../internal/settle';
 import { Skeleton, SkeletonText } from './skeleton';
 
 const useStyles = makeStyles((t) => ({
@@ -74,6 +75,9 @@ function LoadingDemo() {
         <ListRow title="린넨 오버핏 셔츠" value="35,000원" />
         <ListRow title="머그컵" value="18,000원" />
       </Group>
+      <Settle loading={status === 'loading'} skeleton={<RowPlaceholder />}>
+        <ListRow title="오늘 매출" value="225,000원" />
+      </Settle>
       <Button variant="secondary" size="sm" onPress={replay}>
         다시 불러오기
       </Button>

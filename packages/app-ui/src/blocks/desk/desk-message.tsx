@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -12,6 +13,13 @@ export type DeskMessageProps = {
   ai?: boolean;
   aiLabel?: string;
   photos?: readonly string[];
+  style?: StyleProp<ViewStyle>;
+};
+
+export type DeskMessageLoadingProps = {
+  loading: true;
+  mine?: boolean;
+  time?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -32,6 +40,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   bubbleMine: { backgroundColor: t.colors.primaryEdge },
+  bubbleFull: { width: '76%' },
   photos: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -56,7 +65,32 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function DeskMessage({
+export function DeskMessage(props: DeskMessageProps | DeskMessageLoadingProps) {
+  if ('loading' in props) return <DeskMessageLoading {...props} />;
+  return <DeskMessageContent {...props} />;
+}
+
+function DeskMessageLoading({
+  mine = false,
+  time = false,
+  style,
+}: DeskMessageLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, mine ? s.mine : s.theirs, style]}>
+      <View style={[s.bubble, s.bubbleFull, mine && s.bubbleMine]}>
+        <Skeleton text="body" lines={2} />
+      </View>
+      {time ? (
+        <View style={s.meta}>
+          <SkeletonText variant="caption" span="mid" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function DeskMessageContent({
   body,
   mine = false,
   time,
