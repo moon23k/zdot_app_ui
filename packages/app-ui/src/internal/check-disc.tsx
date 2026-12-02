@@ -35,7 +35,7 @@ export function CheckDisc({
   return (
     <View pointerEvents="none" style={[s.disc, box, style]}>
       <CheckGlyph
-        color={t.colors.primaryForeground}
+        color={t.icon.onAccent}
         size={Math.round(size * GLYPH_SHARE)}
       />
     </View>

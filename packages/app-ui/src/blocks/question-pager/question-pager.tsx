@@ -322,7 +322,7 @@ export function QuestionPager({
                 {g.label}
               </Text>
               {done ? (
-                <CheckGlyph color={t.colors.primary} size={t.iconSize.sm} />
+                <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
               ) : null}
               {selected ? (
                 <View pointerEvents="none" style={s.tabLine} />

@@ -45,7 +45,7 @@ export function Face({
   const shown = uri && failed !== uri ? uri : null;
   const frame = { width: size, height: size };
   const glyph = {
-    color: t.colors.disabledForeground,
+    color: t.icon.disabled,
     size: Math.round(size * GLYPH_SCALE),
   };
   return (

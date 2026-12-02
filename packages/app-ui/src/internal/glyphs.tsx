@@ -1,11 +1,14 @@
-import { Image, StyleSheet, View } from 'react-native';
-import { BELL } from './bell';
+import { StyleSheet, View } from 'react-native';
 import {
   ADD_PRODUCT,
   ALIGN,
   ALIGN_LEFT,
   ALIGN_RIGHT,
+  BELL,
+  BOLT,
+  BOX,
   BUCKET,
+  CAMERA,
   CARD,
   CHART,
   CHECKLIST,
@@ -17,17 +20,25 @@ import {
   EYE_OFF,
   FILE,
   FOCUS,
+  GEAR,
   GLOBE,
   IMAGES,
   KEYBOARD,
   LAYOUT,
   LINK,
+  MENU,
+  MESSAGE,
+  MOON,
+  MORE,
   NOTE,
   OPEN,
   PALETTE,
+  PASTE,
   PENCIL,
+  PERSON,
   PHONE,
   PICTURE,
+  RECEIPT,
   RECEIVED,
   RETURN,
   SEARCH,
@@ -36,13 +47,7 @@ import {
   SLIDERS,
   SMS,
   SPARKLES,
-  MOON,
-  BOLT,
-  GEAR,
-  BOX,
   STAR,
-  MORE,
-  STAR_FILL,
   STORE,
   TEXT_SIZE,
   TRASH,
@@ -51,8 +56,8 @@ import {
   USERS,
   WALLET,
   WAND,
-} from './line-icons';
-import { CAMERA, MENU, MESSAGE, PERSON, RECEIPT } from './tab-icons';
+} from './lucide-icons';
+import { vectorGlyph } from './vector-glyph';
 import type { IconRenderProps } from './icon';
 import { useTheme } from '../theme/theme-provider';
 import { strokeOf } from './stroke';
@@ -264,73 +269,63 @@ export function GemGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-export function imageGlyph(uri: string) {
-  return function Glyph({ color, size }: IconRenderProps) {
-    return (
-      <Image
-        source={{ uri }}
-        style={{ width: size, height: size, tintColor: color }}
-      />
-    );
-  };
-}
-
-export const BellGlyph = imageGlyph(BELL);
-export const SearchGlyph = imageGlyph(SEARCH);
-export const ReceiptGlyph = imageGlyph(RECEIPT);
-export const MessageGlyph = imageGlyph(MESSAGE);
-export const MenuGlyph = imageGlyph(MENU);
-export const PersonGlyph = imageGlyph(PERSON);
-export const CameraGlyph = imageGlyph(CAMERA);
-export const TruckGlyph = imageGlyph(TRUCK);
-export const ReturnGlyph = imageGlyph(RETURN);
-export const StarGlyph = imageGlyph(STAR);
-export const StarFillGlyph = imageGlyph(STAR_FILL);
-export const MoreGlyph = imageGlyph(MORE);
-export const ImageGlyph = imageGlyph(PICTURE);
-export const GlobeGlyph = imageGlyph(GLOBE);
-export const PaletteGlyph = imageGlyph(PALETTE);
-export const ChartGlyph = imageGlyph(CHART);
-export const CardGlyph = imageGlyph(CARD);
-export const ClockGlyph = imageGlyph(CLOCK);
-export const SparklesGlyph = imageGlyph(SPARKLES);
-export const MoonGlyph = imageGlyph(MOON);
-export const BoltGlyph = imageGlyph(BOLT);
-export const GearGlyph = imageGlyph(GEAR);
-export const BoxGlyph = imageGlyph(BOX);
-export const StoreGlyph = imageGlyph(STORE);
-export const FileGlyph = imageGlyph(FILE);
-export const WalletGlyph = imageGlyph(WALLET);
-export const LinkGlyph = imageGlyph(LINK);
-export const UsersGlyph = imageGlyph(USERS);
-export const PhoneGlyph = imageGlyph(PHONE);
-export const EyeGlyph = imageGlyph(EYE);
-export const ShareGlyph = imageGlyph(SHARE);
-export const PencilGlyph = imageGlyph(PENCIL);
-export const TypeGlyph = imageGlyph(TYPE);
-export const TextSizeGlyph = imageGlyph(TEXT_SIZE);
-export const AlignGlyph = imageGlyph(ALIGN);
-export const CopyGlyph = imageGlyph(COPY);
-export const SmsGlyph = imageGlyph(SMS);
-export const NoteGlyph = imageGlyph(NOTE);
-export const SendGlyph = imageGlyph(SEND);
-export const ReceivedGlyph = imageGlyph(RECEIVED);
-export const ChecklistGlyph = imageGlyph(CHECKLIST);
-export const AddProductGlyph = imageGlyph(ADD_PRODUCT);
-export const OpenGlyph = imageGlyph(OPEN);
-export const EyeOffGlyph = imageGlyph(EYE_OFF);
-export const TrashGlyph = imageGlyph(TRASH);
-export const WandGlyph = imageGlyph(WAND);
-export const ImagesGlyph = imageGlyph(IMAGES);
-export const KeyboardGlyph = imageGlyph(KEYBOARD);
-export const LayoutGlyph = imageGlyph(LAYOUT);
-export const AlignLeftGlyph = imageGlyph(ALIGN_LEFT);
-export const AlignRightGlyph = imageGlyph(ALIGN_RIGHT);
-export const SlidersGlyph = imageGlyph(SLIDERS);
-export const CropGlyph = imageGlyph(CROP);
-export const EraserGlyph = imageGlyph(ERASER);
-export const BucketGlyph = imageGlyph(BUCKET);
-export const FocusGlyph = imageGlyph(FOCUS);
+export const BellGlyph = vectorGlyph(BELL);
+export const SearchGlyph = vectorGlyph(SEARCH);
+export const ReceiptGlyph = vectorGlyph(RECEIPT);
+export const MessageGlyph = vectorGlyph(MESSAGE);
+export const MenuGlyph = vectorGlyph(MENU);
+export const PersonGlyph = vectorGlyph(PERSON, true);
+export const CameraGlyph = vectorGlyph(CAMERA);
+export const TruckGlyph = vectorGlyph(TRUCK);
+export const ReturnGlyph = vectorGlyph(RETURN);
+export const StarGlyph = vectorGlyph(STAR);
+export const StarFillGlyph = vectorGlyph(STAR, true);
+export const MoreGlyph = vectorGlyph(MORE);
+export const ImageGlyph = vectorGlyph(PICTURE);
+export const GlobeGlyph = vectorGlyph(GLOBE);
+export const PaletteGlyph = vectorGlyph(PALETTE);
+export const ChartGlyph = vectorGlyph(CHART);
+export const CardGlyph = vectorGlyph(CARD);
+export const ClockGlyph = vectorGlyph(CLOCK);
+export const SparklesGlyph = vectorGlyph(SPARKLES);
+export const MoonGlyph = vectorGlyph(MOON);
+export const BoltGlyph = vectorGlyph(BOLT);
+export const GearGlyph = vectorGlyph(GEAR);
+export const BoxGlyph = vectorGlyph(BOX);
+export const StoreGlyph = vectorGlyph(STORE);
+export const FileGlyph = vectorGlyph(FILE);
+export const WalletGlyph = vectorGlyph(WALLET);
+export const LinkGlyph = vectorGlyph(LINK);
+export const UsersGlyph = vectorGlyph(USERS);
+export const PhoneGlyph = vectorGlyph(PHONE);
+export const EyeGlyph = vectorGlyph(EYE);
+export const ShareGlyph = vectorGlyph(SHARE);
+export const PencilGlyph = vectorGlyph(PENCIL);
+export const TypeGlyph = vectorGlyph(TYPE);
+export const TextSizeGlyph = vectorGlyph(TEXT_SIZE);
+export const AlignGlyph = vectorGlyph(ALIGN);
+export const CopyGlyph = vectorGlyph(COPY);
+export const PasteGlyph = vectorGlyph(PASTE);
+export const SmsGlyph = vectorGlyph(SMS);
+export const NoteGlyph = vectorGlyph(NOTE);
+export const SendGlyph = vectorGlyph(SEND);
+export const ReceivedGlyph = vectorGlyph(RECEIVED);
+export const ChecklistGlyph = vectorGlyph(CHECKLIST);
+export const AddProductGlyph = vectorGlyph(ADD_PRODUCT);
+export const OpenGlyph = vectorGlyph(OPEN);
+export const EyeOffGlyph = vectorGlyph(EYE_OFF);
+export const TrashGlyph = vectorGlyph(TRASH);
+export const WandGlyph = vectorGlyph(WAND);
+export const ImagesGlyph = vectorGlyph(IMAGES);
+export const KeyboardGlyph = vectorGlyph(KEYBOARD);
+export const LayoutGlyph = vectorGlyph(LAYOUT);
+export const AlignLeftGlyph = vectorGlyph(ALIGN_LEFT);
+export const AlignRightGlyph = vectorGlyph(ALIGN_RIGHT);
+export const SlidersGlyph = vectorGlyph(SLIDERS);
+export const CropGlyph = vectorGlyph(CROP);
+export const EraserGlyph = vectorGlyph(ERASER);
+export const BucketGlyph = vectorGlyph(BUCKET);
+export const FocusGlyph = vectorGlyph(FOCUS);
 
 export function MonitorGlyph({ color, size }: IconRenderProps) {
   const stroke = strokeOf(size);

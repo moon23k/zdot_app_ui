@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { MoreGlyph, imageGlyph } from '../../internal/glyphs';
+import { MoreGlyph } from '../../internal/glyphs';
 import type { IconRenderProps } from '../../internal/icon';
 import { strokeOf } from '../../internal/stroke';
 import {
@@ -13,7 +13,8 @@ import {
   LAYERS,
   ROTATE_CCW,
   UNFOLD_VERTICAL,
-} from '../../internal/studio-icons';
+} from '../../internal/lucide-icons';
+import { vectorGlyph } from '../../internal/vector-glyph';
 
 export { RetryGlyph } from '../../internal/retry-glyph';
 
@@ -90,16 +91,16 @@ export function DotsGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-export const UnfoldVerticalGlyph = imageGlyph(UNFOLD_VERTICAL);
-export const FoldVerticalGlyph = imageGlyph(FOLD_VERTICAL);
-export const ArrowUpGlyph = imageGlyph(ARROW_UP);
-export const ArrowDownGlyph = imageGlyph(ARROW_DOWN);
-export const ArrowUpToLineGlyph = imageGlyph(ARROW_UP_TO_LINE);
-export const ArrowDownToLineGlyph = imageGlyph(ARROW_DOWN_TO_LINE);
-export const BoldGlyph = imageGlyph(BOLD);
-export const LayersGlyph = imageGlyph(LAYERS);
-export const ResetGlyph = imageGlyph(ROTATE_CCW);
-export const AlignCenterGlyph = imageGlyph(ALIGN_CENTER);
+export const UnfoldVerticalGlyph = vectorGlyph(UNFOLD_VERTICAL);
+export const FoldVerticalGlyph = vectorGlyph(FOLD_VERTICAL);
+export const ArrowUpGlyph = vectorGlyph(ARROW_UP);
+export const ArrowDownGlyph = vectorGlyph(ARROW_DOWN);
+export const ArrowUpToLineGlyph = vectorGlyph(ARROW_UP_TO_LINE);
+export const ArrowDownToLineGlyph = vectorGlyph(ARROW_DOWN_TO_LINE);
+export const BoldGlyph = vectorGlyph(BOLD);
+export const LayersGlyph = vectorGlyph(LAYERS);
+export const ResetGlyph = vectorGlyph(ROTATE_CCW);
+export const AlignCenterGlyph = vectorGlyph(ALIGN_CENTER);
 
 export function LockGlyph({ color, size }: IconRenderProps) {
   const stroke = strokeOf(size);

@@ -209,7 +209,7 @@ export function ListTemplate<T>({
           {floatingAction.wide && !floatingAction.icon ? null : (
             <View style={floatingAction.loading && s.hidden}>
               {renderIcon(floatingAction.icon ?? PlusGlyph, {
-                color: t.colors.primaryForeground,
+                color: t.icon.onAccent,
                 size: t.iconSize.md,
               })}
             </View>

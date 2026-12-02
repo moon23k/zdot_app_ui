@@ -70,7 +70,7 @@ export function PreviewTemplate({
             style={s.action}
           >
             {renderIcon(item.icon, {
-              color: t.colors.primary,
+              color: t.icon.accent,
               size: t.iconSize.md,
             })}
             <Text variant="caption" numberOfLines={1}>

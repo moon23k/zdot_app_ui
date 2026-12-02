@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { strokeOf } from './stroke';
 
 const OPEN = 'transparent';
 
@@ -9,7 +10,7 @@ const g = StyleSheet.create({
 
 export function UndoGlyph({ color, size }: { color: string; size: number }) {
   const unit = size / 18;
-  const stroke = Math.max(1.5, unit * 1.7);
+  const stroke = strokeOf(size);
   const ring = unit * 13;
   const head = unit * 4.8;
   return (

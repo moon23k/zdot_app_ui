@@ -90,12 +90,12 @@ export function CanvasTools({ items }: CanvasToolsProps) {
     <View accessibilityRole="toolbar" style={s.bar}>
       {items.map((item) => {
         const color = item.disabled
-          ? t.colors.disabledForeground
+          ? t.icon.disabled
           : item.tone === 'accent'
-            ? t.colors.primary
+            ? t.icon.accent
             : item.tone === 'danger'
-              ? t.colors.danger
-              : t.colors.title;
+              ? t.icon.danger
+              : t.icon.default;
         return (
           <Fragment key={item.key}>
             {item.divided ? <View style={s.divider} /> : null}
@@ -137,8 +137,7 @@ export function RewritePager({
   const s = useStyles();
   const first = index <= 0;
   const last = index >= count - 1;
-  const ink = (off: boolean) =>
-    off ? t.colors.disabledForeground : t.colors.title;
+  const ink = (off: boolean) => (off ? t.icon.disabled : t.icon.default);
   return (
     <View accessibilityRole="toolbar" style={s.bar}>
       <PressableBase
@@ -175,9 +174,7 @@ export function RewritePager({
         style={[s.apply, disabled && s.applyOff]}
       >
         <CheckGlyph
-          color={
-            disabled ? t.colors.disabledForeground : t.colors.primaryForeground
-          }
+          color={disabled ? t.icon.disabled : t.icon.onAccent}
           size={t.iconSize.md}
         />
       </PressableBase>

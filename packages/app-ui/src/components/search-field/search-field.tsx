@@ -40,7 +40,7 @@ export function SearchField({
             hitSlop={12}
             onPress={() => onChangeText('')}
           >
-            <CloseGlyph color={t.colors.mutedForeground} size={t.iconSize.sm} />
+            <CloseGlyph color={t.icon.default} size={t.iconSize.sm} />
           </PressableBase>
         ) : undefined
       }

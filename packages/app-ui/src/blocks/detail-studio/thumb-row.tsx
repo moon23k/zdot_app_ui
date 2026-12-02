@@ -82,7 +82,7 @@ export function ThumbRow({
             />
           ) : item.icon ? (
             renderIcon(item.icon, {
-              color: t.colors.mutedForeground,
+              color: t.icon.default,
               size: t.iconSize.md,
             })
           ) : null}
@@ -94,7 +94,7 @@ export function ThumbRow({
               accessibilityLabel={`${item.accessibilityLabel} 삭제`}
               style={s.remove}
             >
-              <CloseGlyph color={t.colors.title} size={t.iconSize.sm} />
+              <CloseGlyph color={t.icon.default} size={t.iconSize.sm} />
             </PressableBase>
           ) : null}
         </View>

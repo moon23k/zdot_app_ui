@@ -50,6 +50,7 @@ export {
   ChecklistGlyph,
   AddProductGlyph,
   OpenGlyph,
+  PasteGlyph,
   SparklesGlyph,
   StarGlyph,
   StarFillGlyph,

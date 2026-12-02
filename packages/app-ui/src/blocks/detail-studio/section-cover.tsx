@@ -35,7 +35,7 @@ export function SectionCover({ uri, icon }: SectionCoverProps) {
         />
       ) : (
         renderIcon(icon, {
-          color: t.colors.mutedForeground,
+          color: t.icon.default,
           size: t.iconSize.md,
         })
       )}

@@ -198,7 +198,7 @@ export function ColorSwatchPicker({
                 </View>
                 {selected ? (
                   <View style={s.mark}>
-                    <CheckGlyph color={t.colors.primaryForeground} size={12} />
+                    <CheckGlyph color={t.icon.onAccent} size={12} />
                   </View>
                 ) : null}
               </>

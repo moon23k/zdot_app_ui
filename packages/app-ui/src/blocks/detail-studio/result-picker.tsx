@@ -148,7 +148,7 @@ export function ResultPicker({
               <ActivityIndicator size="small" color={t.colors.primary} />
             ) : (
               <RetryGlyph
-                color={off ? t.colors.disabledForeground : t.colors.title}
+                color={off ? t.icon.disabled : t.icon.default}
                 size={t.iconSize.md}
               />
             )}

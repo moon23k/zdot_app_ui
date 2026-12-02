@@ -85,7 +85,7 @@ export function ProgressCapsule({
     <>
       {done ? (
         <View style={s.check}>
-          <CheckGlyph color={t.colors.primaryForeground} size={t.iconSize.md} />
+          <CheckGlyph color={t.icon.onAccent} size={t.iconSize.md} />
         </View>
       ) : (
         <View style={s.ring}>
@@ -115,7 +115,7 @@ export function ProgressCapsule({
         })}
       </View>
       {done ? (
-        <ChevronGlyph color={t.colors.primary} size={t.iconSize.md} />
+        <ChevronGlyph color={t.icon.accent} size={t.iconSize.md} />
       ) : null}
     </>
   );

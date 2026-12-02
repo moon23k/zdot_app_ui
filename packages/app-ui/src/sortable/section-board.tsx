@@ -235,7 +235,7 @@ const Row = memo(function SectionRow({
           accessibilityLabel={hiddenLabel}
           style={[s.icon, s.flag]}
         >
-          <EyeOffGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <EyeOffGlyph color={t.icon.default} size={t.iconSize.md} />
         </View>
       ) : null}
       <PressableBase
@@ -245,7 +245,7 @@ const Row = memo(function SectionRow({
         style={s.icon}
       >
         <View style={s.turn}>
-          <MoreGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <MoreGlyph color={t.icon.default} size={t.iconSize.md} />
         </View>
       </PressableBase>
       <Sortable.Handle>
@@ -255,7 +255,7 @@ const Row = memo(function SectionRow({
           importantForAccessibility="no-hide-descendants"
         >
           <GripGlyph
-            color={lifted ? t.colors.title : t.colors.faint}
+            color={lifted ? t.icon.strong : t.icon.muted}
             size={t.iconSize.md}
           />
         </View>

@@ -69,7 +69,7 @@ function PhotoInner({
       {blank ? (
         <View style={styles.center}>
           {fallback ?? (
-            <ImageGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+            <ImageGlyph color={t.icon.default} size={t.iconSize.md} />
           )}
         </View>
       ) : (

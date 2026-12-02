@@ -84,9 +84,7 @@ function Cell({ uri, style }: { uri?: string; style?: StyleProp<ViewStyle> }) {
     <Photo
       source={{ uri: uri ?? '' }}
       radius={t.radius.md}
-      fallback={
-        <ImageGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
-      }
+      fallback={<ImageGlyph color={t.icon.default} size={t.iconSize.md} />}
       style={style}
     />
   );
@@ -174,7 +172,7 @@ export function AddThumbs({ images, onAdd, addLabel }: AddThumbsProps) {
         feedback="small"
         style={s.add}
       >
-        <PlusGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+        <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
       </PressableBase>
       {images.map((uri, index) => (
         <PressableBase

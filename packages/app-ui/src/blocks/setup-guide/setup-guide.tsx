@@ -87,7 +87,7 @@ export function SetupGuide({ title, steps, style }: SetupGuideProps) {
           leading={
             step.done ? (
               <View style={s.mark}>
-                <CheckGlyph color={t.colors.foreground} size={t.iconSize.md} />
+                <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
               </View>
             ) : (
               <View style={s.ring} />

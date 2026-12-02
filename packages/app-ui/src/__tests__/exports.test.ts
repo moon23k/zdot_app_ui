@@ -1,5 +1,4 @@
 const OPTIONAL_PEERS = [
-  'react-native-svg',
   'react-native-gesture-handler',
   'react-native-sortables',
 ];

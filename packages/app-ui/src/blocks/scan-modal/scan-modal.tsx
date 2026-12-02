@@ -75,7 +75,7 @@ export function ScanModal({
             hitSlop={(t.minTouchSize - t.iconSize.md) / 2}
             onPress={onClose}
           >
-            <CloseGlyph color={t.colors.foreground} size={t.iconSize.md} />
+            <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
           </PressableBase>
         </View>
         {children({ style: s.frame })}

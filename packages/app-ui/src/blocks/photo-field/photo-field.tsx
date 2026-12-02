@@ -128,7 +128,7 @@ export function PhotoField<T extends FieldPhoto>({
           onPress={onAdd}
           style={s.add}
         >
-          <CameraGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <CameraGlyph color={t.icon.default} size={t.iconSize.md} />
           {many ? (
             <Text variant="caption" tone="muted" style={s.count}>
               {photos.length}/{max}
@@ -195,7 +195,7 @@ export function PhotoField<T extends FieldPhoto>({
               onPress={() => onRetry?.(item.id)}
               style={[s.fill, s.light]}
             >
-              <RetryGlyph color={t.colors.danger} size={t.iconSize.md} />
+              <RetryGlyph color={t.icon.danger} size={t.iconSize.md} />
               <Text variant="caption" weight="medium" tone="danger">
                 실패
               </Text>
@@ -208,7 +208,7 @@ export function PhotoField<T extends FieldPhoto>({
               style={s.remove}
             >
               <View style={s.dot}>
-                <CloseGlyph color={t.colors.foreground} size={t.space[3]} />
+                <CloseGlyph color={t.icon.default} size={t.space[3]} />
               </View>
             </PressableBase>
           ) : null}

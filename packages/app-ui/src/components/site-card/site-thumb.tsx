@@ -61,7 +61,7 @@ export function SiteThumb({
         />
       ) : (
         <View style={s.center}>
-          <GlobeGlyph color={t.colors.faint} size={t.iconSize.md} />
+          <GlobeGlyph color={t.icon.muted} size={t.iconSize.md} />
         </View>
       )}
     </View>

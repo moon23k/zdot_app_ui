@@ -186,7 +186,7 @@ export function StepSlider({
     <View style={s.slider}>
       {start
         ? renderIcon(start, {
-            color: t.colors.mutedForeground,
+            color: t.icon.default,
             size: t.space[6],
           })
         : null}
@@ -237,7 +237,7 @@ export function StepSlider({
         ) : null}
       </View>
       {end
-        ? renderIcon(end, { color: t.colors.mutedForeground, size: t.space[6] })
+        ? renderIcon(end, { color: t.icon.default, size: t.space[6] })
         : null}
     </View>
   );
@@ -281,14 +281,14 @@ export function SpaceSheet({
           accessibilityLabel="닫기"
           style={s.icon}
         >
-          <CloseGlyph color={t.colors.title} size={t.iconSize.md} />
+          <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
         </PressableBase>
         <PressableBase
           onPress={onDone}
           accessibilityLabel="완료"
           style={s.icon}
         >
-          <CheckGlyph color={t.colors.primary} size={t.iconSize.md} />
+          <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
         </PressableBase>
       </View>
       <StepSlider
@@ -340,7 +340,7 @@ export function SpaceValueBar({
           feedback="small"
           style={s.reset}
         >
-          <ResetGlyph color={t.colors.title} size={t.iconSize.md} />
+          <ResetGlyph color={t.icon.default} size={t.iconSize.md} />
         </PressableBase>
       </View>
     </View>

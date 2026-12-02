@@ -69,12 +69,12 @@ export function Avatar({
             onError={() => setFailed(shown)}
           />
         ) : (
-          <PersonGlyph size={px * 0.5} color={t.colors.faint} />
+          <PersonGlyph size={px * 0.5} color={t.icon.muted} />
         )}
       </View>
       {editable ? (
         <View style={s.badge}>
-          <CameraGlyph size={t.iconSize.sm} color={t.colors.mutedForeground} />
+          <CameraGlyph size={t.iconSize.sm} color={t.icon.default} />
         </View>
       ) : null}
     </View>

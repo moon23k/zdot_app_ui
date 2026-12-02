@@ -172,7 +172,7 @@ export function PhotoSlots({
           style={big ? s.cover : s.cell}
         >
           <View style={[s.frame, s.add]}>
-            <CameraGlyph size={ICON} color={t.colors.faint} />
+            <CameraGlyph size={ICON} color={t.icon.muted} />
           </View>
         </PressableBase>
       );

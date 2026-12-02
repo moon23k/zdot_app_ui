@@ -136,7 +136,7 @@ export function AssetGrid({
           accessibilityLabel={addLabel}
           style={[s.cell, s.add]}
         >
-          <PlusGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
         </PressableBase>
       );
     }
@@ -160,20 +160,14 @@ export function AssetGrid({
         ) : null}
         {item.made ? (
           <View pointerEvents="none" style={s.made}>
-            <SparklesGlyph
-              color={t.colors.primaryForeground}
-              size={t.iconSize.sm}
-            />
+            <SparklesGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
           </View>
         ) : null}
         {selected ? (
           <>
             <View pointerEvents="none" style={s.pick} />
             <View pointerEvents="none" style={s.check}>
-              <CheckGlyph
-                color={t.colors.primaryForeground}
-                size={t.iconSize.sm}
-              />
+              <CheckGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
             </View>
           </>
         ) : null}

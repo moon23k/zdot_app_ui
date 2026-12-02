@@ -121,7 +121,7 @@ export function HeaderIconButton({
   const t = useTheme();
   const s = useStyles();
   const glyph = renderIcon(icon, {
-    color: color ?? t.colors.foreground,
+    color: color ?? t.icon.strong,
     size: size ?? t.iconSize.md,
   });
   return (
@@ -233,7 +233,7 @@ export function Notice({ notice }: { notice: TemplateNotice }) {
   return (
     <View accessibilityRole={danger ? 'alert' : undefined} style={s.notice}>
       <AlertGlyph
-        color={danger ? t.colors.danger : t.colors.mutedForeground}
+        color={danger ? t.icon.danger : t.icon.default}
         size={t.iconSize.md}
       />
       <Text

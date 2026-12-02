@@ -62,7 +62,7 @@ export function QuickActions({
           feedback="small"
         >
           {renderIcon(item.icon, {
-            color: grouped ? t.colors.primary : t.colors.foreground,
+            color: grouped ? t.icon.accent : t.icon.default,
             size: t.iconSize.md,
           })}
           <Text variant="caption" numberOfLines={1}>

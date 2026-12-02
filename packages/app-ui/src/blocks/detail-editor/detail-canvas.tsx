@@ -683,7 +683,7 @@ function FocusText({
         />
         {shown?.label ? (
           <View pointerEvents="none" style={s.focusTag}>
-            <SparklesGlyph color={t.colors.title} size={t.iconSize.sm} />
+            <SparklesGlyph color={t.icon.default} size={t.iconSize.sm} />
             <RNText numberOfLines={1} style={s.focusTagText}>
               {shown.label}
             </RNText>

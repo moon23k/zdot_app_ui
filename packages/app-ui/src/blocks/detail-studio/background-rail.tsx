@@ -85,7 +85,7 @@ export function BackgroundRail({
           >
             {item.kind === 'auto' ? (
               <WandGlyph
-                color={on ? t.colors.primary : t.colors.mutedForeground}
+                color={on ? t.icon.accent : t.icon.default}
                 size={t.iconSize.md}
               />
             ) : item.uri ? (
@@ -106,7 +106,7 @@ export function BackgroundRail({
           accessibilityLabel={addLabel}
           style={[s.tile, s.add, box]}
         >
-          <PlusGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
         </PressableBase>
       ) : null}
     </ScrollView>

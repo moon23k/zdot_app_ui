@@ -59,7 +59,7 @@ export function AdjustTiles<T extends string>({
         >
           <View style={s.box}>
             {renderIcon(item.icon, {
-              color: t.colors.title,
+              color: t.icon.default,
               size: t.space[6],
             })}
             {cost != null ? (

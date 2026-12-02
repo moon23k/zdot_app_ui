@@ -57,7 +57,7 @@ export function SystemTemplate({
         {asset}
         {!asset && icon
           ? renderIcon(icon, {
-              color: t.colors.foreground,
+              color: t.icon.default,
               size: t.controlSize.lg,
             })
           : null}
