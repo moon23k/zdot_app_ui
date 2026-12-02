@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
+import { FormCard } from '../components/form-card/form-card';
 import { ListRow } from '../components/list-row/list-row';
+import { CopyGlyph, PhoneGlyph, SmsGlyph } from '../internal/glyphs';
 import { Won } from '../components/text/figures';
 import { Text } from '../components/text/text';
 import { Phone, useStoryStyles } from '../__stories__/phone';
@@ -100,6 +102,51 @@ function Screen({ deposit }: { deposit?: boolean }) {
   );
 }
 
+function Order() {
+  const contacts = [
+    { icon: PhoneGlyph, label: '전화', onPress: () => {} },
+    { icon: SmsGlyph, label: '문자', onPress: () => {} },
+  ];
+  return (
+    <Phone title="주문 상세" leading="back">
+      <DetailTemplate
+        hero={{
+          statusLine: '신규 주문 · 12월 3일까지 발송',
+          title: '48,000원',
+          caption: '20261201-00011 · 12월 1일 주문',
+        }}
+        primaryAction={{ label: '승인', onPress: () => {} }}
+        secondaryAction={{ label: '거부', beside: true, onPress: () => {} }}
+      >
+        <FormCard title="상품">
+          <ListRow
+            image={null}
+            title="린넨 쿠션"
+            description="1개"
+            value="45,000원"
+          />
+          <ListRow tone="info" title="배송비" value="3,000원" />
+          <ListRow tone="total" title="결제 금액" value="48,000원" />
+        </FormCard>
+        <FormCard title="배송지">
+          <ListRow
+            title="강비회원"
+            description="010-2000-0001"
+            iconActions={contacts}
+          />
+          <ListRow
+            title="서울 강남구 테헤란로 152"
+            description="06236"
+            iconActions={[
+              { icon: CopyGlyph, label: '주소 복사', onPress: () => {} },
+            ]}
+          />
+        </FormCard>
+      </DetailTemplate>
+    </Phone>
+  );
+}
+
 function Demo() {
   return <Screen />;
 }
@@ -110,3 +157,7 @@ const meta = { title: 'Templates/4 상세', component: Demo } satisfies Meta<
 export default meta;
 
 export const Variants: StoryObj<typeof meta> = {};
+
+export const Sections: StoryObj<typeof meta> = {
+  render: () => <Order />,
+};

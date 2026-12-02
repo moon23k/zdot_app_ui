@@ -68,7 +68,7 @@ function Tokens() {
         ))}
       </View>
       <View style={s.group}>
-        {(['sm', 'md', 'lg', 'full'] as const).map((key) => (
+        {(['sm', 'md', 'lg', 'xl', '2xl', 'full'] as const).map((key) => (
           <View key={key} style={s.row}>
             <Text variant="caption" tone="muted" style={s.name}>
               radius.{key} {key === 'full' ? '' : t.radius[key]}

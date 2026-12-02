@@ -131,10 +131,10 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     maxWidth: 480,
-    minHeight: t.controlSize.md,
+    minHeight: t.controlSize.lg,
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[3],
-    borderRadius: t.radius.md,
+    borderRadius: t.radius.lg,
     boxShadow: t.shadow.md,
   },
   withAction: {
@@ -249,7 +249,7 @@ function ToastHostInner({
           </View>
         ) : null}
         <Text
-          variant={view.action ? 'label' : 'body'}
+          variant="callout"
           tone={INK[view.tone]}
           style={[s.message, !!view.action && s.messageFill]}
         >
@@ -268,7 +268,7 @@ function ToastHostInner({
           >
             <Text
               numberOfLines={1}
-              variant="label"
+              variant="callout"
               tone={view.tone === 'neutral' ? 'inverseLink' : INK[view.tone]}
               weight="medium"
             >

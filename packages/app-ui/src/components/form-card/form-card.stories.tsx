@@ -76,6 +76,13 @@ function Demo() {
           <Switch value={island} onValueChange={setIsland} />
         </FormRow>
       </FormCard>
+      <FormCard
+        title="발주 확인 대기"
+        footer={{ label: '전체보기 5', onPress: () => {} }}
+      >
+        <FormRow label="린넨 쿠션" />
+        <FormRow label="도자기 머그" />
+      </FormCard>
       <FormCard title="초대 중" count={2}>
         <QuickChips
           items={[

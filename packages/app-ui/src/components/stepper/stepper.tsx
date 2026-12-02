@@ -1,5 +1,8 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Line } from 'react-native-svg';
 import { PressableBase } from '../../internal/pressable-base';
+import { VIEW_BOX } from '../../internal/vector-glyph';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
@@ -15,6 +18,8 @@ export type StepperProps = {
 };
 
 const SIZE = 36;
+const MID = VIEW_BOX / 2;
+const ARM = 7;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -23,19 +28,36 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  label: { flexShrink: 1 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   button: {
     width: SIZE,
     height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: t.radius.md,
-    borderColor: t.colors.input,
-    backgroundColor: t.colors.surface,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.tile,
   },
-  value: { minWidth: SIZE, textAlign: 'center' },
+  value: { minWidth: t.space[10], textAlign: 'center' },
 }));
+
+function Sign({ plus }: { plus?: boolean }) {
+  const t = useTheme();
+  const size = (t.iconSize.sm + t.iconSize.md) / 2;
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${VIEW_BOX} ${VIEW_BOX}`}
+      stroke={t.colors.title}
+      strokeWidth={(t.iconStroke.lg * VIEW_BOX) / size}
+      strokeLinecap="round"
+    >
+      <Line x1={MID - ARM} y1={MID} x2={MID + ARM} y2={MID} />
+      {plus ? <Line x1={MID} y1={MID - ARM} x2={MID} y2={MID + ARM} /> : null}
+    </Svg>
+  );
+}
 
 export function Stepper({
   label,
@@ -47,12 +69,15 @@ export function Stepper({
   suffix = '',
   style,
 }: StepperProps) {
+  const t = useTheme();
   const s = useStyles();
   const down = value - step >= min;
   const up = value + step <= max;
+  const reach = Math.ceil((t.minTouchSize - SIZE) / 2);
+  const slop = { top: reach, bottom: reach, left: reach, right: reach };
   return (
     <View style={[s.root, style]}>
-      <Text variant="bodyLg">{label}</Text>
+      <Text style={s.label}>{label}</Text>
       <View style={s.controls}>
         <PressableBase
           accessibilityRole="button"
@@ -60,11 +85,12 @@ export function Stepper({
           disabled={!down}
           onPress={() => onValueChange(value - step)}
           feedback="small"
+          hitSlop={slop}
           style={s.button}
         >
-          <Text variant="bodyLg">−</Text>
+          <Sign />
         </PressableBase>
-        <Text variant="bodyLg" weight="medium" style={s.value}>
+        <Text variant="bodyLg" tone="title" weight="medium" style={s.value}>
           {`${value}${suffix}`}
         </Text>
         <PressableBase
@@ -73,9 +99,10 @@ export function Stepper({
           disabled={!up}
           onPress={() => onValueChange(value + step)}
           feedback="small"
+          hitSlop={slop}
           style={s.button}
         >
-          <Text variant="bodyLg">+</Text>
+          <Sign plus />
         </PressableBase>
       </View>
     </View>

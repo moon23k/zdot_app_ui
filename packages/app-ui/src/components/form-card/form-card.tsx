@@ -1,12 +1,9 @@
 import {
-  Children,
-  Fragment,
-  isValidElement,
   useCallback,
+  useContext,
   useRef,
   useState,
   type ComponentRef,
-  type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -19,16 +16,30 @@ import {
 } from 'react-native';
 import {
   FlushRowContext,
-  GroupRowContext,
   RowEdgeContext,
   type RowEdge,
 } from '../../internal/flush-row';
+import {
+  BleedContext,
+  SectionContext,
+  SurfaceContext,
+  flatten,
+  useSectionMark,
+  useSurface,
+} from '../../internal/surface';
+import { SectionHead } from '../../internal/section-head';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { CloseGlyph } from '../../internal/glyphs';
+import { ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { Text } from '../text/text';
 import { TextActions } from '../text-actions/text-actions';
+
+export type FormCardFooter = {
+  label: string;
+  onPress: () => void;
+  accessibilityLabel?: string;
+};
 
 export type FormCardProps = {
   title?: string;
@@ -36,6 +47,7 @@ export type FormCardProps = {
   aside?: ReactNode;
   divided?: boolean;
   fill?: 'surface' | 'background';
+  footer?: FormCardFooter;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -70,28 +82,32 @@ export type InlineFieldProps = Omit<TextInputProps, 'style'> & {
 const BOX_WIDTH = 112;
 const BOX_HEIGHT = 40;
 const EDGE = 1.5;
-const CARD_Y = 18;
-const CARD_X = 18;
-const HEAD_TOP = 14;
 const PLAIN_ROW = 56;
 const PLAIN_MIN = 64;
 const UNIT_GAP = 3;
 
 const useStyles = makeStyles((t) => ({
   card: {
-    paddingHorizontal: CARD_X,
+    paddingHorizontal: t.space[5],
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
+  footed: { overflow: 'hidden' },
   sunken: { backgroundColor: t.colors.background },
-  head: {
+  flat: { backgroundColor: t.colors.surface },
+  band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
+  inner: { paddingHorizontal: t.layout.screenX },
+  head: { paddingBottom: t.space[1] + t.space[1] / 2 },
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: t.space[2],
-    paddingBottom: t.space[1] + t.space[1] / 2,
+    justifyContent: 'center',
+    gap: t.space[1] / 2,
+    height: t.controlSize.lg,
+    marginTop: t.space[2],
+    borderTopWidth: t.lineWidth.hairline,
+    borderTopColor: t.colors.muted,
   },
-  heading: { flexShrink: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -138,11 +154,6 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[3],
   },
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
-  line: {
-    height: 1,
-    marginHorizontal: -CARD_X,
-    backgroundColor: t.colors.muted,
-  },
   plainRow: { minHeight: PLAIN_ROW },
   plainBox: {
     flexShrink: 1,
@@ -198,31 +209,49 @@ function useSlots() {
   return { slots, mark };
 }
 
-function flatten(
-  children: ReactNode,
-  prefix = ''
-): { key: string; node: ReactNode }[] {
-  return Children.toArray(children).flatMap((child, i) => {
-    const key = `${prefix}${isValidElement(child) && child.key !== null ? child.key : i}`;
-    return isValidElement(child) && child.type === Fragment
-      ? flatten(
-          (child as ReactElement<{ children?: ReactNode }>).props.children,
-          `${key}/`
-        )
-      : [{ key, node: child }];
-  });
+function CardFooter({
+  footer,
+  inset,
+}: {
+  footer: FormCardFooter;
+  inset: number;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={footer.accessibilityLabel ?? footer.label}
+      onPress={footer.onPress}
+      feedback="row"
+      style={[s.footer, { marginHorizontal: -inset }]}
+    >
+      <Text variant="label" tone="secondary">
+        {footer.label}
+      </Text>
+      <ChevronGlyph
+        color={t.icon.muted}
+        size={t.iconSize.sm - t.space[1] / 2}
+      />
+    </PressableBase>
+  );
 }
 
 export function FormCard({
   title,
   count,
   aside,
-  divided = false,
   fill = 'surface',
+  footer,
   children,
   style,
 }: FormCardProps) {
+  const t = useTheme();
   const s = useStyles();
+  const surface = useSurface();
+  const bleed = useContext(BleedContext);
+  const flat = fill === 'surface' && surface === 'plain';
+  const band = useSectionMark(flat);
   const { slots, mark } = useSlots();
   const items = flatten(children);
   const shown = items.filter((item) => {
@@ -235,55 +264,64 @@ export function FormCard({
   };
   const top = edgeOf(shown[0]?.key);
   const bottom = edgeOf(shown[shown.length - 1]?.key);
-  const head = !!(title || aside);
-  const paddingTop = head
-    ? top === null && !divided
-      ? CARD_Y
-      : HEAD_TOP
-    : divided
-      ? 0
-      : (top ?? CARD_Y);
-  const paddingBottom = divided ? 0 : (bottom ?? CARD_Y);
-  const firstShown = shown[0]?.key;
-  const shownKeys = new Set(shown.map((item) => item.key));
+  const head = !!(title || aside || count !== undefined);
+  const pad = flat ? t.layout.screenX : t.space[5];
+  const paddingTop = flat
+    ? band
+      ? t.space[5]
+      : 0
+    : head
+      ? t.space[5]
+      : (top ?? t.space[5]);
+  const paddingBottom = footer
+    ? 0
+    : flat
+      ? band
+        ? bottom === null
+          ? t.space[5]
+          : t.space[2]
+        : 0
+      : (bottom ?? t.space[5]);
+  const body = (
+    <>
+      {head ? (
+        <SectionHead title={title} count={count} aside={aside} style={s.head} />
+      ) : null}
+      <SurfaceContext.Provider value="card">
+        <SectionContext.Provider value={null}>
+          <BleedContext.Provider value={0}>
+            <FlushRowContext.Provider value>
+              {items.map((item) => (
+                <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
+                  {item.node}
+                </RowEdgeContext.Provider>
+              ))}
+            </FlushRowContext.Provider>
+          </BleedContext.Provider>
+        </SectionContext.Provider>
+      </SurfaceContext.Provider>
+      {footer ? <CardFooter footer={footer} inset={pad} /> : null}
+    </>
+  );
+  if (flat) {
+    return (
+      <View style={[s.flat, { marginHorizontal: -bleed }, style]}>
+        {band ? <View style={s.band} /> : null}
+        <View style={[s.inner, { paddingTop, paddingBottom }]}>{body}</View>
+      </View>
+    );
+  }
   return (
     <View
       style={[
         s.card,
         fill === 'background' && s.sunken,
+        footer && s.footed,
         { paddingTop, paddingBottom },
         style,
       ]}
     >
-      {head ? (
-        <View style={s.head}>
-          {title ? (
-            <Text weight="medium" accessibilityRole="header" style={s.heading}>
-              {title}
-              {count !== undefined ? (
-                <Text weight="medium" tone="primary">{` ${count}`}</Text>
-              ) : null}
-            </Text>
-          ) : (
-            <View />
-          )}
-          {aside}
-        </View>
-      ) : null}
-      <FlushRowContext.Provider value>
-        <GroupRowContext.Provider value={divided}>
-          {items.map((item) => (
-            <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
-              {divided &&
-              shownKeys.has(item.key) &&
-              (item.key !== firstShown || head) ? (
-                <View style={s.line} />
-              ) : null}
-              {item.node}
-            </RowEdgeContext.Provider>
-          ))}
-        </GroupRowContext.Provider>
-      </FlushRowContext.Provider>
+      {body}
     </View>
   );
 }

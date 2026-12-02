@@ -9,6 +9,7 @@ const pairs: [keyof ThemeColors, keyof ThemeColors][] = [
   ['background', 'foreground'],
   ['muted', 'mutedForeground'],
   ['recess', 'mutedForeground'],
+  ['tile', 'secondaryForeground'],
   ['raised', 'title'],
   ['disabledSurface', 'disabledForeground'],
   ['primary', 'primaryForeground'],

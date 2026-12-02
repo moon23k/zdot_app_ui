@@ -24,7 +24,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.muted,
+    backgroundColor: t.colors.tile,
   },
   lg: {
     width: t.controlSize.lg,
@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
     height: DOT,
     borderRadius: DOT / 2,
     borderWidth: t.lineWidth.selected,
-    borderColor: t.colors.muted,
+    borderColor: t.colors.tile,
     backgroundColor: t.colors.primaryEdge,
   },
 }));
@@ -68,8 +68,8 @@ export function IconButton({
       style={[s.root, large && s.lg, style]}
     >
       {renderIcon(icon, {
-        color: disabled ? t.icon.disabled : t.icon.default,
-        size: t.iconSize.md,
+        color: disabled ? t.icon.disabled : t.colors.secondaryForeground,
+        size: large ? t.iconSize.md : (t.iconSize.sm + t.iconSize.md) / 2,
       })}
       {dot ? <View style={s.dot} /> : null}
     </PressableBase>

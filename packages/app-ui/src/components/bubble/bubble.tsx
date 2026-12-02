@@ -4,9 +4,12 @@ import { Text } from '../text/text';
 
 export type BubbleSide = 'in' | 'out';
 
+export type BubbleVariant = 'chat' | 'quote';
+
 export type BubbleProps = {
   children: string;
   side?: BubbleSide;
+  variant?: BubbleVariant;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -27,12 +30,25 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.raised,
     boxShadow: t.shadow.liftSm,
   },
+  quote: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: t.space[4],
+    paddingVertical: t.space[3],
+    borderRadius: t.radius.xl,
+    borderTopLeftRadius: t.radius.sm,
+    backgroundColor: t.colors.tile,
+  },
 }));
 
-export function Bubble({ children, side = 'in', style }: BubbleProps) {
+export function Bubble({
+  children,
+  side = 'in',
+  variant = 'chat',
+  style,
+}: BubbleProps) {
   const s = useStyles();
   return (
-    <View style={[s.root, s[side], style]}>
+    <View style={[variant === 'quote' ? s.quote : [s.root, s[side]], style]}>
       <Text>{children}</Text>
     </View>
   );

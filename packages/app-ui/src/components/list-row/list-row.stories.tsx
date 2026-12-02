@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { demoProducts, Section } from '../../__stories__/helpers';
 import { View } from 'react-native';
-import { CopyGlyph, StoreGlyph, TruckGlyph } from '../../internal/glyphs';
+import {
+  BellGlyph,
+  CopyGlyph,
+  PhoneGlyph,
+  SmsGlyph,
+  StoreGlyph,
+  TruckGlyph,
+} from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { Divider } from '../divider/divider';
 import { FormCard } from '../form-card/form-card';
@@ -79,6 +86,43 @@ function Demo() {
     <>
       <Section title="묶음 카드 안 · 값 · 글자 동작 · 아이콘 원 · 위험 줄">
         <Grouped />
+      </Section>
+      <Section title="줄 앞 타일 · 줄 끝 연락 · 정보 줄 · 합계 줄">
+        <ListRow
+          title="휴대폰 번호"
+          leading={PhoneGlyph}
+          leadingTile
+          value="010-9000-0000"
+          onPress={() => {}}
+        />
+        <ListRow
+          title="마케팅 정보 수신"
+          leading={BellGlyph}
+          leadingTile
+          trailing={
+            <Switch
+              value={notify}
+              onValueChange={setNotify}
+              accessibilityLabel="마케팅 정보 수신"
+            />
+          }
+        />
+        <ListRow
+          title="무료배송 쿠폰"
+          description="10.23 – 1.21 · FREESHIP"
+          leadingValue="무료"
+          onPress={() => {}}
+        />
+        <ListRow
+          title="김민지"
+          description="010-3100-0001"
+          iconActions={[
+            { icon: PhoneGlyph, label: '전화', onPress: () => {} },
+            { icon: SmsGlyph, label: '문자', onPress: () => {} },
+          ]}
+        />
+        <ListRow tone="info" title="사유" value="배송 중 파손" />
+        <ListRow tone="total" title="결제 금액" value="48,000원" />
       </Section>
       <Section title="pressable · chevron">
         <ListRow

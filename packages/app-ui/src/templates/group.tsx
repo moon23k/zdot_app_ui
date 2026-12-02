@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { RowEdgeContext } from '../internal/flush-row';
 import { AlertGlyph } from '../internal/glyphs';
+import { SectionHead } from '../internal/section-head';
+import { useSectionSlots } from '../internal/surface';
 import { Settle } from '../internal/settle';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
-import { Text } from '../components/text/text';
 import type { LoadStatus } from '../theme/contract';
 import { makeStyles } from '../utils/styles';
 
@@ -22,13 +23,7 @@ export type GroupProps = {
 const useStyles = makeStyles((t) => ({
   root: { gap: t.layout.groupGap },
   body: { gap: t.layout.groupGap },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: t.space[2],
-  },
-  title: { flexShrink: 1 },
+  stacked: { gap: 0 },
 }));
 
 export function Group({
@@ -41,33 +36,16 @@ export function Group({
   children,
 }: GroupProps) {
   const s = useStyles();
+  const { stacked, nodes } = useSectionSlots(children);
   const body = (
-    <RowEdgeContext.Provider value={null}>{children}</RowEdgeContext.Provider>
+    <RowEdgeContext.Provider value={null}>{nodes}</RowEdgeContext.Provider>
   );
   return (
     <View
-      style={s.root}
+      style={[s.root, stacked && status === undefined && s.stacked]}
       accessibilityState={status ? { busy: status === 'loading' } : undefined}
     >
-      {title || aside ? (
-        <View style={s.head}>
-          {title ? (
-            <Text
-              variant="bodyLg"
-              weight="medium"
-              accessibilityRole="header"
-              style={s.title}
-            >
-              {title}
-            </Text>
-          ) : null}
-          {aside ? (
-            <Text variant="label" tone="muted">
-              {aside}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      {title || aside ? <SectionHead title={title} aside={aside} /> : null}
       {status === undefined ? (
         body
       ) : status === 'error' ? (
@@ -83,7 +61,7 @@ export function Group({
         <Settle
           loading={status === 'loading'}
           skeleton={skeleton ?? <Skeleton lines={3} />}
-          style={s.body}
+          style={[s.body, stacked && s.stacked]}
         >
           {body}
         </Settle>

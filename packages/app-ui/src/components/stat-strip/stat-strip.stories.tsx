@@ -11,6 +11,11 @@ function Demo() {
     padding: t.space[4],
     backgroundColor: t.colors.background,
   };
+  const card = {
+    padding: t.space[5],
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+  };
   return (
     <Section title="쿠폰 상세 · 발급 · 사용 · 사용률">
       <View style={page}>
@@ -31,6 +36,19 @@ function Demo() {
           ]}
         />
       </View>
+      <View style={page}>
+        <View style={card}>
+          <StatStrip
+            variant="summary"
+            items={[
+              { label: '신규 주문', value: '5' },
+              { label: '배송 준비', value: '2' },
+              { label: '배송 중', value: '0' },
+              { label: '취소 · 반품', value: '1' },
+            ]}
+          />
+        </View>
+      </View>
     </Section>
   );
 }
@@ -49,6 +67,11 @@ function LoadingDemo() {
     maxWidth: 390,
     padding: t.space[4],
     backgroundColor: t.colors.background,
+  };
+  const card = {
+    padding: t.space[5],
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
   };
   return (
     <Section title="불러오는 중">
@@ -70,6 +93,15 @@ function LoadingDemo() {
           layout="start"
           items={['이번 주 AI 답변', '직접 답변']}
         />
+      </View>
+      <View style={page}>
+        <View style={card}>
+          <StatStrip
+            loading
+            variant="summary"
+            items={['신규 주문', '배송 준비', '배송 중', '취소 · 반품']}
+          />
+        </View>
       </View>
     </Section>
   );

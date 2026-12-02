@@ -11,7 +11,7 @@ import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
 import { StepRing } from '../components/site-card/step-ring';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { defaultThemes } from '../index';
-import { TruckGlyph } from '../internal/glyphs';
+import { PhoneGlyph, TruckGlyph } from '../internal/glyphs';
 
 const t = defaultThemes.light;
 const noop = () => {};
@@ -143,6 +143,51 @@ const cases: [string, ReactElement, ReactElement][] = [
       leadingCircle
       title="택배"
       chevron={false}
+      loading
+    />,
+  ],
+  [
+    'ListRow icon tile',
+    <ListRow
+      leading={PhoneGlyph}
+      leadingTile
+      title="휴대폰 번호"
+      value="010-9000-0000"
+      onPress={noop}
+    />,
+    <ListRow
+      leading={PhoneGlyph}
+      leadingTile
+      title="휴대폰 번호"
+      onPress={noop}
+      loading
+    />,
+  ],
+  [
+    'ListRow value tile',
+    <ListRow
+      leadingValue="2,000"
+      title="가입 축하 2천원"
+      description="10,000원 이상"
+      onPress={noop}
+    />,
+    <ListRow leadingValue description onPress={noop} loading />,
+  ],
+  [
+    'ListRow total',
+    <ListRow tone="total" title="결제 금액" value="48,000원" />,
+    <ListRow tone="total" title="결제 금액" loading />,
+  ],
+  [
+    'ListRow contact buttons',
+    <ListRow
+      title="김민지"
+      description="010-3100-0001"
+      iconActions={[{ icon: PhoneGlyph, label: '전화', onPress: noop }]}
+    />,
+    <ListRow
+      description
+      iconActions={[{ icon: PhoneGlyph, label: '전화', onPress: noop }]}
       loading
     />,
   ],

@@ -5,9 +5,12 @@ import { Text } from '../text/text';
 
 export type StatStripItem = { label: string; value: string; unit?: string };
 
+export type StatStripVariant = 'strip' | 'summary';
+
 export type StatStripProps = {
   items: readonly StatStripItem[];
   layout?: 'center' | 'start';
+  variant?: StatStripVariant;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
@@ -16,6 +19,7 @@ export type StatStripLoadingProps = {
   loading: true;
   items: readonly string[];
   layout?: 'center' | 'start';
+  variant?: StatStripVariant;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -29,7 +33,9 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
+  summary: { flexDirection: 'row' },
   cell: { flex: 1, minWidth: 0, alignItems: 'center' },
+  summaryCell: { gap: t.space[1] / 2 },
   line: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
   startCell: { alignItems: 'flex-start', paddingHorizontal: t.layout.screenX },
   figure: { flexDirection: 'row', alignItems: 'baseline' },
@@ -44,6 +50,25 @@ function Label({ children }: { children: string }) {
   );
 }
 
+function useShape(layout: 'center' | 'start', variant: StatStripVariant) {
+  const s = useStyles();
+  const summary = variant === 'summary';
+  const start = !summary && layout === 'start';
+  return {
+    s,
+    start,
+    summary,
+    root: summary ? s.summary : s.root,
+    cell: (i: number) => [
+      s.cell,
+      start && s.startCell,
+      summary && s.summaryCell,
+      !summary && i > 0 && s.line,
+    ],
+    figure: summary ? 'amount' : start ? 'display' : 'title',
+  } as const;
+}
+
 export function StatStrip(props: StatStripProps | StatStripLoadingProps) {
   if (props.loading) return <StatStripLoading {...props} />;
   return <StatStripView {...props} />;
@@ -52,19 +77,16 @@ export function StatStrip(props: StatStripProps | StatStripLoadingProps) {
 function StatStripLoading({
   items,
   layout = 'center',
+  variant = 'strip',
   style,
 }: StatStripLoadingProps) {
-  const s = useStyles();
-  const start = layout === 'start';
+  const { start, root, cell, figure } = useShape(layout, variant);
   return (
-    <View style={[s.root, style]}>
+    <View style={[root, style]}>
       {items.slice(0, MAX).map((label, i) => (
-        <View
-          key={label}
-          style={[s.cell, start && s.startCell, i > 0 && s.line]}
-        >
+        <View key={label} style={cell(i)}>
           {start ? <Label>{label}</Label> : null}
-          <SkeletonText variant={start ? 'display' : 'title'} span="short" />
+          <SkeletonText variant={figure} span="short" />
           {start ? null : <Label>{label}</Label>}
         </View>
       ))}
@@ -72,38 +94,45 @@ function StatStripLoading({
   );
 }
 
-function StatStripView({ items, layout = 'center', style }: StatStripProps) {
-  const s = useStyles();
-  const start = layout === 'start';
+function StatStripView({
+  items,
+  layout = 'center',
+  variant = 'strip',
+  style,
+}: StatStripProps) {
+  const { s, start, summary, root, cell, figure } = useShape(layout, variant);
   return (
-    <View style={[s.root, style]}>
-      {items.slice(0, MAX).map((item, i) => (
-        <View
-          key={item.label}
-          accessible
-          accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
-          style={[s.cell, start && s.startCell, i > 0 && s.line]}
-        >
-          {start ? <Label>{item.label}</Label> : null}
-          <View style={s.figure}>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              variant={start ? 'display' : 'title'}
-              tone="title"
-              weight="medium"
-            >
-              {item.value}
-            </Text>
-            {item.unit ? (
-              <Text tone="title" weight="medium" style={s.unit}>
-                {item.unit}
+    <View style={[root, style]}>
+      {items.slice(0, MAX).map((item, i) => {
+        const tone = summary && item.value === '0' ? 'disabled' : 'title';
+        return (
+          <View
+            key={item.label}
+            accessible
+            accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
+            style={cell(i)}
+          >
+            {start ? <Label>{item.label}</Label> : null}
+            <View style={s.figure}>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                variant={figure}
+                tone={tone}
+                weight="medium"
+              >
+                {item.value}
               </Text>
-            ) : null}
+              {item.unit ? (
+                <Text tone={tone} weight="medium" style={s.unit}>
+                  {item.unit}
+                </Text>
+              ) : null}
+            </View>
+            {start ? null : <Label>{item.label}</Label>}
           </View>
-          {start ? null : <Label>{item.label}</Label>}
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }

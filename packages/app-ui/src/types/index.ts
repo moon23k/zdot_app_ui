@@ -3,6 +3,7 @@ import type {
   iconStroke,
   iconTone,
   lineWidth,
+  radius,
   semantic,
   space,
   typography,
@@ -46,7 +47,7 @@ export type FigureTokens = {
 
 export type ThemeTokens = {
   space: { [K in keyof typeof space]: number };
-  radius: { sm: number; md: number; lg: number; xl: number; full: number };
+  radius: { [K in keyof typeof radius]: number };
   typography: Record<TypographyKey, TypographyToken>;
   fontFamily: string | undefined;
   figure: FigureTokens;

@@ -1,4 +1,4 @@
-import { Children, Fragment, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import {
   Button,
@@ -9,8 +9,17 @@ import { Text } from '../components/text/text';
 import { AlertGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
+import { SectionHead } from '../internal/section-head';
+import {
+  BleedContext,
+  SectionContext,
+  useSectionMark,
+  useSectionSlots,
+  useSurface,
+} from '../internal/surface';
 import { useTheme } from '../theme/theme-provider';
-import { makeStyles } from '../utils/styles';
+import { gradientStyle, makeStyles } from '../utils/styles';
+import { withAlpha } from '../utils/color';
 
 export type TemplateAction = {
   label: string;
@@ -36,6 +45,17 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.layout.footerTop,
     backgroundColor: t.colors.background,
   },
+  plainBar: { backgroundColor: t.colors.surface },
+  veil: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: -t.space[5],
+    height: t.space[5],
+  },
+  pair: { flexDirection: 'row' },
+  half: { flex: 1 },
+  quiet: { backgroundColor: t.colors.tile },
   notice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -49,39 +69,32 @@ const useStyles = makeStyles((t) => ({
   noticeText: { flex: 1 },
   section: { paddingBottom: t.space[2] },
   sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingTop: t.space[4],
     paddingBottom: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
+  plainHead: {
+    paddingTop: t.space[5],
+    paddingBottom: t.space[1] + t.space[1] / 2,
+    paddingHorizontal: t.layout.screenX,
+  },
+  band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
   inset: { paddingHorizontal: t.layout.screenX },
   stackSection: { paddingBottom: t.layout.groupGap },
   stack: { gap: t.layout.groupGap },
+  stacked: { gap: 0 },
   card: {
     marginTop: t.space[2],
     paddingBottom: t.space[2],
     overflow: 'hidden',
     backgroundColor: t.colors.surface,
   },
+  flatCard: { paddingBottom: t.space[2], backgroundColor: t.colors.surface },
   cardHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.space[5],
     paddingBottom: t.space[1],
   },
-  cardLine: { height: 1, backgroundColor: t.colors.muted },
-  split: {
-    flexDirection: 'row',
-    backgroundColor: t.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: t.colors.border,
-  },
-  side: { flex: 1 },
-  main: { flex: 2 },
   headerIcon: {
     width: t.minTouchSize,
     height: t.minTouchSize,
@@ -194,30 +207,46 @@ export function BottomBar({
 }) {
   const t = useTheme();
   const s = useStyles();
+  const plain = useSurface() === 'plain';
+  const fill = plain ? t.colors.surface : t.colors.background;
+  const veil = plain ? (
+    <View
+      pointerEvents="none"
+      style={[
+        s.veil,
+        gradientStyle(
+          `linear-gradient(180deg, ${withAlpha(fill, 0)}, ${fill})`
+        ),
+      ]}
+    />
+  ) : null;
+  const bar = [
+    s.bar,
+    plain && s.plainBar,
+    { paddingBottom: t.layout.footerBottom + bottomInset },
+  ];
   if (split || secondaryAction?.outline || secondaryAction?.beside) {
     return (
-      <View
-        style={[
-          s.bar,
-          s.split,
-          { paddingBottom: t.layout.footerBottom + bottomInset },
-        ]}
-      >
+      <View style={[bar, s.pair]}>
+        {veil}
         {secondaryAction ? (
-          <View style={s.side}>
-            <ActionButton action={secondaryAction} variant="secondary" />
+          <View style={s.half}>
+            <ActionButton
+              action={secondaryAction}
+              variant="secondary"
+              style={s.quiet}
+            />
           </View>
         ) : null}
-        <View style={s.main}>
+        <View style={s.half}>
           <ActionButton action={primaryAction} />
         </View>
       </View>
     );
   }
   return (
-    <View
-      style={[s.bar, { paddingBottom: t.layout.footerBottom + bottomInset }]}
-    >
+    <View style={bar}>
+      {veil}
       <ActionButton action={primaryAction} />
       {secondaryAction ? (
         <ActionButton action={secondaryAction} variant="ghost" size="md" />
@@ -264,48 +293,60 @@ export function ListSection({
   stack?: boolean;
   children: ReactNode;
 }) {
+  const t = useTheme();
   const s = useStyles();
+  const bleed = useContext(BleedContext);
+  const plain = useSurface() === 'plain';
+  const titled = !!title || !!card;
+  const band = useSectionMark(titled);
+  const { stacked, nodes } = useSectionSlots(titled ? null : children);
+  const head = title ? (
+    <SectionHead
+      title={title}
+      count={count}
+      aside={action}
+      style={card ? s.cardHead : plain ? s.plainHead : s.sectionHead}
+    />
+  ) : null;
+  const edge = band ? (
+    <View style={[s.band, { marginHorizontal: -bleed }]} />
+  ) : null;
   if (card) {
-    const rows = Children.toArray(children);
     return (
-      <View style={s.card}>
-        {title ? (
-          <View style={s.cardHead}>
-            <Text variant="body" weight="medium" accessibilityRole="header">
-              {title}
-              {count !== undefined ? (
-                <Text variant="body" tone="muted">
-                  {` ${count}`}
-                </Text>
-              ) : null}
-            </Text>
-            {action}
-          </View>
-        ) : null}
-        {rows.map((row, index) => (
-          <Fragment key={index}>
-            {index ? <View style={s.cardLine} /> : null}
-            {row}
-          </Fragment>
-        ))}
+      <View
+        style={[
+          plain ? s.flatCard : s.card,
+          plain && { marginHorizontal: -bleed },
+        ]}
+      >
+        {edge}
+        {head}
+        <SectionContext.Provider value={null}>
+          {children}
+        </SectionContext.Provider>
       </View>
     );
   }
+  const body = titled ? (
+    <SectionContext.Provider value={null}>{children}</SectionContext.Provider>
+  ) : (
+    nodes
+  );
   return (
     <View style={[s.section, stack && s.stackSection]}>
-      {title ? (
-        <View style={s.sectionHead}>
-          <Text accessibilityRole="header" variant="eyebrow" tone="muted">
-            {title}
-          </Text>
-          {action}
-        </View>
-      ) : null}
-      {inset || stack ? (
-        <View style={[inset && s.inset, stack && s.stack]}>{children}</View>
-      ) : (
-        children
-      )}
+      {edge}
+      {head}
+      <BleedContext.Provider value={inset ? bleed + t.layout.screenX : bleed}>
+        {inset || stack ? (
+          <View
+            style={[inset && s.inset, stack && s.stack, stacked && s.stacked]}
+          >
+            {body}
+          </View>
+        ) : (
+          body
+        )}
+      </BleedContext.Provider>
     </View>
   );
 }

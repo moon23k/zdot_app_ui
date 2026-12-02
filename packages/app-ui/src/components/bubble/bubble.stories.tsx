@@ -19,3 +19,11 @@ export const Both: StoryObj<typeof meta> = {
     </Column>
   ),
 };
+
+export const Quote: StoryObj<typeof meta> = {
+  render: () => (
+    <Column>
+      <Bubble variant="quote">배송 중 모서리가 깨져서 왔어요</Bubble>
+    </Column>
+  ),
+};

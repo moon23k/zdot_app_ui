@@ -21,7 +21,9 @@ import { PlusGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
+import { SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
+import { touch } from '../theme/base';
 import type { LoadStatus } from '../theme/contract';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
@@ -84,9 +86,9 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
-    height: t.controlSize.md,
+    height: touch.android,
     paddingHorizontal: t.space[5],
-    borderRadius: t.controlSize.md / 2,
+    borderRadius: touch.android / 2,
     backgroundColor: t.colors.primary,
     boxShadow: t.shadow.md,
   },
@@ -128,11 +130,12 @@ export function ListTemplate<T>({
   columns = 1,
   floatingAction,
   bottomInset = 0,
-  fill = 'background',
+  fill = 'surface',
 }: ListTemplateProps<T>) {
   const t = useTheme();
   const s = useStyles();
   const head = filters ? <View style={s.filters}>{filters}</View> : null;
+  const plain = fill === 'surface';
 
   const loading = status === 'loading';
   const failed = status === 'error' && !!error;
@@ -151,112 +154,125 @@ export function ListTemplate<T>({
       entering={fading ? revealIn(t) : undefined}
       style={columns > 1 ? s.cell : undefined}
     >
-      {renderItem(info)}
+      {plain && info.index === 0 && !head && !pinned ? (
+        <SectionRoot pull>{renderItem(info)}</SectionRoot>
+      ) : (
+        renderItem(info)
+      )}
     </Animated.View>
   );
 
   return (
-    <View style={[s.root, fill === 'surface' && s.surface]}>
-      {header}
-      <FlatList
-        key={columns}
-        numColumns={columns}
-        columnWrapperStyle={columns > 1 ? s.columns : undefined}
-        data={rows}
-        renderItem={cell}
-        keyExtractor={keyExtractor}
-        accessibilityState={{ busy: loading }}
-        onLayout={(event: LayoutChangeEvent) =>
-          setViewport(event.nativeEvent.layout.height)
-        }
-        ListHeaderComponent={
-          head || pinned ? (
-            <>
-              {head}
-              {pinned}
-            </>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          waiting && !failed ? (
-            <SkeletonSlot gate={gate}>
-              <SkeletonRows
-                viewport={viewport}
-                columns={columns}
-                renderSkeleton={renderSkeleton}
+    <SurfaceScope surface={plain ? 'plain' : 'card'}>
+      <View style={[s.root, plain && s.surface]}>
+        {header}
+        <FlatList
+          key={columns}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? s.columns : undefined}
+          data={rows}
+          renderItem={cell}
+          keyExtractor={keyExtractor}
+          accessibilityState={{ busy: loading }}
+          onLayout={(event: LayoutChangeEvent) =>
+            setViewport(event.nativeEvent.layout.height)
+          }
+          ListHeaderComponent={
+            head || pinned ? (
+              plain ? (
+                <SectionRoot pull>
+                  {head}
+                  {pinned}
+                </SectionRoot>
+              ) : (
+                <>
+                  {head}
+                  {pinned}
+                </>
+              )
+            ) : undefined
+          }
+          ListEmptyComponent={
+            waiting && !failed ? (
+              <SkeletonSlot gate={gate}>
+                <SkeletonRows
+                  viewport={viewport}
+                  columns={columns}
+                  renderSkeleton={renderSkeleton}
+                />
+              </SkeletonSlot>
+            ) : failed && error ? (
+              <EmptyState
+                variant="error"
+                title={error.title}
+                action={{ label: '다시 시도', onPress: error.onRetry }}
               />
-            </SkeletonSlot>
-          ) : failed && error ? (
-            <EmptyState
-              variant="error"
-              title={error.title}
-              action={{ label: '다시 시도', onPress: error.onRetry }}
-            />
-          ) : empty ? (
-            <EmptyState title={empty.title} action={empty.action} />
-          ) : undefined
-        }
-        contentContainerStyle={[
-          rows.length === 0 ? s.grow : null,
-          selectionBar ? null : { paddingBottom: bottomInset },
-          floatingAction
-            ? {
-                paddingBottom:
-                  bottomInset +
-                  (floatingAction.wide ? t.controlSize.lg : t.controlSize.md) +
-                  t.space[4] * 2,
-              }
-            : null,
-        ]}
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          ) : undefined
-        }
-        onEndReached={onEndReached}
-      />
-      {floatingAction ? (
-        <PressableBase
-          feedback="surface"
-          onPress={floatingAction.onPress}
-          disabled={!!floatingAction.loading}
-          disabledStyle={{}}
-          accessibilityLabel={floatingAction.label}
-          accessibilityState={{ busy: !!floatingAction.loading }}
-          style={[
-            s.fab,
-            floatingAction.wide && s.wide,
-            { bottom: t.space[4] + bottomInset },
+            ) : empty ? (
+              <EmptyState title={empty.title} action={empty.action} />
+            ) : undefined
+          }
+          contentContainerStyle={[
+            rows.length === 0 ? s.grow : null,
+            selectionBar ? null : { paddingBottom: bottomInset },
+            floatingAction
+              ? {
+                  paddingBottom:
+                    bottomInset +
+                    (floatingAction.wide ? t.controlSize.lg : touch.android) +
+                    t.space[4] * 2,
+                }
+              : null,
           ]}
-        >
-          {floatingAction.wide && !floatingAction.icon ? null : (
-            <View style={floatingAction.loading && s.hidden}>
-              {renderIcon(floatingAction.icon ?? PlusGlyph, {
-                color: t.icon.onAccent,
-                size: t.iconSize.md,
-              })}
-            </View>
-          )}
-          <Text
-            weight="strong"
-            tone="onPrimary"
-            variant={floatingAction.wide ? 'bodyLg' : 'body'}
-            style={floatingAction.loading && s.hidden}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            ) : undefined
+          }
+          onEndReached={onEndReached}
+        />
+        {floatingAction ? (
+          <PressableBase
+            feedback="surface"
+            onPress={floatingAction.onPress}
+            disabled={!!floatingAction.loading}
+            disabledStyle={{}}
+            accessibilityLabel={floatingAction.label}
+            accessibilityState={{ busy: !!floatingAction.loading }}
+            style={[
+              s.fab,
+              floatingAction.wide && s.wide,
+              { bottom: t.space[4] + bottomInset },
+            ]}
           >
-            {floatingAction.label}
-          </Text>
-          {floatingAction.loading ? (
-            <View pointerEvents="none" style={s.spinner}>
-              <ActivityIndicator
-                size="small"
-                color={t.colors.primaryForeground}
-              />
-            </View>
-          ) : null}
-        </PressableBase>
-      ) : null}
-      {selectionBar}
-    </View>
+            {floatingAction.wide && !floatingAction.icon ? null : (
+              <View style={floatingAction.loading && s.hidden}>
+                {renderIcon(floatingAction.icon ?? PlusGlyph, {
+                  color: t.icon.onAccent,
+                  size: t.iconSize.md,
+                })}
+              </View>
+            )}
+            <Text
+              weight="strong"
+              tone="onPrimary"
+              variant={floatingAction.wide ? 'bodyLg' : 'body'}
+              style={floatingAction.loading && s.hidden}
+            >
+              {floatingAction.label}
+            </Text>
+            {floatingAction.loading ? (
+              <View pointerEvents="none" style={s.spinner}>
+                <ActivityIndicator
+                  size="small"
+                  color={t.colors.primaryForeground}
+                />
+              </View>
+            ) : null}
+          </PressableBase>
+        ) : null}
+        {selectionBar}
+      </View>
+    </SurfaceScope>
   );
 }
 

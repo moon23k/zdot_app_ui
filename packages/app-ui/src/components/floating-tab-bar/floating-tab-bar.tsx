@@ -59,7 +59,7 @@ const useStyles = makeStyles((t) => ({
   },
   tab: {
     flex: 1,
-    height: t.controlSize.md,
+    height: t.space['12'],
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
@@ -69,7 +69,7 @@ const useStyles = makeStyles((t) => ({
     left: 0,
     top: 0,
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.recess,
+    backgroundColor: t.colors.tile,
   },
   icon: { width: ICON, height: ICON },
   dot: {
@@ -107,7 +107,7 @@ function Tab<K extends string>({
       accessibilityLabel={
         item.badge ? `${item.label}, ${item.badge}` : item.label
       }
-      touchHeight={t.controlSize.md}
+      touchHeight={t.space['12']}
       feedback="small"
       onPress={onPress}
       onLayout={onLayout}

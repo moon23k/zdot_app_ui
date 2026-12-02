@@ -3,6 +3,7 @@ export {
   FormRow,
   InlineField,
   QuickChips,
+  type FormCardFooter,
   type FormCardProps,
   type FormRowProps,
   type InlineFieldProps,

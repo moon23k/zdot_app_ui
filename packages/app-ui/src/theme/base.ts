@@ -19,6 +19,7 @@ export const semantic = {
     primaryEdge: '#ed6431',
     point: '#1a1a1a',
     recess: '#eceef1',
+    tile: '#f2f4f6',
     raised: '#ffffff',
     line: '#e3e7ec',
     faint: '#8c94a0',
@@ -41,7 +42,7 @@ export const semantic = {
     successTint: '#f0fdf4',
     info: '#2563eb',
     infoForeground: '#ffffff',
-    inverseLink: '#93c5fd',
+    inverseLink: '#f6b298',
   },
   dark: {
     background: '#0a0a0a',
@@ -63,6 +64,7 @@ export const semantic = {
     primaryEdge: '#f39a79',
     point: '#f6b298',
     recess: '#1c1c1f',
+    tile: '#1c1c1f',
     raised: '#2a2a2e',
     line: '#34343a',
     faint: '#7c828c',
@@ -112,11 +114,12 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 6,
-  md: 8,
-  lg: 12,
-  xl: 20,
-  full: 9999,
+  'sm': 6,
+  'md': 8,
+  'lg': 12,
+  'xl': 20,
+  '2xl': 24,
+  'full': 9999,
 } as const;
 
 export const typography = {
@@ -133,10 +136,10 @@ export const typography = {
     letterSpacing: -0.06,
   },
   body: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: '400',
-    letterSpacing: -0.06,
+    letterSpacing: -0.19,
   },
   bodyLg: {
     fontSize: 17,
@@ -299,14 +302,14 @@ export const layout = {
 
 export const controlSize = {
   sm: 44,
-  md: 48,
+  md: 40,
   lg: 52,
 } as const;
 
 export const frame = {
-  header: 52,
-  listRow: 56,
-  listRow2: 72,
+  header: 56,
+  listRow: 48,
+  listRow2: 66,
   listRow3: 88,
 } as const;
 
