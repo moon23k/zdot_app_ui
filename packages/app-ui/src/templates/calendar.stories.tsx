@@ -8,6 +8,7 @@ import {
 import { Field } from '../components/field/field';
 import { ListRow } from '../components/list-row/list-row';
 import { Switch } from '../components/switch/switch';
+import { useLoadDemo } from '../__stories__/helpers';
 import { Phone } from '../__stories__/phone';
 import { CalendarTemplate } from './calendar-template';
 
@@ -77,3 +78,38 @@ const meta = { title: 'Templates/9 달력', component: Demo } satisfies Meta<
 export default meta;
 
 export const Variants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};
+
+function LoadingDemo() {
+  const [status] = useLoadDemo(1500);
+  const [value, setValue] = useState<CalendarValue>({});
+  return (
+    <Phone title="날짜별 요금" leading="back">
+      <CalendarTemplate
+        status={status}
+        skeleton={
+          <Calendar
+            days={[]}
+            mode="range"
+            stacked
+            value={{}}
+            onValueChange={() => {}}
+          />
+        }
+        calendar={
+          <Calendar
+            days={days}
+            mode="range"
+            stacked
+            today="2026-11-03"
+            value={value}
+            onValueChange={setValue}
+          />
+        }
+      />
+    </Phone>
+  );
+}

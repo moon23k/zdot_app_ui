@@ -1,12 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
+import { SetupGuide } from '../blocks/setup-guide/setup-guide';
 import { BalanceHero } from '../components/balance-hero/balance-hero';
 import { InfoBlock } from '../components/info-block/info-block';
 import { ListRow } from '../components/list-row/list-row';
 import { MemberRow } from '../components/member-row/member-row';
 import { NavHeader } from '../components/page-header/nav-header';
 import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
+import { StepRing } from '../components/site-card/step-ring';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { defaultThemes } from '../index';
 import { TruckGlyph } from '../internal/glyphs';
@@ -233,6 +235,23 @@ const cases: [string, ReactElement, ReactElement][] = [
     />,
     <BalanceHero loading status unit="원 / 월" />,
   ],
+  [
+    'SetupGuide',
+    <SetupGuide
+      title="개점 준비"
+      steps={[
+        { key: 'business', label: '사업자 정보', done: true },
+        { key: 'shipping', label: '배송비', done: false, onPress: noop },
+        { key: 'plan', label: '구독', done: false, onPress: noop },
+      ]}
+    />,
+    <SetupGuide
+      loading
+      title="개점 준비"
+      steps={['사업자 정보', '배송비', '구독']}
+    />,
+  ],
+  ['StepRing', <StepRing done={3} total={5} />, <StepRing loading />],
 ];
 
 describe('row loading layout, second set', () => {
@@ -315,6 +334,23 @@ describe('row loading content, second set', () => {
     fireEvent.press(screen.getByLabelText('뒤로'));
     expect(back).toHaveBeenCalledTimes(1);
     expect(bars()).toBe(1);
+  });
+});
+
+describe('setup progress loading', () => {
+  it('keeps the guide title and step labels real and draws no progress', async () => {
+    await render(
+      <SetupGuide loading title="개점 준비" steps={['사업자 정보', '구독']} />
+    );
+    expect(shownText()).toEqual(['개점 준비', '사업자 정보', '구독']);
+    expect(bars()).toBe(2);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('draws only the empty ring track', async () => {
+    await render(<StepRing loading />);
+    expect(shownText()).toEqual([]);
+    expect(screen.queryByRole('progressbar')).toBeNull();
   });
 });
 

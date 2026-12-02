@@ -5,8 +5,9 @@ import {
   ScrollView,
   View,
 } from 'react-native';
+import { EmptyState } from '../components/empty-state/empty-state';
 import { Photo } from '../components/photo/photo';
-import { SkeletonText } from '../components/skeleton/skeleton';
+import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
 import { Won, isFigureText } from '../components/text/figures';
 import { CopyGlyph } from '../internal/glyphs';
@@ -14,6 +15,7 @@ import { PressableBase } from '../internal/pressable-base';
 import {
   RevealScope,
   RevealSlot,
+  Settle,
   SkeletonSlot,
   useLoadGate,
 } from '../internal/settle';
@@ -98,6 +100,7 @@ const useStyles = makeStyles((t) => ({
   },
   heroBody: { marginTop: t.space[4] },
   media: { width: MEDIA },
+  pad: { paddingHorizontal: t.layout.screenX },
 }));
 
 function HeroBlock({ hero }: { hero: TemplateHero }) {
@@ -309,18 +312,52 @@ export type DashboardTemplateProps = {
   refreshing?: boolean;
   onRefresh?: () => void;
   bottomInset?: number;
+  status?: LoadStatus;
+  skeleton?: ReactNode;
+  errorText?: string;
+  onRetry?: () => void;
   children: ReactNode;
 };
 
 export function DashboardTemplate({
   banner,
+  status,
+  skeleton,
+  errorText = '불러오지 못했어요',
+  onRetry,
   children,
   ...rest
 }: DashboardTemplateProps) {
+  const s = useStyles();
   return (
     <ScrollTemplate {...rest}>
       {banner}
-      {children}
+      {status === undefined ? (
+        children
+      ) : status === 'error' ? (
+        <EmptyState
+          variant="error"
+          title={errorText}
+          action={
+            onRetry ? { label: '다시 시도', onPress: onRetry } : undefined
+          }
+        />
+      ) : (
+        <View accessibilityState={{ busy: status === 'loading' }}>
+          <Settle
+            loading={status === 'loading'}
+            skeleton={
+              skeleton ?? (
+                <View style={s.pad}>
+                  <Skeleton lines={3} />
+                </View>
+              )
+            }
+          >
+            {children}
+          </Settle>
+        </View>
+      )}
     </ScrollTemplate>
   );
 }

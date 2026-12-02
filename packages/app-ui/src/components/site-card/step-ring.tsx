@@ -11,6 +11,12 @@ export type StepRingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+export type StepRingLoadingProps = {
+  loading: true;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
 const SIZE = 40;
 const STROKE = 5;
 
@@ -85,7 +91,14 @@ export function StepRingTrack({
   );
 }
 
-export function StepRing({
+export function StepRing(props: StepRingProps | StepRingLoadingProps) {
+  if ('loading' in props) {
+    return <StepRingTrack size={props.size} style={props.style} />;
+  }
+  return <StepRingContent {...props} />;
+}
+
+function StepRingContent({
   done,
   total,
   size = SIZE,

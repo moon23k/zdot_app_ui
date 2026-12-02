@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ListRow } from '../../components/list-row/list-row';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { CheckGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
@@ -15,6 +16,13 @@ export type SetupStep = {
 export type SetupGuideProps = {
   title: string;
   steps: readonly SetupStep[];
+  style?: StyleProp<ViewStyle>;
+};
+
+export type SetupGuideLoadingProps = {
+  loading: true;
+  title: string;
+  steps: readonly string[];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -38,6 +46,10 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.border,
     overflow: 'hidden',
   },
+  trackSlot: {
+    marginHorizontal: t.layout.screenX,
+    marginBottom: t.space[1],
+  },
   fill: { height: TRACK, backgroundColor: t.colors.primary },
   mark: {
     width: MARK,
@@ -54,7 +66,42 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function SetupGuide({ title, steps, style }: SetupGuideProps) {
+function SetupGuideLoading({ title, steps, style }: SetupGuideLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={style}>
+      <View style={s.head}>
+        <Text variant="label" weight="medium" tone="muted">
+          {title}
+        </Text>
+        <SkeletonText variant="label" span="short" />
+      </View>
+      <View style={s.trackSlot}>
+        <Skeleton height={TRACK} radius={t.radius.full} />
+      </View>
+      {steps.map((label) => (
+        <ListRow
+          key={label}
+          loading
+          title={label}
+          leading={<View style={s.mark} />}
+          value={false}
+          chevron={false}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function SetupGuide(props: SetupGuideProps | SetupGuideLoadingProps) {
+  if ('loading' in props) {
+    return <SetupGuideLoading {...props} />;
+  }
+  return <SetupGuideContent {...props} />;
+}
+
+function SetupGuideContent({ title, steps, style }: SetupGuideProps) {
   const t = useTheme();
   const s = useStyles();
   const done = steps.filter((step) => step.done).length;

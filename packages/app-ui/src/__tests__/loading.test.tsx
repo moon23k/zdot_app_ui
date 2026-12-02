@@ -7,11 +7,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 import {
+  CalendarTemplate,
   DashboardTemplate,
   DetailTemplate,
   Group,
   ListRow,
   ListTemplate,
+  NoticeTemplate,
   Settle,
   Skeleton,
   Text,
@@ -325,5 +327,141 @@ describe('Settle fill', () => {
     expect(StyleSheet.flatten(slot.props.style) ?? {}).not.toHaveProperty(
       'flex'
     );
+  });
+});
+
+describe('template frame while the body loads', () => {
+  function Notice({ status }: { status: 'loading' | 'ready' | 'error' }) {
+    return (
+      <NoticeTemplate
+        title="탈퇴 유의사항"
+        status={status}
+        onClose={() => {}}
+        onRetry={() => {}}
+        primaryAction={{ label: '확인', onPress: () => {} }}
+      >
+        <Text>로그아웃돼요</Text>
+      </NoticeTemplate>
+    );
+  }
+
+  it('shows the notice frame at once and waits only with the body', async () => {
+    const view = await render(<Notice status="loading" />);
+    expect(screen.getByLabelText('닫기')).toBeTruthy();
+    expect(screen.getByText('탈퇴 유의사항')).toBeTruthy();
+    expect(screen.getByText('확인')).toBeTruthy();
+    expect(screen.queryByText('로그아웃돼요')).toBeNull();
+    expect(busyAround(screen.getByText('확인'))).toBeBusy();
+    await wait(delay);
+    expect(
+      screen.getByTestId('load-skeleton', { includeHiddenElements: true })
+    ).toBeTruthy();
+    await view.rerender(<Notice status="ready" />);
+    await wait(hold + 1);
+    expect(screen.getByText('로그아웃돼요')).toBeTruthy();
+  });
+
+  it('gates a notice title that comes with the data', async () => {
+    const frame = (ready: boolean) => (
+      <NoticeTemplate
+        title={ready ? '운영 중인 스토어가 있어요' : ''}
+        titleLoading={!ready}
+        status={ready ? 'ready' : 'loading'}
+        onClose={() => {}}
+      >
+        <Text>스토어 목록</Text>
+      </NoticeTemplate>
+    );
+    const view = await render(frame(false));
+    expect(screen.getByLabelText('닫기')).toBeTruthy();
+    await wait(delay);
+    expect(
+      screen.getAllByTestId('load-skeleton', { includeHiddenElements: true })
+    ).toHaveLength(2);
+    await view.rerender(frame(true));
+    await wait(hold - 1);
+    expect(screen.queryByText('운영 중인 스토어가 있어요')).toBeNull();
+    await wait(2);
+    expect(screen.getByText('운영 중인 스토어가 있어요')).toBeTruthy();
+    expect(screen.getByText('스토어 목록')).toBeTruthy();
+  });
+
+  it('shows the notice error with retry under the real close button', async () => {
+    const onRetry = jest.fn();
+    await render(
+      <NoticeTemplate
+        title=""
+        titleLoading
+        status="error"
+        onClose={() => {}}
+        onRetry={onRetry}
+        errorText="탈퇴 정보를 불러오지 못했어요"
+      />
+    );
+    expect(screen.getByLabelText('닫기')).toBeTruthy();
+    expect(screen.getByText('탈퇴 정보를 불러오지 못했어요')).toBeTruthy();
+    expect(
+      screen.queryByTestId('load-wait', { includeHiddenElements: true })
+    ).toBeNull();
+    await fireEvent.press(screen.getByText('다시 시도'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the dashboard banner real and waits only with the body', async () => {
+    const board = (status: 'loading' | 'ready') => (
+      <DashboardTemplate
+        status={status}
+        banner={<Text>하루 리빙</Text>}
+        skeleton={<Text>뼈대</Text>}
+      >
+        <Text>오늘 할 일</Text>
+      </DashboardTemplate>
+    );
+    const view = await render(board('loading'));
+    expect(screen.getByText('하루 리빙')).toBeTruthy();
+    expect(screen.queryByText('오늘 할 일')).toBeNull();
+    await wait(delay);
+    expect(
+      screen.getByText('뼈대', { includeHiddenElements: true })
+    ).toBeTruthy();
+    await view.rerender(board('ready'));
+    await wait(hold + 1);
+    expect(screen.getByText('오늘 할 일')).toBeTruthy();
+  });
+
+  it('shows the dashboard error with retry', async () => {
+    const onRetry = jest.fn();
+    await render(
+      <DashboardTemplate status="error" onRetry={onRetry}>
+        <Text>오늘 할 일</Text>
+      </DashboardTemplate>
+    );
+    await fireEvent.press(screen.getByText('다시 시도'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the calendar panel real and waits only with the calendar', async () => {
+    const board = (status: 'loading' | 'ready') => (
+      <CalendarTemplate
+        status={status}
+        skeleton={<Text>빈 달력</Text>}
+        calendar={<Text>11월</Text>}
+        panel={{
+          field: <Text>1박 요금</Text>,
+          action: { label: '저장', onPress: () => {} },
+        }}
+      />
+    );
+    const view = await render(board('loading'));
+    expect(screen.getByText('1박 요금')).toBeTruthy();
+    expect(screen.getByText('저장')).toBeTruthy();
+    expect(screen.queryByText('11월')).toBeNull();
+    await wait(delay);
+    expect(
+      screen.getByText('빈 달력', { includeHiddenElements: true })
+    ).toBeTruthy();
+    await view.rerender(board('ready'));
+    await wait(hold);
+    expect(screen.getByText('11월')).toBeTruthy();
   });
 });

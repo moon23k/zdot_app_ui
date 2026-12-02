@@ -89,6 +89,12 @@ export const Loading: StoryObj<typeof meta> = {
           <SiteThumb height={62} width={92} radius={10} />
         </Row>
       </Section>
+      <Section title="진행 고리 · 불러오는 중">
+        <Row>
+          <StepRing loading />
+          <StepRing done={3} total={5} />
+        </Row>
+      </Section>
     </Column>
   ),
 };

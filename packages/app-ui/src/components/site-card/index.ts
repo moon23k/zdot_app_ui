@@ -9,4 +9,8 @@ export {
   type SiteThumbLoadingProps,
   type SiteThumbProps,
 } from './site-thumb';
-export { StepRing, type StepRingProps } from './step-ring';
+export {
+  StepRing,
+  type StepRingLoadingProps,
+  type StepRingProps,
+} from './step-ring';
