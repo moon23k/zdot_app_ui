@@ -102,7 +102,7 @@ function AiReplyCardLoading({
             feedback="small"
             style={s.action}
           >
-            <Text weight="medium" tone="foreground">
+            <Text weight="medium" tone="primary">
               {actionLabel}
             </Text>
           </PressableBase>
@@ -165,7 +165,7 @@ function AiReplyCardView({
             onPress={onAction}
             style={s.action}
           >
-            <Text weight="medium" tone="foreground">
+            <Text weight="medium" tone="primary">
               {actionLabel}
             </Text>
           </PressableBase>

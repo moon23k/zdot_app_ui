@@ -147,6 +147,28 @@ function Order() {
   );
 }
 
+function Overdue() {
+  return (
+    <Phone title="주문 상세" leading="back">
+      <DetailTemplate
+        hero={{
+          statusLine: '발송 기한 지남 · 12월 1일까지',
+          statusTone: 'warning',
+          title: '42,000원',
+          caption: '20261128-00004 · 11월 28일 주문',
+        }}
+        refreshing={false}
+        onRefresh={() => {}}
+        primaryAction={{ label: '초안 만들기', cost: 100, onPress: () => {} }}
+      >
+        <FormCard title="상품">
+          <ListRow image={null} title="린넨 쿠션" description="1개" />
+        </FormCard>
+      </DetailTemplate>
+    </Phone>
+  );
+}
+
 function Demo() {
   return <Screen />;
 }
@@ -160,4 +182,8 @@ export const Variants: StoryObj<typeof meta> = {};
 
 export const Sections: StoryObj<typeof meta> = {
   render: () => <Order />,
+};
+
+export const OverdueWithCost: StoryObj<typeof meta> = {
+  render: () => <Overdue />,
 };

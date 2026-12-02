@@ -81,7 +81,7 @@ function ItemLineView({
     <PressableBase
       accessibilityRole={onPress ? 'button' : undefined}
       accessible={!!onPress}
-      feedback="none"
+      feedback={onPress ? 'row' : 'none'}
       onPress={onPress}
       style={[s.root, style]}
     >

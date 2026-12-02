@@ -8,6 +8,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
+import { SteadyText } from '../../internal/steady-text';
 import { useSlide } from '../../internal/use-slide';
 import { makeStyles } from '../../utils/styles';
 import { Skeleton } from '../skeleton/skeleton';
@@ -52,6 +53,16 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primary,
   },
   ghost: { opacity: 0 },
+  label: {
+    fontFamily: t.fontFamily,
+    fontSize: t.typography.body.fontSize,
+    letterSpacing: t.typography.body.letterSpacing,
+    lineHeight: t.typography.body.lineHeight,
+    fontWeight: t.weight.regular,
+    color: t.colors.mutedForeground,
+  },
+  labelOn: { color: t.colors.title },
+  strong: { fontWeight: t.weight.medium },
 }));
 
 function CountBlank() {
@@ -98,7 +109,7 @@ export function CountTabs<T extends string>({
               accessibilityLabel={
                 count === null ? item.label : `${item.label} ${count}건`
               }
-              feedback="none"
+              feedback={selected ? 'none' : 'row'}
               onPress={() => {
                 if (selected) return;
                 haptic('select');
@@ -107,13 +118,20 @@ export function CountTabs<T extends string>({
               onLayout={slide.measure(item.value)}
               style={s.tab}
             >
-              <Text weight="medium" tone={selected ? 'title' : 'muted'}>
+              <SteadyText
+                selected={selected}
+                style={[s.label, selected && s.labelOn]}
+                strongStyle={s.strong}
+              >
                 {item.label}
-              </Text>
+              </SteadyText>
               {loading ? (
                 <CountBlank />
               ) : count === null ? null : (
-                <Text weight="medium" tone={selected ? 'primary' : 'muted'}>
+                <Text
+                  weight={selected ? 'medium' : 'regular'}
+                  tone={selected ? 'primary' : 'muted'}
+                >
                   {String(count)}
                 </Text>
               )}

@@ -1,6 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
+import { TextActionButton } from '../../internal/text-action';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -68,19 +68,20 @@ export function ServiceStateBanner({
         </View>
       ) : null}
       {onAction ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={onAction}
+        <TextActionButton
+          tone={tone}
           style={s.start}
-        >
-          {actionLabel ??
-            (state === 'closed'
-              ? '다시 시작하기'
-              : state === 'stopped'
-                ? '문의하기'
-                : '결제 수단 변경')}
-        </Button>
+          action={{
+            label:
+              actionLabel ??
+              (state === 'closed'
+                ? '다시 시작하기'
+                : state === 'stopped'
+                  ? '문의하기'
+                  : '결제 수단 변경'),
+            onPress: onAction,
+          }}
+        />
       ) : null}
     </View>
   );

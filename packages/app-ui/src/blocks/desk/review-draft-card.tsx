@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
-import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -83,11 +82,64 @@ const useStyles = makeStyles((t) => ({
     padding: 0,
     textAlignVertical: 'top',
   },
-  actions: { flexDirection: 'row', gap: t.space[2], marginTop: t.space[3] },
-  skip: { flex: 1 },
-  submit: { flex: 2 },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: t.space[2],
+    marginTop: t.space[1],
+  },
+  action: {
+    minHeight: t.minTouchSize,
+    justifyContent: 'center',
+    paddingHorizontal: t.space[2],
+  },
   fit: { maxWidth: '100%' },
 }));
+
+function DraftActions({
+  skipLabel,
+  submitLabel,
+  onSkip,
+  onSubmit,
+  submitting = false,
+}: {
+  skipLabel: string;
+  submitLabel: string;
+  onSkip?: () => void;
+  onSubmit?: () => void;
+  submitting?: boolean;
+}) {
+  const s = useStyles();
+  return (
+    <View style={s.actions}>
+      <PressableBase
+        accessibilityRole="button"
+        accessibilityLabel={skipLabel}
+        feedback="small"
+        disabled={submitting}
+        onPress={onSkip}
+        style={s.action}
+      >
+        <Text weight="medium" tone="secondary">
+          {skipLabel}
+        </Text>
+      </PressableBase>
+      <PressableBase
+        accessibilityRole="button"
+        accessibilityLabel={submitLabel}
+        accessibilityState={{ busy: submitting }}
+        feedback="small"
+        disabled={submitting}
+        onPress={onSubmit}
+        style={s.action}
+      >
+        <Text weight="medium" tone="primary">
+          {submitLabel}
+        </Text>
+      </PressableBase>
+    </View>
+  );
+}
 
 export function ReviewDraftCard(
   props: ReviewDraftCardProps | ReviewDraftCardLoadingProps
@@ -130,12 +182,7 @@ function ReviewDraftCardLoading({
         </View>
         <Skeleton text="label" lines={DRAFT_LINES} />
       </View>
-      <View style={s.actions}>
-        <Button variant="secondary" style={s.skip}>
-          {skipLabel}
-        </Button>
-        <Button style={s.submit}>{submitLabel}</Button>
-      </View>
+      <DraftActions skipLabel={skipLabel} submitLabel={submitLabel} />
     </View>
   );
 }
@@ -240,19 +287,13 @@ function ReviewDraftCardView({
       ) : (
         <View style={[s.draft, editing && s.editing]}>{draftBody}</View>
       )}
-      <View style={s.actions}>
-        <Button
-          variant="secondary"
-          disabled={submitting}
-          onPress={onSkip}
-          style={s.skip}
-        >
-          {skipLabel}
-        </Button>
-        <Button loading={submitting} onPress={onSubmit} style={s.submit}>
-          {submitLabel}
-        </Button>
-      </View>
+      <DraftActions
+        skipLabel={skipLabel}
+        submitLabel={submitLabel}
+        onSkip={onSkip}
+        onSubmit={onSubmit}
+        submitting={submitting}
+      />
     </View>
   );
 }

@@ -29,6 +29,18 @@ function Demo() {
           onValueChange={setKind}
         />
       </Section>
+      <Section title="좌우 여백 상쇄(bleed)">
+        <SegmentedTabs
+          bleed
+          items={[
+            { value: 'day', label: '오늘' },
+            { value: 'week', label: '이번 주' },
+            { value: 'month', label: '이번 달' },
+          ]}
+          value={period}
+          onValueChange={setPeriod}
+        />
+      </Section>
     </Column>
   );
 }

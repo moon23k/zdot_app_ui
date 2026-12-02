@@ -27,8 +27,9 @@ const useStyles = makeStyles((t) => ({
   out: {
     alignSelf: 'stretch',
     borderTopRightRadius: t.space[1],
+    borderWidth: t.lineWidth.hairline,
+    borderColor: t.colors.line,
     backgroundColor: t.colors.raised,
-    boxShadow: t.shadow.liftSm,
   },
   quote: {
     alignSelf: 'flex-start',

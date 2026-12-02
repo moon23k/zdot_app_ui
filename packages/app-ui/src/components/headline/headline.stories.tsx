@@ -22,6 +22,19 @@ function Demo() {
         />
         <FigureHead label="잔액" value="3,000" />
       </Section>
+      <Section title="누르면 이동 · 화살표">
+        <FigureHead
+          size="lg"
+          label="오늘 순매출"
+          value="204,000원"
+          onPress={() => {}}
+          trailing={
+            <Text variant="label" tone="muted">
+              주문 5건
+            </Text>
+          }
+        />
+      </Section>
       <Section title="주문 상태 머리">
         <StatusHead
           eyebrow="신규 주문"

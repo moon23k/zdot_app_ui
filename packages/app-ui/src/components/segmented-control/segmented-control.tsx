@@ -85,7 +85,7 @@ export function SegmentedControl<T extends string>({
         return (
           <PressableBase
             key={item.value}
-            feedback="none"
+            feedback={on ? 'none' : 'row'}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={

@@ -31,6 +31,7 @@ export type SegmentedTabsProps<T extends string> = {
   value: T;
   onValueChange: (value: T) => void;
   loading?: boolean;
+  bleed?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -42,6 +43,7 @@ const useStyles = makeStyles((t) => ({
     borderBottomWidth: 1,
     borderBottomColor: t.colors.border,
   },
+  bleed: { marginHorizontal: -t.layout.screenX },
   track: {
     flexDirection: 'row',
     gap: t.space[5],
@@ -160,12 +162,13 @@ export function SegmentedTabs<T extends string>({
   value,
   onValueChange,
   loading = false,
+  bleed = false,
   style,
 }: SegmentedTabsProps<T>) {
   const s = useStyles();
   const slide = useSlide(value);
   return (
-    <View style={[s.root, style]}>
+    <View style={[s.root, bleed && s.bleed, style]}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

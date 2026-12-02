@@ -44,7 +44,7 @@ function Demo() {
               { label: '신규 주문', value: '5' },
               { label: '배송 준비', value: '2' },
               { label: '배송 중', value: '0' },
-              { label: '취소 · 반품', value: '1' },
+              { label: '취소 · 반품 · 교환', value: '1' },
             ]}
           />
         </View>

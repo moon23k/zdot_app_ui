@@ -82,7 +82,6 @@ export type InlineFieldProps = Omit<TextInputProps, 'style'> & {
 const BOX_WIDTH = 112;
 const BOX_HEIGHT = 40;
 const EDGE = 1.5;
-const PLAIN_ROW = 56;
 const PLAIN_MIN = 64;
 const UNIT_GAP = 3;
 
@@ -154,7 +153,8 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[3],
   },
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
-  plainRow: { minHeight: PLAIN_ROW },
+  plainRow: { minHeight: t.listRow.oneLine, paddingVertical: 0 },
+  plainLabel: { paddingVertical: t.space[2] },
   plainBox: {
     flexShrink: 1,
     flexDirection: 'row',
@@ -162,7 +162,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'flex-end',
     minWidth: PLAIN_MIN,
     maxWidth: '60%',
-    minHeight: t.minTouchSize,
+    minHeight: t.listRow.oneLine,
   },
   plainInput: {
     flexGrow: 1,
@@ -385,7 +385,7 @@ function PlainField({
   return (
     <View style={style}>
       <View style={[s.row, s.plainRow]}>
-        <Text numberOfLines={2} tone="title" style={s.label}>
+        <Text numberOfLines={2} tone="title" style={[s.label, s.plainLabel]}>
           {label}
         </Text>
         <View

@@ -1,6 +1,6 @@
 import { type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from './pressable-base';
-import { Text } from '../components/text/text';
+import { Text, type TextTone } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 
 export type TextAction = {
@@ -20,11 +20,18 @@ export function isTextAction(value: unknown): value is TextAction {
   );
 }
 
+export type TextActionTone = Extract<
+  TextTone,
+  'primary' | 'danger' | 'secondary' | 'onDanger' | 'onWarning'
+>;
+
 export function TextActionButton({
   action,
+  tone = 'primary',
   style,
 }: {
   action: TextAction;
+  tone?: TextActionTone;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
@@ -39,7 +46,7 @@ export function TextActionButton({
       onPress={action.onPress}
       style={style}
     >
-      <Text tone="primary" weight="medium">
+      <Text tone={tone} weight="medium">
         {action.label}
       </Text>
     </PressableBase>

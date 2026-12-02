@@ -11,9 +11,9 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
 import { timing } from '../../internal/motion';
+import { TextActionButton } from '../../internal/text-action';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -46,9 +46,10 @@ const useStyles = makeStyles((t) => ({
     top: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: t.space[2],
-    paddingVertical: t.space[3],
-    paddingHorizontal: t.space[4],
+    gap: t.space[5],
+    minHeight: t.controlSize.lg + t.space[4],
+    paddingVertical: t.space[2],
+    paddingHorizontal: t.layout.screenX,
     borderTopWidth: 1,
     borderTopColor: t.colors.border,
     backgroundColor: t.colors.surface,
@@ -142,25 +143,20 @@ export function SelectionBar({
             </Text>
           ) : null}
         </View>
-        <Button variant="ghost" size="sm" onPress={onClear}>
-          {clearLabel}
-        </Button>
-        {buttons.map((action, index) => (
-          <Button
+        <TextActionButton
+          tone="secondary"
+          action={{ label: clearLabel, onPress: onClear }}
+        />
+        {buttons.map((action) => (
+          <TextActionButton
             key={action.label}
-            size="sm"
-            variant={
-              action.tone === 'danger'
-                ? 'danger'
-                : index === buttons.length - 1
-                  ? 'primary'
-                  : 'secondary'
-            }
-            onPress={action.onPress}
-            disabled={disabled || count === 0}
-          >
-            {action.label}
-          </Button>
+            tone={action.tone === 'danger' ? 'danger' : 'primary'}
+            action={{
+              label: action.label,
+              onPress: action.onPress,
+              disabled: disabled || count === 0,
+            }}
+          />
         ))}
       </Animated.View>
     </Animated.View>

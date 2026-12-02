@@ -32,6 +32,8 @@ export type TemplateAction = {
   outline?: boolean;
   beside?: boolean;
   quiet?: boolean;
+  cost?: number | null;
+  was?: number | null;
 };
 
 export type NoticeReason = 'error' | 'money' | 'irreversible' | 'legal';
@@ -188,6 +190,8 @@ export function ActionButton({
       loading={action.loading}
       done={action.done}
       onBlocked={action.onBlocked}
+      cost={action.cost}
+      was={action.was}
     >
       {action.label}
     </Button>

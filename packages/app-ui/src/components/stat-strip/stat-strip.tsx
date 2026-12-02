@@ -35,16 +35,26 @@ const useStyles = makeStyles((t) => ({
   },
   summary: { flexDirection: 'row' },
   cell: { flex: 1, minWidth: 0, alignItems: 'center' },
-  summaryCell: { gap: t.space[1] / 2 },
+  summaryCell: { gap: t.space[1] / 2, paddingHorizontal: t.space[1] / 2 },
+  wrap: { textAlign: 'center' },
   line: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
   startCell: { alignItems: 'flex-start', paddingHorizontal: t.layout.screenX },
   figure: { flexDirection: 'row', alignItems: 'baseline' },
   unit: { marginLeft: t.space[1] / 2 },
 }));
 
-function Label({ children }: { children: string }) {
+const SUMMARY_LINES = 2;
+
+function Label({ children, wrap }: { children: string; wrap?: boolean }) {
+  const s = useStyles();
   return (
-    <Text numberOfLines={1} variant="eyebrow" tone="muted" weight="regular">
+    <Text
+      numberOfLines={wrap ? SUMMARY_LINES : 1}
+      variant="eyebrow"
+      tone="muted"
+      weight="regular"
+      style={wrap ? s.wrap : undefined}
+    >
       {children}
     </Text>
   );
@@ -80,14 +90,14 @@ function StatStripLoading({
   variant = 'strip',
   style,
 }: StatStripLoadingProps) {
-  const { start, root, cell, figure } = useShape(layout, variant);
+  const { start, summary, root, cell, figure } = useShape(layout, variant);
   return (
     <View style={[root, style]}>
       {items.slice(0, MAX).map((label, i) => (
         <View key={label} style={cell(i)}>
           {start ? <Label>{label}</Label> : null}
           <SkeletonText variant={figure} span="short" />
-          {start ? null : <Label>{label}</Label>}
+          {start ? null : <Label wrap={summary}>{label}</Label>}
         </View>
       ))}
     </View>
@@ -129,7 +139,7 @@ function StatStripView({
                 </Text>
               ) : null}
             </View>
-            {start ? null : <Label>{item.label}</Label>}
+            {start ? null : <Label wrap={summary}>{item.label}</Label>}
           </View>
         );
       })}

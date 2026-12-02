@@ -8,7 +8,6 @@ import {
 import {
   ActivityIndicator,
   FlatList,
-  RefreshControl,
   View,
   type LayoutChangeEvent,
   type ListRenderItem,
@@ -20,6 +19,7 @@ import { Text } from '../components/text/text';
 import { PlusGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
+import { useRefreshControl } from '../internal/refresh';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
@@ -136,6 +136,7 @@ export function ListTemplate<T>({
   const s = useStyles();
   const head = filters ? <View style={s.filters}>{filters}</View> : null;
   const plain = fill === 'surface';
+  const refreshControl = useRefreshControl(refreshing, onRefresh);
 
   const loading = status === 'loading';
   const failed = status === 'error' && !!error;
@@ -223,11 +224,7 @@ export function ListTemplate<T>({
                 }
               : null,
           ]}
-          refreshControl={
-            onRefresh ? (
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            ) : undefined
-          }
+          refreshControl={refreshControl}
           onEndReached={onEndReached}
         />
         {floatingAction ? (

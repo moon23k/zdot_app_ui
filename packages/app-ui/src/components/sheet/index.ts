@@ -5,3 +5,8 @@ export {
   type SheetOptionsProps,
   type SheetProps,
 } from './sheet';
+export {
+  ValueSheet,
+  type ValueSheetKind,
+  type ValueSheetProps,
+} from './value-sheet';

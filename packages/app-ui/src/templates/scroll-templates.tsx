@@ -1,10 +1,5 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import {
-  KeyboardAvoidingView,
-  RefreshControl,
-  ScrollView,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Photo } from '../components/photo/photo';
 import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
@@ -12,6 +7,7 @@ import { Text } from '../components/text/text';
 import { Won, isFigureText } from '../components/text/figures';
 import { CopyGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
+import { useRefreshControl } from '../internal/refresh';
 import {
   RevealScope,
   RevealSlot,
@@ -34,6 +30,7 @@ export type TemplateHero = {
   title: string;
   status?: LoadStatus;
   statusLine?: string;
+  statusTone?: 'primary' | 'warning' | 'danger';
   titleSuffix?: string;
   overline?: ReactNode;
   captionTone?: 'muted' | 'warning';
@@ -109,6 +106,8 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.primaryEdge,
   },
+  statusWarning: { backgroundColor: t.colors.warning },
+  statusDanger: { backgroundColor: t.colors.danger },
   heroCaption: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -140,7 +139,13 @@ function HeroBlock({ hero }: { hero: TemplateHero }) {
         </SkeletonSlot>
       ) : hero.statusLine ? (
         <View style={s.statusLine}>
-          <View style={s.statusDot} />
+          <View
+            style={[
+              s.statusDot,
+              hero.statusTone === 'warning' && s.statusWarning,
+              hero.statusTone === 'danger' && s.statusDanger,
+            ]}
+          />
           <Text variant="label" tone="secondary">
             {hero.statusLine}
           </Text>
@@ -221,6 +226,7 @@ function ScrollTemplate({
   const t = useTheme();
   const s = useStyles();
   const plain = surface === 'plain';
+  const refreshControl = useRefreshControl(refreshing, onRefresh);
   return (
     <SurfaceScope surface={surface}>
       <RevealScope>
@@ -238,11 +244,7 @@ function ScrollTemplate({
                 : { paddingBottom: t.layout.sectionGap + bottomInset },
             ]}
             keyboardShouldPersistTaps="handled"
-            refreshControl={
-              onRefresh ? (
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-              ) : undefined
-            }
+            refreshControl={refreshControl}
           >
             {hero ? <HeroBlock hero={hero} /> : null}
             {heading ? (
@@ -347,6 +349,8 @@ export function FormTemplate({ saveAction, ...rest }: FormTemplateProps) {
 }
 
 export type MenuTemplateProps = {
+  refreshing?: boolean;
+  onRefresh?: () => void;
   bottomInset?: number;
   children: ReactNode;
 };

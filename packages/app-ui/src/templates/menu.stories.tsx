@@ -9,7 +9,7 @@ function Screen() {
   const avatar = <View style={useStoryStyles().avatar} />;
   return (
     <Phone title="더보기" tab="more">
-      <MenuTemplate>
+      <MenuTemplate refreshing={false} onRefresh={() => {}}>
         <ListSection>
           <ListRow
             leading={avatar}

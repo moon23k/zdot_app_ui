@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { ChevronGlyph } from '../../internal/glyphs';
+import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import type { DotLabelTone } from '../dot-label/dot-label';
 import { SkeletonText } from '../skeleton/skeleton';
@@ -11,6 +14,8 @@ export type FigureHeadProps = {
   value: string;
   size?: 'lg' | 'xl';
   trailing?: ReactNode;
+  onPress?: () => void;
+  accessibilityLabel?: string;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
@@ -51,6 +56,14 @@ const useStyles = makeStyles((t) => ({
   title: { marginTop: EYEBROW_GAP },
   bare: { marginTop: 0 },
   caption: { marginTop: t.space[1] },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    gap: t.space[1],
+  },
+  shrink: { flexShrink: 1 },
 }));
 
 export function FigureHead(props: FigureHeadProps | FigureHeadLoadingProps) {
@@ -89,9 +102,22 @@ function FigureHeadView({
   value,
   size = 'xl',
   trailing,
+  onPress,
+  accessibilityLabel,
   style,
 }: FigureHeadProps) {
+  const t = useTheme();
   const s = useStyles();
+  const figure = (
+    <Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      variant={size === 'xl' ? 'hero' : 'display'}
+      style={onPress ? s.shrink : undefined}
+    >
+      <Won>{value}</Won>
+    </Text>
+  );
   return (
     <View style={style}>
       {label || trailing ? (
@@ -106,13 +132,22 @@ function FigureHeadView({
           {trailing}
         </View>
       ) : null}
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        variant={size === 'xl' ? 'hero' : 'display'}
-      >
-        <Won>{value}</Won>
-      </Text>
+      {onPress ? (
+        <PressableBase
+          accessibilityRole="button"
+          accessibilityLabel={
+            accessibilityLabel ?? (label ? `${label} ${value}` : value)
+          }
+          feedback="small"
+          onPress={onPress}
+          style={s.link}
+        >
+          {figure}
+          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+        </PressableBase>
+      ) : (
+        figure
+      )}
     </View>
   );
 }
