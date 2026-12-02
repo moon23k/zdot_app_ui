@@ -1,1 +1,8 @@
-export { ReviewCard, type ReviewCardProps } from './review-card';
+export {
+  ReviewCard,
+  ReviewScore,
+  type ReviewCardProps,
+  type ReviewCardLoadingProps,
+  type ReviewScoreProps,
+  type ReviewScoreLoadingProps,
+} from './review-card';

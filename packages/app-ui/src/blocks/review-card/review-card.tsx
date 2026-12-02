@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { Pill, type PillTone } from '../../components/pill/pill';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -18,6 +19,31 @@ export type ReviewCardProps = {
   reply?: string;
   children?: ReactNode;
   onPress?: () => void;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ReviewCardLoadingProps = {
+  loading: true;
+  lines?: number;
+  photos?: number;
+  product?: boolean;
+  status?: boolean;
+  reply?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ReviewScoreProps = {
+  rating: number;
+  count: number;
+  label?: string;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ReviewScoreLoadingProps = {
+  loading: true;
+  label?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,6 +52,7 @@ const PHOTO = 56;
 const THUMB = 28;
 const MAX = 5;
 const STAR_GAP = 1;
+const BODY_LINES = 2;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -54,9 +81,101 @@ const useStyles = makeStyles((t) => ({
     borderLeftWidth: t.lineWidth.selected,
     borderLeftColor: t.colors.muted,
   },
+  fit: { maxWidth: '100%' },
+  score: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: t.space[2],
+  },
 }));
 
-export function ReviewCard({
+export function ReviewScore(props: ReviewScoreProps | ReviewScoreLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const label = props.label ?? '리뷰';
+  if (props.loading) {
+    return (
+      <View style={[s.score, props.style]}>
+        <SkeletonText variant="bodyLg" span="short" />
+        <StarFillGlyph color={t.colors.warning} size={t.iconSize.sm} />
+        <Text variant="label" tone="muted">
+          {label}
+        </Text>
+        <SkeletonText variant="label" span="short" />
+      </View>
+    );
+  }
+  return (
+    <View style={[s.score, props.style]}>
+      <Text variant="bodyLg" weight="medium">
+        {props.rating.toFixed(1)}
+      </Text>
+      <StarFillGlyph color={t.colors.warning} size={t.iconSize.sm} />
+      <Text variant="label" tone="muted">{`${label} ${props.count}`}</Text>
+    </View>
+  );
+}
+
+export function ReviewCard(props: ReviewCardProps | ReviewCardLoadingProps) {
+  if (props.loading) return <ReviewCardLoading {...props} />;
+  return <ReviewCardView {...props} />;
+}
+
+function ReviewCardLoading({
+  lines = BODY_LINES,
+  photos = 0,
+  product = false,
+  status = false,
+  reply = false,
+  style,
+}: ReviewCardLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <View style={s.head}>
+        <Skeleton width={STAR * MAX + STAR_GAP * (MAX - 1)} height={STAR} />
+        <View style={s.author}>
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+        </View>
+        {status ? <Skeleton shape="badge" /> : null}
+      </View>
+      <Skeleton text="body" lines={lines} />
+      {photos > 0 ? (
+        <View style={s.photos}>
+          {Array.from({ length: photos }, (_, i) => (
+            <Skeleton
+              key={i}
+              shape="media"
+              width={PHOTO}
+              height={PHOTO}
+              radius={t.radius.md}
+            />
+          ))}
+        </View>
+      ) : null}
+      {product ? (
+        <View style={s.product}>
+          <Skeleton
+            shape="media"
+            width={THUMB}
+            height={THUMB}
+            radius={t.radius.sm}
+          />
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+        </View>
+      ) : null}
+      {reply ? (
+        <View style={s.reply}>
+          <Skeleton text="label" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function ReviewCardView({
   rating,
   author,
   body,

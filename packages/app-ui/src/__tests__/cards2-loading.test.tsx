@@ -6,7 +6,9 @@ import {
   CouponTicket,
   PhotoGrid,
   RequestCard,
+  ReviewCard,
   ReviewDraftCard,
+  ReviewScore,
   SummaryHeader,
   TimeSpanCard,
 } from '../index';
@@ -275,6 +277,46 @@ describe('card loading layout 2', () => {
     const body = repeat(stars, 4, 2);
     expect(wait.boxes).toEqual(repeat(body, 8, 2));
     expect(wait.texts).toEqual(['답글 초안', '건너뛰기', '등록']);
+  });
+
+  it('ReviewCard draws one star bar and body lines', async () => {
+    const shown = await shape(
+      <ReviewCard
+        rating={4}
+        author="이도윤 · 오늘"
+        body="컵은 정말 예뻐요"
+        product={{ name: '세라믹 머그' }}
+        status={{ label: '답글 대기', tone: 'warning' }}
+        onPress={noop}
+      />
+    );
+    const wait = await shape(<ReviewCard loading product status />);
+    expect(wait.boxes).toEqual(repeat(collapse(shown.boxes, 0, 5), 3, 2));
+    expect(wait.texts).toEqual([]);
+    const full = await shape(
+      <ReviewCard
+        rating={5}
+        author="손님"
+        body="좋아요"
+        photos={['a', 'b']}
+        reply="감사해요"
+      />
+    );
+    const waitFull = await shape(
+      <ReviewCard loading lines={1} photos={2} reply />
+    );
+    expect(waitFull.boxes).toEqual(collapse(full.boxes, 0, 5));
+    expect(waitFull.texts).toEqual([]);
+  });
+
+  it('ReviewScore keeps the star and label real while loading', async () => {
+    const shown = await shape(<ReviewScore rating={4.6} count={128} />);
+    const wait = await shape(<ReviewScore loading />);
+    expect(shown.texts).toEqual(['4.6', '리뷰 128']);
+    expect(wait.texts).toEqual(['리뷰']);
+    expect(wait.boxes.slice(0, 2)).toEqual(shown.boxes.slice(0, 2));
+    expect(wait.boxes[2]).toEqual(shown.boxes[2]);
+    expect(wait.boxes[3]).toEqual(shown.boxes[2]);
   });
 
   it('ReviewDraftCard keeps its submitting state for real data', async () => {
