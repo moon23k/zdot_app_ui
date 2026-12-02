@@ -81,37 +81,13 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[2] + t.space[1] / 2,
   },
-  heroTitle: {
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.screenTitle.fontSize,
-    letterSpacing: t.typography.screenTitle.letterSpacing,
-    lineHeight: t.typography.screenTitle.lineHeight,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  heroTitle: { flex: 1 },
   heroCaption: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1] + t.space[1] / 2,
   },
-  heroCaptionText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
   heroBody: { marginTop: t.space[4] },
-  heroWarn: { color: t.colors.warningText, fontWeight: '500' },
-  heroFigure: { fontWeight: '500' },
-  heroSuffix: {
-    fontSize: t.typography.label.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.label.letterSpacing,
-    fontWeight: '400',
-    color: t.colors.mutedForeground,
-  },
   media: { width: MEDIA },
 }));
 
@@ -157,11 +133,15 @@ function ScrollTemplate({
             <View style={s.heroHead}>
               <Text
                 accessibilityRole="header"
-                style={[s.heroTitle, isFigureText(hero.title) && s.heroFigure]}
+                variant="screenTitle"
+                weight={isFigureText(hero.title) ? 'medium' : 'regular'}
+                style={s.heroTitle}
               >
                 <Won>{hero.title}</Won>
                 {hero.titleSuffix ? (
-                  <Text style={s.heroSuffix}>{` ${hero.titleSuffix}`}</Text>
+                  <Text variant="label" tone="muted" weight="regular">
+                    {` ${hero.titleSuffix}`}
+                  </Text>
                 ) : null}
               </Text>
               {hero.aside}
@@ -173,10 +153,9 @@ function ScrollTemplate({
                 style={s.heroCaption}
               >
                 <Text
-                  style={[
-                    s.heroCaptionText,
-                    hero.captionTone === 'warning' && s.heroWarn,
-                  ]}
+                  variant="eyebrow"
+                  tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
+                  weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
                 >
                   {hero.caption}
                 </Text>

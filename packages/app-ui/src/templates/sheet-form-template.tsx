@@ -62,12 +62,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
   },
   lead: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  blockTitle: {
-    fontSize: t.typography.title.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.title.letterSpacing,
-    lineHeight: t.typography.title.lineHeight,
-  },
 }));
 
 export function SheetBlock({
@@ -83,7 +77,7 @@ export function SheetBlock({
       <View style={s.head}>
         <View style={s.lead}>
           {lead}
-          <Text weight="medium" accessibilityRole="header" style={s.blockTitle}>
+          <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
         </View>

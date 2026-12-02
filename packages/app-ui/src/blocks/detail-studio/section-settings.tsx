@@ -76,8 +76,8 @@ const useStyles = makeStyles((t) => ({
   },
   gap: {
     width: '46%',
-    borderTopWidth: t.space[1] / 2,
-    borderBottomWidth: t.space[1] / 2,
+    borderTopWidth: t.lineWidth.selected,
+    borderBottomWidth: t.lineWidth.selected,
     borderColor: t.colors.input,
   },
   gapOn: { borderColor: t.colors.primary },

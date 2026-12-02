@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { strokeOf } from './stroke';
 
 const OPEN = 'transparent';
 
@@ -9,7 +10,7 @@ const g = StyleSheet.create({
 });
 
 export function RetryGlyph({ color, size }: { color: string; size: number }) {
-  const stroke = Math.max(2, size / 11);
+  const stroke = strokeOf(size);
   const ring = size * 0.76;
   return (
     <View style={[g.center, { width: size, height: size }]}>

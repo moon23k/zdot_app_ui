@@ -74,10 +74,11 @@ export function StudioTools({ items, docked = true }: StudioToolsProps) {
       {items.map((item) => {
         const hot = !item.disabled && (item.active || item.accent);
         const color = item.disabled
-          ? t.colors.disabledForeground
+          ? t.icon.disabled
           : hot
-            ? t.colors.selectForeground
-            : t.colors.title;
+            ? t.icon.accent
+            : t.icon.default;
+        const tone = item.disabled ? 'disabled' : hot ? 'primary' : 'title';
         return (
           <View
             key={item.key}
@@ -110,12 +111,7 @@ export function StudioTools({ items, docked = true }: StudioToolsProps) {
                   />
                 ) : null}
               </View>
-              <Text
-                variant="caption"
-                numberOfLines={1}
-                weight={hot ? 'semibold' : undefined}
-                style={{ color }}
-              >
+              <Text variant="caption" numberOfLines={1} tone={tone}>
                 {item.label}
               </Text>
             </PressableBase>

@@ -242,7 +242,7 @@ export function Slider({
         <Text
           variant="caption"
           tone="muted"
-          weight={sm ? 'semibold' : undefined}
+          weight={sm ? 'medium' : undefined}
           numberOfLines={1}
           style={[s.endRight, sm && s.valueSm]}
         >

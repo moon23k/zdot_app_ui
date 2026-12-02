@@ -53,10 +53,10 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.label.fontSize,
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
-    fontWeight: '500',
-    color: t.colors.faint,
+    fontWeight: t.weight.medium,
+    color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   line: {
     position: 'absolute',
     left: 0,
@@ -96,7 +96,7 @@ function Tab({
   const t = useTheme();
   const s = useStyles();
   const on = useSwitch(selected, 'base');
-  const idle = t.colors.faint;
+  const idle = t.colors.mutedForeground;
   const ink = t.colors.title;
   const tone = useAnimatedStyle(() => ({
     color: interpolateColor(on.value, [0, 1], [idle, ink]),

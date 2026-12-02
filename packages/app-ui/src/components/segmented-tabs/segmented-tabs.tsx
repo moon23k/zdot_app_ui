@@ -55,6 +55,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.body.fontSize,
     letterSpacing: t.typography.body.letterSpacing,
     lineHeight: t.typography.body.lineHeight,
+    fontWeight: t.weight.medium,
     color: t.colors.mutedForeground,
   },
   count: {
@@ -64,7 +65,7 @@ const useStyles = makeStyles((t) => ({
     lineHeight: t.typography.eyebrow.lineHeight,
     color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   bar: {
     position: 'absolute',
     left: 0,

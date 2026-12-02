@@ -1,9 +1,4 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRowEdge } from '../../internal/flush-row';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
@@ -27,8 +22,6 @@ const CIRCLE = 40;
 const ROW_ONE = 56;
 const ROW_TWO = 64;
 const ROW_Y = 10;
-const TITLE = 16;
-const LEADING = 22;
 const CAPTION_GAP = 1;
 const PLUS = /^\+/;
 const MINUS = /^[-−]/;
@@ -51,28 +44,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   text: { flex: 1, minWidth: 0 },
-  title: {
-    ...t.typography.body,
-    fontSize: TITLE,
-    lineHeight: LEADING,
-    color: t.colors.title,
-  },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    marginTop: CAPTION_GAP,
-    color: t.colors.faint,
-  },
-  amount: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontSize: TITLE,
-    lineHeight: LEADING,
-    fontWeight: '600',
-    color: t.colors.title,
-  },
-  plus: { color: t.colors.success },
-  minus: { fontWeight: '500' },
+  caption: { marginTop: CAPTION_GAP },
 }));
 
 export function LedgerRow({
@@ -101,30 +73,36 @@ export function LedgerRow({
       {icon ? (
         <View style={s.circle}>
           {renderIcon(icon, {
-            color: t.colors.mutedForeground,
+            color: t.icon.default,
             size: t.iconSize.md,
           })}
         </View>
       ) : null}
       <View style={s.text}>
-        <Text numberOfLines={1} style={s.title}>
+        <Text numberOfLines={1} tone="title">
           {title}
         </Text>
         {caption ? (
-          <Text numberOfLines={1} style={s.caption}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            weight="regular"
+            tone="muted"
+            style={s.caption}
+          >
             {caption}
           </Text>
         ) : null}
       </View>
-      <RNText
+      <Text
         numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.amount, plus && s.plus, minus && s.minus]}
+        tone={plus ? 'success' : 'title'}
+        weight={minus ? 'regular' : 'medium'}
       >
         {amount}
-      </RNText>
+      </Text>
       {(chevron ?? !!onPress) ? (
-        <ChevronGlyph color={t.colors.arcMuted} size={t.iconSize.sm} />
+        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
       ) : null}
     </PressableBase>
   );

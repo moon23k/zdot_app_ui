@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ScrollView,
-  Text,
   View,
   type AccessibilityActionEvent,
   type ImageSourcePropType,
@@ -12,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
@@ -59,19 +59,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: withAlpha(t.colors.surface, VEIL),
   },
-  tagText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-    fontWeight: '500',
-  },
-  primary: { color: t.colors.primary },
-  count: {
-    color: t.colors.mutedForeground,
-    fontWeight: '400',
-    fontVariant: ['tabular-nums'],
-  },
+  count: { fontVariant: ['tabular-nums'] },
   dots: { paddingTop: t.space[3] },
 }));
 
@@ -225,10 +213,7 @@ export function ImagePager({
                 )}
                 {page.key === primaryKey && !page.pending ? (
                   <View pointerEvents="none" style={[s.tag, tagSpot]}>
-                    <Text
-                      maxFontSizeMultiplier={t.maxFontScale}
-                      style={[s.tagText, s.primary]}
-                    >
+                    <Text variant="caption" tone="primary" weight="medium">
                       {primaryLabel}
                     </Text>
                   </View>
@@ -239,10 +224,7 @@ export function ImagePager({
         </ScrollView>
         {count > 1 ? (
           <View pointerEvents="none" style={[s.tag, countSpot]}>
-            <Text
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.tagText, s.count]}
-            >
+            <Text variant="caption" tone="muted" style={s.count}>
               {`${current + 1}/${count}`}
             </Text>
           </View>

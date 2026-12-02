@@ -133,6 +133,7 @@ export * from './components/skeleton';
 export * from './components/status-badge';
 export * from './components/pill';
 export * from './components/bubble';
+export * from './components/icon';
 export * from './components/icon-button';
 export * from './components/fact-list';
 export * from './components/amount-summary';

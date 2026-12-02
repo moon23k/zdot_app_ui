@@ -40,7 +40,7 @@ const useStyles = makeStyles((t) => ({
     width: MARK,
     height: MARK,
     borderRadius: t.radius.full,
-    borderWidth: 1.5,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.input,
     alignItems: 'center',
     justifyContent: 'center',

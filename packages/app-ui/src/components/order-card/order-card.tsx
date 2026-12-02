@@ -55,11 +55,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.line,
   },
   foot: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
-  footnote: {
-    ...t.typography.label,
-    flex: 1,
-    color: t.colors.mutedForeground,
-  },
+  footnote: { flex: 1 },
 }));
 
 export function OrderCard({
@@ -113,7 +109,12 @@ export function OrderCard({
         <>
           <View style={s.rule} />
           <View style={s.foot}>
-            <Text numberOfLines={1} style={s.footnote}>
+            <Text
+              numberOfLines={1}
+              variant="label"
+              tone="muted"
+              style={s.footnote}
+            >
               {footnote ?? ''}
             </Text>
             {actionLabel ? (

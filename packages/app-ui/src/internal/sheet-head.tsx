@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { CloseGlyph, SparklesGlyph } from './glyphs';
@@ -37,13 +38,7 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.space[5],
     paddingRight: t.space[2],
   },
-  title: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-    flexShrink: 1,
-  },
+  title: { flexShrink: 1 },
   end: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
   close: {
     width: t.minTouchSize,
@@ -69,12 +64,14 @@ export function SheetHead({
       <View style={s.handle} />
       <View style={s.head}>
         {ai ? (
-          <SparklesGlyph color={t.colors.title} size={t.iconSize.md} />
+          <SparklesGlyph color={t.icon.default} size={t.iconSize.md} />
         ) : null}
         <Text
           accessibilityRole="header"
           numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
+          variant="bodyLg"
+          tone="title"
+          weight="medium"
           style={s.title}
         >
           {title}
@@ -88,7 +85,7 @@ export function SheetHead({
               style={s.close}
             >
               {renderIcon(action.icon, {
-                color: t.colors.title,
+                color: t.icon.default,
                 size: t.iconSize.md,
               })}
             </PressableBase>
@@ -98,7 +95,7 @@ export function SheetHead({
             accessibilityLabel={closeLabel}
             style={s.close}
           >
-            <CloseGlyph color={t.colors.title} size={t.iconSize.md} />
+            <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
           </PressableBase>
         </View>
       </View>

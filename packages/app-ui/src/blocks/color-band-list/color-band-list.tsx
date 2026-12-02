@@ -1,5 +1,4 @@
-import { View } from 'react-native';
-import { Text } from '../../components/text/text';
+import { Text, View } from 'react-native';
 import { CheckGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -36,6 +35,12 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
   },
   names: { flexShrink: 1, minWidth: 0 },
+  name: {
+    ...t.typography.body,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
+  caption: { ...t.typography.caption, fontFamily: t.fontFamily },
   mark: {
     alignSelf: 'center',
     width: MARK,
@@ -73,14 +78,17 @@ export function ColorBandList({
           >
             <View style={s.names}>
               <Text
-                variant="body"
-                weight="medium"
+                maxFontSizeMultiplier={t.maxFontScale}
                 numberOfLines={1}
-                style={ink}
+                style={[s.name, ink]}
               >
                 {item.name}
               </Text>
-              <Text variant="caption" numberOfLines={1} style={ink}>
+              <Text
+                maxFontSizeMultiplier={t.maxFontScale}
+                numberOfLines={1}
+                style={[s.caption, ink]}
+              >
                 {item.caption}
               </Text>
             </View>

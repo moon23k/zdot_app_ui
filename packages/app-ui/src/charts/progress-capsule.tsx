@@ -90,7 +90,7 @@ export function ProgressCapsule({
       ) : (
         <View style={s.ring}>
           <ProgressRing value={clamp(value)} size={RING} />
-          <Text variant="caption" weight="semibold" style={s.figure}>
+          <Text variant="caption" weight="medium" style={s.figure}>
             {String(percent)}
           </Text>
         </View>
@@ -106,9 +106,7 @@ export function ProgressCapsule({
               <Text
                 variant="caption"
                 numberOfLines={1}
-                style={{
-                  color: ratio > 0 ? t.colors.title : t.colors.faint,
-                }}
+                tone={ratio > 0 ? 'title' : 'muted'}
               >
                 {step.label}
               </Text>

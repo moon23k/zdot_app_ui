@@ -44,14 +44,14 @@ const useStyles = makeStyles((t) => ({
   title: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
     flex: 1,
   },
   due: {
     ...t.typography.eyebrow,
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     color: t.colors.primary,
   },
   rows: { paddingHorizontal: t.space[4], paddingTop: t.space[1] },
@@ -69,7 +69,7 @@ const useStyles = makeStyles((t) => ({
   value: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
     flexShrink: 1,
     textAlign: 'right',
@@ -94,10 +94,10 @@ const useStyles = makeStyles((t) => ({
   actionLabel: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.foreground,
   },
-  approveLabel: { fontWeight: '600', color: t.colors.primary },
+  approveLabel: { color: t.colors.primary },
   pad: { height: t.space[4] },
 }));
 

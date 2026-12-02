@@ -77,7 +77,7 @@ const useStyles = makeStyles((t) => ({
   label: {
     fontSize: t.typography.body.fontSize,
     letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     fontFamily: t.fontFamily,
   },
 }));

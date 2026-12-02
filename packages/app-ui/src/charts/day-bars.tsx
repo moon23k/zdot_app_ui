@@ -57,7 +57,6 @@ export function DayBars({
           <Text
             variant="caption"
             tone={i === last ? 'primary' : 'muted'}
-            weight={i === last ? 'semibold' : undefined}
             allowFontScaling={false}
           >
             {labels[i] ?? ''}

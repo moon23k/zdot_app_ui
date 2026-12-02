@@ -62,17 +62,17 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.title.fontSize,
     letterSpacing: t.typography.title.letterSpacing,
     lineHeight: t.typography.title.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
   },
-  zero: { fontWeight: '400' },
   label: {
     fontFamily: t.fontFamily,
     fontSize: t.typography.eyebrow.fontSize,
     letterSpacing: t.typography.eyebrow.letterSpacing,
     lineHeight: t.typography.eyebrow.lineHeight,
+    fontWeight: t.weight.medium,
     color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   split: {
     width: 1,
     alignSelf: 'stretch',
@@ -116,10 +116,7 @@ function Stage({
       onLayout={onLayout}
       style={s.stage}
     >
-      <RollText
-        style={[s.count, count > 0 ? null : s.zero]}
-        animatedStyle={number}
-      >
+      <RollText style={s.count} animatedStyle={number}>
         {count}
       </RollText>
       <SteadyText
@@ -165,7 +162,7 @@ export function StageBar<T extends string>({
               next.flow === false ? (
                 <View style={s.split} />
               ) : (
-                <ChevronGlyph color={t.colors.input} size={t.iconSize.sm} />
+                <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
               )
             ) : null}
           </Fragment>

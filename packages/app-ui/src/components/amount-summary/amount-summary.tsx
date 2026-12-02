@@ -1,8 +1,8 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { RollText } from '../../internal/roll-text';
 import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type AmountLine = {
   label: string;
@@ -27,20 +27,12 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
   value: {
     fontFamily: t.fontFamily,
     fontSize: t.typography.title.fontSize,
     letterSpacing: t.typography.title.letterSpacing,
     lineHeight: t.typography.title.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
   lines: { gap: t.space[2] },
@@ -60,13 +52,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  lineLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    color: t.colors.mutedForeground,
-  },
   lineValue: {
     fontFamily: t.fontFamily,
     fontSize: t.typography.label.fontSize,
@@ -82,7 +67,6 @@ export function AmountSummary({
   lines = [],
   style,
 }: AmountSummaryProps) {
-  const t = useTheme();
   const s = useStyles();
   const head = (
     <View
@@ -90,7 +74,7 @@ export function AmountSummary({
       accessible
       accessibilityLabel={`${label} ${value}`}
     >
-      <Text style={s.label} maxFontSizeMultiplier={t.maxFontScale}>
+      <Text tone="title" weight="medium">
         {label}
       </Text>
       <RollText style={s.value} money>
@@ -105,10 +89,7 @@ export function AmountSummary({
           {lines.map((line) => (
             <View key={line.label} style={s.line}>
               <View style={s.lineHead}>
-                <Text
-                  style={s.lineLabel}
-                  maxFontSizeMultiplier={t.maxFontScale}
-                >
+                <Text variant="label" tone="muted">
                   {line.label}
                 </Text>
                 {line.link ? (
@@ -118,10 +99,7 @@ export function AmountSummary({
                     onPress={line.link.onPress}
                   >
                     <View style={s.link}>
-                      <Text
-                        style={s.lineLabel}
-                        maxFontSizeMultiplier={t.maxFontScale}
-                      >
+                      <Text variant="label" tone="muted">
                         {line.link.label}
                       </Text>
                     </View>

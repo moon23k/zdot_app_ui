@@ -106,10 +106,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primary,
     transform: [{ rotate: '45deg' }],
   },
-  number: {
-    color: t.colors.primaryForeground,
-    fontVariant: ['tabular-nums'],
-  },
+  number: { fontVariant: ['tabular-nums'] },
 }));
 
 export function SpaceHandle({
@@ -275,7 +272,12 @@ export function SpaceHandle({
       {active ? (
         <View pointerEvents="none" style={s.bubble}>
           <View style={s.tail} />
-          <Text variant="label" weight="medium" style={s.number}>
+          <Text
+            variant="label"
+            tone="onPrimary"
+            weight="medium"
+            style={s.number}
+          >
             {String(detailBlockSpace(edge.value))}
           </Text>
         </View>

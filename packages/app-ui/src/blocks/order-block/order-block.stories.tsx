@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Pill } from '../../components/pill/pill';
-import { ScanGlyph } from '../../internal/glyphs';
 import { OrderBlock, SwipeAction } from './order-block';
 
 const meta = {
@@ -12,7 +11,7 @@ const meta = {
     amount: '71,000원',
     image: null,
     badge: <Pill tone="warning">오늘까지 발송</Pill>,
-    action: { label: '송장 입력', icon: ScanGlyph, onPress: () => {} },
+    action: { label: '송장 입력', onPress: () => {} },
     onPress: () => {},
   },
 } satisfies Meta<typeof OrderBlock>;

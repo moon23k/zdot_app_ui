@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   PanResponder,
+  Text as RNText,
   View,
   type LayoutChangeEvent,
   type StyleProp,
@@ -82,7 +83,12 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     gap: t.space[1],
   },
-  number: { fontWeight: '500', fontVariant: ['tabular-nums'] },
+  number: {
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+    fontVariant: ['tabular-nums'],
+    color: t.colors.title,
+  },
   end: { position: 'absolute', alignItems: 'center' },
 }));
 
@@ -258,8 +264,8 @@ export function AxisDial({
             ]}
           />
           <View pointerEvents="none" style={s.center}>
-            <Text
-              variant="display"
+            <RNText
+              maxFontSizeMultiplier={t.maxFontScale}
               numberOfLines={1}
               style={[
                 s.number,
@@ -271,11 +277,11 @@ export function AxisDial({
               ]}
             >
               {now}
-            </Text>
+            </RNText>
             <Text
               variant="bodyLg"
               tone="muted"
-              weight="semibold"
+              weight="medium"
               numberOfLines={1}
             >
               {word}
@@ -295,7 +301,6 @@ export function AxisDial({
             <Text
               variant="label"
               tone={toStart ? 'default' : 'muted'}
-              weight={toStart ? 'semibold' : undefined}
               numberOfLines={1}
             >
               {startLabel}
@@ -315,7 +320,6 @@ export function AxisDial({
             <Text
               variant="label"
               tone={toEnd ? 'default' : 'muted'}
-              weight={toEnd ? 'semibold' : undefined}
               numberOfLines={1}
             >
               {endLabel}

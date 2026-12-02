@@ -1,9 +1,9 @@
-import { Animated, Modal, Text, View } from 'react-native';
+import { Animated, Modal, View } from 'react-native';
 import { useRowEdge } from '../../internal/flush-row';
 import { Backdrop, useOverlayTransition } from '../../internal/overlay';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
+import { Text } from '../text/text';
 import { ToastHost } from '../toast/toast';
 
 export type DialogProps = {
@@ -12,7 +12,7 @@ export type DialogProps = {
   title: string;
   description?: string;
   onConfirm: () => void;
-  confirmLabel?: string;
+  confirmLabel: string;
   cancelLabel?: string;
   danger?: boolean;
   loading?: boolean;
@@ -34,24 +34,8 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.md,
   },
-  title: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.title.fontSize,
-    letterSpacing: t.typography.title.letterSpacing,
-    lineHeight: t.typography.title.lineHeight,
-    fontWeight: '500',
-    textAlign: 'center',
-    color: t.colors.title,
-  },
+  center: { textAlign: 'center' },
   copy: { gap: t.space[2] },
-  description: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    textAlign: 'center',
-    color: t.colors.mutedForeground,
-  },
   actions: { flexDirection: 'row', gap: t.space[2] },
   action: { flex: 1, borderRadius: t.radius.lg },
 }));
@@ -62,14 +46,13 @@ export function Dialog({
   title,
   description,
   onConfirm,
-  confirmLabel = '확인',
+  confirmLabel,
   cancelLabel = '닫기',
   danger = false,
   loading = false,
   done = false,
   dismissible = true,
 }: DialogProps) {
-  const t = useTheme();
   const s = useStyles();
   const { mounted, progress } = useOverlayTransition(open);
   useRowEdge(null);
@@ -109,18 +92,11 @@ export function Dialog({
           ]}
         >
           <View style={s.copy}>
-            <Text
-              accessibilityRole="header"
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={s.title}
-            >
+            <Text accessibilityRole="header" variant="title" style={s.center}>
               {title}
             </Text>
             {description ? (
-              <Text
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={s.description}
-              >
+              <Text tone="muted" style={s.center}>
                 {description}
               </Text>
             ) : null}

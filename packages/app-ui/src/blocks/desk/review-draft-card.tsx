@@ -40,7 +40,6 @@ const THUMB = 40;
 const STAR = 14;
 const MAX = 5;
 const MARK = 16;
-const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -54,13 +53,13 @@ const useStyles = makeStyles((t) => ({
   name: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
   meta: {
     ...t.typography.eyebrow,
     fontFamily: t.fontFamily,
-    fontWeight: '400',
+    fontWeight: t.weight.regular,
     color: t.colors.mutedForeground,
   },
   stars: { flexDirection: 'row', marginTop: t.space[3] },
@@ -75,7 +74,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3] + t.space[1] / 2,
     paddingVertical: t.space[3],
     borderRadius: t.radius.lg + t.space[1] / 2,
-    borderWidth: EDGE,
+    borderWidth: t.lineWidth.focus,
     borderColor: 'transparent',
     backgroundColor: t.colors.muted,
   },
@@ -89,7 +88,7 @@ const useStyles = makeStyles((t) => ({
   draftLabel: {
     ...t.typography.caption,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     letterSpacing: 0,
     color: t.colors.mutedForeground,
   },

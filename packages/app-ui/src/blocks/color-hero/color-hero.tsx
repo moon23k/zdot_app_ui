@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Text as RNText, View } from 'react-native';
 import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { HeaderIconButton } from '../../templates/parts';
@@ -39,6 +39,12 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[5],
   },
   soft: { opacity: 0.85 },
+  code: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
+  title: { ...t.typography.screenTitle, fontFamily: t.fontFamily },
 }));
 
 export function ColorHero({
@@ -79,12 +85,19 @@ export function ColorHero({
           ) : null}
         </View>
         <View style={s.name}>
-          <Text variant="label" weight="medium" style={[ink, s.soft]}>
+          <RNText
+            maxFontSizeMultiplier={t.maxFontScale}
+            style={[s.code, ink, s.soft]}
+          >
             {code}
-          </Text>
-          <Text variant="screenTitle" accessibilityRole="header" style={ink}>
+          </RNText>
+          <RNText
+            maxFontSizeMultiplier={t.maxFontScale}
+            accessibilityRole="header"
+            style={[s.title, ink]}
+          >
             {name}
-          </Text>
+          </RNText>
         </View>
       </View>
       {line ? (

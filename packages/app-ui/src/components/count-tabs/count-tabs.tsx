@@ -35,14 +35,6 @@ const useStyles = makeStyles((t) => ({
     paddingTop: TAB_TOP,
     paddingBottom: TAB_BOTTOM,
   },
-  label: { ...t.typography.body, color: t.colors.mutedForeground },
-  on: { fontWeight: '600', color: t.colors.title },
-  count: {
-    ...t.typography.body,
-    fontWeight: '600',
-    color: t.colors.mutedForeground,
-  },
-  onCount: { color: t.colors.primary },
   line: {
     position: 'absolute',
     left: 0,
@@ -89,9 +81,11 @@ export function CountTabs<T extends string>({
               onLayout={slide.measure(item.value)}
               style={s.tab}
             >
-              <Text style={[s.label, selected && s.on]}>{item.label}</Text>
+              <Text weight="medium" tone={selected ? 'title' : 'muted'}>
+                {item.label}
+              </Text>
               {count === null ? null : (
-                <Text style={[s.count, selected && s.onCount]}>
+                <Text weight="medium" tone={selected ? 'primary' : 'muted'}>
                   {String(count)}
                 </Text>
               )}

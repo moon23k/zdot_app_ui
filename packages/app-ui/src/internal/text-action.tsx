@@ -1,7 +1,7 @@
-import { Text, type StyleProp, type ViewStyle } from 'react-native';
+import { type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from './pressable-base';
+import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
-import { makeStyles } from '../utils/styles';
 
 export type TextAction = {
   label: string;
@@ -20,17 +20,6 @@ export function isTextAction(value: unknown): value is TextAction {
   );
 }
 
-const useStyles = makeStyles((t) => ({
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    lineHeight: t.typography.body.lineHeight,
-    letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: '600',
-    color: t.colors.primary,
-  },
-}));
-
 export function TextActionButton({
   action,
   style,
@@ -39,7 +28,6 @@ export function TextActionButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const s = useStyles();
   const y = Math.ceil((t.minTouchSize - t.typography.body.lineHeight) / 2);
   return (
     <PressableBase
@@ -51,7 +39,7 @@ export function TextActionButton({
       onPress={action.onPress}
       style={style}
     >
-      <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
+      <Text tone="primary" weight="medium">
         {action.label}
       </Text>
     </PressableBase>

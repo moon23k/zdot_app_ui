@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Text as RNText, View } from 'react-native';
 import { Text } from '../components/text/text';
 import { ChevronGlyph, CloseGlyph } from '../internal/glyphs';
 import { useTheme } from '../theme/theme-provider';
@@ -75,7 +75,12 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 10, lineHeight: 16, color: t.colors.dangerForeground },
+  badgeText: {
+    fontFamily: t.fontFamily,
+    fontSize: 10,
+    lineHeight: 16,
+    color: t.colors.dangerForeground,
+  },
 }));
 
 export function Phone({
@@ -129,14 +134,14 @@ export function Phone({
                 <View style={[s.tabIcon, { borderColor: color }]} />
                 <Text
                   variant="caption"
-                  weight={on ? 'semibold' : 'regular'}
-                  style={{ color }}
+                  weight={on ? 'medium' : 'regular'}
+                  tone={on ? 'foreground' : 'muted'}
                 >
                   {item.label}
                 </Text>
                 {item.badge ? (
                   <View style={s.badge}>
-                    <Text style={s.badgeText}>{item.badge}</Text>
+                    <RNText style={s.badgeText}>{item.badge}</RNText>
                   </View>
                 ) : null}
               </View>
@@ -226,27 +231,23 @@ export function SitePreview({
   return (
     <View style={s.site}>
       <View style={s.bar}>
-        <Text variant="caption" style={s.onBar}>
+        <RNText style={[t.typography.caption, s.onBar]}>
           무료 배송 50,000원 이상
-        </Text>
+        </RNText>
       </View>
       <View style={s.nav}>
-        <Text variant="label" weight="semibold">
+        <Text variant="label" weight="medium">
           {name}
         </Text>
         <Text variant="label">☰</Text>
       </View>
       <View style={[s.hero, heroBg]}>
-        <Text variant="title" style={heroText}>
-          {headline}
-        </Text>
-        <Text variant="caption" style={heroText}>
-          {tagline}
-        </Text>
+        <RNText style={[t.typography.title, heroText]}>{headline}</RNText>
+        <RNText style={[t.typography.caption, heroText]}>{tagline}</RNText>
       </View>
       {Array.from({ length: sections }).map((_, i) => (
         <View key={i} style={s.block}>
-          <Text variant="label" weight="semibold">
+          <Text variant="label" weight="medium">
             새로 들어온 상품
           </Text>
           <View style={s.grid}>

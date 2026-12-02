@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text as RNText, View } from 'react-native';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -50,7 +50,7 @@ const useStyles = makeStyles((t) => ({
     bottom: 0,
     left: 0,
     borderRadius: t.radius.md,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
   },
   onLabel: { color: t.colors.selectForeground },
@@ -387,6 +387,7 @@ export function LayoutPicker({
   items = DETAIL_LAYOUTS,
   variant = 'default',
 }: LayoutPickerProps) {
+  const t = useTheme();
   const s = useStyles();
   const soft = variant === 'soft';
   return (
@@ -418,15 +419,23 @@ export function LayoutPicker({
               </View>
               {on ? <View pointerEvents="none" style={s.on} /> : null}
             </View>
-            <Text
-              variant="caption"
-              tone="muted"
-              weight={on ? 'semibold' : undefined}
-              numberOfLines={1}
-              style={[soft && s.softLabel, on && s.onLabel]}
-            >
-              {label}
-            </Text>
+            {soft ? (
+              <RNText
+                numberOfLines={1}
+                maxFontSizeMultiplier={t.maxFontScale}
+                style={[s.softLabel, on && s.onLabel]}
+              >
+                {label}
+              </RNText>
+            ) : (
+              <Text
+                variant="caption"
+                tone={on ? 'selected' : 'muted'}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            )}
           </PressableBase>
         );
       })}

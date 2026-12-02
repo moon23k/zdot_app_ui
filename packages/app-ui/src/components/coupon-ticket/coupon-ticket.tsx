@@ -1,4 +1,9 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { CopyGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -35,8 +40,6 @@ const STUB_Y = 16;
 const STUB_X = 6;
 const BODY_Y = 14;
 const CODE_HEIGHT = 24;
-const CODE_SIZE = 12;
-const CODE_LEADING = 16;
 const CODE_TRACKING = 0.3;
 const COPY = 13;
 const BAR = 5;
@@ -58,23 +61,21 @@ const useStyles = makeStyles((t) => ({
   },
   stubOff: { backgroundColor: t.colors.recess },
   value: {
+    fontFamily: t.fontFamily,
     fontSize: VALUE_SIZE,
     lineHeight: VALUE_LEADING,
     letterSpacing: VALUE_TRACKING,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
   unit: {
     ...t.typography.eyebrow,
+    fontFamily: t.fontFamily,
     letterSpacing: 0,
     color: t.colors.title,
   },
-  kind: {
-    ...t.typography.caption,
-    letterSpacing: 0,
-    color: t.colors.faint,
-  },
-  off: { color: t.colors.faint },
+  off: { color: t.colors.disabledForeground },
+  flat: { letterSpacing: 0 },
   dashes: {
     position: 'absolute',
     top: NOTCH / 2,
@@ -99,12 +100,6 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: BODY_Y,
     paddingHorizontal: t.space[4],
   },
-  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
-  condition: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
   code: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -116,12 +111,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.background,
   },
-  codeLabel: {
-    fontSize: CODE_SIZE,
-    lineHeight: CODE_LEADING,
-    letterSpacing: CODE_TRACKING,
-    color: t.colors.mutedForeground,
-  },
+  codeLabel: { letterSpacing: CODE_TRACKING },
   usage: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -141,11 +131,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primaryEdge,
   },
   fillOff: { backgroundColor: t.colors.arcMuted },
-  usageLabel: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
 }));
 
 export function CouponTicket({
@@ -172,11 +157,17 @@ export function CouponTicket({
   const content = (
     <>
       <View style={[s.stub, ended && s.stubOff]}>
-        <Text numberOfLines={1} style={[s.value, ended && s.off]}>
+        <RNText
+          numberOfLines={1}
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={[s.value, ended && s.off]}
+        >
           {value}
-          {unit ? <Text style={[s.unit, ended && s.off]}>{unit}</Text> : null}
-        </Text>
-        <Text numberOfLines={1} style={s.kind}>
+          {unit ? (
+            <RNText style={[s.unit, ended && s.off]}>{unit}</RNText>
+          ) : null}
+        </RNText>
+        <Text numberOfLines={1} variant="caption" tone="muted" style={s.flat}>
           {kind}
         </Text>
       </View>
@@ -188,11 +179,20 @@ export function CouponTicket({
       <View pointerEvents="none" style={[s.notch, { top: -NOTCH / 2 }]} />
       <View pointerEvents="none" style={[s.notch, { bottom: -NOTCH / 2 }]} />
       <View style={s.body}>
-        <Text numberOfLines={1} style={[s.title, ended && s.off]}>
+        <Text
+          numberOfLines={1}
+          weight="medium"
+          tone={ended ? 'disabled' : 'title'}
+        >
           {title}
         </Text>
         {condition ? (
-          <Text numberOfLines={1} style={s.condition}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            weight="regular"
+            tone="muted"
+          >
             {condition}
           </Text>
         ) : null}
@@ -205,9 +205,11 @@ export function CouponTicket({
             onPress={onCopyCode}
             style={s.code}
           >
-            <Text style={s.codeLabel}>{code}</Text>
+            <Text variant="caption" tone="muted" style={s.codeLabel}>
+              {code}
+            </Text>
             {onCopyCode ? (
-              <CopyGlyph size={COPY} color={t.colors.mutedForeground} />
+              <CopyGlyph size={COPY} color={t.icon.default} />
             ) : null}
           </PressableBase>
         ) : null}
@@ -222,7 +224,9 @@ export function CouponTicket({
                 ]}
               />
             </View>
-            <Text style={s.usageLabel}>{label}</Text>
+            <Text variant="eyebrow" weight="regular" tone="muted">
+              {label}
+            </Text>
           </View>
         ) : null}
       </View>

@@ -55,9 +55,10 @@ import {
 import { CAMERA, MENU, MESSAGE, PERSON, RECEIPT } from './tab-icons';
 import type { IconRenderProps } from './icon';
 import { useTheme } from '../theme/theme-provider';
+import { strokeOf } from './stroke';
 
 export function ScanGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 12);
+  const stroke = strokeOf(size);
   const arm = size * 0.3;
   const corner = (v: 'top' | 'bottom', h: 'left' | 'right') => ({
     position: 'absolute' as const,
@@ -93,7 +94,7 @@ export function ScanGlyph({ color, size }: IconRenderProps) {
 }
 
 export function CloseGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 10);
+  const stroke = strokeOf(size);
   const bar = {
     position: 'absolute' as const,
     width: size * 0.8,
@@ -112,7 +113,7 @@ export function CloseGlyph({ color, size }: IconRenderProps) {
 }
 
 export function CheckGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(2, size / 7);
+  const stroke = strokeOf(size);
   return (
     <View style={[styles.center, { width: size, height: size }]}>
       <View
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
 });
 
 export function ChevronGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 10);
+  const stroke = strokeOf(size);
   return (
     <View style={[styles.center, { width: size, height: size }]}>
       <View
@@ -162,7 +163,7 @@ export function AlertGlyph({
   onColor,
 }: IconRenderProps & { filled?: boolean; onColor?: string }) {
   const t = useTheme();
-  const stroke = Math.max(1.5, size / (filled ? 10 : 16));
+  const stroke = strokeOf(size);
   const mark = filled ? (onColor ?? t.colors.surface) : color;
   const ring = filled ? 0 : stroke;
   return (
@@ -201,7 +202,7 @@ export function AlertGlyph({
 }
 
 export function PlusGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 16);
+  const stroke = strokeOf(size);
   const bar = {
     position: 'absolute' as const,
     backgroundColor: color,
@@ -263,7 +264,7 @@ export function GemGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-function imageGlyph(uri: string) {
+export function imageGlyph(uri: string) {
   return function Glyph({ color, size }: IconRenderProps) {
     return (
       <Image
@@ -331,12 +332,8 @@ export const EraserGlyph = imageGlyph(ERASER);
 export const BucketGlyph = imageGlyph(BUCKET);
 export const FocusGlyph = imageGlyph(FOCUS);
 
-function lineOf(size: number) {
-  return Math.max(1.5, size / 12);
-}
-
 export function MonitorGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   return (
     <View style={{ width: size, height: size, alignItems: 'center' }}>
       <View
@@ -365,7 +362,7 @@ export function MonitorGlyph({ color, size }: IconRenderProps) {
 }
 
 export function MobileGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   return (
     <View style={[styles.center, { width: size, height: size }]}>
       <View
@@ -395,7 +392,7 @@ export function MobileGlyph({ color, size }: IconRenderProps) {
 
 function columnsGlyph(count: number) {
   return function Columns({ color, size }: IconRenderProps) {
-    const stroke = lineOf(size);
+    const stroke = strokeOf(size);
     const column = {
       width: size * (count > 2 ? 0.2 : 0.26),
       height: size * 0.66,
@@ -423,7 +420,7 @@ export const ColumnsGlyph = columnsGlyph(3);
 export const TwoColumnsGlyph = columnsGlyph(2);
 
 export function TagGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const height = size * 0.46;
   const body = size * 0.4;
   const tip = height / Math.SQRT2;
@@ -484,7 +481,7 @@ export function TagGlyph({ color, size }: IconRenderProps) {
 }
 
 export function SortGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const head = size * 0.24;
   const shaft = {
     position: 'absolute' as const,
@@ -534,7 +531,7 @@ export function SortGlyph({ color, size }: IconRenderProps) {
 }
 
 export function PositionGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const box = size * 0.78;
   const dot = size * 0.26;
   return (
@@ -565,7 +562,7 @@ export function PositionGlyph({ color, size }: IconRenderProps) {
 }
 
 export function ResizeGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const arm = size * 0.3;
   const line = {
     position: 'absolute' as const,
@@ -613,7 +610,7 @@ export function ResizeGlyph({ color, size }: IconRenderProps) {
 }
 
 export function OverlayGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const box = size * 0.78;
   const hatch = {
     position: 'absolute' as const,
@@ -646,7 +643,7 @@ export function OverlayGlyph({ color, size }: IconRenderProps) {
 }
 
 export function MailGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const width = size * 0.8;
   const height = size * 0.6;
   const flap = width * 0.58;
@@ -680,7 +677,7 @@ export function MailGlyph({ color, size }: IconRenderProps) {
 }
 
 export function TicketGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   const height = size * 0.6;
   const dash = {
     width: stroke,
@@ -712,7 +709,7 @@ export function TicketGlyph({ color, size }: IconRenderProps) {
 }
 
 export function ButtonGlyph({ color, size }: IconRenderProps) {
-  const stroke = lineOf(size);
+  const stroke = strokeOf(size);
   return (
     <View style={[styles.center, { width: size, height: size }]}>
       <View

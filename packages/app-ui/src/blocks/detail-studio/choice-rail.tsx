@@ -43,7 +43,7 @@ const useStyles = makeStyles((t) => ({
   tile: {
     overflow: 'hidden',
     borderRadius: t.radius.lg,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
@@ -75,9 +75,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: withAlpha(t.colors.title, MADE_FILL),
   },
-  label: { textAlign: 'center', color: t.colors.mutedForeground },
-  labelOn: { color: t.colors.primary, fontWeight: '500' },
-  labelOff: { color: t.colors.disabledForeground },
+  label: { textAlign: 'center' },
 }));
 
 export function ChoiceRail({
@@ -137,19 +135,18 @@ export function ChoiceRail({
                 hitSlop={t.space[2]}
                 style={s.more}
               >
-                <ChevronGlyph color={t.colors.title} size={t.iconSize.sm} />
+                <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
               </PressableBase>
             ) : null}
           </PressableBase>
           {item.label ? (
             <Text
               variant="caption"
+              tone={
+                item.disabled ? 'disabled' : item.selected ? 'primary' : 'muted'
+              }
               numberOfLines={1}
-              style={[
-                s.label,
-                item.selected && s.labelOn,
-                item.disabled && s.labelOff,
-              ]}
+              style={s.label}
             >
               {item.label}
             </Text>

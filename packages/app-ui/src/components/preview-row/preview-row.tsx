@@ -45,8 +45,6 @@ const FACE = 26;
 const FACE_OVERLAP = 7;
 const RING = 2;
 const CHIP_HEIGHT = 26;
-const CHIP_SIZE = 12;
-const CHIP_LEADING = 16;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -58,12 +56,6 @@ const useStyles = makeStyles((t) => ({
   },
   flush: { paddingHorizontal: 0 },
   text: { flex: 1, minWidth: 0 },
-  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
   preview: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -85,12 +77,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: t.colors.background,
   },
-  chipLabel: {
-    fontSize: CHIP_SIZE,
-    lineHeight: CHIP_LEADING,
-    letterSpacing: 0,
-    color: t.colors.mutedForeground,
-  },
+  chipLabel: { letterSpacing: 0 },
 }));
 
 export function PreviewRow({
@@ -113,17 +100,22 @@ export function PreviewRow({
       style={[s.row, flush && s.flush, style]}
     >
       <View style={s.text}>
-        <Text numberOfLines={1} style={s.title}>
+        <Text numberOfLines={1} tone="title">
           {title}
         </Text>
         {caption ? (
-          <Text numberOfLines={1} style={s.caption}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
+          >
             {caption}
           </Text>
         ) : null}
       </View>
       {preview ? <View style={s.preview}>{preview}</View> : null}
-      {onPress ? <ChevronGlyph size={CHEVRON} color={t.colors.faint} /> : null}
+      {onPress ? <ChevronGlyph size={CHEVRON} color={t.icon.muted} /> : null}
     </PressableBase>
   );
 }
@@ -181,7 +173,12 @@ export function MiniChip({ children, style }: MiniChipProps) {
   const s = useStyles();
   return (
     <View style={[s.chip, style]}>
-      <Text numberOfLines={1} style={s.chipLabel}>
+      <Text
+        numberOfLines={1}
+        variant="caption"
+        tone="muted"
+        style={s.chipLabel}
+      >
         {children}
       </Text>
     </View>

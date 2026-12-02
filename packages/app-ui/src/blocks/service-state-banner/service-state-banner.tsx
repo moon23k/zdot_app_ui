@@ -1,6 +1,10 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { Button } from '../../components/button/button';
-import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -34,6 +38,8 @@ function title(state: ServiceState, daysLeft?: number) {
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2], padding: t.space[4], borderRadius: t.radius.md },
   start: { alignSelf: 'flex-start' },
+  text: { ...t.typography.body, fontFamily: t.fontFamily },
+  head: { fontWeight: t.weight.medium },
 }));
 
 export function ServiceStateBanner({
@@ -56,11 +62,21 @@ export function ServiceStateBanner({
       accessibilityRole="alert"
       style={[s.root, { backgroundColor: bg }, style]}
     >
-      <Text weight="medium" style={{ color: fg }}>
+      <RNText
+        maxFontSizeMultiplier={t.maxFontScale}
+        lineBreakStrategyIOS="hangul-word"
+        style={[s.text, s.head, { color: fg }]}
+      >
         {title(state, daysLeft)}
-      </Text>
+      </RNText>
       {state === 'stopped' && reason ? (
-        <Text style={{ color: fg }}>사유: {reason}</Text>
+        <RNText
+          maxFontSizeMultiplier={t.maxFontScale}
+          lineBreakStrategyIOS="hangul-word"
+          style={[s.text, { color: fg }]}
+        >
+          사유: {reason}
+        </RNText>
       ) : null}
       {onAction ? (
         <Button

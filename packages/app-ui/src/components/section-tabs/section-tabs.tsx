@@ -55,9 +55,10 @@ const useStyles = makeStyles((t) => ({
   label: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
     color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   line: {
     position: 'absolute',
     left: 0,

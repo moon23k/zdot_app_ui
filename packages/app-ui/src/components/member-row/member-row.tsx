@@ -32,8 +32,6 @@ const ROW_Y = 10;
 const ROW_X = 18;
 const ROW_ONE = 56;
 const ROW_TWO = 64;
-const NAME_SIZE = 16;
-const NAME_LEADING = 22;
 const CAPTION_GAP = 1;
 const CHEVRON = 14;
 const CLOSE = 18;
@@ -51,20 +49,7 @@ const useStyles = makeStyles((t) => ({
   two: { minHeight: ROW_TWO },
   flush: { paddingHorizontal: 0 },
   text: { flex: 1, minWidth: 0 },
-  name: {
-    ...t.typography.body,
-    fontSize: NAME_SIZE,
-    lineHeight: NAME_LEADING,
-    color: t.colors.title,
-  },
-  me: { ...t.typography.label, color: t.colors.faint },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    marginTop: CAPTION_GAP,
-    color: t.colors.faint,
-  },
-  role: { ...t.typography.body, color: t.colors.mutedForeground },
+  caption: { marginTop: CAPTION_GAP },
   picker: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -100,12 +85,18 @@ export function MemberRow({
     <View style={[s.row, !!caption && s.two, flush && s.flush, style]}>
       <Face uri={face?.uri} icon={icon} />
       <View style={s.text}>
-        <Text numberOfLines={1} style={s.name}>
+        <Text numberOfLines={1} tone="title">
           {name}
-          {me ? <Text style={s.me}>{` · ${me}`}</Text> : null}
+          {me ? <Text variant="label" tone="muted">{` · ${me}`}</Text> : null}
         </Text>
         {caption ? (
-          <Text numberOfLines={1} style={s.caption}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
+            style={s.caption}
+          >
             {caption}
           </Text>
         ) : null}
@@ -119,13 +110,13 @@ export function MemberRow({
           onPress={onRolePress}
           style={s.picker}
         >
-          <Text style={s.role}>{role}</Text>
+          <Text tone="muted">{role}</Text>
           <View style={s.down}>
-            <ChevronGlyph size={CHEVRON} color={t.colors.mutedForeground} />
+            <ChevronGlyph size={CHEVRON} color={t.icon.default} />
           </View>
         </PressableBase>
       ) : null}
-      {role && !onRolePress ? <Text style={s.role}>{role}</Text> : null}
+      {role && !onRolePress ? <Text tone="muted">{role}</Text> : null}
       {isTextAction(action) ? <TextActionButton action={action} /> : action}
       {onDismiss ? (
         <PressableBase
@@ -136,7 +127,7 @@ export function MemberRow({
           onPress={onDismiss}
           style={s.close}
         >
-          <CloseGlyph size={CLOSE} color={t.colors.faint} />
+          <CloseGlyph size={CLOSE} color={t.icon.default} />
         </PressableBase>
       ) : null}
     </View>

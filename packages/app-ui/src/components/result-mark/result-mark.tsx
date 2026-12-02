@@ -32,9 +32,9 @@ export function ResultMark({ kind, style }: ResultMarkProps) {
       style={[s.root, style]}
     >
       {kind === 'done' ? (
-        <CheckGlyph color={t.colors.primary} size={t.iconSize.md} />
+        <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
       ) : (
-        <Text variant="title" weight="semibold">
+        <Text variant="title" weight="medium">
           !
         </Text>
       )}

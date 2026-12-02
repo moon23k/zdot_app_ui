@@ -247,7 +247,6 @@ export function PaletteThumbs<T extends string = string>({
             <Text
               variant="label"
               tone={selected ? 'default' : 'muted'}
-              weight={selected ? 'semibold' : undefined}
               numberOfLines={1}
               style={s.thumbLabel}
             >

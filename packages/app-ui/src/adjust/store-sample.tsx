@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useReducedMotion } from '../internal/use-reduced-motion';
+import { weight } from '../theme/base';
 
 export type StoreSampleScene =
   'color' | 'motion' | 'shape' | 'style' | 'power' | 'whole';
@@ -85,8 +86,8 @@ const styles = StyleSheet.create({
     paddingRight: 0,
   },
   fill: { flex: 1 },
-  strong: { fontWeight: '600' },
-  bold: { fontWeight: '600' },
+  strong: { fontWeight: weight.strong },
+  bold: { fontWeight: weight.strong },
   dots: {
     position: 'absolute',
     left: 0,

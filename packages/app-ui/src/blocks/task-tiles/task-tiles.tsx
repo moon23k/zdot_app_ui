@@ -33,12 +33,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
   },
-  count: {
-    fontSize: t.typography.title.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.title.letterSpacing,
-    lineHeight: t.typography.title.lineHeight,
-  },
 }));
 
 export function TaskTiles({ items, style }: TaskTilesProps) {
@@ -55,17 +49,13 @@ export function TaskTiles({ items, style }: TaskTilesProps) {
           feedback="row"
         >
           {renderIcon(item.icon, {
-            color: t.colors.mutedForeground,
+            color: t.icon.default,
             size: t.iconSize.md,
           })}
           <Text variant="label" numberOfLines={1}>
             {item.label}
           </Text>
-          <Text
-            weight="semibold"
-            tone={item.count > 0 ? 'point' : 'muted'}
-            style={s.count}
-          >
+          <Text variant="title" tone={item.count > 0 ? 'point' : 'muted'}>
             {item.count}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>

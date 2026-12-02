@@ -38,7 +38,7 @@ export function ProductTile({
       <Photo source={{ uri: image ?? '' }} seed={name} />
       <View style={s.body}>
         <Text numberOfLines={1}>{name}</Text>
-        <Text weight="semibold">
+        <Text weight="medium">
           <Won>{price}</Won>
         </Text>
         {state ? (

@@ -71,7 +71,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.caption.fontSize,
     letterSpacing: t.typography.caption.letterSpacing,
     lineHeight: t.typography.caption.lineHeight,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
 }));

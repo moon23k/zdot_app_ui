@@ -26,8 +26,6 @@ const ROW_Y = 14;
 const ROW_X = 18;
 const GAP = 14;
 const TIME_WIDTH = 62;
-const TIME_SIZE = 18;
-const TIME_LEADING = 26;
 const TIME_TRACKING = -0.3;
 const BAR = 5;
 const BAR_TOP = 7;
@@ -42,18 +40,8 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: ROW_X,
   },
   flush: { paddingHorizontal: 0 },
-  time: {
-    width: TIME_WIDTH,
-    fontSize: TIME_SIZE,
-    lineHeight: TIME_LEADING,
-    letterSpacing: TIME_TRACKING,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
-  timeOff: { color: t.colors.faint },
+  time: { width: TIME_WIDTH, letterSpacing: TIME_TRACKING },
   body: { flex: 1, minWidth: 0 },
-  booked: { ...t.typography.body, color: t.colors.title },
-  capacity: { color: t.colors.faint },
   track: {
     height: BAR,
     marginTop: BAR_TOP,
@@ -67,12 +55,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primaryEdge,
   },
   fillOff: { backgroundColor: t.colors.arcMuted },
-  note: {
-    ...t.typography.eyebrow,
-    marginTop: NOTE_TOP,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
+  note: { marginTop: NOTE_TOP },
 }));
 
 export function SlotRow({
@@ -105,20 +88,30 @@ export function SlotRow({
       onPress={onPress}
       style={[s.row, flush && s.flush, style]}
     >
-      <Text numberOfLines={1} style={[s.time, !open && s.timeOff]}>
+      <Text
+        numberOfLines={1}
+        variant="question"
+        tone={open ? 'title' : 'disabled'}
+        weight="medium"
+        style={s.time}
+      >
         {time}
       </Text>
       <View style={s.body}>
-        <Text numberOfLines={1} style={s.booked}>
+        <Text numberOfLines={1} tone="title">
           {bookedLabel ?? `${now}${unit} 예약`}
-          <Text style={s.capacity}>{` / ${max}${unit}`}</Text>
+          <Text tone="muted">{` / ${max}${unit}`}</Text>
         </Text>
         <View style={s.track}>
           <View
             style={[s.fill, !open && s.fillOff, { width: `${ratio * 100}%` }]}
           />
         </View>
-        {note ? <Text style={s.note}>{note}</Text> : null}
+        {note ? (
+          <Text variant="eyebrow" tone="muted" weight="regular" style={s.note}>
+            {note}
+          </Text>
+        ) : null}
       </View>
       {onOpenChange ? (
         <Switch

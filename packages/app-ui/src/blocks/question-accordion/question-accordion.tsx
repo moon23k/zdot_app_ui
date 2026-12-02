@@ -42,20 +42,8 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
   },
   line: { borderTopWidth: 1, borderTopColor: t.colors.border },
-  index: {
-    width: t.space[6],
-    ...t.typography.caption,
-    fontWeight: '500',
-    color: t.colors.ring,
-  },
-  label: { ...t.typography.label, color: t.colors.mutedForeground },
-  summary: {
-    flex: 1,
-    textAlign: 'right',
-    ...t.typography.body,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  index: { width: t.space[6] },
+  summary: { flex: 1, textAlign: 'right' },
   chevron: { transform: [{ rotate: '90deg' }] },
   panel: {
     marginHorizontal: -t.space[3],
@@ -68,19 +56,8 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.panel,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  openIndex: { color: t.colors.primary },
-  eyebrow: { ...t.typography.eyebrow, color: t.colors.primary },
-  hint: {
-    marginLeft: 'auto',
-    ...t.typography.caption,
-    color: t.colors.ring,
-  },
-  question: {
-    marginTop: t.space[2],
-    marginBottom: t.space[4],
-    ...t.typography.question,
-    color: t.colors.title,
-  },
+  hint: { marginLeft: 'auto' },
+  question: { marginTop: t.space[2], marginBottom: t.space[4] },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -97,9 +74,6 @@ const useStyles = makeStyles((t) => ({
   },
   right: { borderLeftWidth: 1, borderLeftColor: t.colors.border },
   picked: { backgroundColor: t.colors.recess },
-  cellText: { ...t.typography.body, color: t.colors.mutedForeground },
-  pickedText: { fontWeight: '600', color: t.colors.title },
-  otherText: { color: t.colors.ring },
   dot: {
     position: 'absolute',
     right: t.space[3],
@@ -161,13 +135,17 @@ export function QuestionAccordion({
               onPress={() => onOpenChange(section.key)}
               style={[s.row, i > 0 && !prevOpen && s.line]}
             >
-              <Text style={s.index}>{pad(i + 1)}</Text>
-              <Text style={s.label}>{section.label}</Text>
-              <Text numberOfLines={1} style={s.summary}>
+              <Text variant="caption" tone="muted" style={s.index}>
+                {pad(i + 1)}
+              </Text>
+              <Text variant="label" tone="muted">
+                {section.label}
+              </Text>
+              <Text tone="title" numberOfLines={1} style={s.summary}>
                 {summary}
               </Text>
               <View style={s.chevron}>
-                <ChevronGlyph color={t.colors.ring} size={16} />
+                <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
               </View>
             </PressableBase>
           );
@@ -183,13 +161,21 @@ export function QuestionAccordion({
         return (
           <View key={section.key} style={s.panel}>
             <View style={s.head}>
-              <Text style={[s.index, s.openIndex]}>{pad(i + 1)}</Text>
-              <Text accessibilityRole="header" style={s.eyebrow}>
+              <Text variant="caption" tone="primary" style={s.index}>
+                {pad(i + 1)}
+              </Text>
+              <Text accessibilityRole="header" variant="eyebrow" tone="primary">
                 {section.label}
               </Text>
-              {section.hint ? <Text style={s.hint}>{section.hint}</Text> : null}
+              {section.hint ? (
+                <Text variant="caption" tone="muted" style={s.hint}>
+                  {section.hint}
+                </Text>
+              ) : null}
             </View>
-            <Text style={s.question}>{section.question}</Text>
+            <Text variant="question" tone="title" style={s.question}>
+              {section.question}
+            </Text>
             <View accessibilityRole="list" style={s.grid}>
               {cells.map((cell, c) => {
                 const picked = cell.other
@@ -220,14 +206,7 @@ export function QuestionAccordion({
                     }}
                     style={[s.cell, c % 2 === 1 && s.right, picked && s.picked]}
                   >
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        s.cellText,
-                        cell.other && !picked && s.otherText,
-                        picked && s.pickedText,
-                      ]}
-                    >
+                    <Text tone={picked ? 'title' : 'muted'} numberOfLines={1}>
                       {cell.label}
                     </Text>
                     {picked ? <View style={s.dot} /> : null}

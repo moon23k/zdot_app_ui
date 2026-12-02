@@ -74,7 +74,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.surface,
     backgroundColor: t.colors.primary,
   },

@@ -5,7 +5,6 @@ import {
   Modal,
   PanResponder,
   ScrollView,
-  Text,
   useWindowDimensions,
   View,
   type StyleProp,
@@ -21,6 +20,7 @@ import {
 } from '../../internal/overlay';
 import { SheetHead, type SheetHeadAction } from '../../internal/sheet-head';
 import { ListRow } from '../list-row/list-row';
+import { Text } from '../text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ToastHost } from '../toast/toast';
@@ -67,11 +67,6 @@ const useStyles = makeStyles((t) => ({
     height: 4,
     borderRadius: t.radius.full,
     backgroundColor: t.colors.border,
-  },
-  title: {
-    ...t.typography.title,
-    fontFamily: t.fontFamily,
-    color: t.colors.title,
   },
   compact: { marginHorizontal: -t.space[4] },
   tall: { height: '90%' },
@@ -197,11 +192,7 @@ export function Sheet({
                 <View style={s.handle} />
               )}
               {title && !compact ? (
-                <Text
-                  accessibilityRole="header"
-                  maxFontSizeMultiplier={t.maxFontScale}
-                  style={s.title}
-                >
+                <Text accessibilityRole="header" variant="title">
                   {title}
                 </Text>
               ) : null}

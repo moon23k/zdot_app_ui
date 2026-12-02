@@ -71,8 +71,6 @@ const CARD_Y = 18;
 const CARD_X = 18;
 const HEAD_TOP = 14;
 const PLAIN_ROW = 56;
-const PLAIN_LABEL = 16;
-const PLAIN_LEADING = 22;
 const PLAIN_MIN = 64;
 const UNIT_GAP = 3;
 
@@ -127,16 +125,10 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fontFamily,
     fontSize: t.typography.bodyLg.fontSize - 1,
     letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
-  unit: {
-    marginLeft: t.space[1] - 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.faint,
-  },
+  unit: { marginLeft: t.space[1] - 1 },
   quick: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -152,13 +144,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.background,
   },
-  chipLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '500',
-    color: t.colors.mutedForeground,
-  },
   error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
   line: {
     height: 1,
@@ -166,11 +151,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   plainRow: { minHeight: PLAIN_ROW },
-  plainLabel: {
-    fontSize: PLAIN_LABEL,
-    lineHeight: PLAIN_LEADING,
-    color: t.colors.title,
-  },
   plainBox: {
     flexShrink: 1,
     flexDirection: 'row',
@@ -187,19 +167,14 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: 0,
     textAlign: 'right',
     fontFamily: t.fontFamily,
-    fontSize: PLAIN_LABEL,
+    fontSize: t.typography.body.fontSize,
     letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   plainFocused: { color: t.colors.primary },
   plainInvalid: { color: t.colors.danger },
-  plainUnit: {
-    ...t.typography.body,
-    marginLeft: UNIT_GAP,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  plainUnit: { marginLeft: UNIT_GAP },
 }));
 
 type Slot = { rows: number; skips: number; inset: number };
@@ -293,7 +268,7 @@ export function FormCard({
             <Text weight="medium" accessibilityRole="header" style={s.heading}>
               {title}
               {count !== undefined ? (
-                <Text weight="semibold" tone="primary">{` ${count}`}</Text>
+                <Text weight="medium" tone="primary">{` ${count}`}</Text>
               ) : null}
             </Text>
           ) : (
@@ -351,7 +326,7 @@ function PlainField({
   return (
     <View style={style}>
       <View style={[s.row, s.plainRow]}>
-        <Text numberOfLines={2} style={[s.label, s.plainLabel]}>
+        <Text numberOfLines={2} tone="title" style={s.label}>
           {label}
         </Text>
         <View
@@ -384,7 +359,7 @@ function PlainField({
             }}
           />
           {unit ? (
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.plainUnit}>
+            <Text tone="muted" style={s.plainUnit}>
               {unit}
             </Text>
           ) : null}
@@ -419,7 +394,7 @@ export function QuickChips({ items, style }: QuickChipsProps) {
           touchHeight={t.minTouchSize}
           style={s.chip}
         >
-          <Text maxFontSizeMultiplier={t.maxFontScale} style={s.chipLabel}>
+          <Text variant="eyebrow" weight="medium" tone="muted">
             {item.label}
           </Text>
         </PressableBase>
@@ -488,7 +463,7 @@ function BoxField({
             }}
           />
           {unit && input.value ? (
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.unit}>
+            <Text variant="eyebrow" tone="muted" style={s.unit}>
               {unit}
             </Text>
           ) : null}

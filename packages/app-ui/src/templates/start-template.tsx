@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Button } from '../components/button/button';
+import { Text } from '../components/text/text';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
 import { useTheme } from '../theme/theme-provider';
@@ -32,12 +33,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[8],
   },
   head: { alignItems: 'center', gap: t.space[6] },
-  title: {
-    ...t.typography.display,
-    fontFamily: t.fontFamily,
-    color: t.colors.title,
-    textAlign: 'center',
-  },
+  title: { textAlign: 'center' },
   items: { gap: t.space[6], paddingHorizontal: t.space[2] },
   item: { flexDirection: 'row', alignItems: 'center', gap: t.space[4] },
   tile: {
@@ -48,13 +44,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: t.colors.recess,
   },
-  label: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-    flex: 1,
-  },
+  label: { flex: 1 },
   footer: {
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.layout.footerTop,
@@ -64,11 +54,6 @@ const useStyles = makeStyles((t) => ({
     minHeight: t.minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  laterLabel: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
   },
 }));
 
@@ -91,11 +76,7 @@ export function StartTemplate({
       <ScrollView contentContainerStyle={s.body}>
         <View style={s.head}>
           {art}
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={s.title}
-          >
+          <Text accessibilityRole="header" variant="display" style={s.title}>
             {title}
           </Text>
         </View>
@@ -104,11 +85,11 @@ export function StartTemplate({
             <View key={item.key} style={s.item}>
               <View style={s.tile}>
                 {renderIcon(item.icon, {
-                  color: t.colors.title,
+                  color: t.icon.default,
                   size: t.iconSize.md,
                 })}
               </View>
-              <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
+              <Text variant="bodyLg" tone="title" style={s.label}>
                 {item.label}
               </Text>
             </View>
@@ -133,7 +114,7 @@ export function StartTemplate({
             onPress={onSecondary}
             style={s.later}
           >
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.laterLabel}>
+            <Text tone="muted" weight="medium">
               {secondaryLabel}
             </Text>
           </PressableBase>

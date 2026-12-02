@@ -20,11 +20,7 @@ type Shot = { id: string; uri: string };
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, maxWidth: 420 },
-  grip: {
-    ...t.typography.title,
-    color: t.colors.mutedForeground,
-    paddingHorizontal: t.space[2],
-  },
+  grip: { paddingHorizontal: t.space[2] },
   cover: { position: 'absolute', top: t.space[1], left: t.space[1] },
 }));
 
@@ -58,7 +54,9 @@ function Demo() {
               title={item.name}
               trailing={
                 <SortableHandle>
-                  <Text style={s.grip}>≡</Text>
+                  <Text variant="title" tone="muted" style={s.grip}>
+                    ≡
+                  </Text>
                 </SortableHandle>
               }
             />

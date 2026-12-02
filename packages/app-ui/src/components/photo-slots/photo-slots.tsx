@@ -67,11 +67,6 @@ const useStyles = makeStyles((t) => ({
   },
   dim: { backgroundColor: `${t.colors.background}B3` },
   light: { backgroundColor: `${t.colors.background}D9` },
-  count: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
 }));
 
 function chunk<T>(list: readonly T[], size: number): T[][] {
@@ -164,8 +159,8 @@ export function PhotoSlots({
           ) : null}
           {state === 'failed' ? (
             <View style={[s.veil, s.light]}>
-              <RetryGlyph color={t.colors.danger} size={t.iconSize.md} />
-              <Text variant="caption" weight="semibold" tone="danger">
+              <RetryGlyph color={t.icon.danger} size={t.iconSize.md} />
+              <Text variant="caption" weight="medium" tone="danger">
                 실패
               </Text>
             </View>
@@ -192,7 +187,9 @@ export function PhotoSlots({
     if (slot.kind === 'count') {
       return (
         <View key={key} style={[s.cell, s.frame]}>
-          <Text style={s.count}>{`${photos.length} / ${max}`}</Text>
+          <Text variant="eyebrow" tone="muted" weight="regular">
+            {`${photos.length} / ${max}`}
+          </Text>
         </View>
       );
     }

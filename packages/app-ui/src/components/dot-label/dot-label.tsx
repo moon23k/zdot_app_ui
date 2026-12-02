@@ -20,8 +20,6 @@ export type PhotoTagProps = {
 
 const DOT = 6;
 const TAG_RADIUS = 7;
-const TAG_SIZE = 12;
-const TAG_LEADING = 16;
 const TAG_Y = 3;
 
 const useStyles = makeStyles((t) => ({
@@ -32,21 +30,12 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1] + 1,
   },
   dot: { width: DOT, height: DOT, borderRadius: t.radius.full },
-  label: {
-    ...t.typography.eyebrow,
-    fontWeight: '600',
-  },
   tag: {
     alignSelf: 'flex-start',
     paddingHorizontal: t.space[2],
     paddingVertical: TAG_Y,
     borderRadius: TAG_RADIUS,
     backgroundColor: t.colors.surface,
-  },
-  tagLabel: {
-    fontSize: TAG_SIZE,
-    lineHeight: TAG_LEADING,
-    fontWeight: '600',
   },
 }));
 
@@ -67,7 +56,7 @@ export function DotLabel({
   return (
     <View style={[s.root, style]}>
       {dot ? <View style={[s.dot, { backgroundColor: color }]} /> : null}
-      <Text numberOfLines={1} style={[s.label, { color }]}>
+      <Text numberOfLines={1} variant="eyebrow" weight="medium" tone={tone}>
         {children}
       </Text>
     </View>
@@ -75,16 +64,14 @@ export function DotLabel({
 }
 
 export function PhotoTag({ children, tone = 'primary', style }: PhotoTagProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.tag, style]}>
       <Text
         numberOfLines={1}
-        style={[
-          s.tagLabel,
-          { color: tone === 'primary' ? t.colors.primary : t.colors.title },
-        ]}
+        variant="caption"
+        weight="medium"
+        tone={tone === 'primary' ? 'primary' : 'title'}
       >
         {children}
       </Text>

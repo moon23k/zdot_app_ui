@@ -38,15 +38,7 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[3],
     paddingHorizontal: t.layout.screenX,
   },
-  title: {
-    flexShrink: 1,
-    fontSize: t.typography.screenTitle.fontSize + t.space[1] / 2,
-    fontFamily: t.fontFamily,
-    lineHeight: t.typography.screenTitle.lineHeight + t.space[1] / 2,
-    fontWeight: '500',
-    letterSpacing: t.typography.screenTitle.letterSpacing,
-    color: t.colors.title,
-  },
+  title: { flexShrink: 1 },
   captioned: { paddingBottom: t.space[1] },
   caption: {
     flexDirection: 'row',
@@ -54,11 +46,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     paddingHorizontal: t.layout.screenX,
     paddingBottom: t.space[3],
-  },
-  captionText: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
   },
   actions: {
     flexDirection: 'row',
@@ -99,7 +86,7 @@ const useStyles = makeStyles((t) => ({
     width: DOT,
     height: DOT,
     borderRadius: t.radius.full,
-    borderWidth: 1.5,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.background,
     backgroundColor: t.colors.primaryEdge,
   },
@@ -169,7 +156,7 @@ export function PageHeaderButton({
         style={s.framed}
       >
         {renderIcon(action.icon, {
-          color: t.colors.title,
+          color: t.icon.default,
           size: t.iconSize.md,
         })}
         <Text variant="body" weight="medium">
@@ -191,7 +178,7 @@ export function PageHeaderButton({
       style={action.round ? [s.round, last && s.roundEnd] : s.action}
     >
       {renderIcon(action.icon, {
-        color: action.round ? t.colors.mutedForeground : t.colors.title,
+        color: t.icon.default,
         size: action.round ? t.iconSize.md : HEADER_ICON,
       })}
       {action.badge ? <View style={s.dot} /> : null}
@@ -219,7 +206,12 @@ export function PageHeader({
         caption ? s.captioned : style,
       ]}
     >
-      <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
+      <Text
+        accessibilityRole="header"
+        numberOfLines={1}
+        variant="screenTitle"
+        style={s.title}
+      >
         {title}
       </Text>
       {list.length ? (
@@ -242,11 +234,11 @@ export function PageHeader({
       <View style={s.caption}>
         {captionIcon
           ? renderIcon(captionIcon, {
-              color: t.colors.mutedForeground,
+              color: t.icon.default,
               size: t.iconSize.sm,
             })
           : null}
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.captionText}>
+        <Text variant="label" tone="muted">
           {caption}
         </Text>
       </View>

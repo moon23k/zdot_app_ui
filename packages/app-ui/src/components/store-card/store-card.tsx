@@ -39,20 +39,7 @@ const useStyles = makeStyles((t) => ({
   },
   on: { borderColor: t.colors.primary },
   text: { flex: 1, minWidth: 0 },
-  name: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
-  address: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
-  summary: {
-    ...t.typography.eyebrow,
-    marginTop: SUMMARY_TOP,
-    fontWeight: '400',
-    color: t.colors.mutedForeground,
-  },
-  count: { fontWeight: '600', color: t.colors.primary },
-  zero: { fontWeight: '600', color: t.colors.faint },
+  summary: { marginTop: SUMMARY_TOP },
   check: {
     width: CHECK,
     height: CHECK,
@@ -94,28 +81,45 @@ export function StoreCard({
         radius={THUMB_RADIUS}
       />
       <View style={s.text}>
-        <Text numberOfLines={1} style={s.name}>
+        <Text numberOfLines={1} tone="title" weight="medium">
           {name}
         </Text>
         {address ? (
-          <Text numberOfLines={1} style={s.address}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
+          >
             {address}
           </Text>
         ) : null}
         {line ? (
-          <Text numberOfLines={1} style={s.summary}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
+            style={s.summary}
+          >
             {summary ?? ''}
             {summary && hasCount ? ' · ' : ''}
             {hasCount ? `${countLabel} ` : ''}
             {hasCount ? (
-              <Text style={count > 0 ? s.count : s.zero}>{String(count)}</Text>
+              <Text
+                variant="eyebrow"
+                tone={count > 0 ? 'primary' : 'muted'}
+                weight="medium"
+              >
+                {String(count)}
+              </Text>
             ) : null}
           </Text>
         ) : null}
       </View>
       {selected ? (
         <View style={s.check}>
-          <CheckGlyph size={CHECK_ICON} color={t.colors.primaryForeground} />
+          <CheckGlyph size={CHECK_ICON} color={t.icon.onAccent} />
         </View>
       ) : null}
     </PressableBase>

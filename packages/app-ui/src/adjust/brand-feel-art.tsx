@@ -1,6 +1,7 @@
-import { View, type ImageSourcePropType } from 'react-native';
+import { Text as RNText, View, type ImageSourcePropType } from 'react-native';
 import { Photo } from '../components/photo/photo';
 import { Text } from '../components/text/text';
+import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { AxisRing } from './dial-strip';
 
@@ -59,6 +60,11 @@ const useStyles = makeStyles((t) => ({
     marginTop: t.space[1],
   },
   captions: { flexDirection: 'row', justifyContent: 'space-between' },
+  sampleLabel: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.strong,
+  },
 }));
 
 export function BrandFeelArt({
@@ -68,6 +74,7 @@ export function BrandFeelArt({
   sample,
   captions,
 }: BrandFeelArtProps) {
+  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.root, { width, height: width * RATIO }]}>
@@ -77,11 +84,7 @@ export function BrandFeelArt({
           return (
             <View key={axis.key} style={s.ring}>
               <AxisRing value={axis.value} on={on} />
-              <Text
-                variant="caption"
-                weight={on ? 'semibold' : 'regular'}
-                tone={on ? 'default' : 'muted'}
-              >
+              <Text variant="caption" tone={on ? 'default' : 'muted'}>
                 {axis.label}
               </Text>
             </View>
@@ -124,14 +127,13 @@ export function BrandFeelArt({
                 },
               ]}
             >
-              <Text
-                variant="label"
-                weight="semibold"
+              <RNText
                 numberOfLines={1}
-                style={{ color: sample.onPrimary }}
+                maxFontSizeMultiplier={t.maxFontScale}
+                style={[s.sampleLabel, { color: sample.onPrimary }]}
               >
                 {sample.button}
-              </Text>
+              </RNText>
             </View>
           </View>
         </View>

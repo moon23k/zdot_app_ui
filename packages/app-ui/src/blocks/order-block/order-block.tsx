@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { FILL_FROM, usePop } from '../../internal/motion';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
-import type { IconSlot } from '../../internal/icon';
+import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -13,7 +13,6 @@ import { Figures, Won } from '../../components/text/figures';
 
 export type OrderBlockAction = {
   label: string;
-  icon?: IconSlot;
   loading?: boolean;
   onPress: () => void;
 };
@@ -48,38 +47,7 @@ const useStyles = makeStyles((t) => ({
   },
   photo: { width: PHOTO, height: PHOTO },
   body: { flex: 1, minWidth: 0 },
-  overline: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '500',
-    color: t.colors.mutedForeground,
-  },
-  title: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    lineHeight: t.typography.bodyLg.lineHeight,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
-  meta: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  amount: {
-    marginTop: 'auto',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    lineHeight: t.typography.bodyLg.lineHeight,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  amount: { marginTop: 'auto' },
   bottom: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -94,7 +62,7 @@ const useStyles = makeStyles((t) => ({
     width: MARK,
     height: MARK,
     borderRadius: t.radius.sm,
-    borderWidth: 1.5,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.input,
     backgroundColor: t.colors.surface,
     alignItems: 'center',
@@ -108,22 +76,13 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     backgroundColor: t.colors.primary,
   },
-  swipeLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    fontWeight: '600',
-    color: t.colors.primaryForeground,
-  },
 }));
 
 export function SwipeAction({ label }: { label: string }) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.swipe}>
-      <Text style={s.swipeLabel} maxFontSizeMultiplier={t.maxFontScale}>
+      <Text tone="onPrimary" weight="medium">
         {label}
       </Text>
     </View>
@@ -177,15 +136,11 @@ export function OrderBlock({
         />
         <View style={s.body}>
           {overline ? (
-            <Text style={s.overline} maxFontSizeMultiplier={t.maxFontScale}>
+            <Text variant="eyebrow" tone="muted" weight="regular">
               {overline}
             </Text>
           ) : null}
-          <Text
-            style={s.title}
-            numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-          >
+          <Text variant="bodyLg" tone="title" weight="medium" numberOfLines={1}>
             <Figures
               size={t.typography.bodyLg.fontSize}
               tracking={t.typography.bodyLg.letterSpacing}
@@ -194,14 +149,10 @@ export function OrderBlock({
               {title}
             </Figures>
           </Text>
-          <Text
-            style={s.meta}
-            numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-          >
+          <Text variant="label" tone="muted" numberOfLines={1}>
             {meta}
           </Text>
-          <Text style={s.amount} maxFontSizeMultiplier={t.maxFontScale}>
+          <Text variant="bodyLg" tone="title" style={s.amount}>
             <Won
               size={t.typography.bodyLg.fontSize}
               tracking={t.typography.bodyLg.letterSpacing}
@@ -215,12 +166,7 @@ export function OrderBlock({
         <View style={[s.bottom, action && s.tall]}>
           {badge ?? <View />}
           {action ? (
-            <Button
-              size="sm"
-              leftIcon={action.icon}
-              loading={action.loading}
-              onPress={action.onPress}
-            >
+            <Button size="sm" loading={action.loading} onPress={action.onPress}>
               {action.label}
             </Button>
           ) : null}

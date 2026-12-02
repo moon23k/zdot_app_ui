@@ -19,7 +19,6 @@ export type AmountPickerProps<T extends string> = {
 };
 
 const HEIGHT = 44;
-const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2] },
@@ -31,13 +30,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.lg,
-    borderWidth: EDGE,
+    borderWidth: t.lineWidth.focus,
     borderColor: 'transparent',
     backgroundColor: t.colors.background,
   },
   on: { borderColor: t.colors.primary, backgroundColor: t.colors.surface },
-  label: { ...t.typography.label, color: t.colors.mutedForeground },
-  onLabel: { fontWeight: '600', color: t.colors.title },
 }));
 
 export function AmountPicker<T extends string>({
@@ -76,7 +73,8 @@ export function AmountPicker<T extends string>({
               >
                 <Text
                   numberOfLines={1}
-                  style={[s.label, selected && s.onLabel]}
+                  variant="label"
+                  tone={selected ? 'title' : 'muted'}
                 >
                   {option.label}
                 </Text>

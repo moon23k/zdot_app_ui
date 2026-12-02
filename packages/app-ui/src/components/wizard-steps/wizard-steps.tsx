@@ -1,7 +1,8 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type WizardStepsProps = {
   steps: readonly string[];
@@ -23,12 +24,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   done: { backgroundColor: t.colors.primary },
-  label: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
-  name: { color: t.colors.title, fontWeight: '500' },
   tabs: { flexDirection: 'row', gap: t.space[1] + t.space[1] / 2 },
   tab: {
     flex: 1,
@@ -38,14 +33,6 @@ const useStyles = makeStyles((t) => ({
     borderTopColor: t.colors.line,
   },
   tabOn: { borderTopColor: t.colors.primary },
-  tabLabel: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
-  tabPast: { color: t.colors.mutedForeground },
-  tabNow: { color: t.colors.primary, fontWeight: '600' },
 }));
 
 export function WizardSteps({
@@ -68,8 +55,9 @@ export function WizardSteps({
     const label = (step: string, i: number) => (
       <Text
         numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.tabLabel, i < index && s.tabPast, i === index && s.tabNow]}
+        variant="eyebrow"
+        weight="regular"
+        tone={i === index ? 'primary' : i < index ? 'muted' : 'disabled'}
       >
         {step}
       </Text>
@@ -111,8 +99,11 @@ export function WizardSteps({
           <View key={step} style={[s.segment, i <= index && s.done]} />
         ))}
       </View>
-      <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
-        {index + 1}/{steps.length} · <Text style={s.name}>{steps[index]}</Text>
+      <Text variant="caption" tone="muted">
+        {index + 1}/{steps.length} ·{' '}
+        <Text variant="caption" tone="title" weight="medium">
+          {steps[index]}
+        </Text>
       </Text>
     </View>
   );

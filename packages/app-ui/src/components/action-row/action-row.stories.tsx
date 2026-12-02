@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Column, Section } from '../../__stories__/helpers';
-import { PencilGlyph, SendGlyph } from '../../internal/glyphs';
 import { Button } from '../button/button';
 import { ActionRow } from './action-row';
 
@@ -18,12 +17,10 @@ export const Reply: StoryObj<typeof meta> = {
     <Column>
       <Section title="오른쪽 정렬">
         <ActionRow>
-          <Button variant="secondary" size="sm" leftIcon={PencilGlyph}>
+          <Button variant="secondary" size="sm">
             고치기
           </Button>
-          <Button size="sm" leftIcon={SendGlyph}>
-            그대로 보내기
-          </Button>
+          <Button size="sm">그대로 보내기</Button>
         </ActionRow>
       </Section>
       <Section title="같은 폭 채우기 · fill">

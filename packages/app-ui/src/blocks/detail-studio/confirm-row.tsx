@@ -4,7 +4,8 @@ import {
   CreditMeter,
   type CreditMeterProps,
 } from '../../components/credit/credit';
-import type { IconSlot } from '../../internal/icon';
+import { renderIcon, type IconSlot } from '../../internal/icon';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type ConfirmAction = {
@@ -37,25 +38,34 @@ const useStyles = makeStyles((t) => ({
 }));
 
 export function ConfirmRow({ secondary, primary, meter }: ConfirmRowProps) {
+  const t = useTheme();
   const s = useStyles();
   const button = (action: ConfirmAction, variant: 'primary' | 'secondary') => {
     const bare = !!action.icon && !!action.iconOnly;
+    const glyph = bare
+      ? renderIcon(action.icon, {
+          color: action.disabled
+            ? t.icon.disabled
+            : variant === 'primary'
+              ? t.icon.onAccent
+              : t.icon.default,
+          size: t.iconSize.md,
+        })
+      : null;
     return (
       <Button
         variant={variant}
         size="md"
-        pill
         steady
         cost={action.cost}
         was={action.was}
-        leftIcon={action.icon}
         disabled={action.disabled}
         loading={action.loading}
         onPress={action.onPress}
         accessibilityLabel={bare ? action.label : undefined}
         style={bare ? undefined : s.item}
       >
-        {bare ? null : action.label}
+        {bare ? glyph : action.label}
       </Button>
     );
   };

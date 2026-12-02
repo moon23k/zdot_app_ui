@@ -25,13 +25,6 @@ const TEXT_GAP = 2;
 const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[3] },
   text: { flex: 1, minWidth: 0, gap: TEXT_GAP },
-  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
-  amount: { ...t.typography.body, fontWeight: '600', color: t.colors.title },
 }));
 
 export function ItemLine({
@@ -61,16 +54,25 @@ export function ItemLine({
         style={{ width: side, height: side }}
       />
       <View style={s.text}>
-        <Text numberOfLines={2} style={s.title}>
+        <Text numberOfLines={2} tone="title">
           {title}
         </Text>
         {caption ? (
-          <Text numberOfLines={1} style={s.caption}>
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            weight="regular"
+            tone="muted"
+          >
             {caption}
           </Text>
         ) : null}
         {amount ? (
-          <Text style={[s.amount, { marginTop: AMOUNT_GAP[size] }]}>
+          <Text
+            tone="title"
+            weight="medium"
+            style={{ marginTop: AMOUNT_GAP[size] }}
+          >
             <Won>{amount}</Won>
           </Text>
         ) : null}

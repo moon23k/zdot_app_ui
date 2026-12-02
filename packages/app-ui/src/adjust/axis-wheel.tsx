@@ -294,10 +294,8 @@ export function AxisWheel({
           >
             <Text
               variant="bodyLg"
-              weight={level === side ? 'semibold' : 'medium'}
-              style={{
-                color: level === side ? t.colors.title : t.colors.faint,
-              }}
+              weight="medium"
+              tone={level === side ? 'title' : 'muted'}
             >
               {side < 0 ? startLabel : endLabel}
             </Text>

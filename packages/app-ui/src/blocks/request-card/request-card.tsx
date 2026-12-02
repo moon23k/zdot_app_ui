@@ -68,7 +68,7 @@ export function RequestCard({
         {due ? (
           <Text
             variant="label"
-            weight="semibold"
+            weight="medium"
             tone={urgent ? 'point' : 'muted'}
           >
             {due}

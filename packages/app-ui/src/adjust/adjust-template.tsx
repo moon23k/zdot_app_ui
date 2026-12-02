@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
 import { BottomBar, type TemplateAction } from '../templates/parts';
-import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 
 export type AdjustTemplateProps = {
@@ -57,7 +56,6 @@ export function AdjustTemplate({
   primaryAction,
   bottomInset = 0,
 }: AdjustTemplateProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.root}>
@@ -65,7 +63,7 @@ export function AdjustTemplate({
         {preview}
         {label ? (
           <View style={s.label} pointerEvents="none">
-            <Text variant="caption" style={{ color: t.colors.background }}>
+            <Text variant="caption" tone="onPrimary">
               {label}
             </Text>
           </View>

@@ -61,10 +61,8 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.label.fontSize,
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
   },
-  strong: { fontWeight: '600' },
-  count: { fontWeight: '500' },
 }));
 
 export function Chip({
@@ -82,7 +80,7 @@ export function Chip({
 }: ChipProps) {
   const t = useTheme();
   const s = useStyles();
-  const color = selected ? t.colors.title : t.colors.mutedForeground;
+  const color = selected ? t.icon.strong : t.icon.default;
   const off = t.colors.recess;
   const on = t.colors.raised;
   const ink = t.colors.mutedForeground;
@@ -126,7 +124,7 @@ export function Chip({
     >
       <Animated.View style={[s.mark, open]}>
         {check ? (
-          <CheckGlyph color={t.colors.primary} size={t.iconSize.sm} />
+          <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
         ) : (
           <View style={s.dot} />
         )}
@@ -137,7 +135,7 @@ export function Chip({
       <Animated.Text
         numberOfLines={1}
         maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.label, selected && s.strong, tone]}
+        style={[s.label, tone]}
       >
         {children}
       </Animated.Text>
@@ -145,7 +143,7 @@ export function Chip({
         <Animated.Text
           numberOfLines={1}
           maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.label, s.count, tone]}
+          style={[s.label, tone]}
         >
           {count}
         </Animated.Text>

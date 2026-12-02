@@ -65,12 +65,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     gap: t.space[2],
   },
-  title: {
-    ...t.typography.bodyLg,
-    fontWeight: '500',
-    color: t.colors.title,
-    flexShrink: 1,
-  },
+  title: { flexShrink: 1 },
   end: {
     marginLeft: 'auto',
     flexDirection: 'row',
@@ -129,7 +124,7 @@ export function StudioBar({
     >
       <View style={item.mirror && s.mirror}>
         {renderIcon(item.icon, {
-          color: item.onPress ? t.colors.title : t.colors.disabledForeground,
+          color: item.onPress ? t.icon.default : t.icon.disabled,
           size: t.iconSize.md,
         })}
       </View>
@@ -152,7 +147,14 @@ export function StudioBar({
         style={[s.center, center, { top: topInset }]}
         pointerEvents="box-none"
       >
-        <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
+        <Text
+          accessibilityRole="header"
+          variant="bodyLg"
+          tone="title"
+          weight="medium"
+          numberOfLines={1}
+          style={s.title}
+        >
           {title}
         </Text>
         {tag ? <View>{tag}</View> : null}
@@ -163,7 +165,7 @@ export function StudioBar({
         style={s.icon}
       >
         <View style={back && s.mirror}>
-          <Glyph color={t.colors.title} size={t.iconSize.md} />
+          <Glyph color={t.icon.strong} size={t.iconSize.md} />
         </View>
       </PressableBase>
       {leadTools?.map(tool)}
@@ -189,7 +191,7 @@ export function StudioBar({
             accessibilityLabel={confirm.label}
             style={s.tool}
           >
-            <CheckGlyph color={t.colors.primary} size={t.iconSize.md} />
+            <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
           </PressableBase>
         ) : null}
       </View>

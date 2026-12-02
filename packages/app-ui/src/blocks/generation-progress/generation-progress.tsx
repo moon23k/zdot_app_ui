@@ -56,8 +56,14 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   doneDot: { backgroundColor: t.colors.primary },
-  pendingDot: { borderWidth: 2, borderColor: t.colors.input },
-  waitingDot: { borderWidth: 2, borderColor: t.colors.primary },
+  pendingDot: {
+    borderWidth: t.lineWidth.selected,
+    borderColor: t.colors.input,
+  },
+  waitingDot: {
+    borderWidth: t.lineWidth.selected,
+    borderColor: t.colors.primary,
+  },
   start: { alignSelf: 'flex-start' },
 }));
 
@@ -146,12 +152,9 @@ export function GenerationProgress({
                     ? 'danger'
                     : state === 'pending'
                       ? 'muted'
-                      : 'default'
-                }
-                weight={
-                  state === 'active' || state === 'failed'
-                    ? 'semibold'
-                    : undefined
+                      : state === 'active'
+                        ? 'title'
+                        : 'default'
                 }
               >
                 {step.label}

@@ -58,10 +58,11 @@ export function StudioDock({
   const s = useStyles();
   const tools = items.map((item) => {
     const color = item.disabled
-      ? t.colors.disabledForeground
+      ? t.icon.disabled
       : item.active
-        ? t.colors.primary
-        : t.colors.title;
+        ? t.icon.accent
+        : t.icon.default;
+    const tone = item.disabled ? 'disabled' : item.active ? 'primary' : 'title';
     return (
       <PressableBase
         key={item.key}
@@ -75,8 +76,8 @@ export function StudioDock({
         feedback="small"
         style={s.tool}
       >
-        {renderIcon(item.icon, { color, size: t.space[6] })}
-        <Text variant="caption" numberOfLines={1} style={{ color }}>
+        {renderIcon(item.icon, { color, size: t.iconSize.lg })}
+        <Text variant="caption" tone={tone} numberOfLines={1}>
           {item.label}
         </Text>
       </PressableBase>

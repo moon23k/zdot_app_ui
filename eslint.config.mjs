@@ -14,6 +14,81 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 });
 
+const SRC = 'packages/app-ui/src';
+
+const NOT_SOURCE = [
+  '**/*.stories.tsx',
+  '**/__stories__/**',
+  '**/__tests__/**',
+  `${SRC}/theme/**`,
+];
+
+const SPACING = {
+  selector:
+    'Property[key.name=/^(fontSize|lineHeight|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingHorizontal|paddingVertical|margin|marginTop|marginBottom|marginLeft|marginRight|marginHorizontal|marginVertical|gap|rowGap|columnGap|borderRadius)$/][value.type="Literal"][value.value>0]',
+  message: '글자 크기 · 간격 · 모서리는 테마 토큰을 쓰세요.',
+};
+
+const WEIGHT = [
+  {
+    selector: 'Property[key.name="fontWeight"][value.type="Literal"]',
+    message:
+      '굵기는 Text weight(regular · medium · strong) 또는 t.weight 토큰을 쓰세요.',
+  },
+  {
+    selector: 'JSXAttribute[name.name="fontWeight"][value.type="Literal"]',
+    message: '굵기는 t.weight 토큰을 쓰세요.',
+  },
+];
+
+const COLOR = [
+  {
+    selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+    message: '색 값은 t.colors · t.icon 토큰을 쓰세요.',
+  },
+  {
+    selector: 'Literal[value=/^(rgb|rgba|hsl|hsla)\\(/]',
+    message: '색 값은 t.colors · t.icon 토큰을 쓰세요.',
+  },
+  {
+    selector: 'TemplateElement[value.raw=/(rgb|rgba|hsl|hsla)\\(/]',
+    message: '색 값은 t.colors · t.icon 토큰을 쓰세요.',
+  },
+];
+
+const STROKE = [
+  {
+    selector:
+      'Property[key.name=/^(strokeWidth|borderWidth|borderTopWidth|borderBottomWidth|borderLeftWidth|borderRightWidth)$/] Literal[value>1]',
+    message: '선 굵기는 t.lineWidth · t.iconStroke 토큰을 쓰세요.',
+  },
+  {
+    selector:
+      'JSXAttribute[name.name=/^(strokeWidth|borderWidth)$/] Literal[value>1]',
+    message: '선 굵기는 t.lineWidth · t.iconStroke 토큰을 쓰세요.',
+  },
+];
+
+const COLOR_DATA = [
+  `${SRC}/blocks/oauth-buttons/**`,
+  `${SRC}/blocks/detail-editor/detail-types.ts`,
+  `${SRC}/blocks/detail-editor/detail-canvas.tsx`,
+  `${SRC}/blocks/color-tune/**`,
+  `${SRC}/blocks/color-band-list/**`,
+  `${SRC}/blocks/color-hero/**`,
+  `${SRC}/components/payment-card-face/**`,
+  `${SRC}/components/tile-grid/**`,
+  `${SRC}/utils/color.ts`,
+];
+
+const DIALS = [`${SRC}/adjust/**`];
+
+const DRAWING = [`${SRC}/charts/**`, `${SRC}/blocks/color-swatch-picker/**`];
+
+const restrict = (...rules) => ({
+  'no-restricted-syntax': ['error', ...rules],
+});
+
 export default defineConfig([
   {
     extends: fixupConfigRules(compat.extends('@react-native', 'prettier')),
@@ -24,24 +99,24 @@ export default defineConfig([
     },
   },
   {
-    files: ['packages/app-ui/src/**/*.tsx'],
-    ignores: [
-      '**/*.stories.tsx',
-      '**/__stories__/**',
-      '**/__tests__/**',
-      'packages/app-ui/src/charts/**',
-      'packages/app-ui/src/blocks/color-swatch-picker/**',
-    ],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            'Property[key.name=/^(fontSize|lineHeight|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingHorizontal|paddingVertical|margin|marginTop|marginBottom|marginLeft|marginRight|marginHorizontal|marginVertical|gap|rowGap|columnGap|borderRadius)$/][value.type="Literal"][value.value>0]',
-          message: '글자 크기 · 간격 · 모서리는 테마 토큰을 쓰세요.',
-        },
-      ],
-    },
+    files: [`${SRC}/**/*.{ts,tsx}`],
+    ignores: [...NOT_SOURCE, ...COLOR_DATA, ...DIALS, ...DRAWING],
+    rules: restrict(SPACING, ...WEIGHT, ...COLOR, ...STROKE),
+  },
+  {
+    files: COLOR_DATA,
+    ignores: NOT_SOURCE,
+    rules: restrict(SPACING, ...WEIGHT, ...STROKE),
+  },
+  {
+    files: DIALS,
+    ignores: NOT_SOURCE,
+    rules: restrict(SPACING, ...WEIGHT),
+  },
+  {
+    files: DRAWING,
+    ignores: NOT_SOURCE,
+    rules: restrict(...WEIGHT),
   },
   {
     ignores: ['**/node_modules/', '**/lib/', 'storybook-static/'],

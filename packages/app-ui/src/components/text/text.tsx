@@ -8,48 +8,81 @@ import {
 import {
   StyleSheet,
   Text as RNText,
+  type StyleProp,
   type TextProps as RNTextProps,
   type TextStyle,
 } from 'react-native';
-import type { TypographyVariant } from '../../types';
+import type { TypographyKey, WeightName } from '../../types';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { TextMetricsContext } from './metrics';
 import { Won, isFigureText } from './figures';
 
 export type TextTone =
-  'default' | 'muted' | 'primary' | 'point' | 'warning' | 'danger' | 'success';
+  | 'default'
+  | 'title'
+  | 'foreground'
+  | 'secondary'
+  | 'muted'
+  | 'primary'
+  | 'onPrimary'
+  | 'selected'
+  | 'point'
+  | 'warning'
+  | 'danger'
+  | 'success'
+  | 'disabled';
 
-export type TextProps = RNTextProps & {
-  ref?: Ref<ComponentRef<typeof RNText>>;
-  variant?: TypographyVariant;
-  tone?: TextTone;
-  weight?: TextWeight;
+export type TextWeight = WeightName;
+
+export type TextLayoutStyle = Omit<
+  TextStyle,
+  'color' | 'fontWeight' | 'fontSize'
+> & {
+  color?: never;
+  fontWeight?: never;
+  fontSize?: never;
 };
 
-export type TextWeight = 'regular' | 'medium' | 'semibold';
+export type TextProps = Omit<RNTextProps, 'style'> & {
+  ref?: Ref<ComponentRef<typeof RNText>>;
+  variant?: TypographyKey;
+  tone?: TextTone;
+  weight?: TextWeight;
+  style?: StyleProp<TextLayoutStyle>;
+};
 
 const useStyles = makeStyles((t) => ({
   caption: t.typography.caption,
   label: t.typography.label,
   body: t.typography.body,
   bodyLg: t.typography.bodyLg,
+  eyebrow: t.typography.eyebrow,
+  question: t.typography.question,
   title: t.typography.title,
   screenTitle: t.typography.screenTitle,
   display: t.typography.display,
+  font: { fontFamily: t.fontFamily },
+  regular: { fontWeight: t.weight.regular },
+  medium: { fontWeight: t.weight.medium },
+  strong: { fontWeight: t.weight.strong },
+  figure: { fontWeight: t.figure.weight },
+}));
+
+const useTones = makeStyles((t) => ({
   default: { color: t.colors.foreground },
-  heading: { color: t.colors.title },
+  title: { color: t.colors.title },
+  foreground: { color: t.colors.foreground },
+  secondary: { color: t.colors.secondaryForeground },
   muted: { color: t.colors.mutedForeground },
   primary: { color: t.colors.primary },
+  onPrimary: { color: t.colors.primaryForeground },
+  selected: { color: t.colors.selectForeground },
   point: { color: t.colors.point },
   warning: { color: t.colors.warningText },
   danger: { color: t.colors.danger },
   success: { color: t.colors.success },
-  font: { fontFamily: t.fontFamily },
-  regular: { fontWeight: '400' },
-  medium: { fontWeight: '500' },
-  semibold: { fontWeight: '600' },
-  figure: { fontWeight: t.figure.weight },
+  disabled: { color: t.colors.disabledForeground },
 }));
 
 const HEAVY = new Set(['600', '700', '800', '900', 'bold', 600, 700, 800, 900]);
@@ -74,16 +107,16 @@ export function Text({
 }: TextProps) {
   const t = useTheme();
   const s = useStyles();
+  const ink = useTones();
   const styles = [
     s.font,
     s[variant],
-    s[tone],
+    ink[tone],
     tone === 'default' &&
       (variant === 'screenTitle' ||
         variant === 'title' ||
-        variant === 'display' ||
-        weight === 'semibold') &&
-      s.heading,
+        variant === 'display') &&
+      ink.title,
     weight && s[weight],
     style,
   ];

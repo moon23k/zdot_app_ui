@@ -1,5 +1,5 @@
-import { View } from 'react-native';
-import { Text } from '../../components/text/text';
+import { Text, View } from 'react-native';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import type { BrandSwatch } from './brand-palette-art';
 
@@ -17,9 +17,20 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3],
     gap: t.space[1],
   },
+  label: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
+  value: {
+    ...t.typography.caption,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.regular,
+  },
 }));
 
 export function SwatchRow({ swatches }: SwatchRowProps) {
+  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.row}>
@@ -29,18 +40,16 @@ export function SwatchRow({ swatches }: SwatchRowProps) {
           style={[s.swatch, { backgroundColor: swatch.color }]}
         >
           <Text
-            variant="label"
-            weight="semibold"
+            maxFontSizeMultiplier={t.maxFontScale}
             numberOfLines={1}
-            style={{ color: swatch.ink }}
+            style={[s.label, { color: swatch.ink }]}
           >
             {swatch.label}
           </Text>
           <Text
-            variant="caption"
-            weight="medium"
+            maxFontSizeMultiplier={t.maxFontScale}
             numberOfLines={2}
-            style={{ color: swatch.ink }}
+            style={[s.value, { color: swatch.ink }]}
           >
             {swatch.name ?? swatch.color.toUpperCase()}
           </Text>

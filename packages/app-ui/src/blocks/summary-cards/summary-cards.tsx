@@ -196,7 +196,6 @@ export function MetricCard({
           </Text>
           <Text
             variant={emphasis ? 'screenTitle' : 'title'}
-            weight="semibold"
             tone={emphasis ? 'point' : undefined}
           >
             <Won>{value}</Won>
@@ -208,7 +207,7 @@ export function MetricCard({
           ) : null}
         </View>
         {aside ? (
-          <Text variant="bodyLg" weight="semibold" tone="point">
+          <Text variant="bodyLg" weight="medium" tone="point">
             <Won>{aside}</Won>
           </Text>
         ) : null}
@@ -241,7 +240,6 @@ export function ValueTiles({ items }: ValueTilesProps) {
             </Text>
             <Text
               variant="bodyLg"
-              weight="semibold"
               tone={item.emphasis ? 'point' : undefined}
               numberOfLines={1}
             >

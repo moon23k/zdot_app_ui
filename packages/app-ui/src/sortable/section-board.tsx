@@ -103,13 +103,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   text: { flex: 1, paddingLeft: t.space[3], paddingRight: t.space[1] },
-  snippet: {
-    marginTop: t.space[1],
-    fontSize: t.typography.eyebrow.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-  },
+  snippet: { marginTop: t.space[1] },
   faded: { opacity: t.opacity.disabled },
   icon: {
     width: t.minTouchSize,
@@ -224,7 +218,9 @@ const Row = memo(function SectionRow({
           </Text>
           {item.snippet ? (
             <Text
+              variant="eyebrow"
               tone="muted"
+              weight="regular"
               numberOfLines={1}
               style={[s.snippet, hidden && s.faded]}
             >

@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { Text } from '../components/text/text';
+import { Text } from 'react-native';
 import { Phone } from '../__stories__/phone';
+import { useTheme } from '../theme/theme-provider';
 import { SystemTemplate } from './system-template';
 
 function DownloadIcon({ size }: { size: number }) {
-  return <Text style={{ fontSize: size, lineHeight: size }}>⬇</Text>;
+  const t = useTheme();
+  return (
+    <Text
+      style={{ fontFamily: t.fontFamily, fontSize: size, lineHeight: size }}
+    >
+      ⬇
+    </Text>
+  );
 }
 
 function Update() {

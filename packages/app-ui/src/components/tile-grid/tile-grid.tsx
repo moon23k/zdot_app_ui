@@ -108,8 +108,8 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.eyebrow.fontSize,
     letterSpacing: t.typography.eyebrow.letterSpacing,
     lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '400',
-    color: t.colors.faint,
+    fontWeight: t.weight.regular,
+    color: t.colors.mutedForeground,
   },
   name: {
     position: 'absolute',
@@ -120,10 +120,9 @@ const useStyles = makeStyles((t) => ({
     fontSize: NAME_SIZE,
     lineHeight: NAME_LEADING,
     letterSpacing: NAME_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
-  strong: { fontWeight: '600' },
   check: {
     position: 'absolute',
     left: CHECK_INSET,
@@ -209,7 +208,7 @@ function Tile<T extends string>({
             numberOfLines={2}
             lineBreakStrategyIOS="hangul-word"
             maxFontSizeMultiplier={t.maxFontScale}
-            style={[s.name, on && s.strong]}
+            style={s.name}
           >
             {item.label}
           </Text>

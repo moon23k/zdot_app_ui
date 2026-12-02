@@ -79,15 +79,6 @@ const useStyles = makeStyles((t) => ({
     marginLeft: 'auto',
     paddingRight: t.layout.screenX - t.space[1],
   },
-  countText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    fontWeight: '500',
-    color: t.colors.faint,
-  },
-  countNow: { color: t.colors.title },
   body: {
     gap: t.layout.titleGap,
     paddingTop: t.layout.screenTop,
@@ -107,7 +98,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: TITLE_SIZE,
     lineHeight: TITLE_LEADING,
     letterSpacing: TITLE_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   footer: {
@@ -176,7 +167,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: DOCK_LABEL_SIZE,
     lineHeight: DOCK_LABEL_LEADING,
     letterSpacing: DOCK_LABEL_TRACKING,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
   go: { width: DOCK_GO, borderRadius: DOCK_RADIUS },
@@ -251,9 +242,14 @@ export function StepScreen({
     <>
       {top}
       {title ? (
-        <Text accessibilityRole="header" style={s.title}>
+        <RNText
+          accessibilityRole="header"
+          maxFontSizeMultiplier={t.maxFontScale}
+          lineBreakStrategyIOS="hangul-word"
+          style={s.title}
+        >
           {title}
-        </Text>
+        </RNText>
       ) : null}
       {children}
     </>
@@ -279,13 +275,12 @@ export function StepScreen({
               accessibilityValue={{ min: 1, max: total, now: step }}
               style={s.count}
             >
-              <RNText
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={s.countText}
-              >
-                <RNText style={s.countNow}>{step}</RNText>
+              <Text weight="medium" tone="disabled">
+                <Text weight="medium" tone="title">
+                  {step}
+                </Text>
                 {` / ${total}`}
-              </RNText>
+              </Text>
             </View>
           ) : null}
         </View>

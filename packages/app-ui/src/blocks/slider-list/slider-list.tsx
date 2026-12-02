@@ -25,7 +25,6 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   start: { flex: 1 },
   end: { flex: 1, textAlign: 'right' },
-  lean: { color: t.colors.foreground },
 }));
 
 export function SliderList({
@@ -49,10 +48,9 @@ export function SliderList({
             <View style={s.head}>
               <Text
                 variant="label"
-                tone="muted"
-                weight={toStart ? 'semibold' : undefined}
+                tone={toStart ? 'foreground' : 'muted'}
                 numberOfLines={1}
-                style={[s.start, toStart && s.lean]}
+                style={s.start}
               >
                 {item.startLabel}
               </Text>
@@ -61,10 +59,9 @@ export function SliderList({
               </Text>
               <Text
                 variant="label"
-                tone="muted"
-                weight={toEnd ? 'semibold' : undefined}
+                tone={toEnd ? 'foreground' : 'muted'}
                 numberOfLines={1}
-                style={[s.end, toEnd && s.lean]}
+                style={s.end}
               >
                 {item.endLabel}
               </Text>

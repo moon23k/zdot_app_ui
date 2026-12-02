@@ -11,7 +11,6 @@ import {
   CreditBadge,
   CreditChip,
   CreditCost,
-  CreditGlyph,
   CreditMark,
   CreditMeter,
   CreditPill,
@@ -61,7 +60,7 @@ function Demo() {
       <Section title="잔액 부족">
         <View style={s.card}>
           <CreditMeter balance={300} cost={400} />
-          <Button size="lg" leftIcon={CreditGlyph} onPress={() => {}}>
+          <Button size="lg" onPress={() => {}}>
             충전
           </Button>
         </View>

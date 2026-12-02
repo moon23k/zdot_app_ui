@@ -1,6 +1,7 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text, type TextTone } from '../text/text';
 
 export type PillTone = 'neutral' | 'warning' | 'success' | 'point';
 
@@ -32,18 +33,6 @@ const useStyles = makeStyles((t) => ({
     height: DOT,
     borderRadius: DOT / 2,
   },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '600',
-  },
-  photoLabel: {
-    fontSize: t.typography.caption.fontSize,
-    lineHeight: t.typography.caption.lineHeight,
-  },
-  quiet: { fontWeight: '500' },
 }));
 
 export function Pill({
@@ -54,24 +43,22 @@ export function Pill({
 }: PillProps) {
   const t = useTheme();
   const s = useStyles();
-  const [dot, ink] = {
-    neutral: [null, t.colors.mutedForeground],
-    warning: [t.colors.warningText, t.colors.warningText],
-    success: [t.colors.success, t.colors.success],
-    point: [t.colors.primaryEdge, t.colors.title],
-  }[tone];
+  const [dot, ink] = (
+    {
+      neutral: [null, 'muted'],
+      warning: [t.colors.warningText, 'warning'],
+      success: [t.colors.success, 'success'],
+      point: [t.colors.primaryEdge, 'title'],
+    } as const satisfies Record<PillTone, readonly [string | null, TextTone]>
+  )[tone];
   return (
     <View style={[s.root, onPhoto && s.photo, style]}>
       {dot ? <View style={[s.dot, { backgroundColor: dot }]} /> : null}
       <Text
         numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[
-          s.label,
-          onPhoto && s.photoLabel,
-          tone === 'neutral' && s.quiet,
-          { color: ink },
-        ]}
+        variant={onPhoto ? 'caption' : 'eyebrow'}
+        tone={ink}
+        weight={tone === 'neutral' ? 'regular' : 'medium'}
       >
         {children}
       </Text>

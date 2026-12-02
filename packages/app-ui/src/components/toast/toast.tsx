@@ -156,7 +156,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.label.fontSize,
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
   },
 }));
 
@@ -257,6 +257,7 @@ function ToastHostInner({
         ) : null}
         <Text
           maxFontSizeMultiplier={t.maxFontScale}
+          lineBreakStrategyIOS="hangul-word"
           style={[s.message, !!view.action && s.messageFill, { color: fg }]}
         >
           {view.message}
@@ -273,6 +274,7 @@ function ToastHostInner({
             }}
           >
             <Text
+              numberOfLines={1}
               maxFontSizeMultiplier={t.maxFontScale}
               style={[s.actionLabel, { color: actionColor }]}
             >

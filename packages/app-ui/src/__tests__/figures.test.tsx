@@ -59,7 +59,7 @@ describe('figures', () => {
   });
 
   it('caps number-only text at the figure weight', async () => {
-    await render(<Text weight="semibold">4.5</Text>);
+    await render(<Text weight="strong">4.5</Text>);
     expect(screen.getByText('4.5')).toHaveStyle({ fontWeight: '500' });
   });
 

@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DotLabel, type DotLabelTone } from '../dot-label/dot-label';
 import { Won } from '../text/figures';
@@ -36,29 +42,25 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  label: { ...t.typography.label, color: t.colors.mutedForeground },
   xl: {
+    fontFamily: t.fontFamily,
     fontSize: HERO_SIZE,
     lineHeight: HERO_LEADING,
     letterSpacing: HERO_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
-  lg: { ...t.typography.display, color: t.colors.title },
   title: {
     marginTop: EYEBROW_GAP,
+    fontFamily: t.fontFamily,
     fontSize: STATUS_SIZE,
     lineHeight: STATUS_LEADING,
     letterSpacing: STATUS_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   bare: { marginTop: 0 },
-  caption: {
-    ...t.typography.label,
-    marginTop: t.space[1],
-    color: t.colors.mutedForeground,
-  },
+  caption: { marginTop: t.space[1] },
 }));
 
 export function FigureHead({
@@ -68,13 +70,14 @@ export function FigureHead({
   trailing,
   style,
 }: FigureHeadProps) {
+  const t = useTheme();
   const s = useStyles();
   return (
     <View style={style}>
       {label || trailing ? (
         <View style={s.head}>
           {label ? (
-            <Text numberOfLines={1} style={s.label}>
+            <Text numberOfLines={1} variant="label" tone="muted">
               {label}
             </Text>
           ) : (
@@ -83,9 +86,22 @@ export function FigureHead({
           {trailing}
         </View>
       ) : null}
-      <Text numberOfLines={1} adjustsFontSizeToFit style={s[size]}>
-        <Won>{value}</Won>
-      </Text>
+      {size === 'xl' ? (
+        <RNText
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={s.xl}
+        >
+          <Won size={HERO_SIZE} tracking={HERO_TRACKING}>
+            {value}
+          </Won>
+        </RNText>
+      ) : (
+        <Text numberOfLines={1} adjustsFontSizeToFit variant="display">
+          <Won>{value}</Won>
+        </Text>
+      )}
     </View>
   );
 }
@@ -97,6 +113,7 @@ export function StatusHead({
   caption,
   style,
 }: StatusHeadProps) {
+  const t = useTheme();
   const s = useStyles();
   return (
     <View style={style}>
@@ -105,10 +122,19 @@ export function StatusHead({
           {eyebrow}
         </DotLabel>
       ) : null}
-      <Text accessibilityRole="header" style={[s.title, !eyebrow && s.bare]}>
+      <RNText
+        accessibilityRole="header"
+        maxFontSizeMultiplier={t.maxFontScale}
+        lineBreakStrategyIOS="hangul-word"
+        style={[s.title, !eyebrow && s.bare]}
+      >
         {title}
-      </Text>
-      {caption ? <Text style={s.caption}>{caption}</Text> : null}
+      </RNText>
+      {caption ? (
+        <Text variant="label" tone="muted" style={s.caption}>
+          {caption}
+        </Text>
+      ) : null}
     </View>
   );
 }

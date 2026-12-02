@@ -1,7 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
-import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 
 export type AxisTab = { key: string; label: string; changed?: boolean };
@@ -45,7 +44,6 @@ const useStyles = makeStyles((t) => ({
 }));
 
 export function AxisTabs({ items, selected, onSelect, style }: AxisTabsProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View accessibilityRole="tablist" style={[s.root, style]}>
@@ -62,13 +60,11 @@ export function AxisTabs({ items, selected, onSelect, style }: AxisTabsProps) {
           >
             <Text
               variant="body"
-              weight={on ? 'semibold' : 'medium'}
+              weight="medium"
+              tone={on ? 'title' : 'muted'}
               numberOfLines={1}
               maxFontSizeMultiplier={1}
-              style={[
-                s.label,
-                { color: on ? t.colors.title : t.colors.mutedForeground },
-              ]}
+              style={s.label}
             >
               {item.label}
             </Text>

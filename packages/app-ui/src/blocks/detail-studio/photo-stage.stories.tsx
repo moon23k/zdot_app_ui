@@ -71,7 +71,7 @@ function SetupScreen() {
         footer={
           <>
             <CreditMeter balance={1900} cost={600} />
-            <Button pill steady cost={600} onPress={() => {}}>
+            <Button steady cost={600} onPress={() => {}}>
               만들기
             </Button>
           </>

@@ -82,7 +82,6 @@ const useStyles = makeStyles((t) => ({
     borderTopRightRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
-  head: { ...t.typography.title, color: t.colors.title },
 }));
 
 function Phone({ children }: { children: ReactNode }) {
@@ -194,7 +193,7 @@ function AddScreen() {
   return (
     <Phone>
       <View style={s.sheet}>
-        <Text style={s.head}>구획 추가</Text>
+        <Text variant="title">구획 추가</Text>
         <SectionKindGrid items={studioKinds} onPick={() => {}} />
       </View>
     </Phone>
@@ -573,7 +572,7 @@ function LibraryScreen() {
           onValueChange={setPick}
           onAdd={() => {}}
         />
-        <Button pill disabled={!pick} onPress={() => {}}>
+        <Button disabled={!pick} onPress={() => {}}>
           넣기
         </Button>
       </Sheet>
@@ -702,7 +701,7 @@ function PolishScreen() {
             </StudioToggle>
           ))}
         </StudioToggleList>
-        <Button pill cost={1} onPress={() => {}}>
+        <Button cost={1} onPress={() => {}}>
           적용
         </Button>
       </Sheet>

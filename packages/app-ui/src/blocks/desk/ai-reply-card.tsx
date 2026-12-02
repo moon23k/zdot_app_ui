@@ -65,7 +65,7 @@ const useStyles = makeStyles((t) => ({
   actionLabel: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.foreground,
   },
 }));

@@ -134,7 +134,7 @@ describe('single choice reads as a checked radio', () => {
     expect(face('택배').borderColor).toBe(colors.input);
     expect(face('택배').boxShadow).toBeUndefined();
     expect(face('방문 수령').borderColor).toBe('transparent');
-    expect(screen.getByText('택배')).toHaveStyle({ fontWeight: '600' });
+    expect(screen.getByText('택배')).toHaveStyle({ fontWeight: '500' });
   });
 
   it('SheetOptions marks the chosen option checked', async () => {
@@ -176,11 +176,11 @@ describe('TileGrid', () => {
     expect(onValueChange).toHaveBeenCalledWith('perfume');
   });
 
-  it('keeps the chosen tile name at 600 and the others at 500', async () => {
+  it('keeps every tile name at 500 and marks the chosen one by surface', async () => {
     await render(
       <TileGrid items={tiles} value="flower" onValueChange={() => {}} />
     );
-    expect(screen.getByText('플라워 숍')).toHaveStyle({ fontWeight: '600' });
+    expect(screen.getByText('플라워 숍')).toHaveStyle({ fontWeight: '500' });
     expect(screen.getByText('베이커리')).toHaveStyle({ fontWeight: '500' });
   });
 });

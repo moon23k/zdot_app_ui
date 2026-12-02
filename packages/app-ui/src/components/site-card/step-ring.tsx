@@ -1,7 +1,11 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { Text } from '../text/text';
 
 export type StepRingProps = {
   done: number;
@@ -31,7 +35,8 @@ const useStyles = makeStyles((t) => ({
   label: {
     fontSize: LABEL,
     lineHeight: LABEL_LEADING,
-    fontWeight: '600',
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
     letterSpacing: 0,
     color: t.colors.title,
   },
@@ -118,9 +123,9 @@ export function StepRing({
           color={t.colors.primaryEdge}
         />
       ) : null}
-      <Text allowFontScaling={false} style={s.label}>
+      <RNText allowFontScaling={false} style={s.label}>
         {`${now}/${max}`}
-      </Text>
+      </RNText>
     </View>
   );
 }

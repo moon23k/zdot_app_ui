@@ -1,5 +1,5 @@
-import { View } from 'react-native';
-import { Text } from '../../components/text/text';
+import { Text, View } from 'react-native';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type BrandSwatch = {
@@ -30,6 +30,20 @@ const useStyles = makeStyles((t) => ({
   main: { flex: 1, padding: t.space[6], justifyContent: 'space-between' },
   name: { gap: t.space[2] },
   soft: { opacity: 0.8 },
+  label: { ...t.typography.label, fontFamily: t.fontFamily },
+  code: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
+  screenTitle: { ...t.typography.screenTitle, fontFamily: t.fontFamily },
+  display: { ...t.typography.display, fontFamily: t.fontFamily },
+  caption: { ...t.typography.caption, fontFamily: t.fontFamily },
+  captionMedium: {
+    ...t.typography.caption,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
   row: { flexDirection: 'row', height: 112 },
   swatch: {
     flex: 1,
@@ -48,29 +62,34 @@ export function BrandPaletteArt({
   onPrimary,
   swatches,
 }: BrandPaletteArtProps) {
+  const t = useTheme();
   const s = useStyles();
   const ink = { color: onPrimary };
+  const scale = t.maxFontScale;
   return (
     <View style={[s.root, { width, height: width * RATIO }]}>
       <View style={[s.main, { backgroundColor: primary }]}>
-        <Text variant="label" style={[ink, s.soft]}>
+        <Text maxFontSizeMultiplier={scale} style={[s.label, ink, s.soft]}>
           {label}
         </Text>
         {code ? (
           <View style={s.name}>
-            <Text variant="label" weight="medium" style={[ink, s.soft]}>
+            <Text maxFontSizeMultiplier={scale} style={[s.code, ink, s.soft]}>
               {code}
             </Text>
-            <Text variant="screenTitle" style={ink}>
+            <Text maxFontSizeMultiplier={scale} style={[s.screenTitle, ink]}>
               {name}
             </Text>
           </View>
         ) : (
           <View style={s.name}>
-            <Text variant="display" style={ink}>
+            <Text maxFontSizeMultiplier={scale} style={[s.display, ink]}>
               {name}
             </Text>
-            <Text variant="caption" style={[ink, s.soft]}>
+            <Text
+              maxFontSizeMultiplier={scale}
+              style={[s.caption, ink, s.soft]}
+            >
               {primary.toUpperCase()}
             </Text>
           </View>
@@ -83,16 +102,15 @@ export function BrandPaletteArt({
             style={[s.swatch, { backgroundColor: swatch.color }]}
           >
             <Text
-              variant="caption"
-              weight="semibold"
-              style={{ color: swatch.ink }}
+              maxFontSizeMultiplier={scale}
+              style={[s.captionMedium, { color: swatch.ink }]}
             >
               {swatch.label}
             </Text>
             <Text
-              variant="caption"
+              maxFontSizeMultiplier={scale}
               numberOfLines={2}
-              style={[{ color: swatch.ink }, s.soft]}
+              style={[s.caption, { color: swatch.ink }, s.soft]}
             >
               {swatch.name ?? swatch.color.toUpperCase()}
             </Text>

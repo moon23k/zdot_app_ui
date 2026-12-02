@@ -42,8 +42,6 @@ const useStyles = makeStyles((t) => ({
   },
   key: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] + 1 },
   dot: { width: DOT, height: DOT, borderRadius: t.radius.full },
-  label: { ...t.typography.label, color: t.colors.mutedForeground },
-  value: { ...t.typography.label, fontWeight: '500', color: t.colors.title },
   rule: {
     height: 1,
     marginVertical: t.space[2],
@@ -79,17 +77,25 @@ export function SplitBar({ parts, total, style }: SplitBarProps) {
           <View key={part.key} style={s.row}>
             <View style={s.key}>
               <View style={[s.dot, { backgroundColor: color(part.tone) }]} />
-              <Text style={s.label}>{part.label}</Text>
+              <Text variant="label" tone="muted">
+                {part.label}
+              </Text>
             </View>
-            <Text style={s.value}>{part.display}</Text>
+            <Text variant="label" tone="title">
+              {part.display}
+            </Text>
           </View>
         ))}
         {total ? (
           <>
             <View style={s.rule} />
             <View style={s.row}>
-              <Text style={s.label}>{total.label}</Text>
-              <Text style={s.value}>{total.display}</Text>
+              <Text variant="label" tone="muted">
+                {total.label}
+              </Text>
+              <Text variant="label" tone="title" weight="medium">
+                {total.display}
+              </Text>
             </View>
           </>
         ) : null}

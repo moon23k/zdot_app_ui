@@ -1,4 +1,9 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
@@ -45,12 +50,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     paddingBottom: HEAD_BOTTOM,
   },
-  title: {
-    ...t.typography.body,
-    flex: 1,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  title: { flex: 1 },
   arrow: {
     width: ARROW_BOX,
     height: ARROW_BOX,
@@ -68,19 +68,16 @@ const useStyles = makeStyles((t) => ({
     borderRadius: CELL_RADIUS,
   },
   on: { backgroundColor: t.colors.primary },
-  weekday: {
-    ...t.typography.caption,
-    letterSpacing: 0,
-    color: t.colors.faint,
-  },
-  weekdayOn: { color: t.colors.primaryForeground, opacity: SOFT },
+  weekday: { letterSpacing: 0 },
+  weekdayOn: { opacity: SOFT },
   day: {
+    fontFamily: t.fontFamily,
     fontSize: DAY_SIZE,
     lineHeight: DAY_LEADING,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
-  dayOn: { fontWeight: '600', color: t.colors.primaryForeground },
+  dayOn: { color: t.colors.primaryForeground },
   dayOff: { color: t.colors.disabledForeground },
   mark: { width: MARK, height: MARK, borderRadius: MARK / 2 },
   marked: { backgroundColor: t.colors.primaryEdge },
@@ -105,7 +102,13 @@ export function WeekStrip<T extends string>({
     <View style={style}>
       {title || arrows ? (
         <View style={s.head}>
-          <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            tone="title"
+            weight="medium"
+            style={s.title}
+          >
             {title ?? ''}
           </Text>
           {arrows ? (
@@ -120,7 +123,7 @@ export function WeekStrip<T extends string>({
                 style={s.arrow}
               >
                 <View style={s.back}>
-                  <ChevronGlyph size={ARROW} color={t.colors.faint} />
+                  <ChevronGlyph size={ARROW} color={t.icon.default} />
                 </View>
               </PressableBase>
               <PressableBase
@@ -132,7 +135,7 @@ export function WeekStrip<T extends string>({
                 onPress={onNext}
                 style={s.arrow}
               >
-                <ChevronGlyph size={ARROW} color={t.colors.faint} />
+                <ChevronGlyph size={ARROW} color={t.icon.default} />
               </PressableBase>
             </>
           ) : null}
@@ -161,11 +164,13 @@ export function WeekStrip<T extends string>({
             >
               <Text
                 allowFontScaling={false}
+                variant="caption"
+                tone={selected ? 'onPrimary' : 'muted'}
                 style={[s.weekday, selected && s.weekdayOn]}
               >
                 {day.weekday}
               </Text>
-              <Text
+              <RNText
                 allowFontScaling={false}
                 style={[
                   s.day,
@@ -174,7 +179,7 @@ export function WeekStrip<T extends string>({
                 ]}
               >
                 {String(day.day)}
-              </Text>
+              </RNText>
               <View
                 style={[
                   s.mark,

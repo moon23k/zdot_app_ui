@@ -220,8 +220,9 @@ export function FieldBase({
     else if (ref) ref.current = node;
   };
   const inset = t.space[4];
+  const hairline = t.lineWidth.hairline;
   const edge = useAnimatedStyle(() => ({
-    borderWidth: 1 + Math.max(thick.value, ring.value / 2),
+    borderWidth: hairline + Math.max(thick.value, ring.value * 0.5),
     paddingHorizontal: inset - Math.max(thick.value, ring.value / 2),
     transform: [{ translateX: shake.value }],
   }));

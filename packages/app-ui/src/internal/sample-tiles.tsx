@@ -17,8 +17,6 @@ export type SampleTilesProps<T extends string> = {
   onValueChange: (value: T) => void;
 };
 
-const RING = 2;
-
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: t.space[2] },
   tile: {
@@ -37,10 +35,9 @@ const useStyles = makeStyles((t) => ({
     bottom: 0,
     left: 0,
     borderRadius: t.radius.md,
-    borderWidth: RING,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
   },
-  on: { color: t.colors.title, fontWeight: '600' },
 }));
 
 export function SampleTiles<T extends string>({
@@ -48,7 +45,6 @@ export function SampleTiles<T extends string>({
   value,
   onValueChange,
 }: SampleTilesProps<T>) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.row} accessibilityRole="radiogroup">
@@ -67,11 +63,8 @@ export function SampleTiles<T extends string>({
             {item.sample}
             <Text
               variant="caption"
-              tone="muted"
-              weight={on ? 'semibold' : undefined}
+              tone={on ? 'title' : 'muted'}
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={on && s.on}
             >
               {item.name}
             </Text>

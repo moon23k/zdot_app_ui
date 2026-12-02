@@ -87,7 +87,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg + t.space[1] / 2,
     boxShadow: t.shadow.lift,
   },
-  fabText: { color: t.colors.primaryForeground },
   hidden: { opacity: 0 },
   spinner: {
     position: 'absolute',
@@ -216,9 +215,10 @@ export function ListTemplate<T>({
             </View>
           )}
           <Text
-            weight="semibold"
+            weight="strong"
+            tone="onPrimary"
             variant={floatingAction.wide ? 'bodyLg' : 'body'}
-            style={[s.fabText, floatingAction.loading && s.hidden]}
+            style={floatingAction.loading && s.hidden}
           >
             {floatingAction.label}
           </Text>

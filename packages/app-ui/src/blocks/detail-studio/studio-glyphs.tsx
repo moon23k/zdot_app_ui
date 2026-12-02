@@ -1,6 +1,7 @@
-import { Image, StyleSheet, View } from 'react-native';
-import { MoreGlyph } from '../../internal/glyphs';
+import { StyleSheet, View } from 'react-native';
+import { MoreGlyph, imageGlyph } from '../../internal/glyphs';
 import type { IconRenderProps } from '../../internal/icon';
+import { strokeOf } from '../../internal/stroke';
 import {
   ALIGN_CENTER,
   ARROW_DOWN,
@@ -26,7 +27,7 @@ const g = StyleSheet.create({
 });
 
 export function MinusGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 16);
+  const stroke = strokeOf(size);
   return (
     <View style={[g.center, { width: size, height: size }]}>
       <View
@@ -42,7 +43,7 @@ export function MinusGlyph({ color, size }: IconRenderProps) {
 }
 
 export function WaveGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 14);
+  const stroke = strokeOf(size);
   const ring = size * 0.4;
   const top = (size - ring) / 2;
   const arc = {
@@ -89,30 +90,19 @@ export function DotsGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-function lineGlyph(uri: string) {
-  return function Glyph({ color, size }: IconRenderProps) {
-    return (
-      <Image
-        source={{ uri }}
-        style={{ width: size, height: size, tintColor: color }}
-      />
-    );
-  };
-}
-
-export const UnfoldVerticalGlyph = lineGlyph(UNFOLD_VERTICAL);
-export const FoldVerticalGlyph = lineGlyph(FOLD_VERTICAL);
-export const ArrowUpGlyph = lineGlyph(ARROW_UP);
-export const ArrowDownGlyph = lineGlyph(ARROW_DOWN);
-export const ArrowUpToLineGlyph = lineGlyph(ARROW_UP_TO_LINE);
-export const ArrowDownToLineGlyph = lineGlyph(ARROW_DOWN_TO_LINE);
-export const BoldGlyph = lineGlyph(BOLD);
-export const LayersGlyph = lineGlyph(LAYERS);
-export const ResetGlyph = lineGlyph(ROTATE_CCW);
-export const AlignCenterGlyph = lineGlyph(ALIGN_CENTER);
+export const UnfoldVerticalGlyph = imageGlyph(UNFOLD_VERTICAL);
+export const FoldVerticalGlyph = imageGlyph(FOLD_VERTICAL);
+export const ArrowUpGlyph = imageGlyph(ARROW_UP);
+export const ArrowDownGlyph = imageGlyph(ARROW_DOWN);
+export const ArrowUpToLineGlyph = imageGlyph(ARROW_UP_TO_LINE);
+export const ArrowDownToLineGlyph = imageGlyph(ARROW_DOWN_TO_LINE);
+export const BoldGlyph = imageGlyph(BOLD);
+export const LayersGlyph = imageGlyph(LAYERS);
+export const ResetGlyph = imageGlyph(ROTATE_CCW);
+export const AlignCenterGlyph = imageGlyph(ALIGN_CENTER);
 
 export function LockGlyph({ color, size }: IconRenderProps) {
-  const stroke = Math.max(1.5, size / 12);
+  const stroke = strokeOf(size);
   const body = size * 0.72;
   const tall = size * 0.5;
   const loop = size * 0.44;

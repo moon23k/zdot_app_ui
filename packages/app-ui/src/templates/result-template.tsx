@@ -51,8 +51,6 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.layout.screenTop,
     paddingBottom: t.layout.groupGap,
     paddingHorizontal: t.layout.screenX,
-    ...t.typography.screenTitle,
-    color: t.colors.title,
   },
   pager: { flex: 1 },
   page: { gap: t.space[2] },
@@ -170,7 +168,11 @@ export function ResultTemplate({
   return (
     <View style={s.root}>
       {title ? (
-        <Text accessibilityRole="header" style={s.heading}>
+        <Text
+          accessibilityRole="header"
+          variant="screenTitle"
+          style={s.heading}
+        >
           {title}
         </Text>
       ) : null}

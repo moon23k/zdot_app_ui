@@ -116,18 +116,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   label: { flex: 1 },
-  title: { color: t.colors.title },
-  todo: { color: t.colors.ring },
-  past: { color: t.colors.mutedForeground },
-  now: { color: t.colors.primary },
-  ahead: { color: t.colors.faint },
-  due: { color: t.colors.warningText },
-  small: {
-    fontSize: t.typography.eyebrow.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-  },
 }));
 
 type State = 'done' | 'now' | 'todo';
@@ -225,12 +213,14 @@ export function StatusSteps({
               ) : null}
               <Mark state={state} />
               <Text
-                weight={state === 'now' ? 'semibold' : undefined}
-                style={[
-                  s.label,
-                  state === 'now' && s.title,
-                  state === 'todo' && s.todo,
-                ]}
+                tone={
+                  state === 'now'
+                    ? 'title'
+                    : state === 'todo'
+                      ? 'disabled'
+                      : 'default'
+                }
+                style={s.label}
                 numberOfLines={1}
               >
                 {label}
@@ -242,8 +232,7 @@ export function StatusSteps({
                 <Text
                   variant="caption"
                   weight={state === 'now' && due ? 'medium' : undefined}
-                  tone="muted"
-                  style={state === 'now' && due && s.due}
+                  tone={state === 'now' && due ? 'warning' : 'muted'}
                 >
                   {times[i]}
                 </Text>
@@ -272,11 +261,14 @@ export function StatusSteps({
             ) : null}
             <Dot state={state} />
             <Text
-              weight={state === 'now' ? 'semibold' : undefined}
-              style={[
-                s.small,
-                state === 'now' ? s.now : state === 'done' ? s.past : s.ahead,
-              ]}
+              variant="eyebrow"
+              tone={
+                state === 'now'
+                  ? 'primary'
+                  : state === 'done'
+                    ? 'muted'
+                    : 'disabled'
+              }
               numberOfLines={1}
             >
               {label}

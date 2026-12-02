@@ -64,7 +64,9 @@ describe('HeaderAction', () => {
     );
     await fireEvent.press(screen.getByText('저장'));
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByText('저장')).toHaveStyle({ color: colors.faint });
+    expect(screen.getByText('저장')).toHaveStyle({
+      color: colors.disabledForeground,
+    });
     expect(screen.getByText('등록')).toHaveStyle({ color: colors.primary });
     await fireEvent.press(screen.getByText('임시저장'));
     expect(onDraft).toHaveBeenCalledTimes(1);
@@ -164,7 +166,9 @@ describe('WizardSteps', () => {
       color: colors.mutedForeground,
     });
     expect(screen.getByText('정보')).toHaveStyle({ color: colors.primary });
-    expect(screen.getByText('판매')).toHaveStyle({ color: colors.faint });
+    expect(screen.getByText('판매')).toHaveStyle({
+      color: colors.disabledForeground,
+    });
   });
 });
 
@@ -180,7 +184,7 @@ describe('ListRow', () => {
       />
     );
     expect(screen.getByText('5만 원 이상 무료')).toHaveStyle({
-      color: colors.faint,
+      color: colors.mutedForeground,
     });
     expect(screen.getByText('미리보기')).toBeTruthy();
   });

@@ -1,7 +1,7 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Bubble } from '../../components/bubble/bubble';
+import { Text } from '../../components/text/text';
 import { ThumbStrip } from '../../components/thumb-strip/thumb-strip';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type ChatMessageProps = {
@@ -17,14 +17,6 @@ const useStyles = makeStyles((t) => ({
   root: { gap: t.space[1] },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  who: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  point: { color: t.colors.primary, fontWeight: '600' },
   bubble: { maxWidth: '84%' },
 }));
 
@@ -36,13 +28,13 @@ export function ChatMessage({
   photos = [],
   style,
 }: ChatMessageProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.root, mine ? s.mine : s.theirs, style]}>
       <Text
-        style={[s.who, point && s.point]}
-        maxFontSizeMultiplier={t.maxFontScale}
+        variant="caption"
+        tone={point ? 'primary' : 'muted'}
+        weight={point ? 'medium' : undefined}
       >
         {who}
       </Text>

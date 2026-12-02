@@ -65,21 +65,21 @@ describe('Button', () => {
     expect(screen.getByText('완료')).toHaveStyle({ color: primaryForeground });
   });
 
-  it('keeps its rounded corners unless asked for a pill', async () => {
+  it('keeps its rounded corners in every size', async () => {
     const { radius } = defaultThemes.light;
     await render(
       <>
         <Button onPress={jest.fn()}>기본</Button>
-        <Button pill onPress={jest.fn()}>
-          알약
+        <Button size="lg" onPress={jest.fn()}>
+          크게
         </Button>
       </>
     );
-    const [plain, pill] = screen
+    const [plain, large] = screen
       .getAllByRole('button')
       .map((b) => StyleSheet.flatten(b.props.style));
     expect(plain!.borderRadius).toBe(radius.md);
-    expect(pill!.borderRadius).toBe(radius.full);
+    expect(large!.borderRadius).not.toBe(radius.full);
   });
 
   it('keeps the disabled state for assistive tech while it can be nudged', async () => {
@@ -396,6 +396,7 @@ describe('selection and trailing action', () => {
         title="주문을 취소할까요?"
         description="취소하면 되돌릴 수 없어요."
         onConfirm={() => {}}
+        confirmLabel="취소"
       />
     );
     expect(screen.getByText('취소하면 되돌릴 수 없어요.')).toBeTruthy();

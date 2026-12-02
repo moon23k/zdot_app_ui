@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Text as RNText, View, type LayoutChangeEvent } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -114,19 +114,10 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.eyebrow.fontSize,
     letterSpacing: t.typography.eyebrow.letterSpacing,
     lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
-  note: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '500',
-    color: t.colors.faint,
-  },
-  noteOn: { color: t.colors.primary },
+  strong: { fontWeight: t.weight.medium },
   compare: {
     height: t.space[8],
     justifyContent: 'center',
@@ -141,7 +132,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primary,
     backgroundColor: t.colors.surface,
   },
-  compareLabelOn: { color: t.colors.title, fontWeight: '600' },
   card: {
     flex: 1,
     minHeight: 0,
@@ -179,15 +169,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primary,
     backgroundColor: t.colors.surface,
   },
-  tileLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '400',
-    color: t.colors.title,
-  },
-  tileLabelOn: { fontWeight: '600', color: t.colors.title },
   tabs: {
     flexDirection: 'row',
     marginTop: t.space[2],
@@ -250,13 +231,13 @@ function DeviceOption({
         {label}
       </SteadyText>
       {note ? (
-        <RNText
+        <Text
+          variant="eyebrow"
+          tone={selected ? 'primary' : 'disabled'}
           numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.note, selected && s.noteOn]}
         >
           {note}
-        </RNText>
+        </Text>
       ) : null}
     </PressableBase>
   );
@@ -285,13 +266,9 @@ function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
             size: t.space[6],
           })
         : null}
-      <RNText
-        numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.tileLabel, selected && s.tileLabelOn]}
-      >
+      <Text variant="eyebrow" weight="regular" tone="title" numberOfLines={1}>
         {choice.label}
-      </RNText>
+      </Text>
     </PressableBase>
   );
 }
@@ -309,10 +286,11 @@ function ToolTab({
   const s = useStyles();
   const off = !!tool.disabled;
   const color = off
-    ? t.colors.disabledForeground
+    ? t.icon.disabled
     : selected
-      ? t.colors.primary
-      : t.colors.mutedForeground;
+      ? t.icon.accent
+      : t.icon.default;
+  const tone = off ? 'disabled' : selected ? 'primary' : 'muted';
   return (
     <PressableBase
       accessibilityRole="tab"
@@ -325,12 +303,7 @@ function ToolTab({
       style={s.tab}
     >
       {renderIcon(tool.icon, { color, size: t.iconSize.md })}
-      <Text
-        variant="caption"
-        weight={selected ? 'semibold' : 'regular'}
-        numberOfLines={1}
-        style={{ color }}
-      >
+      <Text variant="caption" tone={tone} numberOfLines={1}>
         {tool.label}
       </Text>
     </PressableBase>
@@ -428,8 +401,8 @@ export function PreviewEditTemplate({
           >
             <Text
               variant="caption"
-              weight={comparing ? 'semibold' : 'medium'}
-              style={comparing ? s.compareLabelOn : undefined}
+              weight="medium"
+              tone={comparing ? 'title' : 'default'}
             >
               {compareLabel}
             </Text>

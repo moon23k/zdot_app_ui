@@ -85,7 +85,7 @@ const useStyles = makeStyles((t) => ({
   name: {
     ...t.typography.bodyLg,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
     flex: 1,
   },
@@ -93,10 +93,10 @@ const useStyles = makeStyles((t) => ({
   time: {
     ...t.typography.eyebrow,
     fontFamily: t.fontFamily,
-    fontWeight: '400',
-    color: t.colors.faint,
+    fontWeight: t.weight.regular,
+    color: t.colors.mutedForeground,
   },
-  due: { fontWeight: '600', color: t.colors.primary },
+  due: { fontWeight: t.weight.medium, color: t.colors.primary },
   title: {
     ...t.typography.body,
     fontFamily: t.fontFamily,
@@ -116,11 +116,11 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.mutedForeground,
     flex: 1,
   },
-  draft: { fontWeight: '600', color: t.colors.primary },
+  draft: { fontWeight: t.weight.medium, color: t.colors.primary },
   count: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
-    color: t.colors.faint,
+    color: t.colors.mutedForeground,
   },
 }));
 

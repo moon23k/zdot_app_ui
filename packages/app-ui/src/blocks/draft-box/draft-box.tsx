@@ -1,6 +1,6 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
-import { useTheme } from '../../theme/theme-provider';
+import { Text } from '../../components/text/text';
 import { makeStyles } from '../../utils/styles';
 
 export type DraftBoxProps = {
@@ -30,29 +30,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[1] + t.space[1] / 2,
   },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '600',
-    color: t.colors.primary,
-  },
-  note: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  text: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    color: t.colors.title,
-  },
+  note: { flexShrink: 1 },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -72,27 +50,26 @@ export function DraftBox({
   loading,
   style,
 }: DraftBoxProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.root, style]}>
       <View style={s.head}>
-        <Text style={s.label} maxFontSizeMultiplier={t.maxFontScale}>
+        <Text variant="eyebrow" tone="primary" weight="medium">
           {label}
         </Text>
         {note ? (
           <Text
-            style={s.note}
+            variant="eyebrow"
+            tone="muted"
+            weight="regular"
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
+            style={s.note}
           >
             {`· ${note}`}
           </Text>
         ) : null}
       </View>
-      <Text style={s.text} maxFontSizeMultiplier={t.maxFontScale}>
-        {text}
-      </Text>
+      <Text tone="title">{text}</Text>
       <View style={s.actions}>
         <Button variant="secondary" size="sm" onPress={onEdit}>
           {editLabel}

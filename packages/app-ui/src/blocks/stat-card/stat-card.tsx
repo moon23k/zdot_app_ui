@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Text as RNText,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { Text } from '../../components/text/text';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Won } from '../../components/text/figures';
 import { Card } from '../internal/card';
@@ -25,7 +31,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'baseline',
     columnGap: t.space[2],
   },
-  down: { color: t.colors.info },
+  down: {
+    ...t.typography.body,
+    fontFamily: t.fontFamily,
+    color: t.colors.info,
+  },
 }));
 
 export function StatCard({
@@ -37,6 +47,7 @@ export function StatCard({
   onPress,
   style,
 }: StatCardProps) {
+  const t = useTheme();
   const s = useStyles();
   const hasChange =
     change !== undefined && change !== null && Number.isFinite(change);
@@ -61,16 +72,16 @@ export function StatCard({
         <View style={s.body}>
           {meta ? null : <Text tone="muted">{label}</Text>}
           <View style={s.value}>
-            <Text variant="title" weight="semibold">
+            <Text variant="title">
               <Won>{value}</Won>
             </Text>
-            {hasChange ? (
-              <Text
-                weight="semibold"
-                tone={flat ? 'muted' : up ? 'danger' : 'default'}
-                style={!flat && !up && s.down}
-              >
-                {flat ? '변동 없음' : `${up ? '▲' : '▼'} ${rate}`}
+            {hasChange && !flat && !up ? (
+              <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.down}>
+                {`▼ ${rate}`}
+              </RNText>
+            ) : hasChange ? (
+              <Text tone={flat ? 'muted' : 'danger'}>
+                {flat ? '변동 없음' : `▲ ${rate}`}
               </Text>
             ) : null}
           </View>

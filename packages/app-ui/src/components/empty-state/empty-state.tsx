@@ -1,10 +1,11 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AlertGlyph, SearchGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { TextActionButton } from '../../internal/text-action';
+import { Text } from '../text/text';
 
 export type EmptyStateVariant =
   'default' | 'search' | 'error' | 'section' | 'inline';
@@ -35,14 +36,7 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.space[8],
     paddingBottom: t.space[8] + t.space[12] * 2,
   },
-  title: {
-    ...t.typography.bodyLg,
-    marginTop: t.space[4],
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-    textAlign: 'center',
-  },
+  title: { marginTop: t.space[4], textAlign: 'center' },
   button: {
     marginTop: t.space[5],
   },
@@ -59,13 +53,7 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.space[4],
     paddingRight: t.space[1],
   },
-  sectionTitle: {
-    ...t.typography.body,
-    flex: 1,
-    fontSize: t.typography.label.fontSize,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  sectionTitle: { flex: 1 },
   inline: {
     flexGrow: 1,
     alignItems: 'center',
@@ -81,25 +69,12 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.background,
   },
-  inlineTitle: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-    textAlign: 'center',
-  },
+  inlineTitle: { textAlign: 'center' },
   inlineAction: { marginTop: t.space[1] },
   link: {
     minHeight: t.minTouchSize,
     justifyContent: 'center',
     paddingHorizontal: t.space[3],
-  },
-  linkLabel: {
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    fontWeight: '600',
-    fontFamily: t.fontFamily,
-    color: t.colors.title,
   },
 }));
 
@@ -126,11 +101,11 @@ export function EmptyState({
       <View style={[s.section, style]}>
         {slot
           ? renderIcon(slot, {
-              color: t.colors.mutedForeground,
+              color: t.icon.default,
               size: ICON.section,
             })
           : null}
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.sectionTitle}>
+        <Text variant="label" tone="muted" style={s.sectionTitle}>
           {title}
         </Text>
         {action ? (
@@ -139,7 +114,7 @@ export function EmptyState({
             onPress={action.onPress}
             style={s.link}
           >
-            <Text maxFontSizeMultiplier={t.maxFontScale} style={s.linkLabel}>
+            <Text variant="label" tone="title" weight="medium">
               {action.label}
             </Text>
           </PressableBase>
@@ -154,14 +129,16 @@ export function EmptyState({
         {slot ? (
           <View style={s.circle}>
             {renderIcon(slot, {
-              color: t.colors.mutedForeground,
+              color: t.icon.default,
               size: ICON.inline,
             })}
           </View>
         ) : null}
         <Text
           accessibilityRole="header"
-          maxFontSizeMultiplier={t.maxFontScale}
+          variant="bodyLg"
+          tone="title"
+          weight="medium"
           style={s.inlineTitle}
         >
           {title}
@@ -181,13 +158,15 @@ export function EmptyState({
     >
       {slot
         ? renderIcon(slot, {
-            color: t.colors.mutedForeground,
+            color: t.icon.default,
             size: ICON.screen,
           })
         : null}
       <Text
         accessibilityRole="header"
-        maxFontSizeMultiplier={t.maxFontScale}
+        variant="bodyLg"
+        tone="title"
+        weight="medium"
         style={s.title}
       >
         {title}

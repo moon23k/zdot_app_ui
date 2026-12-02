@@ -3,6 +3,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Text as RNText,
   View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -10,7 +11,6 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { AXIS_MID, AxisRuler } from './axis-ruler';
@@ -51,7 +51,8 @@ const useStyles = makeStyles((t) => ({
     fontSize: TITLE_SIZE,
     lineHeight: TITLE_LEADING,
     letterSpacing: TITLE_TRACKING,
-    fontWeight: '500',
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   rail: { flex: 1, minHeight: 0 },
@@ -128,9 +129,15 @@ export function AxisAdjust({
 
   return (
     <View style={[s.root, style]}>
-      <Text accessibilityRole="header" numberOfLines={1} style={s.title}>
+      <RNText
+        accessibilityRole="header"
+        numberOfLines={1}
+        maxFontSizeMultiplier={t.maxFontScale}
+        lineBreakStrategyIOS="hangul-word"
+        style={s.title}
+      >
         {item.title}
-      </Text>
+      </RNText>
       <View
         style={s.rail}
         onLayout={(e: LayoutChangeEvent) => {

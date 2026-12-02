@@ -194,7 +194,7 @@ it('opens the row menu right below the row and ends it between rows', async () =
 it('a steady disabled button keeps its size and turns soft grey', async () => {
   const { muted, disabledForeground } = defaultThemes.light.colors;
   await render(
-    <Button pill steady disabled onPress={jest.fn()}>
+    <Button steady disabled onPress={jest.fn()}>
       넣기
     </Button>
   );

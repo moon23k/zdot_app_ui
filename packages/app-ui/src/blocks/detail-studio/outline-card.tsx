@@ -94,9 +94,14 @@ const ICON_BOX = 32;
 const DOT = 24;
 const MAX_TEXT = 2000;
 
+const OUTLINE_TEXT = {
+  title: { variant: 'bodyLg', tone: 'title' },
+  heading: { variant: 'body', tone: 'title' },
+  body: { variant: 'label', tone: 'muted' },
+} as const;
+
 const useStyles = makeStyles((t) => ({
   plan: { flex: 1, padding: t.space[4], gap: t.space[3] },
-  planTitle: { ...t.typography.body, color: t.colors.title },
   list: { gap: t.space[2] },
   row: { flexDirection: 'row', gap: t.space[2] },
   num: {
@@ -107,10 +112,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: t.colors.muted,
   },
-  numText: { color: t.colors.mutedForeground },
   rowBody: { flex: 1 },
-  rowText: { color: t.colors.title },
-  rowSub: { color: t.colors.mutedForeground },
   tabs: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -127,8 +129,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   tabOn: { backgroundColor: t.colors.primary },
-  tabText: { color: t.colors.title },
-  tabTextOn: { color: t.colors.primaryForeground, fontWeight: '500' },
   aside: { marginLeft: 'auto' },
   cost: {
     flexDirection: 'row',
@@ -145,7 +145,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     padding: t.space[4],
     borderRadius: t.radius.lg,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.surface,
     backgroundColor: t.colors.surface,
   },
@@ -160,7 +160,6 @@ const useStyles = makeStyles((t) => ({
   },
   cardBody: { flex: 1, gap: t.space[2] },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  headText: { color: t.colors.faint },
   title: { ...t.typography.bodyLg, color: t.colors.title },
   heading: { ...t.typography.body, color: t.colors.title },
   body: { ...t.typography.label, color: t.colors.mutedForeground },
@@ -168,11 +167,8 @@ const useStyles = makeStyles((t) => ({
   line: { height: 1, backgroundColor: t.colors.line },
   split: { gap: t.space[2] },
   pair: { flexDirection: 'row', gap: t.space[3] },
-  pairLabel: {
-    width: t.space[16] + t.space[4],
-    color: t.colors.mutedForeground,
-  },
-  pairValue: { flex: 1, color: t.colors.title },
+  pairLabel: { width: t.space[16] + t.space[4] },
+  pairValue: { flex: 1 },
   chips: {
     gap: t.space[2],
     paddingHorizontal: t.layout.screenX,
@@ -199,29 +195,24 @@ const useStyles = makeStyles((t) => ({
   },
   swatch: { flex: 1, flexDirection: 'row' },
   half: { flex: 1 },
-  value: {
-    minWidth: DOT,
-    textAlign: 'center',
-    color: t.colors.title,
-    fontWeight: '500',
-  },
+  value: { minWidth: DOT, textAlign: 'center' },
 }));
 
 export function PlanOutline({ title, rows }: PlanOutlineProps) {
   const s = useStyles();
   return (
     <View style={s.plan}>
-      <Text numberOfLines={2} style={s.planTitle}>
+      <Text numberOfLines={2} tone="title">
         {title}
       </Text>
       <View style={s.list}>
         {rows.map((row, index) => (
           <OutlineStep key={index} index={index}>
-            <Text variant="caption" numberOfLines={1} style={s.rowText}>
+            <Text variant="caption" tone="title" numberOfLines={1}>
               {row.text}
             </Text>
             {row.sub ? (
-              <Text variant="caption" numberOfLines={1} style={s.rowSub}>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
                 {row.sub}
               </Text>
             ) : null}
@@ -254,7 +245,7 @@ export function NumberTabs({
             feedback="small"
             style={[s.tab, on && s.tabOn]}
           >
-            <Text variant="body" style={[s.tabText, on && s.tabTextOn]}>
+            <Text variant="body" tone={on ? 'onPrimary' : 'title'}>
               {String(index + 1)}
             </Text>
           </PressableBase>
@@ -290,7 +281,7 @@ export function CostIconButton({
         <ActivityIndicator size="small" color={t.colors.primary} />
       ) : (
         renderIcon(icon, {
-          color: disabled ? t.colors.disabledForeground : t.colors.title,
+          color: disabled ? t.icon.disabled : t.icon.default,
           size: t.iconSize.md,
         })
       )}
@@ -317,18 +308,18 @@ export function OutlineCard({
     <>
       <View style={s.iconBox}>
         {renderIcon(icon, {
-          color: t.colors.mutedForeground,
+          color: t.icon.default,
           size: t.iconSize.sm,
         })}
       </View>
       <View style={s.cardBody}>
         <View style={s.head}>
-          <Text variant="caption" style={s.headText}>
+          <Text variant="caption" tone="muted">
             {label}
           </Text>
           {locked ? (
             <View accessible accessibilityLabel={lockLabel}>
-              <LockGlyph color={t.colors.faint} size={t.iconSize.sm} />
+              <LockGlyph color={t.icon.muted} size={t.iconSize.sm} />
             </View>
           ) : null}
         </View>
@@ -385,8 +376,9 @@ export function OutlineText({
       />
     );
   }
+  const shown = OUTLINE_TEXT[variant];
   return (
-    <Text lineBreakStrategyIOS="hangul-word" style={look}>
+    <Text variant={shown.variant} tone={shown.tone}>
       {value}
     </Text>
   );
@@ -413,10 +405,10 @@ export function OutlineRows({ rows }: OutlineRowsProps) {
     <View style={s.split}>
       {rows.map((row, index) => (
         <View key={index} style={s.pair}>
-          <Text variant="label" style={s.pairLabel}>
+          <Text variant="label" tone="muted" style={s.pairLabel}>
             {row.label}
           </Text>
-          <Text variant="label" style={s.pairValue}>
+          <Text variant="label" tone="title" style={s.pairValue}>
             {row.value}
           </Text>
         </View>
@@ -430,7 +422,7 @@ export function OutlineStep({ index, children }: OutlineStepProps) {
   return (
     <View style={s.row}>
       <View style={s.num}>
-        <Text variant="caption" style={s.numText}>
+        <Text variant="caption" tone="muted">
           {String(index + 1)}
         </Text>
       </View>
@@ -476,7 +468,7 @@ export function ChoiceSummary({ items, style }: ChoiceSummaryProps) {
           style={s.chip}
         >
           {renderIcon(item.icon, {
-            color: t.colors.title,
+            color: t.icon.default,
             size: t.iconSize.sm,
           })}
           {item.image !== undefined ? (
@@ -486,7 +478,7 @@ export function ChoiceSummary({ items, style }: ChoiceSummaryProps) {
           ) : null}
           {item.swatch ? <Swatch {...item.swatch} /> : null}
           {item.value ? (
-            <Text variant="label" style={s.value}>
+            <Text variant="label" tone="title" style={s.value}>
               {item.value}
             </Text>
           ) : null}

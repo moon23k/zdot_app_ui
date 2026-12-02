@@ -12,7 +12,6 @@ export type RatioBarProps = {
 };
 
 const BOX = 28;
-const LINE = 1.5;
 
 export function ratioShape(ratio: number, box = BOX) {
   return ratio >= 1
@@ -39,7 +38,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   shape: {
-    borderWidth: LINE,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.faint,
     borderRadius: t.space[1],
   },
@@ -47,8 +46,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primary,
     backgroundColor: t.colors.primaryTint,
   },
-  label: { color: t.colors.mutedForeground },
-  labelOn: { color: t.colors.primary, fontWeight: '600' },
 }));
 
 export function RatioBar({ items, value, onValueChange }: RatioBarProps) {
@@ -74,8 +71,8 @@ export function RatioBar({ items, value, onValueChange }: RatioBarProps) {
             </View>
             <Text
               variant="caption"
+              tone={on ? 'primary' : 'muted'}
               numberOfLines={1}
-              style={[s.label, on && s.labelOn]}
             >
               {item.label}
             </Text>

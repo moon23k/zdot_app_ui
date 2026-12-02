@@ -74,7 +74,6 @@ export function ColorFamilyTabs<T extends string = string>({
             <Text
               variant="caption"
               tone={selected ? 'default' : 'muted'}
-              weight={selected ? 'semibold' : undefined}
               numberOfLines={1}
             >
               {item.label}

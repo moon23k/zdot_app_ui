@@ -51,13 +51,7 @@ const useStyles = makeStyles((t) => ({
   },
   text: { flex: 1, minWidth: 0 },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  title: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
   shrink: { flexShrink: 1 },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
   actions: { flexDirection: 'row', gap: t.space[2] },
 }));
 
@@ -81,18 +75,28 @@ export function SiteCard({
         <View style={s.text}>
           {status ? (
             <View style={s.line}>
-              <Text numberOfLines={1} style={[s.title, s.shrink]}>
+              <Text
+                numberOfLines={1}
+                tone="title"
+                weight="medium"
+                style={s.shrink}
+              >
                 {title}
               </Text>
               <View>{status}</View>
             </View>
           ) : (
-            <Text numberOfLines={1} style={s.title}>
+            <Text numberOfLines={1} tone="title" weight="medium">
               {title}
             </Text>
           )}
           {caption ? (
-            <Text numberOfLines={1} style={s.caption}>
+            <Text
+              numberOfLines={1}
+              variant="eyebrow"
+              tone="muted"
+              weight="regular"
+            >
               {caption}
             </Text>
           ) : null}

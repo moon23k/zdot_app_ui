@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Platform,
   ScrollView,
+  Text as RNText,
   View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -66,6 +67,11 @@ const useStyles = makeStyles((t) => ({
   },
   logo: { width: MARK, height: MARK },
   name: { flexShrink: 1 },
+  initial: {
+    ...t.typography.label,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
   rail: { flex: 1, minHeight: 0 },
   pager: { flexGrow: 0 },
   card: {
@@ -228,13 +234,12 @@ export function DeckTemplate({
           {brand.logo ? (
             <Photo source={{ uri: brand.logo }} radius={0} style={s.logo} />
           ) : (
-            <Text
-              variant="label"
-              weight="semibold"
-              style={{ color: brand.onColor }}
+            <RNText
+              maxFontSizeMultiplier={t.maxFontScale}
+              style={[s.initial, { color: brand.onColor }]}
             >
               {brand.name.slice(0, 1)}
-            </Text>
+            </RNText>
           )}
         </View>
         <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>

@@ -50,7 +50,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: withAlpha(t.colors.foreground, SCRIM),
   },
-  moreLabel: { color: t.colors.surface },
   facts: { borderTopWidth: 1, borderTopColor: t.colors.line },
   fact: {
     flexDirection: 'row',
@@ -126,7 +125,7 @@ export function PhotoMosaic({
               <Cell uri={images[2]} />
               {extra > 0 ? (
                 <View pointerEvents="none" style={s.more}>
-                  <Text variant="label" weight="semibold" style={s.moreLabel}>
+                  <Text variant="label" tone="onPrimary" weight="medium">
                     {`+${extra}`}
                   </Text>
                 </View>

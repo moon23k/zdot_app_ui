@@ -1,4 +1,5 @@
 import {
+  Text as RNText,
   View,
   type StyleProp,
   type TextStyle,
@@ -44,15 +45,14 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg - t.space[1] / 2,
   },
   on: { backgroundColor: t.colors.surface, boxShadow: t.shadow.sm },
-  label: {
-    fontSize: t.typography.label.fontSize,
+  sample: {
+    ...t.typography.label,
     fontFamily: t.fontFamily,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
     color: t.colors.mutedForeground,
   },
-  labelOn: { color: t.colors.title, fontWeight: '600' },
-  labelPrimary: { color: t.colors.primary },
+  sampleLg: t.typography.body,
+  sampleOn: { color: t.colors.title },
+  samplePrimary: { color: t.colors.primary },
   lgRoot: {
     padding: t.space[1],
     borderRadius: t.radius.xl,
@@ -61,12 +61,6 @@ const useStyles = makeStyles((t) => ({
     height: t.controlSize.sm,
     borderRadius: t.radius.xl - t.space[1],
   },
-  lgLabel: {
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-  },
-  count: { color: t.colors.faint },
 }));
 
 export function SegmentedControl<T extends string>({
@@ -81,7 +75,7 @@ export function SegmentedControl<T extends string>({
   const s = useStyles();
   const lg = size === 'lg';
   const primary = tone === 'primary';
-  const onColor = primary ? t.colors.primary : t.colors.title;
+  const onColor = primary ? t.icon.accent : t.icon.strong;
   const height = lg ? t.controlSize.sm : t.space[8] + t.space[1];
   return (
     <View accessibilityRole="tablist" style={[s.root, lg && s.lgRoot, style]}>
@@ -105,25 +99,37 @@ export function SegmentedControl<T extends string>({
           >
             {item.icon ? (
               renderIcon(item.icon, {
-                color: on ? onColor : t.colors.mutedForeground,
+                color: on ? onColor : t.icon.default,
                 size: t.iconSize.md,
               })
             ) : (
               <>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    s.label,
-                    lg && s.lgLabel,
-                    on && s.labelOn,
-                    on && primary && s.labelPrimary,
-                    item.weight ? { fontWeight: item.weight } : null,
-                  ]}
-                >
-                  {item.label}
-                </Text>
+                {item.weight ? (
+                  <RNText
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={t.maxFontScale}
+                    style={[
+                      s.sample,
+                      lg && s.sampleLg,
+                      on && s.sampleOn,
+                      on && primary && s.samplePrimary,
+                      { fontWeight: item.weight },
+                    ]}
+                  >
+                    {item.label}
+                  </RNText>
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    variant={lg ? 'body' : 'label'}
+                    tone={on ? (primary ? 'primary' : 'title') : 'muted'}
+                    weight="medium"
+                  >
+                    {item.label}
+                  </Text>
+                )}
                 {count === null ? null : (
-                  <Text style={[s.label, lg && s.lgLabel, s.count]}>
+                  <Text variant={lg ? 'body' : 'label'} tone="muted">
                     {String(count)}
                   </Text>
                 )}

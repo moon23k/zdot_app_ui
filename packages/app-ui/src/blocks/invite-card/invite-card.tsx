@@ -84,7 +84,7 @@ export function InviteCard({
     const content = (
       <>
         <View style={s.small}>
-          <Text variant="bodyLg" weight="semibold">
+          <Text variant="bodyLg" weight="medium">
             {initial(title)}
           </Text>
         </View>

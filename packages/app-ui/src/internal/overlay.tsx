@@ -41,10 +41,6 @@ export function useOverlayTransition(open: boolean) {
   return { mounted, progress, shown };
 }
 
-const styles = StyleSheet.create({
-  backdrop: { backgroundColor: 'rgba(0, 0, 0, 0.4)' },
-});
-
 export function Backdrop({
   progress,
   onPress,
@@ -54,9 +50,13 @@ export function Backdrop({
   onPress: () => void;
   label: string;
 }) {
+  const t = useTheme();
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: t.colors.scrim, opacity: progress },
+      ]}
     >
       <Pressable
         style={StyleSheet.absoluteFill}

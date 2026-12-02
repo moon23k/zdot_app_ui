@@ -1,5 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Text } from '../../components/text/text';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { CheckGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -96,6 +95,11 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: t.colors.primary,
   },
+  sampleLabel: {
+    ...t.typography.caption,
+    fontFamily: t.fontFamily,
+    fontWeight: t.weight.medium,
+  },
   sample: {
     height: 32,
     borderRadius: t.radius.md,
@@ -186,9 +190,8 @@ export function ColorSwatchPicker({
                 <View style={[s.line, s.short]} />
                 <View style={[s.sample, { backgroundColor: c.value }]}>
                   <Text
-                    variant="caption"
-                    weight="semibold"
-                    style={{ color: fg }}
+                    maxFontSizeMultiplier={t.maxFontScale}
+                    style={[s.sampleLabel, { color: fg }]}
                   >
                     {c.label}
                   </Text>

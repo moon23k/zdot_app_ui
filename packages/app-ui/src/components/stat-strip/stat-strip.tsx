@@ -1,11 +1,6 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type StatStripItem = { label: string; value: string; unit?: string };
 
@@ -15,8 +10,6 @@ export type StatStripProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const VALUE = 22;
-const VALUE_LEADING = 28;
 const PAD_Y = 18;
 const MAX = 4;
 
@@ -29,47 +22,18 @@ const useStyles = makeStyles((t) => ({
   },
   cell: { flex: 1, minWidth: 0, alignItems: 'center' },
   line: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
-  value: {
-    fontFamily: t.fontFamily,
-    fontSize: VALUE,
-    lineHeight: VALUE_LEADING,
-    fontWeight: '600',
-    color: t.colors.title,
-  },
-  label: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: '400',
-    color: t.colors.mutedForeground,
-  },
   startCell: { alignItems: 'flex-start', paddingHorizontal: t.layout.screenX },
   figure: { flexDirection: 'row', alignItems: 'baseline' },
-  startValue: {
-    fontSize: t.typography.display.fontSize,
-    lineHeight: t.typography.display.lineHeight,
-    letterSpacing: t.typography.display.letterSpacing,
-  },
-  unit: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    marginLeft: t.space[1] / 2,
-    color: t.colors.title,
-  },
+  unit: { marginLeft: t.space[1] / 2 },
 }));
 
 export function StatStrip({ items, layout = 'center', style }: StatStripProps) {
-  const t = useTheme();
   const s = useStyles();
   const start = layout === 'start';
   const label = (item: StatStripItem) => (
-    <RNText
-      numberOfLines={1}
-      maxFontSizeMultiplier={t.maxFontScale}
-      style={s.label}
-    >
+    <Text numberOfLines={1} variant="eyebrow" tone="muted" weight="regular">
       {item.label}
-    </RNText>
+    </Text>
   );
   return (
     <View style={[s.root, style]}>
@@ -82,18 +46,19 @@ export function StatStrip({ items, layout = 'center', style }: StatStripProps) {
         >
           {start ? label(item) : null}
           <View style={s.figure}>
-            <RNText
+            <Text
               numberOfLines={1}
               adjustsFontSizeToFit
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.value, start && s.startValue]}
+              variant={start ? 'display' : 'title'}
+              tone="title"
+              weight="medium"
             >
               {item.value}
-            </RNText>
+            </Text>
             {item.unit ? (
-              <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.unit}>
+              <Text tone="title" weight="medium" style={s.unit}>
                 {item.unit}
-              </RNText>
+              </Text>
             ) : null}
           </View>
           {start ? null : label(item)}

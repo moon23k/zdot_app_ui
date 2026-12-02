@@ -10,33 +10,21 @@ export type InfoBlockProps = {
 };
 
 const useStyles = makeStyles((t) => ({
-  label: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
-  value: {
-    ...t.typography.body,
-    marginTop: t.space[1],
-    color: t.colors.title,
-  },
-  caption: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
+  value: { marginTop: t.space[1] },
 }));
 
 export function InfoBlock({ label, value, caption, style }: InfoBlockProps) {
   const s = useStyles();
   return (
     <View accessible style={style}>
-      <Text style={s.label}>{label}</Text>
-      <Text selectable style={s.value}>
+      <Text variant="eyebrow" weight="regular" tone="muted">
+        {label}
+      </Text>
+      <Text selectable tone="title" style={s.value}>
         {value}
       </Text>
       {caption ? (
-        <Text selectable style={s.caption}>
+        <Text selectable variant="eyebrow" weight="regular" tone="muted">
           {caption}
         </Text>
       ) : null}

@@ -118,8 +118,7 @@ export function DropdownMenu({
       />
       <View accessibilityRole="menu" style={[s.menu, { top, right, width }]}>
         {items.map((item, i) => {
-          const color =
-            item.tone === 'danger' ? t.colors.danger : t.colors.title;
+          const color = item.tone === 'danger' ? t.icon.danger : t.icon.default;
           return (
             <View key={item.key}>
               {i > 0 && item.separated ? <View style={s.line} /> : null}
@@ -136,8 +135,7 @@ export function DropdownMenu({
                 {renderIcon(item.icon, { color, size: t.iconSize.md })}
                 <Text
                   numberOfLines={1}
-                  tone={item.tone === 'danger' ? 'danger' : 'default'}
-                  style={item.tone === 'danger' ? undefined : { color }}
+                  tone={item.tone === 'danger' ? 'danger' : 'title'}
                 >
                   {item.label}
                 </Text>

@@ -45,15 +45,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderRadius: t.radius.full,
   },
-  name: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.title.fontSize + t.space[1] / 2,
-    lineHeight: t.typography.title.lineHeight + t.space[1] / 2,
-    letterSpacing: t.typography.title.letterSpacing,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  name: { flexShrink: 1 },
   down: { transform: [{ rotate: '90deg' }] },
   actions: {
     flexDirection: 'row',
@@ -99,12 +91,12 @@ export function StoreHeader({
   const list = (actions ?? (action ? [action] : [])).slice(0, 2);
   const store = (
     <>
-      <Text numberOfLines={1} style={s.name}>
+      <Text numberOfLines={1} variant="title" style={s.name}>
         {name}
       </Text>
       {onPress ? (
         <View style={s.down}>
-          <ChevronGlyph color={t.colors.title} size={DOWN} />
+          <ChevronGlyph color={t.icon.default} size={DOWN} />
         </View>
       ) : null}
     </>

@@ -6,7 +6,7 @@ import { useTheme } from '../theme/theme-provider';
 import { StepScreen } from '../blocks/step-screen/step-screen';
 import { AdjustTemplate } from './adjust-template';
 import { AxisAdjust } from './axis-adjust';
-import { AXIS_MAX, AXIS_MID, AXIS_MIN } from './axis-ruler';
+import { AXIS_MAX, AXIS_MID, AXIS_MIN, AxisRuler } from './axis-ruler';
 import { AxisDial } from './axis-dial';
 import { AxisDialGroup } from './axis-dial-group';
 import { AxisTabs } from './axis-tabs';
@@ -235,6 +235,17 @@ function DialDemo() {
 
 export const Dial: StoryObj = {
   render: () => <DialDemo />,
+};
+
+function RulerDemo() {
+  const [value, setValue] = useState(AXIS_MID);
+  return (
+    <AxisRuler value={value} onChange={setValue} accessibilityLabel="색감" />
+  );
+}
+
+export const Ruler: StoryObj = {
+  render: () => <RulerDemo />,
 };
 
 function DialSingleDemo() {

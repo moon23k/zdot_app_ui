@@ -128,7 +128,7 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.lift,
   },
   item: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  number: { color: t.colors.title, fontVariant: ['tabular-nums'] },
+  number: { fontVariant: ['tabular-nums'] },
   divider: { width: 1, height: t.space[5], backgroundColor: t.colors.border },
   reset: {
     width: t.space[10],
@@ -325,10 +325,10 @@ export function SpaceValueBar({
             style={s.item}
           >
             {renderIcon(item.icon, {
-              color: t.colors.mutedForeground,
+              color: t.icon.default,
               size: t.iconSize.sm,
             })}
-            <Text variant="body" weight="medium" style={s.number}>
+            <Text variant="body" tone="title" weight="medium" style={s.number}>
               {item.value}
             </Text>
           </View>

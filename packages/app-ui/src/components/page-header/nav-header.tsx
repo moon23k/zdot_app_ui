@@ -85,23 +85,9 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[2],
   },
-  title: {
-    flexShrink: 1,
-    textAlign: 'center',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize,
-    lineHeight: t.typography.bodyLg.lineHeight,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  title: { flexShrink: 1, textAlign: 'center' },
   stack: { flexShrink: 1, alignItems: 'center' },
-  subtitle: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    letterSpacing: 0,
-    color: t.colors.mutedForeground,
-  },
+  subtitle: { letterSpacing: 0 },
   icon: {
     width: t.minTouchSize,
     height: t.minTouchSize,
@@ -114,16 +100,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     paddingHorizontal: t.space[3],
   },
-  actionLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    lineHeight: t.typography.body.lineHeight,
-    letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: '500',
-    color: t.colors.primary,
-  },
-  quiet: { color: t.colors.mutedForeground },
-  off: { color: t.colors.faint },
   dot: {
     position: 'absolute',
     top: t.space[2] + t.space[1] / 2,
@@ -131,7 +107,7 @@ const useStyles = makeStyles((t) => ({
     width: DOT,
     height: DOT,
     borderRadius: t.radius.full,
-    borderWidth: 1.5,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.background,
     backgroundColor: t.colors.primaryEdge,
   },
@@ -143,7 +119,6 @@ export function HeaderAction({
   disabled = false,
   quiet = false,
 }: HeaderActionProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <PressableBase
@@ -158,8 +133,8 @@ export function HeaderAction({
     >
       <Text
         numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.actionLabel, quiet && s.quiet, disabled && s.off]}
+        tone={disabled ? 'disabled' : quiet ? 'muted' : 'primary'}
+        weight="medium"
       >
         {label}
       </Text>
@@ -184,7 +159,7 @@ export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
       feedback="small"
       style={s.icon}
     >
-      {renderIcon(icon, { color: t.colors.title, size: HEADER_ICON })}
+      {renderIcon(icon, { color: t.icon.default, size: HEADER_ICON })}
       {badge ? <View style={s.dot} /> : null}
     </PressableBase>
   );
@@ -212,7 +187,7 @@ export function HeaderMenu({ items, label = '더보기' }: HeaderMenuProps) {
           feedback="small"
           style={s.icon}
         >
-          <MoreGlyph color={t.colors.title} size={HEADER_ICON} />
+          <MoreGlyph color={t.icon.default} size={HEADER_ICON} />
         </PressableBase>
       </View>
       <DropdownMenu
@@ -261,10 +236,10 @@ export function NavHeader(props: NavHeaderProps) {
               style={s.icon}
             >
               {leading === 'close' ? (
-                <CloseGlyph color={t.colors.title} size={CLOSE} />
+                <CloseGlyph color={t.icon.strong} size={CLOSE} />
               ) : (
                 <View style={s.mirror}>
-                  <ChevronGlyph color={t.colors.title} size={HEADER_ICON} />
+                  <ChevronGlyph color={t.icon.strong} size={HEADER_ICON} />
                 </View>
               )}
             </PressableBase>
@@ -277,14 +252,17 @@ export function NavHeader(props: NavHeaderProps) {
                 <Text
                   accessibilityRole="header"
                   numberOfLines={1}
-                  maxFontSizeMultiplier={t.maxFontScale}
+                  variant="bodyLg"
+                  tone="title"
+                  weight="medium"
                   style={s.title}
                 >
                   {title}
                 </Text>
                 <Text
                   numberOfLines={1}
-                  maxFontSizeMultiplier={t.maxFontScale}
+                  variant="caption"
+                  tone="muted"
                   style={s.subtitle}
                 >
                   {props.subtitle}
@@ -294,7 +272,9 @@ export function NavHeader(props: NavHeaderProps) {
               <Text
                 accessibilityRole="header"
                 numberOfLines={1}
-                maxFontSizeMultiplier={t.maxFontScale}
+                variant="bodyLg"
+                tone="title"
+                weight="medium"
                 style={s.title}
               >
                 {title}

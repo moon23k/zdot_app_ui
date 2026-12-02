@@ -1,4 +1,5 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '../../components/text/text';
 import { Photo } from '../../components/photo/photo';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
@@ -45,43 +46,20 @@ const useStyles = makeStyles((t) => ({
   dim: { opacity: 0.55 },
   body: { flex: 1, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  overline: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-    flex: 1,
-  },
+  overline: { flex: 1 },
   dot: {
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
     backgroundColor: t.colors.primaryEdge,
   },
-  title: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-    marginTop: t.space[1] / 2,
-  },
-  titleRead: { fontWeight: '400', color: t.colors.foreground },
-  text: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  title: { marginTop: t.space[1] / 2 },
   note: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
     marginTop: t.space[1] / 2,
   },
-  noteText: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
-  warning: { color: t.colors.warningText },
 }));
 
 export function FeedRow({
@@ -111,7 +89,7 @@ export function FeedRow({
           />
         ) : icon ? (
           renderIcon(icon, {
-            color: t.colors.mutedForeground,
+            color: t.icon.default,
             size: t.iconSize.md,
           })
         ) : null}
@@ -119,8 +97,9 @@ export function FeedRow({
       <View style={s.body}>
         <View style={s.head}>
           <Text
+            variant="caption"
+            tone="muted"
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
             style={s.overline}
           >
             {overline}
@@ -128,18 +107,14 @@ export function FeedRow({
           {unread ? <View style={s.dot} /> : null}
         </View>
         <Text
+          tone={unread ? 'title' : 'foreground'}
           numberOfLines={titleLines}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.title, !unread && s.titleRead]}
+          style={s.title}
         >
           {title}
         </Text>
         {body ? (
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={s.text}
-          >
+          <Text variant="label" tone="muted" numberOfLines={1}>
             {body}
           </Text>
         ) : null}
@@ -147,14 +122,11 @@ export function FeedRow({
           <View style={s.note}>
             {note.icon
               ? renderIcon(note.icon, {
-                  color: warn ? t.colors.warningText : t.colors.mutedForeground,
+                  color: warn ? t.colors.warningText : t.icon.default,
                   size: NOTE_ICON,
                 })
               : null}
-            <Text
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.noteText, warn && s.warning]}
-            >
+            <Text variant="eyebrow" tone={warn ? 'warning' : 'muted'}>
               {note.text}
             </Text>
           </View>

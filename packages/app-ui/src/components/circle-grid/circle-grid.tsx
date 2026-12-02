@@ -191,7 +191,7 @@ function Cell<T extends string>({
       </View>
       <Text
         variant="label"
-        weight={on ? 'semibold' : 'regular'}
+        tone={on ? 'title' : 'secondary'}
         style={s.label}
         numberOfLines={2}
       >

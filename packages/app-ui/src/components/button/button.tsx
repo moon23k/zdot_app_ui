@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
-import { renderIcon, type IconSlot } from '../../internal/icon';
 import { timing, useSwitch } from '../../internal/motion';
 import {
   PressableBase,
@@ -35,10 +34,7 @@ export type ButtonProps = Omit<
   loading?: boolean;
   done?: boolean;
   onBlocked?: () => void;
-  leftIcon?: IconSlot;
-  rightIcon?: IconSlot;
   point?: boolean;
-  pill?: boolean;
   steady?: boolean;
   cost?: number | null;
   was?: number | null;
@@ -93,9 +89,8 @@ const useStyles = makeStyles((t) => ({
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: t.colors.danger },
   success: { backgroundColor: t.colors.success },
-  pill: { borderRadius: t.radius.full },
-  label: { fontFamily: t.fontFamily, fontWeight: '600' },
-  quiet: { fontWeight: '500' },
+  label: { fontFamily: t.fontFamily, fontWeight: t.weight.medium },
+  strong: { fontWeight: t.weight.strong },
   smLabel: {
     fontSize: t.typography.label.fontSize,
     fontFamily: t.fontFamily,
@@ -123,10 +118,7 @@ export function Button({
   done = false,
   onBlocked,
   disabled,
-  leftIcon,
-  rightIcon,
   point = false,
-  pill = false,
   steady = false,
   cost,
   was,
@@ -152,11 +144,8 @@ export function Button({
     : point
       ? t.colors.primary
       : color;
-  const icon = {
-    color: ink,
-    size: size === 'sm' ? t.iconSize.sm : t.iconSize.md,
-  };
-  const radius = pill ? t.radius.full : s[size].borderRadius;
+  const mark = size === 'sm' ? t.iconSize.sm : t.iconSize.md;
+  const radius = s[size].borderRadius;
 
   const [spin, setSpin] = useState(false);
   useEffect(() => {
@@ -208,7 +197,6 @@ export function Button({
         s[variant],
         still && (steady ? s.soft : s.off),
         point && s.bare,
-        pill && s.pill,
         style,
       ]}
     >
@@ -217,7 +205,6 @@ export function Button({
         style={[s.center, s.success, { borderRadius: radius }, fill]}
       />
       <Animated.View style={[s.content, content]}>
-        {leftIcon ? <View>{renderIcon(leftIcon, icon)}</View> : null}
         {typeof children === 'string' ? (
           <Text
             numberOfLines={1}
@@ -225,7 +212,7 @@ export function Button({
             style={[
               s.label,
               s[`${size}Label`],
-              point && s.quiet,
+              flat && s.strong,
               { color: ink },
             ]}
           >
@@ -247,7 +234,6 @@ export function Button({
             }
           />
         ) : null}
-        {rightIcon ? <View>{renderIcon(rightIcon, icon)}</View> : null}
       </Animated.View>
       {spin && !done ? (
         <View pointerEvents="none" style={s.center}>
@@ -258,7 +244,7 @@ export function Button({
         <View pointerEvents="none" style={s.center}>
           <DrawnCheck
             on
-            size={icon.size}
+            size={mark}
             color={t.colors.successForeground}
             draw="long"
           />

@@ -21,11 +21,11 @@ function Line({
       <Text
         variant="body"
         tone={strong ? 'default' : 'muted'}
-        weight={strong ? 'semibold' : 'regular'}
+        weight={strong ? 'strong' : 'regular'}
       >
         {label}
       </Text>
-      <Text variant="body" weight={strong ? 'semibold' : 'regular'}>
+      <Text variant="body" weight={strong ? 'strong' : 'regular'}>
         <Won>{value}</Won>
       </Text>
     </View>

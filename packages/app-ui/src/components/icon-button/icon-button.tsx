@@ -38,7 +38,7 @@ const useStyles = makeStyles((t) => ({
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.muted,
     backgroundColor: t.colors.primaryEdge,
   },
@@ -68,9 +68,7 @@ export function IconButton({
       style={[s.root, large && s.lg, style]}
     >
       {renderIcon(icon, {
-        color: disabled
-          ? t.colors.disabledForeground
-          : t.colors.mutedForeground,
+        color: disabled ? t.icon.disabled : t.icon.default,
         size: t.iconSize.md,
       })}
       {dot ? <View style={s.dot} /> : null}

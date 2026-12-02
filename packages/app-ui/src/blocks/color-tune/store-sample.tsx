@@ -10,6 +10,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { contrastRatio, pickForeground } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
+import { strokeOf } from '../../internal/stroke';
 import { Won } from '../../components/text/figures';
 import type { PaletteColors } from '../palette-block/palette-block';
 
@@ -39,7 +40,6 @@ const TITLE_SIZE = 18;
 const TITLE_LEADING = 24;
 const TITLE_TRACKING = -0.22;
 const BAG = 20;
-const BAG_STROKE = 1.5;
 const CHIPS_TOP = 17;
 const CHIP = 28;
 const CHIP_GAP = 6;
@@ -85,7 +85,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: TITLE_SIZE,
     lineHeight: TITLE_LEADING,
     letterSpacing: TITLE_TRACKING,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
   },
   chips: {
     flexDirection: 'row',
@@ -103,7 +103,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: CHIP_SIZE,
     lineHeight: CHIP_LEADING,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   hero: { marginTop: HERO_TOP },
   heroPhoto: { width: '100%', height: HERO, borderRadius: HERO_RADIUS },
   badge: {
@@ -120,7 +120,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: BADGE_SIZE,
     lineHeight: BADGE,
     letterSpacing: BADGE_TRACKING,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
   },
   grid: { gap: ROW_GAP, marginTop: GRID_TOP },
   row: { flexDirection: 'row', gap: GRID_GAP },
@@ -139,7 +139,7 @@ const useStyles = makeStyles((t) => ({
     top: BAG * 0.16,
     width: BAG * 0.26,
     height: BAG * 0.24,
-    borderWidth: BAG_STROKE,
+    borderWidth: strokeOf(BAG),
     borderBottomWidth: 0,
     borderTopLeftRadius: BAG * 0.13,
     borderTopRightRadius: BAG * 0.13,
@@ -150,7 +150,7 @@ const useStyles = makeStyles((t) => ({
     top: BAG * 0.35,
     width: BAG * 0.56,
     height: BAG * 0.46,
-    borderWidth: BAG_STROKE,
+    borderWidth: strokeOf(BAG),
     borderBottomLeftRadius: BAG * 0.08,
     borderBottomRightRadius: BAG * 0.08,
   },
@@ -159,7 +159,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: PRICE_SIZE,
     lineHeight: PRICE_LEADING,
     letterSpacing: PRICE_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
   },
 }));
 

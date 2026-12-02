@@ -41,17 +41,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.liftSm,
   },
-  name: {
-    ...t.typography.bodyLg,
-    marginTop: t.space[3],
-    fontWeight: '500',
-    color: t.colors.title,
-  },
-  email: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.faint,
-  },
+  name: { marginTop: t.space[3] },
 }));
 
 export function ProfileHero({
@@ -77,15 +67,21 @@ export function ProfileHero({
             onPress={onChangePhoto}
             style={s.badge}
           >
-            <CameraGlyph size={ICON} color={t.colors.mutedForeground} />
+            <CameraGlyph size={ICON} color={t.icon.default} />
           </PressableBase>
         ) : null}
       </View>
-      <Text numberOfLines={1} style={s.name}>
+      <Text
+        numberOfLines={1}
+        variant="bodyLg"
+        tone="title"
+        weight="medium"
+        style={s.name}
+      >
         {name}
       </Text>
       {email ? (
-        <Text numberOfLines={1} style={s.email}>
+        <Text numberOfLines={1} variant="eyebrow" tone="muted" weight="regular">
           {email}
         </Text>
       ) : null}

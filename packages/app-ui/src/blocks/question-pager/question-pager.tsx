@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ScrollView,
-  Text as RNText,
   View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -85,16 +84,6 @@ const useStyles = makeStyles((t) => ({
     height: LINE,
     backgroundColor: t.colors.primary,
   },
-  tabText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: '500',
-    color: t.colors.faint,
-  },
-  tabActiveText: { fontWeight: '600', color: t.colors.title },
-  tabDoneText: { color: t.colors.mutedForeground },
   area: { flex: 1, marginHorizontal: -t.layout.screenX },
   flow: {
     gap: t.space[12],
@@ -121,8 +110,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.raised,
     boxShadow: t.shadow.liftSm,
   },
-  tileText: { flex: 1, color: t.colors.mutedForeground },
-  tilePickedText: { flex: 1, color: t.colors.title },
+  tileText: { flex: 1 },
   fade: {
     position: 'absolute',
     left: 0,
@@ -325,17 +313,14 @@ export function QuestionPager({
               }}
               style={s.tab}
             >
-              <RNText
+              <Text
+                variant="label"
+                weight="medium"
+                tone={selected ? 'title' : done ? 'muted' : 'disabled'}
                 numberOfLines={1}
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={[
-                  s.tabText,
-                  selected && s.tabActiveText,
-                  done && s.tabDoneText,
-                ]}
               >
                 {g.label}
-              </RNText>
+              </Text>
               {done ? (
                 <CheckGlyph color={t.colors.primary} size={t.iconSize.sm} />
               ) : null}
@@ -382,9 +367,10 @@ export function QuestionPager({
                               style={[s.tile, picked && s.tilePicked]}
                             >
                               <Text
-                                weight={picked ? 'semibold' : 'medium'}
+                                weight="medium"
+                                tone={picked ? 'title' : 'muted'}
                                 numberOfLines={1}
-                                style={picked ? s.tilePickedText : s.tileText}
+                                style={s.tileText}
                               >
                                 {option.label}
                               </Text>

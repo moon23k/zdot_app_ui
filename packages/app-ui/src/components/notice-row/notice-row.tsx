@@ -1,12 +1,7 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type NoticeRowProps = {
   text: string;
@@ -34,34 +29,21 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.primaryEdge,
   },
-  text: {
-    ...t.typography.body,
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
-  action: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    fontWeight: '600',
-    color: t.colors.primary,
-  },
+  text: { flex: 1 },
 }));
 
 export function NoticeRow({ text, action, style }: NoticeRowProps) {
-  const t = useTheme();
   const s = useStyles();
   const body = (
     <>
       <View style={s.dot} />
-      <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.text}>
+      <Text tone="title" style={s.text}>
         {text}
-      </RNText>
+      </Text>
       {action ? (
-        <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.action}>
+        <Text tone="primary" weight="medium">
           {action.label}
-        </RNText>
+        </Text>
       ) : null}
     </>
   );

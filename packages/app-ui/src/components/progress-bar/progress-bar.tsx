@@ -1,6 +1,6 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type ProgressBarProps = {
   done: number;
@@ -17,21 +17,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'baseline',
     gap: t.space[2],
   },
-  label: {
-    ...t.typography.body,
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
-  count: {
-    ...t.typography.body,
-    marginLeft: 'auto',
-    fontFamily: t.fontFamily,
-    fontVariant: ['tabular-nums'],
-    color: t.colors.mutedForeground,
-  },
-  strong: { fontWeight: '600', color: t.colors.title },
+  label: { flex: 1 },
+  count: { marginLeft: 'auto', fontVariant: ['tabular-nums'] },
   track: {
     height: 6,
     borderRadius: t.radius.full,
@@ -52,7 +39,6 @@ export function ProgressBar({
   plain = false,
   style,
 }: ProgressBarProps) {
-  const t = useTheme();
   const s = useStyles();
   const max = Math.max(0, total);
   const now = Math.min(Math.max(0, done), max);
@@ -70,14 +56,18 @@ export function ProgressBar({
           {label ? (
             <Text
               numberOfLines={2}
-              maxFontSizeMultiplier={t.maxFontScale}
+              tone="title"
+              weight="medium"
               style={s.label}
             >
               {label}
             </Text>
           ) : null}
-          <Text maxFontSizeMultiplier={t.maxFontScale} style={s.count}>
-            <Text style={s.strong}>{now}</Text>/{max}
+          <Text tone="muted" style={s.count}>
+            <Text tone="title" weight="medium">
+              {now}
+            </Text>
+            /{max}
           </Text>
         </View>
       )}

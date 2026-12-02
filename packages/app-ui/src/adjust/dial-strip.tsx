@@ -1,6 +1,5 @@
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { isFigureText } from '../components/text/figures';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
 import { useTheme } from '../theme/theme-provider';
@@ -44,7 +43,6 @@ const useStyles = makeStyles((t) => ({
   },
   lifted: { boxShadow: t.shadow.liftSm },
   value: { position: 'absolute' },
-  figure: { fontWeight: '500' },
 }));
 
 const ORIGIN = 50;
@@ -113,9 +111,9 @@ function Ring({
       </Svg>
       <Text
         variant="caption"
-        weight={on ? 'semibold' : 'medium'}
+        weight="medium"
         tone={on ? 'default' : 'muted'}
-        style={[s.value, on && isFigureText(shown) && s.figure]}
+        style={s.value}
       >
         {shown}
       </Text>
@@ -161,11 +159,7 @@ export function DialStrip({
             style={s.item}
           >
             <Ring item={item} on={on} percent={percent} />
-            <Text
-              variant="caption"
-              weight={on ? 'semibold' : 'regular'}
-              tone={on ? 'default' : 'muted'}
-            >
+            <Text variant="caption" tone={on ? 'default' : 'muted'}>
               {item.label}
             </Text>
           </PressableBase>

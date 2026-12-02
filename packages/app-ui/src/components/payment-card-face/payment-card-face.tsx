@@ -1,11 +1,6 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { gradientStyle, makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type PaymentCardFaceProps = {
   last4: string;
@@ -20,7 +15,6 @@ const CHIP_W = 38;
 const CHIP_H = 28;
 const CHIP_FROM = '#e9d9a8';
 const CHIP_TO = '#bfa76a';
-const NUMBER = 20;
 const NUMBER_TRACKING = 2;
 const MASK = '•••• •••• ••••';
 
@@ -44,23 +38,12 @@ const useStyles = makeStyles((t) => ({
     ...gradientStyle(`linear-gradient(135deg, ${CHIP_FROM}, ${CHIP_TO})`),
     backgroundColor: CHIP_TO,
   },
-  number: {
-    fontFamily: t.fontFamily,
-    fontSize: NUMBER,
-    letterSpacing: NUMBER_TRACKING,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  number: { letterSpacing: NUMBER_TRACKING },
   names: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: t.space[3],
     marginTop: t.space[2] + t.space[1] / 2,
-  },
-  name: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
   },
 }));
 
@@ -70,7 +53,6 @@ export function PaymentCardFace({
   usage,
   style,
 }: PaymentCardFaceProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View
@@ -80,29 +62,22 @@ export function PaymentCardFace({
     >
       <View style={s.chip} />
       <View>
-        <RNText
+        <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={t.maxFontScale}
+          variant="title"
+          weight="medium"
           style={s.number}
         >
           {`${MASK} ${last4}`}
-        </RNText>
+        </Text>
         <View style={s.names}>
-          <RNText
-            numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={s.name}
-          >
+          <Text numberOfLines={1} variant="label" tone="muted">
             {brand}
-          </RNText>
+          </Text>
           {usage ? (
-            <RNText
-              numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={s.name}
-            >
+            <Text numberOfLines={1} variant="label" tone="muted">
               {usage}
-            </RNText>
+            </Text>
           ) : null}
         </View>
       </View>

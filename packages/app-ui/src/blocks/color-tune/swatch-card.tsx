@@ -50,15 +50,15 @@ const useStyles = makeStyles((t) => ({
     fontSize: CODE_SIZE,
     lineHeight: CODE_LEADING,
     letterSpacing: CODE_TRACKING,
-    fontWeight: '600',
-    color: t.colors.faint,
+    fontWeight: t.weight.medium,
+    color: t.colors.mutedForeground,
   },
   name: {
     fontFamily: t.fontFamily,
     fontSize: NAME_SIZE,
     lineHeight: NAME_LEADING,
     letterSpacing: NAME_TRACKING,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   reset: {

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { ChevronGlyph } from '../../internal/glyphs';
@@ -19,7 +19,8 @@ import {
 } from '../../internal/flush-row';
 import { TextActionButton, type TextAction } from '../../internal/text-action';
 import { haptic } from '../../internal/haptics';
-import { Figures, Won, isFigureText, type FiguresScope } from '../text/figures';
+import { Figures, Won, type FiguresScope } from '../text/figures';
+import { Text, type TextTone } from '../text/text';
 
 export type ListRowTone = 'muted' | 'warning' | 'danger';
 
@@ -59,9 +60,9 @@ const MARK = 22;
 const CIRCLE = 40;
 const GROUP_TWO = 64;
 const GROUP_Y = 10;
-const GROUP_TITLE = 16;
-const GROUP_LEADING = 22;
 const CAPTION_GAP = 1;
+const RADIO_DOT = 10;
+const RADIO_RING = (MARK - RADIO_DOT) / 2;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -80,58 +81,21 @@ const useStyles = makeStyles((t) => ({
   top: { alignItems: 'flex-start' },
   image: { width: IMAGE },
   imageLg: { width: IMAGE_LG },
-  value: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
-  quietValue: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.faint,
-  },
-  meta: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
   body: { flex: 1 },
-  overline: {
-    ...t.typography.caption,
-    fontFamily: t.fontFamily,
-    fontWeight: '600',
-  },
-  money: { color: t.colors.point },
-  muted: { color: t.colors.mutedForeground },
-  warning: { color: t.colors.warningText },
-  danger: { color: t.colors.danger },
-  title: {
-    ...t.typography.bodyLg,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
-  description: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   mark: {
     width: MARK,
     height: MARK,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.input,
     backgroundColor: t.colors.surface,
   },
   check: { borderRadius: t.radius.sm },
   radio: { borderRadius: t.radius.full },
   checkOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
-  radioOn: { borderWidth: 6, borderColor: t.colors.primary },
-  strong: { color: t.colors.title, fontWeight: '600' },
-  semibold: { fontWeight: '600' },
-  strongTitle: { color: t.colors.title, fontWeight: '500' },
+  radioOn: { borderWidth: RADIO_RING, borderColor: t.colors.primary },
   circle: {
     width: CIRCLE,
     height: CIRCLE,
@@ -142,25 +106,7 @@ const useStyles = makeStyles((t) => ({
   },
   groupRow: { paddingVertical: GROUP_Y },
   groupTwo: { minHeight: GROUP_TWO },
-  groupTitle: {
-    fontSize: GROUP_TITLE,
-    lineHeight: GROUP_LEADING,
-    color: t.colors.title,
-  },
-  groupDescription: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    marginTop: CAPTION_GAP,
-    color: t.colors.faint,
-  },
-  groupValue: { ...t.typography.body, color: t.colors.mutedForeground },
-  inkValue: { ...t.typography.body, fontWeight: '500', color: t.colors.title },
-  strongFigure: { fontWeight: '500' },
-  titleLg: {
-    ...t.typography.bodyLg,
-    color: t.colors.title,
-    fontWeight: '500',
-  },
+  groupDescription: { marginTop: CAPTION_GAP },
 }));
 
 export function ListRow({
@@ -196,7 +142,7 @@ export function ListRow({
   const group = useContext(GroupRowContext);
   useRowEdge(t.space[1]);
   const pop = usePop(selected, FILL_FROM);
-  const icon = { color: t.colors.mutedForeground, size: t.iconSize.md };
+  const icon = { color: t.icon.default, size: t.iconSize.md };
   const danger = tone === 'danger';
   const showChevron = !danger && !action && (chevron ?? !!onPress);
   const lines = [overline, description].filter(Boolean).length;
@@ -207,13 +153,30 @@ export function ListRow({
       : lines === 1
         ? s.twoLine
         : null;
-  const valueSize =
+  const titleVariant = group ? 'body' : 'bodyLg';
+  const titlePx = t.typography[titleVariant].fontSize;
+  const titleTone: TextTone = danger
+    ? 'danger'
+    : group || strong || titleSize === 'lg'
+      ? 'title'
+      : 'foreground';
+  const valueVariant =
     valueTone === 'muted'
-      ? t.typography.label
+      ? 'label'
       : group || valueTone === 'ink'
-        ? t.typography.body
-        : t.typography.bodyLg;
-  const titlePx = group ? GROUP_TITLE : t.typography.bodyLg.fontSize;
+        ? 'body'
+        : 'bodyLg';
+  const valueSize = t.typography[valueVariant];
+  const valueInk: TextTone =
+    strong && valueTone !== 'muted'
+      ? 'point'
+      : valueTone === 'muted'
+        ? 'muted'
+        : valueTone === 'ink'
+          ? 'title'
+          : group
+            ? 'muted'
+            : 'foreground';
 
   const selectionProps = selection
     ? ({
@@ -259,36 +222,32 @@ export function ListRow({
         {overline ? (
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={[s.overline, s[overlineTone]]}
+            variant="caption"
+            weight="medium"
+            tone={overlineTone}
           >
             {overline}
           </Text>
         ) : null}
         <Text
           numberOfLines={titleLines}
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[
-            s.title,
-            group && s.groupTitle,
-            strong && s.strongTitle,
-            titleSize === 'lg' && s.titleLg,
-            danger && s.danger,
-            (strong || titleSize === 'lg') &&
-              isFigureText(title) &&
-              s.strongFigure,
-          ]}
+          variant={titleVariant}
+          tone={titleTone}
+          weight={strong || titleSize === 'lg' ? 'medium' : undefined}
         >
           {titleFigures ? (
             <Figures
               size={titlePx}
-              tracking={t.typography.bodyLg.letterSpacing}
+              tracking={t.typography[titleVariant].letterSpacing}
               scope={titleFigures}
             >
               {title}
             </Figures>
           ) : (
-            <Won size={titlePx} tracking={t.typography.bodyLg.letterSpacing}>
+            <Won
+              size={titlePx}
+              tracking={t.typography[titleVariant].letterSpacing}
+            >
               {title}
             </Won>
           )}
@@ -296,15 +255,17 @@ export function ListRow({
         {description ? (
           <Text
             numberOfLines={2}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={[s.description, group && s.groupDescription]}
+            variant={group ? 'eyebrow' : 'label'}
+            weight="regular"
+            tone="muted"
+            style={group ? s.groupDescription : undefined}
           >
             {description}
           </Text>
         ) : null}
       </View>
       {meta ? (
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.meta}>
+        <Text variant="label" tone="muted">
           {meta}
         </Text>
       ) : null}
@@ -312,16 +273,9 @@ export function ListRow({
         <View style={s.trailing}>
           {value ? (
             <Text
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[
-                s.value,
-                group && s.groupValue,
-                valueTone === 'ink' && s.inkValue,
-                valueTone === 'muted' && s.quietValue,
-                strong && valueTone === 'muted' && s.semibold,
-                strong && valueTone !== 'muted' && [s.strong, s.money],
-                strong && isFigureText(value) && s.strongFigure,
-              ]}
+              variant={valueVariant}
+              tone={valueInk}
+              weight={strong || valueTone === 'ink' ? 'medium' : undefined}
             >
               <Won size={valueSize.fontSize} tracking={valueSize.letterSpacing}>
                 {value}
@@ -331,10 +285,7 @@ export function ListRow({
           {trailing ? renderIcon(trailing, icon) : null}
           {action ? <TextActionButton action={action} /> : null}
           {showChevron ? (
-            <ChevronGlyph
-              color={group ? t.colors.arcMuted : t.colors.mutedForeground}
-              size={t.iconSize.sm}
-            />
+            <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
           ) : null}
         </View>
       ) : null}

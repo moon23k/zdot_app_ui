@@ -77,7 +77,7 @@ describe('StatStrip', () => {
       />
     );
     expect(screen.getByLabelText('사용률 50%')).toBeTruthy();
-    expect(styleOf('50%')).toMatchObject({ fontSize: 22, fontWeight: '600' });
+    expect(styleOf('50%')).toMatchObject({ fontSize: 20, fontWeight: '500' });
   });
 });
 
@@ -108,12 +108,12 @@ describe('ListRow in a divided card', () => {
     expect(onShare).toHaveBeenCalledTimes(1);
     expect(styleOf('공유')).toMatchObject({
       color: colors.primary,
-      fontWeight: '600',
+      fontWeight: '500',
     });
     expect(styleOf('구독 해지')).toMatchObject({ color: colors.danger });
     expect(styleOf('12월 6일까지')).toMatchObject({
       fontSize: 13,
-      color: colors.faint,
+      color: colors.mutedForeground,
     });
   });
 });
@@ -128,11 +128,11 @@ describe('LedgerRow', () => {
     );
     expect(styleOf('+3,000')).toMatchObject({
       color: colors.success,
-      fontWeight: '600',
+      fontWeight: '500',
     });
     expect(styleOf('−3,000')).toMatchObject({
       color: colors.title,
-      fontWeight: '500',
+      fontWeight: '400',
     });
   });
 });

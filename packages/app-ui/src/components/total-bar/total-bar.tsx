@@ -29,15 +29,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   text: { flex: 1, minWidth: 0 },
-  label: {
-    ...t.typography.label,
-    color: t.colors.mutedForeground,
-  },
-  value: {
-    ...t.typography.title,
-    fontWeight: '600',
-    color: t.colors.title,
-  },
 }));
 
 export function TotalBar({
@@ -62,10 +53,10 @@ export function TotalBar({
       ]}
     >
       <View accessible accessibilityLabel={`${label} ${value}`} style={s.text}>
-        <Text numberOfLines={1} style={s.label}>
+        <Text numberOfLines={1} variant="label" tone="muted">
           {label}
         </Text>
-        <Text numberOfLines={1} style={s.value}>
+        <Text numberOfLines={1} variant="title" tone="title" weight="strong">
           <Won>{value}</Won>
         </Text>
       </View>

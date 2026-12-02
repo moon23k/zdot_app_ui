@@ -35,13 +35,13 @@ const useStyles = makeStyles((t) => ({
   label: {
     ...t.typography.eyebrow,
     fontFamily: t.fontFamily,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
   },
   photoLabel: {
     fontSize: t.typography.caption.fontSize,
     lineHeight: t.typography.caption.lineHeight,
   },
-  quiet: { fontWeight: '500' },
+  quiet: { fontWeight: t.weight.regular },
 }));
 
 export function StatusBadge({

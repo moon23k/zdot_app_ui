@@ -127,13 +127,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.border,
   },
-  label: {
-    fontSize: t.typography.eyebrow.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.title,
-  },
 }));
 
 type Styles = ReturnType<typeof useStyles>;
@@ -268,7 +261,12 @@ export function SectionKindGrid({ items, onPick }: SectionKindGridProps) {
                 style={s.cell}
               >
                 <KindArt blocks={item.blocks} />
-                <Text numberOfLines={1} style={s.label}>
+                <Text
+                  variant="eyebrow"
+                  tone="title"
+                  weight="regular"
+                  numberOfLines={1}
+                >
                   {item.label}
                 </Text>
               </PressableBase>

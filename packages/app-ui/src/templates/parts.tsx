@@ -56,11 +56,6 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
-  sectionTitle: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    color: t.colors.faint,
-  },
   inset: { paddingHorizontal: t.layout.screenX },
   stackSection: { paddingBottom: t.layout.groupGap },
   stack: { gap: t.layout.groupGap },
@@ -180,7 +175,6 @@ export function ActionButton({
       loading={action.loading}
       done={action.done}
       onBlocked={action.onBlocked}
-      leftIcon={action.icon}
     >
       {action.label}
     </Button>
@@ -301,7 +295,7 @@ export function ListSection({
     <View style={[s.section, stack && s.stackSection]}>
       {title ? (
         <View style={s.sectionHead}>
-          <Text accessibilityRole="header" style={s.sectionTitle}>
+          <Text accessibilityRole="header" variant="eyebrow" tone="muted">
             {title}
           </Text>
           {action}

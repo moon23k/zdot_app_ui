@@ -31,7 +31,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   on: {
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.raised,
     boxShadow: t.shadow.lift,
   },
@@ -64,11 +64,7 @@ export function StructurePicker<T extends string>({
                 </View>
               ))}
             </View>
-            <Text
-              variant="caption"
-              weight={on ? 'semibold' : undefined}
-              tone={on ? 'default' : 'muted'}
-            >
+            <Text variant="caption" tone={on ? 'default' : 'muted'}>
               {item.label}
             </Text>
           </PressableBase>

@@ -46,7 +46,7 @@ export const AllVariants: StoryObj<typeof meta> = {
         label="가격"
         keyboardType="number-pad"
         defaultValue="35000"
-        trailing={({ color }) => <Text style={{ color }}>원</Text>}
+        trailing={() => <Text tone="muted">원</Text>}
       />
       <Field label="사업자 번호" defaultValue="123-45-67890" editable={false} />
       <Field

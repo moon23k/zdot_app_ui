@@ -96,10 +96,10 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.label.fontSize,
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.mutedForeground,
   },
-  strong: { fontWeight: '600' },
+  strong: { fontWeight: t.weight.medium },
   stage: { flex: 1, overflow: 'hidden' },
   bar: {
     position: 'absolute',
@@ -196,7 +196,6 @@ function Tool({ tool }: { tool: DesignPickTool }) {
       <Text
         variant="caption"
         tone={selected ? 'default' : 'muted'}
-        weight={selected ? 'semibold' : 'regular'}
         numberOfLines={1}
       >
         {tool.label}

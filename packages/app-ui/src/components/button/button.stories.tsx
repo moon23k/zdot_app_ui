@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Row, Section } from '../../__stories__/helpers';
-import { SearchGlyph } from '../../internal/glyphs';
 import { Button } from './button';
 
 const meta = {
@@ -33,9 +32,7 @@ export const AllVariants: StoryObj<typeof meta> = {
       </Section>
       <Section title="icon · loading · disabled">
         <Row>
-          <Button variant="secondary" leftIcon={SearchGlyph}>
-            검색
-          </Button>
+          <Button variant="secondary">검색</Button>
           <Button loading>저장 중</Button>
           <Button disabled>비활성</Button>
           <Button variant="secondary" disabled>

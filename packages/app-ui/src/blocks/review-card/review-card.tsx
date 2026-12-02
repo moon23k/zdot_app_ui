@@ -71,7 +71,7 @@ const useStyles = makeStyles((t) => ({
   reply: {
     marginTop: t.space[1],
     paddingLeft: t.space[3],
-    borderLeftWidth: 2,
+    borderLeftWidth: t.lineWidth.selected,
     borderLeftColor: t.colors.muted,
     fontFamily: t.fontFamily,
     fontSize: t.typography.label.fontSize,

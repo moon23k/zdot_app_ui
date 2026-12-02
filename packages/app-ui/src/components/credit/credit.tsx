@@ -70,7 +70,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.label.fontSize,
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     fontVariant: ['tabular-nums'],
   },
   small: {
@@ -78,12 +78,12 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.caption.fontSize,
     letterSpacing: 0,
     lineHeight: t.typography.caption.lineHeight,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     fontVariant: ['tabular-nums'],
     color: t.colors.title,
   },
   struck: {
-    fontWeight: '400',
+    fontWeight: t.weight.regular,
     opacity: WAS,
     textDecorationLine: 'line-through',
   },
@@ -176,7 +176,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.space[1] + 1,
   },
   tuck: { marginLeft: -t.space[1] },
-  after: { fontWeight: '400', color: t.colors.faint },
+  after: { fontWeight: t.weight.regular, color: t.colors.faint },
 }));
 
 export function CreditMark({ size, tone = 'coin', color }: CreditMarkProps) {

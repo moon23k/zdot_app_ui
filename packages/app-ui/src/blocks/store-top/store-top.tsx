@@ -1,4 +1,5 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '../../components/text/text';
 import { IconButton } from '../../components/icon-button/icon-button';
 import { Photo } from '../../components/photo/photo';
 import { ChevronGlyph, ClockGlyph } from '../../internal/glyphs';
@@ -58,70 +59,23 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
     overflow: 'hidden',
   },
-  initial: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    lineHeight: t.typography.bodyLg.lineHeight,
-    fontWeight: '600',
-    color: t.colors.title,
-  },
   photo: { width: LOGO, height: LOGO },
   body: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] / 2 },
-  name: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    lineHeight: t.typography.bodyLg.lineHeight,
-    fontWeight: '500',
-    color: t.colors.title,
-  },
+  name: { flexShrink: 1 },
   chevron: { transform: [{ rotate: '90deg' }] },
   status: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   dot: { width: LIVE, height: LIVE, borderRadius: t.radius.full },
-  statusText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-    color: t.colors.mutedForeground,
-  },
   actions: { flexDirection: 'row', gap: t.space[2] },
   cells: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center', gap: t.space[1] / 2 },
   divider: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
   key: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  keyText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  count: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.display.fontSize,
-    letterSpacing: t.typography.display.letterSpacing,
-    lineHeight: t.typography.display.lineHeight,
-    fontWeight: '500',
-    color: t.colors.primary,
-  },
-  zero: { fontWeight: '400', color: t.colors.input },
   urgent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1] / 2,
     minHeight: t.typography.caption.lineHeight,
-  },
-  urgentText: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-    fontWeight: '600',
-    color: t.colors.warningText,
   },
 }));
 
@@ -144,7 +98,7 @@ export function StoreTop({
           {logo ? (
             <Photo source={{ uri: logo }} style={s.photo} />
           ) : (
-            <Text style={s.initial} maxFontSizeMultiplier={t.maxFontScale}>
+            <Text variant="bodyLg" tone="title" weight="medium">
               {name.slice(0, 1)}
             </Text>
           )}
@@ -157,18 +111,17 @@ export function StoreTop({
             style={s.nameRow}
           >
             <Text
-              style={s.name}
+              variant="bodyLg"
+              tone="title"
+              weight="medium"
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
+              style={s.name}
             >
               {name}
             </Text>
             {onSwitch ? (
               <View style={s.chevron}>
-                <ChevronGlyph
-                  color={t.colors.mutedForeground}
-                  size={t.iconSize.sm}
-                />
+                <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
               </View>
             ) : null}
           </PressableBase>
@@ -184,7 +137,7 @@ export function StoreTop({
                   },
                 ]}
               />
-              <Text style={s.statusText} maxFontSizeMultiplier={t.maxFontScale}>
+              <Text variant="caption" tone="muted">
                 {status.label}
               </Text>
             </View>
@@ -215,16 +168,16 @@ export function StoreTop({
           >
             <View style={s.key}>
               {renderIcon(cell.icon, {
-                color: t.colors.mutedForeground,
+                color: t.icon.default,
                 size: CELL_ICON,
               })}
-              <Text style={s.keyText} maxFontSizeMultiplier={t.maxFontScale}>
+              <Text variant="eyebrow" tone="muted" weight="regular">
                 {cell.label}
               </Text>
             </View>
             <Text
-              style={[s.count, cell.count === 0 && s.zero]}
-              maxFontSizeMultiplier={t.maxFontScale}
+              variant="display"
+              tone={cell.count === 0 ? 'disabled' : 'primary'}
             >
               {cell.count}
             </Text>
@@ -232,10 +185,7 @@ export function StoreTop({
               {cell.urgent ? (
                 <>
                   <ClockGlyph color={t.colors.warningText} size={URGENT_ICON} />
-                  <Text
-                    style={s.urgentText}
-                    maxFontSizeMultiplier={t.maxFontScale}
-                  >
+                  <Text variant="caption" tone="warning" weight="medium">
                     {cell.urgent}
                   </Text>
                 </>

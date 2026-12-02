@@ -121,9 +121,8 @@ const lay = Platform.OS === 'ios' ? (text: string) => text : keepWords;
 const HANDLE = 10;
 const DOT = 6;
 const MAX_TEXT = 2000;
-const RING = 2;
 const HALO = 0.9;
-const SECTION_RING = 1.5;
+const OUTLINE_EDGE = 1.5;
 const MAX_SPACE = 10;
 
 type PartSink = {
@@ -267,14 +266,14 @@ const useStyles = makeStyles((t) => ({
     right: 0,
     top: 0,
     bottom: 0,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
   },
   tagText: {
     fontSize: t.typography.caption.fontSize,
     fontFamily: t.fontFamily,
     letterSpacing: t.typography.caption.letterSpacing,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
   },
   tag: {
     position: 'absolute',
@@ -295,7 +294,7 @@ const useStyles = makeStyles((t) => ({
     bottom: -t.space[2],
     left: -t.space[3],
     right: -t.space[3],
-    borderWidth: RING,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
     borderRadius: t.radius.md,
   },
@@ -329,7 +328,7 @@ const useStyles = makeStyles((t) => ({
     fontSize: t.typography.eyebrow.fontSize,
     letterSpacing: t.typography.eyebrow.letterSpacing,
     lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: '600',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
   dots: {
@@ -351,10 +350,10 @@ const useStyles = makeStyles((t) => ({
     bottom: t.space[1],
     left: t.space[1],
     right: t.space[1],
-    borderWidth: RING,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
     borderRadius: t.radius.md,
-    boxShadow: `0px 0px 0px ${RING}px ${withAlpha(t.colors.surface, HALO)}`,
+    boxShadow: `0px 0px 0px ${t.lineWidth.selected}px ${withAlpha(t.colors.surface, HALO)}`,
   },
   photoBare: {
     position: 'absolute',
@@ -372,7 +371,7 @@ const useStyles = makeStyles((t) => ({
     right: 0,
     top: 0,
     bottom: 0,
-    borderWidth: SECTION_RING,
+    borderWidth: t.lineWidth.focus,
     borderColor: t.colors.primary,
   },
   edge: {
@@ -388,7 +387,7 @@ const useStyles = makeStyles((t) => ({
     width: HANDLE,
     height: HANDLE,
     borderRadius: HANDLE / 2,
-    borderWidth: 2,
+    borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,
     backgroundColor: t.colors.surface,
   },
@@ -480,7 +479,7 @@ export function textStyleOf(
   if (st.effect === 'outline') {
     return {
       ...base,
-      borderWidth: 1.5,
+      borderWidth: OUTLINE_EDGE,
       borderColor: color,
       paddingHorizontal: 8 * scale,
       alignSelf: alignSelfOf(st.align),
@@ -1018,7 +1017,7 @@ export function DetailCanvas({
             after={compare.after}
             aspectRatio={ratio}
             labels={compare.labels}
-            inset={t.space[1] + RING}
+            inset={t.space[1] + t.lineWidth.selected}
           />
           <PhotoRing />
         </View>

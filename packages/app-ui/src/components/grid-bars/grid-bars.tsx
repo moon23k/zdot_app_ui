@@ -1,6 +1,5 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
-import { Text } from '../text/text';
 
 export type GridBarsProps = {
   data: readonly number[];
@@ -40,7 +39,8 @@ const useStyles = makeStyles((t) => ({
     fontSize: AXIS_SIZE,
     lineHeight: AXIS_LEADING,
     letterSpacing: 0,
-    color: t.colors.faint,
+    fontFamily: t.fontFamily,
+    color: t.colors.mutedForeground,
   },
   base: { bottom: 0 },
   cols: {
@@ -71,7 +71,8 @@ const useStyles = makeStyles((t) => ({
     fontSize: AXIS_SIZE,
     lineHeight: AXIS_LEADING,
     letterSpacing: 0,
-    color: t.colors.faint,
+    fontFamily: t.fontFamily,
+    color: t.colors.mutedForeground,
   },
 }));
 

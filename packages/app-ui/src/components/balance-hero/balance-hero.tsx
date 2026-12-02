@@ -7,6 +7,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
+import { Text } from '../text/text';
 
 export type BalanceHeroTone = 'success' | 'warning' | 'danger' | 'muted';
 
@@ -48,22 +49,12 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[1] + t.space[1] / 2,
   },
-  label: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
   status: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: STATUS_GAP,
   },
   dot: { width: DOT, height: DOT, borderRadius: t.radius.full },
-  statusLabel: {
-    ...t.typography.eyebrow,
-    fontFamily: t.fontFamily,
-    fontWeight: '600',
-  },
   figure: {
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -75,22 +66,17 @@ const useStyles = makeStyles((t) => ({
     fontSize: VALUE,
     lineHeight: VALUE_LEADING,
     letterSpacing: VALUE_TRACKING,
-    fontWeight: '600',
+    fontWeight: t.weight.strong,
     color: t.colors.title,
   },
   unit: {
     marginLeft: t.space[1] / 2,
     fontFamily: t.fontFamily,
     fontSize: UNIT,
-    fontWeight: '500',
+    fontWeight: t.weight.medium,
     color: t.colors.title,
   },
-  caption: {
-    ...t.typography.label,
-    marginTop: t.space[1] + t.space[1] / 2,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-  },
+  caption: { marginTop: t.space[1] + t.space[1] / 2 },
   actions: {
     flexDirection: 'row',
     gap: t.space[2],
@@ -122,18 +108,19 @@ export function BalanceHero({
     <View style={style}>
       <View style={s.head}>
         <View style={s.labelRow}>
-          <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
+          <Text variant="label" tone="muted">
             {label}
-          </RNText>
+          </Text>
           {status ? (
             <View style={s.status}>
               <View style={[s.dot, { backgroundColor: tone }]} />
-              <RNText
-                maxFontSizeMultiplier={t.maxFontScale}
-                style={[s.statusLabel, { color: tone }]}
+              <Text
+                variant="eyebrow"
+                tone={status.tone ?? 'success'}
+                weight="medium"
               >
                 {status.label}
-              </RNText>
+              </Text>
             </View>
           ) : null}
         </View>
@@ -157,9 +144,9 @@ export function BalanceHero({
           ) : null}
         </View>
         {caption ? (
-          <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.caption}>
+          <Text variant="label" tone="muted" style={s.caption}>
             {caption}
-          </RNText>
+          </Text>
         ) : null}
       </View>
       {shown.length ? (

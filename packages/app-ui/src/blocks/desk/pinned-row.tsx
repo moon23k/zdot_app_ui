@@ -37,7 +37,7 @@ const useStyles = makeStyles((t) => ({
   title: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
-    fontWeight: '500',
+    fontWeight: t.weight.regular,
     color: t.colors.title,
   },
   caption: {

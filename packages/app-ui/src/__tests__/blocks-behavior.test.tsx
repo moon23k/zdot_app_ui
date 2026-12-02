@@ -109,7 +109,7 @@ describe('QuestionAccordion', () => {
     expect(cell('활기찬').backgroundColor).toBeUndefined();
     expect(screen.getByText('따뜻한')).toHaveStyle({
       color: title,
-      fontWeight: '600',
+      fontWeight: '400',
     });
   });
 });
@@ -143,7 +143,7 @@ describe('SliderList', () => {
     );
     expect(screen.getByText('따뜻한')).toHaveStyle({
       color: foreground,
-      fontWeight: '600',
+      fontWeight: '400',
     });
     expect(screen.getByText('시원한')).toHaveStyle({ color: mutedForeground });
     expect(screen.getByText('차분한')).toHaveStyle({ color: mutedForeground });
@@ -182,7 +182,7 @@ describe('PaletteThumbs', () => {
     { key: 'analogous', label: '유사색', colors },
     { key: 'complementary', label: '보색', colors },
   ] as const;
-  const { mutedForeground } = defaultThemes.light.colors;
+  const { foreground, mutedForeground } = defaultThemes.light.colors;
 
   it('keeps order and marks only the chosen palette', async () => {
     await render(
@@ -200,7 +200,7 @@ describe('PaletteThumbs', () => {
     expect(radios[0]!.props.accessibilityState).toMatchObject({
       checked: false,
     });
-    expect(screen.getByText('유사색')).toHaveStyle({ fontWeight: '600' });
+    expect(screen.getByText('유사색')).toHaveStyle({ color: foreground });
     expect(screen.getByText('보색')).toHaveStyle({ color: mutedForeground });
   });
 
@@ -359,7 +359,7 @@ describe('QuestionPager', () => {
   });
 
   it('sinks open tiles and lifts the picked one', async () => {
-    const { recess, raised, faint } = defaultThemes.light.colors;
+    const { recess, raised, disabledForeground } = defaultThemes.light.colors;
     const { view } = setup('g1', { q1: 'b' });
     await view;
     const flat = (name: string) =>
@@ -369,6 +369,6 @@ describe('QuestionPager', () => {
       backgroundColor: raised,
       boxShadow: defaultThemes.light.shadow.liftSm,
     });
-    expect(screen.getByText('구매')).toHaveStyle({ color: faint });
+    expect(screen.getByText('구매')).toHaveStyle({ color: disabledForeground });
   });
 });

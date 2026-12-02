@@ -1,11 +1,11 @@
 import {
-  Text,
   View,
   type ImageSourcePropType,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { Text } from '../../components/text/text';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -37,22 +37,12 @@ const useStyles = makeStyles((t) => ({
   ring: {
     alignSelf: 'stretch',
     padding: RING,
-    borderWidth: RING,
+    borderWidth: t.lineWidth.selected,
     borderColor: 'transparent',
     borderRadius: t.radius.lg + RING * 2,
   },
   ringOn: { borderColor: t.colors.primary },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: '400',
-    color: t.colors.mutedForeground,
-    textAlign: 'center',
-  },
-  labelOn: { fontWeight: '500', color: t.colors.primary },
-  off: { color: t.colors.disabledForeground },
+  label: { textAlign: 'center' },
 }));
 
 export function ImageChoice<T extends string>({
@@ -97,9 +87,10 @@ export function ImageChoice<T extends string>({
               />
             </View>
             <Text
+              variant="label"
+              tone={item.disabled ? 'disabled' : on ? 'primary' : 'muted'}
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.label, on && s.labelOn, item.disabled && s.off]}
+              style={s.label}
             >
               {item.label}
             </Text>

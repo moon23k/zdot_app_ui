@@ -45,16 +45,7 @@ const useStyles = makeStyles((t) => ({
   },
   action: { width: ACTION, height: ACTION, backgroundColor: t.colors.recess },
   primary: { backgroundColor: t.colors.primary },
-  shortcutLabel: {
-    ...t.typography.caption,
-    letterSpacing: 0,
-    color: t.colors.mutedForeground,
-  },
-  actionLabel: {
-    ...t.typography.eyebrow,
-    fontWeight: '400',
-    color: t.colors.mutedForeground,
-  },
+  shortcutLabel: { letterSpacing: 0 },
 }));
 
 export function CircleActions({
@@ -87,13 +78,16 @@ export function CircleActions({
               ]}
             >
               {renderIcon(item.icon, {
-                color: primary ? t.colors.primaryForeground : t.colors.title,
+                color: primary ? t.icon.onAccent : t.icon.default,
                 size: primary ? PRIMARY_ICON : ICON,
               })}
             </View>
             <Text
               numberOfLines={1}
-              style={shortcut ? s.shortcutLabel : s.actionLabel}
+              variant={shortcut ? 'caption' : 'eyebrow'}
+              weight="regular"
+              tone="muted"
+              style={shortcut ? s.shortcutLabel : undefined}
             >
               {item.label}
             </Text>
