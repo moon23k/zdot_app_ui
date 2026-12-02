@@ -7,7 +7,8 @@ export const semantic = {
     selectSurface: '#fdf6f2',
     selectForeground: '#9a3412',
     muted: '#f0f0f0',
-    mutedForeground: '#626262',
+    secondaryForeground: '#4e5968',
+    mutedForeground: '#6b7684',
     border: '#e3e3e3',
     input: '#c7c7c7',
     ring: '#a3a3a3',
@@ -47,6 +48,7 @@ export const semantic = {
     selectSurface: '#5f2814',
     selectForeground: '#f6b298',
     muted: '#262626',
+    secondaryForeground: '#d4d4d4',
     mutedForeground: '#a3a3a3',
     border: '#262626',
     input: '#404040',
@@ -151,19 +153,19 @@ export const typography = {
   title: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: '500',
+    fontWeight: '400',
     letterSpacing: -0.44,
   },
   screenTitle: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: '500',
+    fontWeight: '400',
     letterSpacing: -0.53,
   },
   display: {
     fontSize: 28,
     lineHeight: 34,
-    fontWeight: '500',
+    fontWeight: '400',
     letterSpacing: -0.84,
   },
 } as const;
@@ -208,9 +210,38 @@ export const press = {
   disabled: 0.96,
 } as const;
 
+export const weight = {
+  regular: '400',
+  medium: '500',
+  strong: '600',
+} as const;
+
 export const iconSize = {
   sm: 16,
   md: 20,
+  lg: 24,
+} as const;
+
+export const iconStroke = {
+  lg: 1.5,
+  md: 1.25,
+  sm: 1.25,
+} as const;
+
+export const iconTone = {
+  strong: 'title',
+  default: 'mutedForeground',
+  muted: 'faint',
+  accent: 'primary',
+  onAccent: 'primaryForeground',
+  danger: 'danger',
+  disabled: 'disabledForeground',
+} as const;
+
+export const lineWidth = {
+  hairline: 1,
+  focus: 1.5,
+  selected: 2,
 } as const;
 
 export const touch = {

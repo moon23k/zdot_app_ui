@@ -148,13 +148,17 @@ export * from './components/wizard-steps';
 
 export type {
   ColorScheme,
+  IconSize,
+  IconTone,
   Theme,
   ThemeColors,
+  ThemeIcons,
   ThemeOverrides,
   Themes,
   ThemeTokens,
   TypographyToken,
   TypographyVariant,
+  WeightName,
 } from './types';
 
 export * from './blocks';

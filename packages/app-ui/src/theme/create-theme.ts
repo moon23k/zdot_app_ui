@@ -1,11 +1,14 @@
 import type {
   ColorScheme,
+  IconTone,
   Theme,
   ThemeColors,
+  ThemeIcons,
   ThemeOverrides,
   Themes,
 } from '../types';
 import { pickForeground } from '../utils/color';
+import { iconTone } from './base';
 import { colors, tokens, withFontFamily } from './tokens';
 
 type Plain = Record<string, unknown>;
@@ -42,6 +45,15 @@ function resolveColors(
   return result;
 }
 
+function resolveIcons(palette: ThemeColors): ThemeIcons {
+  return Object.fromEntries(
+    (Object.keys(iconTone) as IconTone[]).map((tone) => [
+      tone,
+      palette[iconTone[tone]],
+    ])
+  ) as ThemeIcons;
+}
+
 export function createTheme(overrides: ThemeOverrides = {}): Themes {
   const { colors: shared = {}, dark = {}, ...rest } = overrides;
   const merged = merge(tokens, rest);
@@ -55,11 +67,10 @@ export function createTheme(overrides: ThemeOverrides = {}): Themes {
   const build = (
     scheme: ColorScheme,
     override: Partial<ThemeColors>
-  ): Theme => ({
-    ...base,
-    scheme,
-    colors: resolveColors(scheme, override),
-  });
+  ): Theme => {
+    const palette = resolveColors(scheme, override);
+    return { ...base, scheme, colors: palette, icon: resolveIcons(palette) };
+  };
   return {
     light: build('light', shared),
     dark: build('dark', { ...shared, ...dark.colors }),

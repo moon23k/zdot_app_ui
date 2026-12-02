@@ -1,11 +1,27 @@
 import type { TextStyle } from 'react-native';
-import type { semantic, space, typography } from '../theme/base';
+import type {
+  iconStroke,
+  iconTone,
+  lineWidth,
+  semantic,
+  space,
+  typography,
+  weight,
+} from '../theme/base';
 
 export type ColorScheme = 'light' | 'dark';
 
 export type ThemeColors = { [K in keyof typeof semantic.light]: string };
 
 export type TypographyKey = keyof typeof typography;
+
+export type WeightName = keyof typeof weight;
+
+export type IconTone = keyof typeof iconTone;
+
+export type IconSize = keyof typeof iconStroke;
+
+export type ThemeIcons = Record<IconTone, string>;
 
 export type TypographyVariant = Exclude<TypographyKey, 'eyebrow' | 'question'>;
 
@@ -54,7 +70,10 @@ export type ThemeTokens = {
   };
   opacity: { pressed: number; disabled: number };
   press: { layer: number; shrink: number; scale: number; disabled: number };
-  iconSize: { sm: number; md: number };
+  weight: { [K in WeightName]: (typeof weight)[K] };
+  iconSize: { [K in IconSize]: number };
+  iconStroke: { [K in IconSize]: number };
+  lineWidth: { [K in keyof typeof lineWidth]: number };
   minTouchSize: number;
   layout: {
     screenX: number;
@@ -74,6 +93,7 @@ export type ThemeTokens = {
 export type Theme = ThemeTokens & {
   scheme: ColorScheme;
   colors: ThemeColors;
+  icon: ThemeIcons;
 };
 
 export type Themes = Record<ColorScheme, Theme>;
