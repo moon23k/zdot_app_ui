@@ -262,6 +262,27 @@ describe('ListTemplate loading', () => {
       screen.queryByText('뼈대 9', { includeHiddenElements: true })
     ).toBeNull();
   });
+
+  it('lays grid skeleton cells side by side like the data rows', async () => {
+    await render(
+      <ListTemplate
+        status="loading"
+        columns={2}
+        data={rows}
+        keyExtractor={(row) => row.id}
+        renderItem={({ item }) => <ListRow title={item.title} />}
+        renderSkeleton={(i) => <Text>{`칸 ${i}`}</Text>}
+      />
+    );
+    await wait(delay);
+    const row = screen.getByTestId('list-skeleton-row', {
+      includeHiddenElements: true,
+    });
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    expect(
+      screen.getByText('칸 1', { includeHiddenElements: true })
+    ).toBeTruthy();
+  });
 });
 
 describe('Skeleton text', () => {

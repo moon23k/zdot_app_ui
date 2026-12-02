@@ -72,6 +72,7 @@ const useStyles = makeStyles((t) => ({
   },
   grow: { flexGrow: 1 },
   cell: { flex: 1 },
+  gridRow: { flexDirection: 'row' },
   columns: {
     gap: t.space[3],
     paddingHorizontal: t.layout.screenX,
@@ -279,7 +280,7 @@ function SkeletonRows({
     setRow(event.nativeEvent.layout.height);
   const line = (r: number) =>
     columns > 1 ? (
-      <View style={s.columns}>
+      <View testID="list-skeleton-row" style={[s.columns, s.gridRow]}>
         {Array.from({ length: columns }, (_, c) => (
           <View key={c} style={s.cell}>
             {renderSkeleton ? (
