@@ -14,6 +14,7 @@ export {
 export {
   ReviewDraftCard,
   type ReviewDraftCardProps,
+  type ReviewDraftCardLoadingProps,
 } from './review-draft-card';
 export {
   AttachDrawer,
@@ -26,5 +27,9 @@ export {
   type DeskMessageProps,
   type DeskDayProps,
 } from './desk-message';
-export { AiReplyCard, type AiReplyCardProps } from './ai-reply-card';
+export {
+  AiReplyCard,
+  type AiReplyCardProps,
+  type AiReplyCardLoadingProps,
+} from './ai-reply-card';
 export { AskedLine, type AskedLineProps } from './asked-line';

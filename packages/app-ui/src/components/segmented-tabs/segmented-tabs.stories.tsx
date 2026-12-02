@@ -40,3 +40,34 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const [kind, setKind] = useState<'all' | 'photo'>('all');
+  return (
+    <Column>
+      <Section title="개수 · 불러오는 중">
+        <SegmentedTabs
+          loading
+          items={[
+            { value: 'all', label: '전체 리뷰' },
+            { value: 'photo', label: '사진 리뷰' },
+          ]}
+          value={kind}
+          onValueChange={setKind}
+        />
+        <SegmentedTabs
+          items={[
+            { value: 'all', label: '전체 리뷰', count: 128 },
+            { value: 'photo', label: '사진 리뷰', count: 42 },
+          ]}
+          value={kind}
+          onValueChange={setKind}
+        />
+      </Section>
+    </Column>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

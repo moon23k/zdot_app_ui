@@ -1,5 +1,6 @@
 import {
   ScrollView,
+  StyleSheet,
   View,
   type LayoutChangeEvent,
   type StyleProp,
@@ -17,6 +18,7 @@ import { useSlide } from '../../internal/use-slide';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
+import { Skeleton } from '../skeleton/skeleton';
 
 export type SegmentedTabsItem<T extends string> = {
   value: T;
@@ -28,6 +30,7 @@ export type SegmentedTabsProps<T extends string> = {
   items: readonly SegmentedTabsItem<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  loading?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -66,6 +69,7 @@ const useStyles = makeStyles((t) => ({
     color: t.colors.mutedForeground,
   },
   strong: { fontWeight: t.weight.medium },
+  ghost: { opacity: 0 },
   bar: {
     position: 'absolute',
     left: 0,
@@ -77,15 +81,37 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
+function CountBlank() {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <Animated.Text
+        maxFontSizeMultiplier={t.maxFontScale}
+        style={[s.count, s.ghost]}
+      >
+        0
+      </Animated.Text>
+      <Skeleton text="eyebrow" style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
+
 function Tab({
   label,
   count,
+  loading,
   selected,
   onPress,
   onLayout,
 }: {
   label: string;
   count?: number;
+  loading: boolean;
   selected: boolean;
   onPress: () => void;
   onLayout: (event: LayoutChangeEvent) => void;
@@ -102,7 +128,9 @@ function Tab({
     <PressableBase
       accessibilityRole="tab"
       accessibilityState={{ selected }}
-      accessibilityLabel={count === undefined ? label : `${label} ${count}`}
+      accessibilityLabel={
+        loading || count === undefined ? label : `${label} ${count}`
+      }
       feedback="row"
       onPress={onPress}
       onLayout={onLayout}
@@ -116,7 +144,9 @@ function Tab({
       >
         {label}
       </SteadyText>
-      {count === undefined ? null : (
+      {loading ? (
+        <CountBlank />
+      ) : count === undefined ? null : (
         <RollText style={s.count} animatedStyle={tone}>
           {count}
         </RollText>
@@ -129,6 +159,7 @@ export function SegmentedTabs<T extends string>({
   items,
   value,
   onValueChange,
+  loading = false,
   style,
 }: SegmentedTabsProps<T>) {
   const s = useStyles();
@@ -148,6 +179,7 @@ export function SegmentedTabs<T extends string>({
               key={item.value}
               label={item.label}
               count={item.count}
+              loading={loading}
               selected={selected}
               onPress={() => {
                 if (selected) return;

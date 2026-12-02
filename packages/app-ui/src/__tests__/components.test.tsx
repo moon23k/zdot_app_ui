@@ -398,7 +398,7 @@ describe('selection and trailing action', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('marks a warning value in danger and shows a spinner while loading', async () => {
+  it('marks a warning value in danger and waits on the value without a spinner', async () => {
     const { colors } = defaultThemes.light;
     await render(
       <>
@@ -414,7 +414,8 @@ describe('selection and trailing action', () => {
     expect(screen.getByText('빠진 항목 2개')).toHaveStyle({
       color: colors.danger,
     });
-    expect(screen.getAllByTestId('list-row-loading')).toHaveLength(1);
+    expect(screen.getByText('배경 지우기')).toBeTruthy();
+    expect(screen.queryByTestId('list-row-loading')).toBeNull();
   });
 
   it('keeps the trailing action available beside an error', async () => {

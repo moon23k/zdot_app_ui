@@ -26,3 +26,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <PhotoGrid loading addLabel="사례 추가" onAdd={() => {}} />,
+};

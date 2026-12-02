@@ -48,6 +48,7 @@ export type ListRowProps = Omit<
   value?: string;
   valueTone?: 'default' | 'muted' | 'ink' | 'danger';
   loading?: boolean;
+  pending?: boolean;
   meta?: string;
   highlighted?: boolean;
   strong?: boolean;
@@ -63,8 +64,7 @@ export type ListRowProps = Omit<
 
 export type ListRowLoadingProps = {
   loading: true;
-  title?: never;
-  label?: string;
+  title?: string;
   description?: string | true;
   overline?: string | true;
   overlineTone?: ListRowTone;
@@ -81,8 +81,21 @@ export type ListRowLoadingProps = {
   highlighted?: boolean;
   strong?: boolean;
   titleSize?: 'md' | 'lg';
+  onPress?: PressableBaseProps['onPress'];
+  accessibilityLabel?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+};
+
+type ListRowLoadingView = Omit<
+  ListRowLoadingProps,
+  'loading' | 'image' | 'value' | 'meta'
+> & {
+  image: boolean;
+  value: boolean;
+  meta: boolean;
+  tone?: ListRowProps['tone'];
+  disabled?: boolean | null;
 };
 
 const IMAGE = 48;
@@ -154,31 +167,45 @@ function valueVariantOf(tone: ValueTone, group: boolean) {
 }
 
 export function ListRow(props: ListRowProps | ListRowLoadingProps) {
-  if (props.title === undefined) return <ListRowLoading {...props} />;
+  if (props.loading) {
+    const { image, value, meta, ...rest } = props;
+    return (
+      <ListRowLoading
+        {...rest}
+        image={image !== undefined && image !== false}
+        value={value === undefined ? rest.title !== undefined : value !== false}
+        meta={meta !== undefined && meta !== false}
+      />
+    );
+  }
   return <ListRowContent {...props} />;
 }
 
 function ListRowLoading({
-  label,
+  title,
   description,
   overline,
   overlineTone = 'muted',
   leading,
   leadingCircle = false,
-  image = false,
+  image,
   imageSize,
   trailing,
-  value = false,
+  value,
   valueTone = 'default',
-  meta = false,
-  chevron = false,
+  meta,
+  chevron,
   selection,
   highlighted = false,
   strong = false,
   titleSize = 'md',
+  tone = 'default',
+  disabled,
+  onPress,
+  accessibilityLabel,
   testID,
   style,
-}: ListRowLoadingProps) {
+}: ListRowLoadingView) {
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
@@ -195,20 +222,23 @@ function ListRowLoading({
         : null;
   const titleVariant = group ? 'body' : 'bodyLg';
   const titleTone: TextTone =
-    group || strong || titleSize === 'lg' ? 'title' : 'foreground';
+    tone === 'danger'
+      ? 'danger'
+      : group || strong || titleSize === 'lg'
+        ? 'title'
+        : 'foreground';
   const descriptionVariant = group ? 'eyebrow' : 'label';
-  return (
-    <View
-      testID={testID}
-      style={[
-        s.row,
-        flush && s.flush,
-        height,
-        meta && s.top,
-        highlighted && s.highlighted,
-        style,
-      ]}
-    >
+  const arrow = tone !== 'danger' && (chevron ?? !!onPress);
+  const rowStyle = [
+    s.row,
+    flush && s.flush,
+    height,
+    meta && s.top,
+    highlighted && s.highlighted,
+    style,
+  ];
+  const content = (
+    <>
       {selection ? <View style={s.markSpace} /> : null}
       {leading === true ? (
         leadingCircle ? (
@@ -241,14 +271,14 @@ function ListRowLoading({
             {overline}
           </Text>
         ) : null}
-        {label ? (
+        {title ? (
           <Text
             numberOfLines={1}
             variant={titleVariant}
             tone={titleTone}
             weight={strong || titleSize === 'lg' ? 'medium' : undefined}
           >
-            {label}
+            {title}
           </Text>
         ) : (
           <SkeletonText variant={titleVariant} span="long" style={s.fit} />
@@ -272,7 +302,7 @@ function ListRowLoading({
         ) : null}
       </View>
       {meta ? <SkeletonText variant="label" span="short" /> : null}
-      {trailing || value || chevron ? (
+      {trailing || value || arrow ? (
         <View style={s.trailing}>
           {value ? (
             <SkeletonText
@@ -281,10 +311,33 @@ function ListRowLoading({
             />
           ) : null}
           {trailing ? renderIcon(trailing, icon) : null}
-          {chevron ? <View style={s.chevronSpace} /> : null}
+          {arrow && onPress ? (
+            <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+          ) : arrow ? (
+            <View style={s.chevronSpace} />
+          ) : null}
         </View>
       ) : null}
-    </View>
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View testID={testID} style={rowStyle}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <PressableBase
+      testID={testID}
+      accessibilityLabel={accessibilityLabel}
+      disabled={disabled ?? undefined}
+      onPress={onPress}
+      feedback="row"
+      style={rowStyle}
+    >
+      {content}
+    </PressableBase>
   );
 }
 
@@ -300,7 +353,6 @@ function ListRowContent({
   chevron,
   value,
   valueTone = 'default',
-  loading = false,
   meta,
   highlighted = false,
   strong = false,
@@ -312,6 +364,7 @@ function ListRowContent({
   action,
   tone = 'default',
   leadingCircle = false,
+  pending = false,
   onPress,
   style,
   ...rest
@@ -324,7 +377,7 @@ function ListRowContent({
   const pop = usePop(selected, FILL_FROM);
   const icon = { color: t.icon.default, size: t.iconSize.md };
   const danger = tone === 'danger';
-  const showChevron = !danger && !action && !loading && (chevron ?? !!onPress);
+  const showChevron = !danger && !action && !pending && (chevron ?? !!onPress);
   const lines = [overline, description].filter(Boolean).length;
   const height = group
     ? [s.groupRow, lines > 0 && s.groupTwo]
@@ -446,7 +499,7 @@ function ListRowContent({
           {meta}
         </Text>
       ) : null}
-      {trailing || value || showChevron || action || loading ? (
+      {trailing || value || showChevron || action || pending ? (
         <View style={s.trailing}>
           {value ? (
             <Text
@@ -459,10 +512,10 @@ function ListRowContent({
               </Won>
             </Text>
           ) : null}
-          {trailing && !loading ? renderIcon(trailing, icon) : null}
-          {loading ? (
+          {trailing && !pending ? renderIcon(trailing, icon) : null}
+          {pending ? (
             <ActivityIndicator
-              testID="list-row-loading"
+              testID="list-row-pending"
               size="small"
               color={t.icon.default}
             />
@@ -501,6 +554,7 @@ function ListRowContent({
     <PressableBase
       {...rest}
       {...selectionProps}
+      disabled={pending || rest.disabled}
       onPress={
         selection
           ? (event) => {

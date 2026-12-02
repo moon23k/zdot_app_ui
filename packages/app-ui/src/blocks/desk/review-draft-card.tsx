@@ -3,6 +3,7 @@ import { TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -27,7 +28,16 @@ export type ReviewDraftCardProps = {
   submitLabel?: string;
   onSkip: () => void;
   onSubmit: () => void;
-  loading?: boolean;
+  submitting?: boolean;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type ReviewDraftCardLoadingProps = {
+  loading: true;
+  draftLabel?: string;
+  skipLabel?: string;
+  submitLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -35,6 +45,8 @@ const THUMB = 40;
 const STAR = 14;
 const MAX = 5;
 const MARK = 16;
+const BODY_LINES = 2;
+const DRAFT_LINES = 2;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -74,9 +86,61 @@ const useStyles = makeStyles((t) => ({
   actions: { flexDirection: 'row', gap: t.space[2], marginTop: t.space[3] },
   skip: { flex: 1 },
   submit: { flex: 2 },
+  fit: { maxWidth: '100%' },
 }));
 
-export function ReviewDraftCard({
+export function ReviewDraftCard(
+  props: ReviewDraftCardProps | ReviewDraftCardLoadingProps
+) {
+  if (props.loading) return <ReviewDraftCardLoading {...props} />;
+  return <ReviewDraftCardView {...props} />;
+}
+
+function ReviewDraftCardLoading({
+  draftLabel = '답글 초안',
+  skipLabel = '건너뛰기',
+  submitLabel = '등록',
+  style,
+}: ReviewDraftCardLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <View style={s.head}>
+        <Skeleton
+          shape="media"
+          width={THUMB}
+          radius={t.radius.lg - t.space[1] / 2}
+        />
+        <View style={s.who}>
+          <SkeletonText span="long" style={s.fit} />
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+        </View>
+      </View>
+      <View style={s.stars}>
+        <Skeleton width={STAR * MAX} height={STAR} />
+      </View>
+      <Skeleton text="body" lines={BODY_LINES} style={s.body} />
+      <View style={s.draft}>
+        <View style={s.draftHead}>
+          <AiMark size={MARK} />
+          <Text variant="caption" tone="muted" style={s.draftLabel}>
+            {draftLabel}
+          </Text>
+        </View>
+        <Skeleton text="label" lines={DRAFT_LINES} />
+      </View>
+      <View style={s.actions}>
+        <Button variant="secondary" style={s.skip}>
+          {skipLabel}
+        </Button>
+        <Button style={s.submit}>{submitLabel}</Button>
+      </View>
+    </View>
+  );
+}
+
+function ReviewDraftCardView({
   product,
   author,
   date,
@@ -94,7 +158,7 @@ export function ReviewDraftCard({
   submitLabel = '등록',
   onSkip,
   onSubmit,
-  loading = false,
+  submitting = false,
   style,
 }: ReviewDraftCardProps) {
   const t = useTheme();
@@ -179,13 +243,13 @@ export function ReviewDraftCard({
       <View style={s.actions}>
         <Button
           variant="secondary"
-          disabled={loading}
+          disabled={submitting}
           onPress={onSkip}
           style={s.skip}
         >
           {skipLabel}
         </Button>
-        <Button loading={loading} onPress={onSubmit} style={s.submit}>
+        <Button loading={submitting} onPress={onSubmit} style={s.submit}>
           {submitLabel}
         </Button>
       </View>

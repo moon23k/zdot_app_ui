@@ -77,3 +77,45 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  return (
+    <Section title="쿠폰 모양 카드 불러오는 중">
+      <View
+        style={{
+          gap: t.space[3],
+          padding: t.space[4],
+          maxWidth: 390,
+          backgroundColor: t.colors.background,
+        }}
+      >
+        <CouponTicket loading code />
+        <CouponTicket
+          value="3,000"
+          unit="원"
+          kind="주문 할인"
+          title="봄맞이 3천원 할인"
+          condition="2만 원 이상 · 1월 21일까지"
+          code="SPRING3000"
+          onCopyCode={noop}
+          onPress={noop}
+        />
+        <CouponTicket loading usage />
+        <CouponTicket
+          value="10"
+          unit="%"
+          kind="주문 할인"
+          title="10% 할인"
+          condition="최대 5,000원 · 1월 21일까지"
+          used={3}
+          issued={8}
+        />
+      </View>
+    </Section>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

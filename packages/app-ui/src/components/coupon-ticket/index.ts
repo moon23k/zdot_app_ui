@@ -1,1 +1,5 @@
-export { CouponTicket, type CouponTicketProps } from './coupon-ticket';
+export {
+  CouponTicket,
+  type CouponTicketProps,
+  type CouponTicketLoadingProps,
+} from './coupon-ticket';

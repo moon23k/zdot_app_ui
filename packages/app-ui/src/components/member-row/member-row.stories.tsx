@@ -70,3 +70,32 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  const page = {
+    maxWidth: 390,
+    padding: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  return (
+    <Section title="구성원 · 불러오는 중">
+      <View style={page}>
+        <FormCard divided>
+          <MemberRow loading caption role />
+          <MemberRow
+            name="김매니저"
+            caption="f15-manager@demo.zdot"
+            role="매니저"
+            onRolePress={noop}
+          />
+          <MemberRow loading caption role />
+        </FormCard>
+      </View>
+    </Section>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

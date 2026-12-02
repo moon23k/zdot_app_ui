@@ -88,6 +88,11 @@ function LoadingDemo() {
           <BalanceHero loading label="자사닷 구독" status unit="원 / 월" />
         </View>
       </Section>
+      <Section title="요금제 이름도 불러오는 중">
+        <View style={page}>
+          <BalanceHero loading status unit="원 / 월" />
+        </View>
+      </Section>
     </>
   );
 }

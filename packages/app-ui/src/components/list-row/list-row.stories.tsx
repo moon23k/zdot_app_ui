@@ -144,8 +144,8 @@ function LoadingDemo() {
     <Section title="불러오는 중">
       <ListRow loading leading description value chevron />
       <ListRow loading image description value chevron />
-      <ListRow loading label="적립금" value chevron />
-      <ListRow loading label="결제 금액" value strong />
+      <ListRow loading title="적립금" onPress={() => {}} />
+      <ListRow loading title="결제 금액" strong />
     </Section>
   );
 }

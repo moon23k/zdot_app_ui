@@ -10,6 +10,7 @@ import {
   type DropdownMenuItem,
   type SectionAnchor,
 } from '../dropdown-menu/dropdown-menu';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 import { HEADER_ICON } from './page-header';
 
@@ -28,6 +29,8 @@ export type NavHeaderOptions = {
 export type NavHeaderProps = {
   title?: string;
   subtitle?: string;
+  titleLoading?: boolean;
+  subtitleLoading?: boolean;
   titleTag?: ReactNode;
   leadingLabel?: string;
   leading?: NavHeaderLeading;
@@ -221,6 +224,22 @@ export function NavHeader(props: NavHeaderProps) {
     props.right ??
     options?.headerRight?.({ tintColor: t.colors.title, canGoBack: !!back });
   const title = titleOf(props);
+  const titleLoading = props.titleLoading === true;
+  const subtitleLoading = props.subtitleLoading === true;
+  const heading = titleLoading ? (
+    <SkeletonText variant="bodyLg" span="mid" />
+  ) : (
+    <Text
+      accessibilityRole="header"
+      numberOfLines={1}
+      variant="bodyLg"
+      tone="title"
+      weight="medium"
+      style={s.title}
+    >
+      {title}
+    </Text>
+  );
   return (
     <View style={[s.root, { paddingTop: topInset }, style]}>
       <View style={s.bar}>
@@ -245,40 +264,26 @@ export function NavHeader(props: NavHeaderProps) {
             </PressableBase>
           ) : null}
         </View>
-        {title || props.titleTag ? (
+        {title || titleLoading || props.titleTag ? (
           <View style={s.center}>
-            {title && props.subtitle ? (
+            {(title || titleLoading) && (props.subtitle || subtitleLoading) ? (
               <View style={s.stack}>
-                <Text
-                  accessibilityRole="header"
-                  numberOfLines={1}
-                  variant="bodyLg"
-                  tone="title"
-                  weight="medium"
-                  style={s.title}
-                >
-                  {title}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  variant="caption"
-                  tone="muted"
-                  style={s.subtitle}
-                >
-                  {props.subtitle}
-                </Text>
+                {heading}
+                {subtitleLoading ? (
+                  <SkeletonText variant="caption" span="mid" />
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    variant="caption"
+                    tone="muted"
+                    style={s.subtitle}
+                  >
+                    {props.subtitle}
+                  </Text>
+                )}
               </View>
-            ) : title ? (
-              <Text
-                accessibilityRole="header"
-                numberOfLines={1}
-                variant="bodyLg"
-                tone="title"
-                weight="medium"
-                style={s.title}
-              >
-                {title}
-              </Text>
+            ) : title || titleLoading ? (
+              heading
             ) : null}
             {props.titleTag}
           </View>

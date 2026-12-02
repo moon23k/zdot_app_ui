@@ -23,3 +23,12 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <>
+      <RequestCard loading actionLabel="견적 보내기" />
+      <Demo />
+    </>
+  ),
+};

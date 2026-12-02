@@ -29,7 +29,7 @@ export type BalanceHeroProps = {
 
 export type BalanceHeroLoadingProps = {
   loading: true;
-  label: string;
+  label?: string;
   status?: boolean;
   unit?: string;
   caption?: boolean;
@@ -90,9 +90,13 @@ function BalanceHeroLoading({
     <View style={style}>
       <View style={s.head}>
         <View style={s.labelRow}>
-          <Text variant="label" tone="muted">
-            {label}
-          </Text>
+          {label ? (
+            <Text variant="label" tone="muted">
+              {label}
+            </Text>
+          ) : (
+            <SkeletonText variant="label" span="mid" />
+          )}
           {status ? <Skeleton shape="badge" /> : null}
         </View>
         <View style={s.figureLoading}>

@@ -3,13 +3,16 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Avatar } from '../../components/avatar/avatar';
 import { Button } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
-import { SkeletonText } from '../../components/skeleton/skeleton';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { Won } from '../../components/text/figures';
 import { UsersGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+
+const THUMB = 72;
+const AVATAR = 48;
 
 const useStyles = makeStyles((t) => ({
   panel: {
@@ -23,9 +26,10 @@ const useStyles = makeStyles((t) => ({
   grow: { flex: 1, gap: t.space[1] },
   buttons: { flexDirection: 'row', gap: t.space[2] },
   meta: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  thumb: { width: 72 },
+  thumb: { width: THUMB },
   side: { flex: 1, gap: t.space[1] },
   end: { alignItems: 'flex-end' },
+  fit: { maxWidth: '100%' },
   tiles: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -88,9 +92,101 @@ export type SummaryHeaderProps = {
   actions?: readonly { key: string; label: string; onPress: () => void }[];
   onPress?: () => void;
   children?: ReactNode;
+  loading?: false;
 };
 
-export function SummaryHeader({
+export type SummaryHeaderLoadingProps = {
+  loading: true;
+  title?: string;
+  image?: boolean;
+  avatar?: boolean;
+  badge?: boolean;
+  subtitle?: boolean;
+  people?: boolean;
+  actions?: readonly { key: string; label: string; onPress?: () => void }[];
+  children?: ReactNode;
+};
+
+export function SummaryHeader(
+  props: SummaryHeaderProps | SummaryHeaderLoadingProps
+) {
+  if (props.loading) return <SummaryHeaderLoading {...props} />;
+  return <SummaryHeaderView {...props} />;
+}
+
+function SummaryActions({
+  actions,
+}: {
+  actions?: readonly { key: string; label: string; onPress?: () => void }[];
+}) {
+  const s = useStyles();
+  if (!actions?.length) return null;
+  return (
+    <View style={s.buttons}>
+      {actions.map((item) => (
+        <Button
+          key={item.key}
+          variant="secondary"
+          size="sm"
+          style={s.side}
+          onPress={item.onPress}
+        >
+          {item.label}
+        </Button>
+      ))}
+    </View>
+  );
+}
+
+function SummaryHeaderLoading({
+  title,
+  image = false,
+  avatar = false,
+  badge = false,
+  subtitle = false,
+  people = false,
+  actions,
+  children,
+}: SummaryHeaderLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <Panel>
+      <View style={s.row}>
+        {image ? (
+          <Skeleton shape="media" width={THUMB} radius={t.radius.md} />
+        ) : null}
+        {avatar ? <Skeleton shape="circle" width={AVATAR} /> : null}
+        <View style={s.grow}>
+          {title ? (
+            <Text variant="title" weight="medium" numberOfLines={1}>
+              {title}
+            </Text>
+          ) : (
+            <SkeletonText variant="title" span="long" style={s.fit} />
+          )}
+          {subtitle ? (
+            <SkeletonText variant="label" span="mid" style={s.fit} />
+          ) : null}
+          {people ? (
+            <View style={s.meta}>
+              <UsersGlyph
+                color={t.colors.mutedForeground}
+                size={t.iconSize.sm}
+              />
+              <SkeletonText variant="label" span="mid" />
+            </View>
+          ) : null}
+        </View>
+        {badge ? <Skeleton shape="badge" /> : null}
+      </View>
+      <SummaryActions actions={actions} />
+      {children}
+    </Panel>
+  );
+}
+
+function SummaryHeaderView({
   title,
   image,
   seed,
@@ -143,21 +239,7 @@ export function SummaryHeader({
           </Text>
         ) : null}
       </View>
-      {actions?.length ? (
-        <View style={s.buttons}>
-          {actions.map((item) => (
-            <Button
-              key={item.key}
-              variant="secondary"
-              size="sm"
-              style={s.side}
-              onPress={item.onPress}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </View>
-      ) : null}
+      <SummaryActions actions={actions} />
       {children}
     </Panel>
   );
@@ -248,9 +330,49 @@ export type TimeSpanCardProps = {
   onStartPress?: () => void;
   onEndPress?: () => void;
   onMiddlePress?: () => void;
+  loading?: false;
 };
 
-export function TimeSpanCard({
+export type TimeSpanCardLoadingProps = {
+  loading: true;
+  startLabel: string;
+  endLabel: string;
+};
+
+export function TimeSpanCard(
+  props: TimeSpanCardProps | TimeSpanCardLoadingProps
+) {
+  if (props.loading) return <TimeSpanCardLoading {...props} />;
+  return <TimeSpanCardView {...props} />;
+}
+
+function TimeSpanCardLoading({
+  startLabel,
+  endLabel,
+}: TimeSpanCardLoadingProps) {
+  const s = useStyles();
+  return (
+    <Panel>
+      <View style={s.row}>
+        <View style={s.side}>
+          <Text variant="label" tone="muted">
+            {startLabel}
+          </Text>
+          <SkeletonText variant="title" span="short" />
+        </View>
+        <SkeletonText variant="label" span="short" />
+        <View style={[s.side, s.end]}>
+          <Text variant="label" tone="muted">
+            {endLabel}
+          </Text>
+          <SkeletonText variant="title" span="short" />
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+function TimeSpanCardView({
   startLabel,
   start,
   endLabel,

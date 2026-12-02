@@ -88,3 +88,31 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="불러오는 중">
+      <Column>
+        <NavHeader
+          title="주문 상세"
+          subtitleLoading
+          leading="back"
+          onLeadingPress={() => {}}
+          right={
+            <HeaderIcon icon={ShareGlyph} label="공유" onPress={() => {}} />
+          }
+        />
+        <NavHeader
+          title="주문 상세"
+          subtitle="#20261023-0012"
+          leading="back"
+          onLeadingPress={() => {}}
+          right={
+            <HeaderIcon icon={ShareGlyph} label="공유" onPress={() => {}} />
+          }
+        />
+        <NavHeader titleLoading leading="back" onLeadingPress={() => {}} />
+      </Column>
+    </Section>
+  ),
+};

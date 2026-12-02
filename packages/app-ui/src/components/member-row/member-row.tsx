@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Face } from '../face/face';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type MemberRowProps = {
@@ -25,6 +26,14 @@ export type MemberRowProps = {
   action?: ReactNode | TextAction;
   onDismiss?: () => void;
   dismissLabel?: string;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type MemberRowLoadingProps = {
+  loading: true;
+  caption?: boolean;
+  role?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -36,6 +45,7 @@ const CAPTION_GAP = 1;
 const CHEVRON = 14;
 const CLOSE = 18;
 const CLOSE_BOX = 32;
+const FACE = 44;
 
 const useStyles = makeStyles((t) => ({
   row: {
@@ -64,7 +74,35 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function MemberRow({
+export function MemberRow(props: MemberRowProps | MemberRowLoadingProps) {
+  if (props.loading) return <MemberRowLoading {...props} />;
+  return <MemberRowView {...props} />;
+}
+
+function MemberRowLoading({
+  caption = false,
+  role = false,
+  style,
+}: MemberRowLoadingProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const flush = useContext(FlushRowContext);
+  useRowEdge(t.space[1] + t.space[1] / 2);
+  return (
+    <View style={[s.row, caption && s.two, flush && s.flush, style]}>
+      <Skeleton shape="circle" width={FACE} />
+      <View style={s.text}>
+        <SkeletonText span="mid" />
+        {caption ? (
+          <SkeletonText variant="eyebrow" span="long" style={s.caption} />
+        ) : null}
+      </View>
+      {role ? <SkeletonText span="short" /> : null}
+    </View>
+  );
+}
+
+function MemberRowView({
   name,
   caption,
   face,

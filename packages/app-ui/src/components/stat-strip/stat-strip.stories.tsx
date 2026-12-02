@@ -42,3 +42,39 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+function LoadingDemo() {
+  const t = useTheme();
+  const page = {
+    maxWidth: 390,
+    padding: t.space[4],
+    backgroundColor: t.colors.background,
+  };
+  return (
+    <Section title="불러오는 중">
+      <View style={page}>
+        <StatStrip loading items={['발급', '사용', '사용률']} />
+      </View>
+      <View style={page}>
+        <StatStrip
+          items={[
+            { label: '발급', value: '2' },
+            { label: '사용', value: '1' },
+            { label: '사용률', value: '50%' },
+          ]}
+        />
+      </View>
+      <View style={page}>
+        <StatStrip
+          loading
+          layout="start"
+          items={['이번 주 AI 답변', '직접 답변']}
+        />
+      </View>
+    </Section>
+  );
+}
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

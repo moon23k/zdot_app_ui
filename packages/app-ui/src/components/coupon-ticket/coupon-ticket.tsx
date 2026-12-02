@@ -3,6 +3,7 @@ import { CopyGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type CouponTicketProps = {
@@ -18,6 +19,15 @@ export type CouponTicketProps = {
   usageLabel?: string;
   ended?: boolean;
   onPress?: () => void;
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type CouponTicketLoadingProps = {
+  loading: true;
+  condition?: boolean;
+  code?: boolean;
+  usage?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -105,9 +115,67 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primaryEdge,
   },
   fillOff: { backgroundColor: t.colors.arcMuted },
+  fit: { maxWidth: '100%' },
 }));
 
-export function CouponTicket({
+function Perforation() {
+  const s = useStyles();
+  return (
+    <>
+      <View pointerEvents="none" style={s.dashes}>
+        {Array.from({ length: DASHES }, (_, i) => (
+          <View key={i} style={s.dash} />
+        ))}
+      </View>
+      <View pointerEvents="none" style={[s.notch, { top: -NOTCH / 2 }]} />
+      <View pointerEvents="none" style={[s.notch, { bottom: -NOTCH / 2 }]} />
+    </>
+  );
+}
+
+export function CouponTicket(
+  props: CouponTicketProps | CouponTicketLoadingProps
+) {
+  if (props.loading) return <CouponTicketLoading {...props} />;
+  return <CouponTicketView {...props} />;
+}
+
+function CouponTicketLoading({
+  condition = true,
+  code = false,
+  usage = false,
+  style,
+}: CouponTicketLoadingProps) {
+  const s = useStyles();
+  return (
+    <View style={[s.root, style]}>
+      <View style={s.stub}>
+        <SkeletonText variant="amount" span="short" />
+        <SkeletonText variant="caption" span="mid" style={s.fit} />
+      </View>
+      <Perforation />
+      <View style={s.body}>
+        <SkeletonText span="long" style={s.fit} />
+        {condition ? (
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+        ) : null}
+        {code ? (
+          <View style={s.code}>
+            <SkeletonText variant="caption" span="mid" />
+          </View>
+        ) : null}
+        {usage ? (
+          <View style={s.usage}>
+            <View style={s.track} />
+            <SkeletonText variant="eyebrow" span="mid" />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function CouponTicketView({
   value,
   unit,
   kind,
@@ -148,13 +216,7 @@ export function CouponTicket({
           {kind}
         </Text>
       </View>
-      <View pointerEvents="none" style={s.dashes}>
-        {Array.from({ length: DASHES }, (_, i) => (
-          <View key={i} style={s.dash} />
-        ))}
-      </View>
-      <View pointerEvents="none" style={[s.notch, { top: -NOTCH / 2 }]} />
-      <View pointerEvents="none" style={[s.notch, { bottom: -NOTCH / 2 }]} />
+      <Perforation />
       <View style={s.body}>
         <Text
           numberOfLines={1}

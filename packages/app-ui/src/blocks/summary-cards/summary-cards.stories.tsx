@@ -67,6 +67,21 @@ export const AllVariants: StoryObj<typeof meta> = {};
 export const Loading: StoryObj<typeof meta> = {
   render: () => (
     <>
+      <SummaryHeader loading image people badge />
+      <SummaryHeader
+        title="숲속 복층 객실"
+        image={null}
+        badge="판매 중"
+        people="기준 4인 · 최대 6인"
+      />
+      <TimeSpanCard loading startLabel="입실" endLabel="퇴실" />
+      <TimeSpanCard
+        startLabel="입실"
+        start="16:00"
+        endLabel="퇴실"
+        end="11:00"
+        middle="1~5박"
+      />
       <ValueTiles
         loading
         items={[

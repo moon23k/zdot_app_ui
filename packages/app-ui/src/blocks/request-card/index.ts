@@ -1,1 +1,5 @@
-export { RequestCard, type RequestCardProps } from './request-card';
+export {
+  RequestCard,
+  type RequestCardProps,
+  type RequestCardLoadingProps,
+} from './request-card';

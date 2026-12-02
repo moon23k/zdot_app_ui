@@ -268,6 +268,14 @@ function LoadingLines() {
           <DeskMessage loading mine time />
         </View>
       </Section>
+      <Section title="리뷰 초안 · AI 답변 불러오는 중">
+        <View
+          style={[usePage('background'), { paddingHorizontal: t.space[4] }]}
+        >
+          <ReviewDraftCard loading />
+          <AiReplyCard loading image />
+        </View>
+      </Section>
     </>
   );
 }

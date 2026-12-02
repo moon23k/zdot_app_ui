@@ -133,7 +133,7 @@ const cases: [string, ReactElement, ReactElement][] = [
   [
     'ListRow fixed label',
     <ListRow title="적립금" value="3,000원" onPress={noop} />,
-    <ListRow loading label="적립금" value chevron />,
+    <ListRow loading title="적립금" onPress={noop} />,
   ],
   [
     'OrderCard',
@@ -307,7 +307,7 @@ describe('row loading content', () => {
   it('keeps fixed labels and the action label real', async () => {
     await render(
       <>
-        <ListRow loading label="적립금" value chevron />
+        <ListRow loading title="적립금" onPress={noop} />
         <OrderCard loading caption amount footnote actionLabel="발주 확인" />
         <PreviewRow
           loading
@@ -336,10 +336,14 @@ describe('row loading content', () => {
     expect(press).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the in-row spinner for a titled row', async () => {
-    await render(<ListRow title="배경 지우기" loading onPress={noop} />);
-    expect(screen.getByText('배경 지우기')).toBeTruthy();
-    expect(screen.getByTestId('list-row-loading')).toBeTruthy();
+  it('keeps a titled row real with a value bar and a live chevron', async () => {
+    const press = jest.fn();
+    await render(<ListRow title="발급 방법" loading onPress={press} />);
+    expect(shownText()).toEqual(['발급 방법']);
+    expect(bars()).toBe(1);
+    expect(screen.queryByTestId('list-row-loading')).toBeNull();
+    fireEvent.press(screen.getByText('발급 방법'));
+    expect(press).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the sent bubble color and side', async () => {

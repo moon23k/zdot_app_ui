@@ -1,11 +1,20 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type StatStripItem = { label: string; value: string; unit?: string };
 
 export type StatStripProps = {
   items: readonly StatStripItem[];
+  layout?: 'center' | 'start';
+  loading?: false;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type StatStripLoadingProps = {
+  loading: true;
+  items: readonly string[];
   layout?: 'center' | 'start';
   style?: StyleProp<ViewStyle>;
 };
@@ -27,14 +36,45 @@ const useStyles = makeStyles((t) => ({
   unit: { marginLeft: t.space[1] / 2 },
 }));
 
-export function StatStrip({ items, layout = 'center', style }: StatStripProps) {
-  const s = useStyles();
-  const start = layout === 'start';
-  const label = (item: StatStripItem) => (
+function Label({ children }: { children: string }) {
+  return (
     <Text numberOfLines={1} variant="eyebrow" tone="muted" weight="regular">
-      {item.label}
+      {children}
     </Text>
   );
+}
+
+export function StatStrip(props: StatStripProps | StatStripLoadingProps) {
+  if (props.loading) return <StatStripLoading {...props} />;
+  return <StatStripView {...props} />;
+}
+
+function StatStripLoading({
+  items,
+  layout = 'center',
+  style,
+}: StatStripLoadingProps) {
+  const s = useStyles();
+  const start = layout === 'start';
+  return (
+    <View style={[s.root, style]}>
+      {items.slice(0, MAX).map((label, i) => (
+        <View
+          key={label}
+          style={[s.cell, start && s.startCell, i > 0 && s.line]}
+        >
+          {start ? <Label>{label}</Label> : null}
+          <SkeletonText variant={start ? 'display' : 'title'} span="short" />
+          {start ? null : <Label>{label}</Label>}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function StatStripView({ items, layout = 'center', style }: StatStripProps) {
+  const s = useStyles();
+  const start = layout === 'start';
   return (
     <View style={[s.root, style]}>
       {items.slice(0, MAX).map((item, i) => (
@@ -44,7 +84,7 @@ export function StatStrip({ items, layout = 'center', style }: StatStripProps) {
           accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
           style={[s.cell, start && s.startCell, i > 0 && s.line]}
         >
-          {start ? label(item) : null}
+          {start ? <Label>{item.label}</Label> : null}
           <View style={s.figure}>
             <Text
               numberOfLines={1}
@@ -61,7 +101,7 @@ export function StatStrip({ items, layout = 'center', style }: StatStripProps) {
               </Text>
             ) : null}
           </View>
-          {start ? null : label(item)}
+          {start ? null : <Label>{item.label}</Label>}
         </View>
       ))}
     </View>
