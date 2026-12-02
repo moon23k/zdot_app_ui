@@ -36,11 +36,15 @@ const BRAND: Record<
     border: '#747775',
     label: 'Google 계정으로 로그인',
   },
-  apple: { bg: '#000000', fg: '#FFFFFF', label: 'Apple로 로그인' },
+  apple: {
+    bg: '#FFFFFF',
+    fg: '#000000',
+    border: '#747775',
+    label: 'Apple로 로그인',
+  },
 };
 
-const HEIGHT = 52;
-const LOGO = 18;
+const LOGO = 16;
 
 const LOGOS: Partial<Record<OAuthProvider, ReactNode>> = {
   kakao: (
@@ -56,27 +60,30 @@ const LOGOS: Partial<Record<OAuthProvider, ReactNode>> = {
     <Image source={{ uri: GOOGLE_G }} style={{ width: LOGO, height: LOGO }} />
   ),
   apple: (
-    <Image source={{ uri: APPLE_LOGO }} style={{ width: LOGO, height: LOGO }} />
+    <Image
+      source={{ uri: APPLE_LOGO }}
+      style={{ width: LOGO, height: LOGO, tintColor: BRAND.apple.fg }}
+    />
   ),
 };
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2] },
   button: {
-    height: HEIGHT,
+    height: t.controlSize.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: t.space[2],
     paddingHorizontal: t.space[4],
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.full,
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  icon: { position: 'absolute', left: t.space[4] },
+  icon: { position: 'absolute', left: (t.controlSize.sm - LOGO) / 2 },
   label: {
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
+    fontSize: t.typography.label.fontSize,
+    letterSpacing: t.typography.label.letterSpacing,
     fontWeight: t.weight.medium,
     fontFamily: t.fontFamily,
   },
@@ -165,7 +172,10 @@ export function OAuthMark({ provider }: { provider: OAuthProvider }) {
         { backgroundColor: brand.bg, borderColor: brand.border ?? brand.bg },
       ]}
     >
-      <Image source={{ uri: logo }} style={s.logo} />
+      <Image
+        source={{ uri: logo }}
+        style={[s.logo, provider === 'apple' ? { tintColor: brand.fg } : null]}
+      />
     </View>
   );
 }
