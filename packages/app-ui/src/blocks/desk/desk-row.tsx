@@ -246,7 +246,7 @@ export function BundleRow({
             {String(count)}
           </Text>
         )}
-        <ChevronGlyph color={t.colors.arcMuted} size={t.iconSize.sm} />
+        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
       </View>
     </PressableBase>
   );

@@ -82,7 +82,7 @@ export function StoreSheet({
                 ) : null}
               </View>
               {on ? (
-                <CheckGlyph color={t.colors.primary} size={t.iconSize.md} />
+                <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
               ) : null}
             </PressableBase>
           );

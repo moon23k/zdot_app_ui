@@ -75,7 +75,7 @@ export function PinnedRow({
         ) : null}
       </View>
       {onPress ? (
-        <ChevronGlyph color={t.colors.arcMuted} size={t.iconSize.sm} />
+        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
       ) : null}
     </PressableBase>
   );

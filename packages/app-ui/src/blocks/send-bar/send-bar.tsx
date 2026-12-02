@@ -124,7 +124,7 @@ export function SendBar({
           onPress={onAttach}
           style={s.attach}
         >
-          <PlusGlyph color={t.colors.mutedForeground} size={t.iconSize.md} />
+          <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
         </PressableBase>
       ) : null}
       <View style={s.field}>

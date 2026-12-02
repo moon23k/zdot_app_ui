@@ -153,7 +153,7 @@ export function FieldBase({
   const reduced = useReducedMotion();
   const s = useStyles();
   const [focused, setFocused] = useState(false);
-  const icon = { color: t.colors.mutedForeground, size: t.iconSize.md };
+  const icon = { color: t.icon.default, size: t.iconSize.md };
   const warn = error ? undefined : warning;
   const note = error ?? warn ?? hint;
   const thick = useSwitch(!!error || !!warn, 'press');
@@ -279,7 +279,7 @@ export function FieldBase({
             hitSlop={(t.minTouchSize - t.iconSize.md) / 2}
             onPress={onTrailingPress}
           >
-            {renderIcon(trailing, { ...icon, color: t.colors.foreground })}
+            {renderIcon(trailing, icon)}
           </PressableBase>
         ) : error ? (
           <AlertGlyph

@@ -61,7 +61,7 @@ export function PhotoGrid({ items, addLabel, onAdd, onPress }: PhotoGridProps) {
         feedback="small"
         style={[s.cell, cell, s.add]}
       >
-        <PlusGlyph color={t.colors.primary} size={t.iconSize.md} />
+        <PlusGlyph color={t.icon.accent} size={t.iconSize.md} />
         <Text variant="label" weight="medium" tone="point">
           {addLabel}
         </Text>

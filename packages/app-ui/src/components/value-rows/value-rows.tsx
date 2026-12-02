@@ -71,7 +71,7 @@ export function ValueRows({ rows, style }: ValueRowsProps) {
             </Won>
           </Text>
           {row.onPress ? (
-            <ChevronGlyph color={t.colors.ring} size={t.iconSize.sm} />
+            <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
           ) : null}
         </PressableBase>
       ))}

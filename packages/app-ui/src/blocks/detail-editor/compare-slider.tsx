@@ -132,9 +132,9 @@ export function CompareSlider({
       <View style={[s.line, { left: x - 1, top: inset, bottom: inset }]} />
       <View style={[s.knob, { left: x - knob / 2 }]}>
         <View style={s.flip}>
-          <ChevronGlyph color={t.colors.title} size={t.space[3]} />
+          <ChevronGlyph color={t.icon.default} size={t.space[3]} />
         </View>
-        <ChevronGlyph color={t.colors.title} size={t.space[3]} />
+        <ChevronGlyph color={t.icon.default} size={t.space[3]} />
       </View>
       {labels ? (
         <>

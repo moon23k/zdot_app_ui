@@ -94,7 +94,7 @@ export function SwatchCard({
               }}
               style={s.reset}
             >
-              <UndoGlyph color={t.colors.title} size={RESET_ICON} />
+              <UndoGlyph color={t.icon.default} size={RESET_ICON} />
             </PressableBase>
           ) : null}
         </View>

@@ -79,7 +79,7 @@ export function ClaimCard({
     <View style={[s.root, style]}>
       <View style={s.head}>
         {icon
-          ? renderIcon(icon, { color: t.colors.title, size: t.iconSize.md })
+          ? renderIcon(icon, { color: t.icon.default, size: t.iconSize.md })
           : null}
         <Text
           numberOfLines={1}

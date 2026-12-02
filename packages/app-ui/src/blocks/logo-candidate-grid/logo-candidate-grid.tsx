@@ -86,7 +86,7 @@ export function LogoCandidateGrid({
               accessibilityLabel={`로고 후보 ${i + 1} 만들지 못함`}
               style={[s.cell, s.failed]}
             >
-              <AlertGlyph color={t.colors.mutedForeground} size={28} />
+              <AlertGlyph color={t.icon.default} size={28} />
               {onRetry ? (
                 <Button
                   size="sm"
@@ -115,7 +115,7 @@ export function LogoCandidateGrid({
             <Photo source={c.image} radius={0} />
             {selected ? (
               <View style={s.check}>
-                <CheckGlyph color={t.colors.primaryForeground} size={14} />
+                <CheckGlyph color={t.icon.onAccent} size={14} />
               </View>
             ) : null}
           </PressableBase>
