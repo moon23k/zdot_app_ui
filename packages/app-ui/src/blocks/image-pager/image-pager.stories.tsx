@@ -36,3 +36,9 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => (
+    <ImagePager items={[]} index={0} onIndexChange={() => {}} loading />
+  ),
+};

@@ -6,8 +6,10 @@ import { OrderBlock } from '../blocks/order-block/order-block';
 import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
 import { SearchGlyph } from '../internal/glyphs';
 import { useTheme } from '../theme/theme-provider';
+import { useLoadDemo } from '../__stories__/helpers';
 import { Phone, useStoryStyles } from '../__stories__/phone';
-import { ListTemplate, type ListTemplateStatus } from './list-template';
+import type { LoadStatus } from '../theme/contract';
+import { ListTemplate } from './list-template';
 
 type Order = {
   id: string;
@@ -69,7 +71,7 @@ function Screen({
   status = 'ready',
   data = orders,
 }: {
-  status?: ListTemplateStatus;
+  status?: LoadStatus;
   data?: Order[];
 }) {
   const t = useTheme();
@@ -136,9 +138,18 @@ function Demo() {
   return <Screen />;
 }
 
+function LoadingDemo() {
+  const [status] = useLoadDemo(1500);
+  return <Screen status={status} />;
+}
+
 const meta = { title: 'Templates/3 목록', component: Demo } satisfies Meta<
   typeof Demo
 >;
 export default meta;
 
 export const Variants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

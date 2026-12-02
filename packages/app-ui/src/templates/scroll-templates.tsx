@@ -6,10 +6,18 @@ import {
   View,
 } from 'react-native';
 import { Photo } from '../components/photo/photo';
+import { SkeletonText } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
 import { Won, isFigureText } from '../components/text/figures';
 import { CopyGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
+import {
+  RevealScope,
+  RevealSlot,
+  SkeletonSlot,
+  useLoadGate,
+} from '../internal/settle';
+import type { LoadStatus } from '../theme/contract';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
@@ -21,6 +29,7 @@ import {
 
 export type TemplateHero = {
   title: string;
+  status?: LoadStatus;
   titleSuffix?: string;
   overline?: ReactNode;
   captionTone?: 'muted' | 'warning';
@@ -91,6 +100,70 @@ const useStyles = makeStyles((t) => ({
   media: { width: MEDIA },
 }));
 
+function HeroBlock({ hero }: { hero: TemplateHero }) {
+  const t = useTheme();
+  const s = useStyles();
+  const heroCopyIcon = t.iconSize.sm;
+  const heroGate = useLoadGate(hero.status === 'loading');
+  const heroWaiting = heroGate.phase !== 'content';
+  return (
+    <View
+      style={s.hero}
+      accessibilityState={
+        hero.status ? { busy: hero.status === 'loading' } : undefined
+      }
+    >
+      {hero.overline}
+      <View style={s.heroHead}>
+        {heroWaiting ? (
+          <SkeletonSlot gate={heroGate} style={s.heroTitle}>
+            <SkeletonText variant="screenTitle" span="mid" />
+          </SkeletonSlot>
+        ) : (
+          <RevealSlot gate={heroGate} style={s.heroTitle}>
+            <Text
+              accessibilityRole="header"
+              variant="screenTitle"
+              weight={isFigureText(hero.title) ? 'medium' : 'regular'}
+            >
+              <Won>{hero.title}</Won>
+              {hero.titleSuffix ? (
+                <Text variant="label" tone="muted" weight="regular">
+                  {` ${hero.titleSuffix}`}
+                </Text>
+              ) : null}
+            </Text>
+          </RevealSlot>
+        )}
+        {hero.aside}
+      </View>
+      {hero.caption && heroWaiting ? (
+        <SkeletonSlot gate={heroGate}>
+          <SkeletonText variant="eyebrow" span="long" />
+        </SkeletonSlot>
+      ) : hero.caption ? (
+        <PressableBase
+          accessibilityLabel={hero.onCopy ? hero.copyLabel : undefined}
+          onPress={hero.onCopy}
+          style={s.heroCaption}
+        >
+          <Text
+            variant="eyebrow"
+            tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
+            weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
+          >
+            {hero.caption}
+          </Text>
+          {hero.onCopy ? (
+            <CopyGlyph color={t.colors.mutedForeground} size={heroCopyIcon} />
+          ) : null}
+        </PressableBase>
+      ) : null}
+      {hero.children ? <View style={s.heroBody}>{hero.children}</View> : null}
+    </View>
+  );
+}
+
 function ScrollTemplate({
   hero,
   top,
@@ -108,113 +181,70 @@ function ScrollTemplate({
 }: ScrollTemplateProps) {
   const t = useTheme();
   const s = useStyles();
-  const heroCopyIcon = t.iconSize.sm;
   return (
-    <KeyboardAvoidingView behavior="padding" style={s.root}>
-      {pinned}
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={[
-          s.content,
-          primaryAction || footer
-            ? null
-            : { paddingBottom: t.layout.sectionGap + bottomInset },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          ) : undefined
-        }
-      >
-        {hero ? (
-          <View style={s.hero}>
-            {hero.overline}
-            <View style={s.heroHead}>
-              <Text
-                accessibilityRole="header"
-                variant="screenTitle"
-                weight={isFigureText(hero.title) ? 'medium' : 'regular'}
-                style={s.heroTitle}
-              >
-                <Won>{hero.title}</Won>
-                {hero.titleSuffix ? (
-                  <Text variant="label" tone="muted" weight="regular">
-                    {` ${hero.titleSuffix}`}
+    <RevealScope>
+      <KeyboardAvoidingView behavior="padding" style={s.root}>
+        {pinned}
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={[
+            s.content,
+            primaryAction || footer
+              ? null
+              : { paddingBottom: t.layout.sectionGap + bottomInset },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            ) : undefined
+          }
+        >
+          {hero ? <HeroBlock hero={hero} /> : null}
+          {heading ? (
+            <View style={s.heading}>
+              {heading.image !== undefined ? (
+                <Photo
+                  source={{ uri: heading.image ?? '' }}
+                  radius={t.radius.md}
+                  style={s.media}
+                />
+              ) : null}
+              <View style={s.headingText}>
+                <Text
+                  variant="screenTitle"
+                  tone="point"
+                  accessibilityRole="header"
+                >
+                  {heading.title}
+                </Text>
+                {heading.caption ? (
+                  <Text variant="label" tone="muted">
+                    {heading.caption}
                   </Text>
                 ) : null}
-              </Text>
-              {hero.aside}
+              </View>
             </View>
-            {hero.caption ? (
-              <PressableBase
-                accessibilityLabel={hero.onCopy ? hero.copyLabel : undefined}
-                onPress={hero.onCopy}
-                style={s.heroCaption}
-              >
-                <Text
-                  variant="eyebrow"
-                  tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
-                  weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
-                >
-                  {hero.caption}
-                </Text>
-                {hero.onCopy ? (
-                  <CopyGlyph
-                    color={t.colors.mutedForeground}
-                    size={heroCopyIcon}
-                  />
-                ) : null}
-              </PressableBase>
-            ) : null}
-            {hero.children ? (
-              <View style={s.heroBody}>{hero.children}</View>
-            ) : null}
-          </View>
-        ) : null}
-        {heading ? (
-          <View style={s.heading}>
-            {heading.image !== undefined ? (
-              <Photo
-                source={{ uri: heading.image ?? '' }}
-                radius={t.radius.md}
-                style={s.media}
-              />
-            ) : null}
-            <View style={s.headingText}>
-              <Text
-                variant="screenTitle"
-                tone="point"
-                accessibilityRole="header"
-              >
-                {heading.title}
-              </Text>
-              {heading.caption ? (
-                <Text variant="label" tone="muted">
-                  {heading.caption}
-                </Text>
-              ) : null}
+          ) : null}
+          {top ? <View style={s.top}>{top}</View> : null}
+          {notice ? (
+            <View style={s.notice}>
+              <Notice notice={notice} />
             </View>
-          </View>
+          ) : null}
+          {children}
+        </ScrollView>
+        {footer ? (
+          footer
+        ) : primaryAction ? (
+          <BottomBar
+            primaryAction={primaryAction}
+            secondaryAction={secondaryAction}
+            bottomInset={bottomInset}
+          />
         ) : null}
-        {top ? <View style={s.top}>{top}</View> : null}
-        {notice ? (
-          <View style={s.notice}>
-            <Notice notice={notice} />
-          </View>
-        ) : null}
-        {children}
-      </ScrollView>
-      {footer ? (
-        footer
-      ) : primaryAction ? (
-        <BottomBar
-          primaryAction={primaryAction}
-          secondaryAction={secondaryAction}
-          bottomInset={bottomInset}
-        />
-      ) : null}
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </RevealScope>
   );
 }
 

@@ -29,6 +29,7 @@ export const semantic = {
     focusRing: 'rgba(197, 66, 17, 0.14)',
     scrim: 'rgba(0, 0, 0, 0.4)',
     warmBackground: '#faf6f1',
+    skeleton: 'rgba(52, 56, 62, 0.12)',
     danger: '#b91c1c',
     dangerForeground: '#ffffff',
     success: '#15803d',
@@ -72,6 +73,7 @@ export const semantic = {
     focusRing: 'rgba(246, 178, 152, 0.22)',
     scrim: 'rgba(0, 0, 0, 0.4)',
     warmBackground: '#171717',
+    skeleton: 'rgba(250, 250, 250, 0.12)',
     danger: '#f87171',
     dangerForeground: '#0a0a0a',
     success: '#4ade80',
@@ -224,6 +226,13 @@ export const motion = {
     accelerate: [0.3, 0, 0.8, 0.15],
     spring: [0.42, 1.67, 0.21, 0.9],
   },
+  loading: {
+    delay: 300,
+    hold: 300,
+    window: 300,
+    keep: 500,
+    sheen: 1500,
+  },
 } as const;
 
 export const opacity = {
@@ -299,4 +308,11 @@ export const frame = {
   listRow: 56,
   listRow2: 72,
   listRow3: 88,
+} as const;
+
+export const blankBar = {
+  short: '3em',
+  mid: '6em',
+  long: '10em',
+  tail: '61%',
 } as const;

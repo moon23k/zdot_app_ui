@@ -44,3 +44,52 @@ it('every exported component has a story', () => {
     .map(([name]) => name);
   expect(components.filter((name) => !covered.has(name))).toEqual([]);
 });
+
+function sourceFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory())
+      return /^(__tests__|__stories__)$/.test(entry.name)
+        ? []
+        : sourceFiles(full);
+    return /\.tsx$/.test(entry.name) && !entry.name.endsWith('.stories.tsx')
+      ? [full]
+      : [];
+  });
+}
+
+function loadingComponents(file: string): string[] {
+  const code = fs.readFileSync(file, 'utf8');
+  const drawsSkeleton = /from '[^']*\/skeleton(\/skeleton)?'/.test(code);
+  return [
+    ...code.matchAll(
+      /^export type (\w+)Props(?:<\w+>)? = \{\n([\s\S]*?)^\};/gm
+    ),
+  ]
+    .filter(
+      ([, , body]) =>
+        /^ {2}status\?: LoadStatus;/m.test(body!) ||
+        (drawsSkeleton && /^ {2}loading\?: boolean;/m.test(body!))
+    )
+    .map(([, name]) => name!)
+    .filter((name) =>
+      new RegExp(`^export function ${name}\\b`, 'm').test(code)
+    );
+}
+
+it('every component with a loading state has a Loading story', () => {
+  const stories = storyFiles(root).map((file) => fs.readFileSync(file, 'utf8'));
+  const missing = sourceFiles(root)
+    .flatMap(loadingComponents)
+    .filter(
+      (name) =>
+        !stories.some(
+          (code) =>
+            /^export const Loading\b/m.test(code) &&
+            new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '\\.`).test(
+              code
+            )
+        )
+    );
+  expect(missing).toEqual([]);
+});

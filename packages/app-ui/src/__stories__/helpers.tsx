@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import type { LoadStatus } from '../theme/contract';
 import { makeStyles } from '../utils/styles';
 
 const useStyles = makeStyles((t) => ({
@@ -93,3 +94,14 @@ export const demoPhotoList = [
   demoPhotoIds.flatlay,
   demoPhotoIds.camera,
 ];
+
+export function useLoadDemo(after: number) {
+  const [round, setRound] = useState(0);
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  useEffect(() => {
+    setStatus('loading');
+    const id = setTimeout(() => setStatus('ready'), after);
+    return () => clearTimeout(id);
+  }, [after, round]);
+  return [status, () => setRound((n) => n + 1)] as const;
+}

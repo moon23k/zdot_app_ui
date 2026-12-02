@@ -162,6 +162,7 @@ export type {
   TypographyVariant,
   WeightName,
 } from './types';
+export { LOAD_STATUSES, type LoadStatus } from './theme/contract';
 
 export * from './blocks';
 export * from './blocks/detail-studio';

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { useState } from 'react';
 import { View } from 'react-native';
 import {
   demoPhotoIds,
@@ -7,6 +8,7 @@ import {
   sample,
   Section,
 } from '../../__stories__/helpers';
+import { Button } from '../button/button';
 import { Text } from '../text/text';
 import { Photo } from './photo';
 
@@ -60,9 +62,32 @@ function Demo() {
   );
 }
 
+function LoadingDemo() {
+  const [round, setRound] = useState(0);
+  const { uri } = sample(demoPhotoIds.latte, 800, 600);
+  return (
+    <Section title="불러오기">
+      <View style={tile}>
+        <Photo source={{ uri: `${uri}?v=${round}` }} aspectRatio={4 / 3} />
+      </View>
+      <Button
+        variant="secondary"
+        size="sm"
+        onPress={() => setRound((n) => n + 1)}
+      >
+        다시 불러오기
+      </Button>
+    </Section>
+  );
+}
+
 const meta = { title: 'Components/Photo', component: Demo } satisfies Meta<
   typeof Demo
 >;
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

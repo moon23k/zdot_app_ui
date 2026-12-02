@@ -8,7 +8,14 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { ImageGlyph } from '../../internal/glyphs';
+import { timing } from '../../internal/motion';
+import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { tile } from '../../theme/base';
 import { useTheme } from '../../theme/theme-provider';
 
@@ -49,9 +56,12 @@ function PhotoInner({
   ...rest
 }: PhotoProps) {
   const t = useTheme();
+  const reduced = useReducedMotion();
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(
     'loading'
   );
+  const shown = useSharedValue(0);
+  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
   const blank = sourceKey(source) === '' || status === 'error';
   return (
     <View
@@ -61,7 +71,11 @@ function PhotoInner({
           aspectRatio,
           borderRadius: radius ?? t.radius.md,
           backgroundColor:
-            blank && !fallback ? tileColor(seed) : t.colors.muted,
+            blank && !fallback
+              ? tileColor(seed)
+              : status === 'loading'
+                ? t.colors.skeleton
+                : t.colors.muted,
         },
         style,
       ]}
@@ -73,20 +87,24 @@ function PhotoInner({
           )}
         </View>
       ) : (
-        <Image
-          {...rest}
-          source={source}
-          resizeMode={rest.resizeMode ?? 'cover'}
-          style={styles.fill}
-          onLoad={(e) => {
-            setStatus('loaded');
-            onLoad?.(e);
-          }}
-          onError={(e) => {
-            setStatus('error');
-            onError?.(e);
-          }}
-        />
+        <Animated.View style={[styles.fill, fade]}>
+          <Image
+            fadeDuration={0}
+            {...rest}
+            source={source}
+            resizeMode={rest.resizeMode ?? 'cover'}
+            style={styles.fill}
+            onLoad={(e) => {
+              shown.value = reduced ? 1 : withTiming(1, timing(t, 'base'));
+              setStatus('loaded');
+              onLoad?.(e);
+            }}
+            onError={(e) => {
+              setStatus('error');
+              onError?.(e);
+            }}
+          />
+        </Animated.View>
       )}
     </View>
   );

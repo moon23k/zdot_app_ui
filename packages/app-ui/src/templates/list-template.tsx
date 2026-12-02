@@ -1,31 +1,40 @@
-import type { ReactElement, ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
   View,
+  type LayoutChangeEvent,
   type ListRenderItem,
 } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
 import { PlusGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
-import { Later, useSettled } from '../internal/settle';
+import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { useReducedMotion } from '../internal/use-reduced-motion';
+import type { LoadStatus } from '../theme/contract';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import type { TemplateAction } from './parts';
 
-export type ListTemplateStatus = 'ready' | 'loading' | 'error';
+export type ListTemplateStatus = LoadStatus;
 
 export type ListTemplateProps<T> = {
   data: readonly T[];
   renderItem: ListRenderItem<T>;
   keyExtractor: (item: T) => string;
-  status?: ListTemplateStatus;
+  status?: LoadStatus;
+  renderSkeleton?: (index: number) => ReactNode;
   header?: ReactNode;
   filters?: ReactNode;
   pinned?: ReactNode;
@@ -62,6 +71,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   grow: { flexGrow: 1 },
+  cell: { flex: 1 },
   columns: {
     gap: t.space[3],
     paddingHorizontal: t.layout.screenX,
@@ -104,6 +114,7 @@ export function ListTemplate<T>({
   renderItem,
   keyExtractor,
   status = 'ready',
+  renderSkeleton,
   header,
   filters,
   pinned,
@@ -124,17 +135,24 @@ export function ListTemplate<T>({
 
   const loading = status === 'loading';
   const failed = status === 'error' && !!error;
-  const rows = loading || failed ? [] : data;
-  const settled = useSettled(loading);
+  const gate = useLoadGate(loading);
+  const waiting = gate.phase !== 'content';
+  const rows = waiting || failed ? [] : data;
   const reduced = useReducedMotion();
-  const cell: ListRenderItem<T> = (info) =>
-    settled() && !reduced ? (
-      <Animated.View entering={FadeIn.duration(t.motion.duration.long)}>
-        {renderItem(info)}
-      </Animated.View>
-    ) : (
-      renderItem(info)
-    );
+  const [viewport, setViewport] = useState(0);
+  const faded = useRef(false);
+  useEffect(() => {
+    faded.current = gate.fresh;
+  }, [gate]);
+  const fading = gate.fresh && !faded.current && !reduced;
+  const cell: ListRenderItem<T> = (info) => (
+    <Animated.View
+      entering={fading ? revealIn(t) : undefined}
+      style={columns > 1 ? s.cell : undefined}
+    >
+      {renderItem(info)}
+    </Animated.View>
+  );
 
   return (
     <View style={[s.root, fill === 'surface' && s.surface]}>
@@ -146,6 +164,10 @@ export function ListTemplate<T>({
         data={rows}
         renderItem={cell}
         keyExtractor={keyExtractor}
+        accessibilityState={{ busy: loading }}
+        onLayout={(event: LayoutChangeEvent) =>
+          setViewport(event.nativeEvent.layout.height)
+        }
         ListHeaderComponent={
           head || pinned ? (
             <>
@@ -155,14 +177,14 @@ export function ListTemplate<T>({
           ) : undefined
         }
         ListEmptyComponent={
-          loading ? (
-            <Later>
-              <View style={s.loading}>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} height={t.listRow.oneLine} />
-                ))}
-              </View>
-            </Later>
+          waiting && !failed ? (
+            <SkeletonSlot gate={gate}>
+              <SkeletonRows
+                viewport={viewport}
+                columns={columns}
+                renderSkeleton={renderSkeleton}
+              />
+            </SkeletonSlot>
           ) : failed && error ? (
             <EmptyState
               variant="error"
@@ -233,6 +255,53 @@ export function ListTemplate<T>({
         </PressableBase>
       ) : null}
       {selectionBar}
+    </View>
+  );
+}
+
+function SkeletonRows({
+  viewport,
+  columns,
+  renderSkeleton,
+}: {
+  viewport: number;
+  columns: number;
+  renderSkeleton?: (index: number) => ReactNode;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  const [row, setRow] = useState(0);
+  const bars = !renderSkeleton && columns === 1;
+  const step = bars ? row + t.space[4] : row;
+  const count =
+    viewport > 0 && row > 0 ? Math.max(1, Math.ceil(viewport / step)) : 1;
+  const measure = (event: LayoutChangeEvent) =>
+    setRow(event.nativeEvent.layout.height);
+  const line = (r: number) =>
+    columns > 1 ? (
+      <View style={s.columns}>
+        {Array.from({ length: columns }, (_, c) => (
+          <View key={c} style={s.cell}>
+            {renderSkeleton ? (
+              renderSkeleton(r * columns + c)
+            ) : (
+              <Skeleton height={t.listRow.oneLine} />
+            )}
+          </View>
+        ))}
+      </View>
+    ) : renderSkeleton ? (
+      renderSkeleton(r)
+    ) : (
+      <Skeleton height={t.listRow.oneLine} />
+    );
+  return (
+    <View style={bars ? s.loading : null}>
+      {Array.from({ length: count }, (_, r) => (
+        <View key={r} onLayout={r === 0 ? measure : undefined}>
+          {line(r)}
+        </View>
+      ))}
     </View>
   );
 }

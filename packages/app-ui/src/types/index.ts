@@ -67,6 +67,7 @@ export type ThemeTokens = {
       'standard' | 'decelerate' | 'accelerate' | 'spring',
       readonly [number, number, number, number]
     >;
+    loading: Record<'delay' | 'hold' | 'window' | 'keep' | 'sheen', number>;
   };
   opacity: { pressed: number; disabled: number };
   press: { layer: number; shrink: number; scale: number; disabled: number };

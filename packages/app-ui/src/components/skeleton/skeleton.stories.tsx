@@ -1,41 +1,82 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
-import { Column, Section } from '../../__stories__/helpers';
-import { useTheme } from '../../theme/theme-provider';
+import { Column, Section, useLoadDemo } from '../../__stories__/helpers';
+import { Group } from '../../templates/group';
 import { makeStyles } from '../../utils/styles';
-import { Skeleton } from './skeleton';
+import { Button } from '../button/button';
+import { ListRow } from '../list-row/list-row';
+import { Skeleton, SkeletonText } from './skeleton';
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
-  lines: { flex: 1, gap: t.space[2] },
+  lines: { flex: 1 },
+  end: { alignItems: 'flex-end' },
+  tile: { width: 120 },
 }));
 
 function RowPlaceholder() {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.row}>
-      <Skeleton width={40} height={40} radius={t.radius.full} />
+      <Skeleton shape="circle" />
       <View style={s.lines}>
-        <Skeleton width="60%" />
-        <Skeleton width="40%" height={12} />
+        <SkeletonText variant="body" span="long" />
+        <SkeletonText variant="label" span="mid" />
+      </View>
+      <View style={s.end}>
+        <SkeletonText variant="body" span="short" />
       </View>
     </View>
   );
 }
 
 function Demo() {
+  const s = useStyles();
   return (
     <Column>
-      <Section title="목록 행 모양">
-        <RowPlaceholder />
+      <Section title="글자">
+        <SkeletonText variant="title" span="long" />
+        <SkeletonText variant="body" span="mid" />
+        <SkeletonText variant="label" span="short" />
+        <Skeleton text="body" lines={3} />
+      </Section>
+      <Section title="사진 · 원 · 배지">
+        <View style={s.row}>
+          <View style={s.tile}>
+            <Skeleton shape="media" />
+          </View>
+          <Skeleton shape="circle" />
+          <Skeleton shape="badge" />
+        </View>
+      </Section>
+      <Section title="목록 행">
         <RowPlaceholder />
         <RowPlaceholder />
       </Section>
-      <Section title="카드">
-        <Skeleton height={160} />
-        <Skeleton width="80%" />
-      </Section>
+    </Column>
+  );
+}
+
+function LoadingDemo() {
+  const [status, replay] = useLoadDemo(1200);
+  return (
+    <Column>
+      <Group
+        title="최근 주문"
+        status={status}
+        skeleton={
+          <>
+            <RowPlaceholder />
+            <RowPlaceholder />
+          </>
+        }
+      >
+        <ListRow title="린넨 오버핏 셔츠" value="35,000원" />
+        <ListRow title="머그컵" value="18,000원" />
+      </Group>
+      <Button variant="secondary" size="sm" onPress={replay}>
+        다시 불러오기
+      </Button>
     </Column>
   );
 }
@@ -46,3 +87,7 @@ const meta = { title: 'Components/Skeleton', component: Demo } satisfies Meta<
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <LoadingDemo />,
+};

@@ -41,3 +41,7 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Loading: StoryObj<typeof meta> = {
+  render: () => <ImageTileGrid items={[]} loading placeholderCount={4} />,
+};
