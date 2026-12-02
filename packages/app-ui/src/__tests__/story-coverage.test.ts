@@ -81,10 +81,7 @@ function loadingComponents(file: string): string[] {
       )
       .map(([, name]) => name!),
     ...union,
-  ]
-    .filter((name) =>
-      new RegExp(`^export function ${name}\\b`, 'm').test(code)
-    );
+  ].filter((name) => new RegExp(`^export function ${name}\\b`, 'm').test(code));
 }
 
 it('every component with a loading state has a Loading story', () => {
