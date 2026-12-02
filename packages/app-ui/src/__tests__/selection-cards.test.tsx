@@ -118,7 +118,6 @@ describe('single choice reads as a checked radio', () => {
   });
 
   it('ChipGroup shows choices as plain text, the chosen one in title color', async () => {
-    const { colors } = defaultThemes.light;
     await render(
       <ChipGroup
         items={[
