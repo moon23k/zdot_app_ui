@@ -14,6 +14,7 @@ function Demo() {
   const [loading, setLoading] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [nested, setNested] = useState(false);
+  const [gift, setGift] = useState(false);
 
   return (
     <Row>
@@ -26,6 +27,19 @@ function Demo() {
       <Button variant="secondary" onPress={() => setSheet(true)}>
         Sheet 위 Dialog
       </Button>
+      <Button variant="secondary" onPress={() => setGift(true)}>
+        그림
+      </Button>
+
+      <Dialog
+        open={gift}
+        onOpenChange={setGift}
+        title="로고 무료 생성권이 생겼어요"
+        description="로고 만들기 1회 · 최대 4장"
+        confirmLabel="로고 만들기"
+        images={['logo-a', 'logo-b', 'logo-c']}
+        onConfirm={() => setGift(false)}
+      />
 
       <Dialog
         open={basic}

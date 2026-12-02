@@ -3,6 +3,7 @@ import { useRowEdge } from '../../internal/flush-row';
 import { Backdrop, useOverlayTransition } from '../../internal/overlay';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
+import { Photo } from '../photo/photo';
 import { Text } from '../text/text';
 import { ToastHost } from '../toast/toast';
 
@@ -18,6 +19,7 @@ export type DialogProps = {
   loading?: boolean;
   done?: boolean;
   dismissible?: boolean;
+  images?: string[];
 };
 
 const useStyles = makeStyles((t) => ({
@@ -36,6 +38,8 @@ const useStyles = makeStyles((t) => ({
   },
   center: { textAlign: 'center' },
   copy: { gap: t.space[2] },
+  images: { flexDirection: 'row', gap: t.space[2] },
+  image: { flex: 1 },
   actions: { flexDirection: 'row', gap: t.space[2] },
   action: { flex: 1, borderRadius: t.radius.lg },
 }));
@@ -52,6 +56,7 @@ export function Dialog({
   loading = false,
   done = false,
   dismissible = true,
+  images,
 }: DialogProps) {
   const s = useStyles();
   const { mounted, progress } = useOverlayTransition(open);
@@ -91,6 +96,19 @@ export function Dialog({
             },
           ]}
         >
+          {images?.length ? (
+            <View style={s.images}>
+              {images.slice(0, 3).map((uri) => (
+                <Photo
+                  key={uri}
+                  source={{ uri }}
+                  seed={uri}
+                  style={s.image}
+                  accessibilityIgnoresInvertColors
+                />
+              ))}
+            </View>
+          ) : null}
           <View style={s.copy}>
             <Text accessibilityRole="header" variant="title" style={s.center}>
               {title}

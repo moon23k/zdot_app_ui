@@ -168,6 +168,27 @@ describe('Dialog', () => {
     await fireEvent.press(screen.getByText('닫기'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('shows up to three images above the title', async () => {
+    await render(
+      <Dialog
+        open
+        onOpenChange={jest.fn()}
+        title="로고 무료 생성권이 생겼어요"
+        onConfirm={jest.fn()}
+        confirmLabel="로고 만들기"
+        images={[
+          'https://a.test/1.png',
+          'https://a.test/2.png',
+          'https://a.test/3.png',
+          'https://a.test/4.png',
+        ]}
+      />
+    );
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree).toContain('https://a.test/3.png');
+    expect(tree).not.toContain('https://a.test/4.png');
+  });
 });
 
 describe('SegmentedTabs', () => {
