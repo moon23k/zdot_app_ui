@@ -1,9 +1,4 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
@@ -36,8 +31,6 @@ const CELL = 42;
 const CELL_TOP = 8;
 const CELL_BOTTOM = 9;
 const CELL_RADIUS = 14;
-const DAY_SIZE = 16;
-const DAY_LEADING = 22;
 const MARK = 5;
 const ARROW = 18;
 const ARROW_BOX = 32;
@@ -70,15 +63,6 @@ const useStyles = makeStyles((t) => ({
   on: { backgroundColor: t.colors.primary },
   weekday: { letterSpacing: 0 },
   weekdayOn: { opacity: SOFT },
-  day: {
-    fontFamily: t.fontFamily,
-    fontSize: DAY_SIZE,
-    lineHeight: DAY_LEADING,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
-  },
-  dayOn: { color: t.colors.primaryForeground },
-  dayOff: { color: t.colors.disabledForeground },
   mark: { width: MARK, height: MARK, borderRadius: MARK / 2 },
   marked: { backgroundColor: t.colors.primaryEdge },
   markedOn: { backgroundColor: t.colors.primaryForeground },
@@ -170,16 +154,16 @@ export function WeekStrip<T extends string>({
               >
                 {day.weekday}
               </Text>
-              <RNText
+              <Text
                 allowFontScaling={false}
-                style={[
-                  s.day,
-                  selected && s.dayOn,
-                  day.disabled && !selected && s.dayOff,
-                ]}
+                variant="callout"
+                weight="medium"
+                tone={
+                  selected ? 'onPrimary' : day.disabled ? 'disabled' : 'title'
+                }
               >
                 {String(day.day)}
-              </RNText>
+              </Text>
               <View
                 style={[
                   s.mark,

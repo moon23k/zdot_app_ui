@@ -1,6 +1,5 @@
 import { useState, type ComponentRef, type Ref } from 'react';
 import {
-  Text,
   TextInput,
   View,
   type StyleProp,
@@ -9,6 +8,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type FillFieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -38,12 +38,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[3] - EDGE,
   },
   on: { borderColor: t.colors.title, backgroundColor: t.colors.surface },
-  label: {
-    ...t.typography.label,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
-    minWidth: LABEL,
-  },
+  label: { minWidth: LABEL },
   input: {
     flex: 1,
     minWidth: 0,
@@ -75,7 +70,7 @@ export function FillField({
   return (
     <View style={[s.root, multi && s.multi, on && s.on, style]}>
       {label ? (
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
+        <Text variant="label" tone="muted" style={s.label}>
           {label}
         </Text>
       ) : null}

@@ -1,15 +1,10 @@
 import { useState } from 'react';
-import {
-  ScrollView,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text, type TextTone } from '../text/text';
 
 export type CalendarDate = {
   date: string;
@@ -73,15 +68,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     height: 56,
   },
-  headTitle: {
-    flex: 1,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: t.weight.medium,
-    color: t.colors.foreground,
-  },
+  headTitle: { flex: 1 },
   arrow: { width: CELL, height: CELL },
   arrowInner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   back: { transform: [{ scaleX: -1 }] },
@@ -91,23 +78,9 @@ const useStyles = makeStyles((t) => ({
     borderBottomWidth: 1,
     borderBottomColor: t.colors.border,
   },
-  weekday: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-    color: t.colors.foreground,
-  },
+  weekday: { flex: 1, textAlign: 'center' },
   months: { paddingHorizontal: t.space[3], paddingBottom: t.space[6] },
   subhead: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: t.weight.medium,
-    color: t.colors.mutedForeground,
     paddingLeft: t.space[3],
     paddingTop: t.space[5],
     paddingBottom: t.space[2],
@@ -133,19 +106,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   edge: { backgroundColor: t.colors.raised, boxShadow: t.shadow.liftSm },
-  number: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-  },
-  strong: { fontWeight: t.weight.medium },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: t.typography.caption.letterSpacing,
-    lineHeight: t.typography.caption.lineHeight,
-  },
   dot: {
     width: 4,
     height: 4,
@@ -202,7 +162,7 @@ export function Calendar({
   const weekdays = (pinned: boolean) => (
     <View style={[s.weekdays, pinned && s.weekdaysPinned]}>
       {WEEKDAYS.map((w) => (
-        <Text key={w} style={s.weekday} maxFontSizeMultiplier={t.maxFontScale}>
+        <Text key={w} style={s.weekday}>
           {w}
         </Text>
       ))}
@@ -221,14 +181,14 @@ export function Calendar({
           const state = look(iso);
           const blocked = !day || (!!day.disabled && !canEnd(iso));
           const isToday = iso === today && state !== 'edge';
-          const color =
+          const tone: TextTone =
             state === 'edge'
-              ? t.colors.title
+              ? 'title'
               : blocked
-                ? t.colors.input
+                ? 'disabled'
                 : isToday
-                  ? t.colors.primary
-                  : t.colors.foreground;
+                  ? 'primary'
+                  : 'foreground';
           const [, m, d] = iso.split('-').map(Number);
           return (
             <View key={iso} style={[s.cell, { height }]}>
@@ -259,12 +219,12 @@ export function Calendar({
                 onPress={() => day && pick(day)}
               >
                 <Text
-                  style={[
-                    s.number,
-                    (state === 'edge' || (isToday && !blocked)) && s.strong,
-                    { color },
-                  ]}
-                  maxFontSizeMultiplier={t.maxFontScale}
+                  tone={tone}
+                  weight={
+                    state === 'edge' || (isToday && !blocked)
+                      ? 'medium'
+                      : undefined
+                  }
                 >
                   {d}
                 </Text>
@@ -272,16 +232,8 @@ export function Calendar({
               {day?.label ? (
                 <Text
                   numberOfLines={1}
-                  maxFontSizeMultiplier={t.maxFontScale}
-                  style={[
-                    s.label,
-                    {
-                      color:
-                        state === 'none'
-                          ? t.colors.mutedForeground
-                          : t.colors.foreground,
-                    },
-                  ]}
+                  variant="caption"
+                  tone={state === 'none' ? 'muted' : 'foreground'}
                 >
                   {day.label}
                 </Text>
@@ -306,7 +258,12 @@ export function Calendar({
         <ScrollView contentContainerStyle={s.months}>
           {months.map((month) => (
             <View key={month}>
-              <Text style={s.subhead} maxFontSizeMultiplier={t.maxFontScale}>
+              <Text
+                variant="label"
+                tone="muted"
+                weight="medium"
+                style={s.subhead}
+              >
                 {title(month)}
               </Text>
               {grid(month)}
@@ -341,7 +298,7 @@ export function Calendar({
   return (
     <View style={style}>
       <View style={s.head}>
-        <Text style={s.headTitle} maxFontSizeMultiplier={t.maxFontScale}>
+        <Text variant="label" weight="medium" style={s.headTitle}>
           {title(month)}
         </Text>
         {arrow(-1)}

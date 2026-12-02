@@ -13,7 +13,6 @@ import {
   Animated,
   Easing,
   Platform,
-  Text,
   View,
 } from 'react-native';
 import { CheckGlyph } from '../../internal/glyphs';
@@ -24,6 +23,7 @@ import type { Tone } from '../../theme/contract';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
+import { Text, type TextTone } from '../text/text';
 
 export type ToastTone = Extract<Tone, 'neutral' | 'success' | 'danger'>;
 
@@ -142,23 +142,17 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: 0,
     paddingRight: t.space[2],
   },
-  message: { ...t.typography.body, flexShrink: 1, fontFamily: t.fontFamily },
-  messageFill: {
-    flex: 1,
-    fontSize: t.typography.label.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.label.letterSpacing,
-  },
+  message: { flexShrink: 1 },
+  messageFill: { flex: 1 },
   action: { paddingHorizontal: t.space[3], justifyContent: 'center' },
   mark: { marginRight: t.space[2] },
-  actionLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: t.weight.medium,
-  },
 }));
+
+const INK: Record<ToastTone, TextTone> = {
+  neutral: 'inverse',
+  success: 'onSuccess',
+  danger: 'onDanger',
+};
 
 export type ToastHostProps = { bottom?: number };
 
@@ -220,7 +214,6 @@ function ToastHostInner({
     success: [t.colors.success, t.colors.successForeground],
     danger: [t.colors.danger, t.colors.dangerForeground],
   }[view.tone];
-  const actionColor = view.tone !== 'neutral' ? fg : t.colors.inverseLink;
 
   return (
     <View
@@ -256,9 +249,9 @@ function ToastHostInner({
           </View>
         ) : null}
         <Text
-          maxFontSizeMultiplier={t.maxFontScale}
-          lineBreakStrategyIOS="hangul-word"
-          style={[s.message, !!view.action && s.messageFill, { color: fg }]}
+          variant={view.action ? 'label' : 'body'}
+          tone={INK[view.tone]}
+          style={[s.message, !!view.action && s.messageFill]}
         >
           {view.message}
         </Text>
@@ -275,8 +268,9 @@ function ToastHostInner({
           >
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.actionLabel, { color: actionColor }]}
+              variant="label"
+              tone={view.tone === 'neutral' ? 'inverseLink' : INK[view.tone]}
+              weight="medium"
             >
               {view.action.label}
             </Text>

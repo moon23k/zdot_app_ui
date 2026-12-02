@@ -1,6 +1,6 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type BubbleSide = 'in' | 'out';
 
@@ -27,21 +27,13 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.raised,
     boxShadow: t.shadow.liftSm,
   },
-  label: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
 }));
 
 export function Bubble({ children, side = 'in', style }: BubbleProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.root, s[side], style]}>
-      <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
-        {children}
-      </Text>
+      <Text>{children}</Text>
     </View>
   );
 }

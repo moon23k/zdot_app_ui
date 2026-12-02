@@ -1,11 +1,7 @@
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type StepRingProps = {
   done: number;
@@ -17,8 +13,6 @@ export type StepRingProps = {
 
 const SIZE = 40;
 const STROKE = 5;
-const LABEL = 11;
-const LABEL_LEADING = 14;
 
 const useStyles = makeStyles((t) => ({
   root: { alignItems: 'center', justifyContent: 'center' },
@@ -31,14 +25,6 @@ const useStyles = makeStyles((t) => ({
     borderWidth: STROKE,
     borderBottomColor: 'transparent',
     borderLeftColor: 'transparent',
-  },
-  label: {
-    fontSize: LABEL,
-    lineHeight: LABEL_LEADING,
-    fontFamily: t.fontFamily,
-    fontWeight: t.weight.medium,
-    letterSpacing: 0,
-    color: t.colors.title,
   },
 }));
 
@@ -123,9 +109,14 @@ export function StepRing({
           color={t.colors.primaryEdge}
         />
       ) : null}
-      <RNText allowFontScaling={false} style={s.label}>
+      <Text
+        allowFontScaling={false}
+        variant="micro"
+        tone="title"
+        weight="medium"
+      >
         {`${now}/${max}`}
-      </RNText>
+      </Text>
     </View>
   );
 }

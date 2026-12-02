@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Text as RNText,
   View,
   type LayoutChangeEvent,
   type StyleProp,
@@ -10,6 +9,7 @@ import type { IconRenderProps } from '../../internal/icon';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
+import { Text, type TextTone } from '../text/text';
 
 export type CreditMarkTone = 'coin' | 'onPrimary' | 'off';
 
@@ -65,28 +65,9 @@ const useStyles = makeStyles((t) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   cost: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  value: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: t.weight.medium,
-    fontVariant: ['tabular-nums'],
-  },
-  small: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.caption.fontSize,
-    letterSpacing: 0,
-    lineHeight: t.typography.caption.lineHeight,
-    fontWeight: t.weight.medium,
-    fontVariant: ['tabular-nums'],
-    color: t.colors.title,
-  },
-  struck: {
-    fontWeight: t.weight.regular,
-    opacity: WAS,
-    textDecorationLine: 'line-through',
-  },
+  value: { fontVariant: ['tabular-nums'] },
+  small: { letterSpacing: 0, fontVariant: ['tabular-nums'] },
+  struck: { opacity: WAS, textDecorationLine: 'line-through' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -176,7 +157,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.space[1] + 1,
   },
   tuck: { marginLeft: -t.space[1] },
-  after: { fontWeight: t.weight.regular, color: t.colors.faint },
 }));
 
 export function CreditMark({ size, tone = 'coin', color }: CreditMarkProps) {
@@ -239,25 +219,21 @@ export function CreditGlyph({ color, size }: IconRenderProps) {
 }
 
 export function CreditCost({ value, tone = 'muted' }: CreditCostProps) {
-  const t = useTheme();
   const s = useStyles();
-  const color =
+  const ink: TextTone =
     tone === 'inverse'
-      ? t.colors.primaryForeground
+      ? 'onPrimary'
       : tone === 'disabled'
-        ? t.colors.disabledForeground
-        : t.colors.title;
+        ? 'disabled'
+        : 'title';
   const mark =
     tone === 'inverse' ? 'onPrimary' : tone === 'disabled' ? 'off' : 'coin';
   return (
     <View style={s.cost}>
       <CreditMark tone={mark} />
-      <RNText
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.value, { color }]}
-      >
+      <Text variant="label" tone={ink} weight="medium" style={s.value}>
         {creditText(value)}
-      </RNText>
+      </Text>
     </View>
   );
 }
@@ -271,33 +247,32 @@ export function CreditChip({ value, was, tone = 'surface' }: CreditChipProps) {
           box: {
             backgroundColor: withAlpha(t.colors.primaryForeground, HATCH),
           },
-          ink: t.colors.primaryForeground,
+          ink: 'onPrimary' as const,
           mark: 'onPrimary' as const,
         }
       : tone === 'off'
         ? {
             box: s.chipSurface,
-            ink: t.colors.disabledForeground,
+            ink: 'disabled' as const,
             mark: 'off' as const,
           }
-        : { box: s.chipSurface, ink: t.colors.title, mark: 'coin' as const };
+        : { box: s.chipSurface, ink: 'title' as const, mark: 'coin' as const };
   return (
     <View style={[s.chip, look.box]}>
       <CreditMark tone={look.mark} />
       {was != null && was !== value ? (
-        <RNText
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.value, s.struck, { color: look.ink }]}
+        <Text
+          variant="label"
+          tone={look.ink}
+          weight="regular"
+          style={[s.value, s.struck]}
         >
           {creditText(was)}
-        </RNText>
+        </Text>
       ) : null}
-      <RNText
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.value, { color: look.ink }]}
-      >
+      <Text variant="label" tone={look.ink} weight="medium" style={s.value}>
         {creditText(value)}
-      </RNText>
+      </Text>
     </View>
   );
 }
@@ -311,12 +286,14 @@ export function CreditBadge({ value, disabled, style }: CreditBadgeProps) {
         size={t.typography.caption.fontSize - 1}
         tone={disabled ? 'off' : 'coin'}
       />
-      <RNText
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.small, disabled && { color: t.colors.disabledForeground }]}
+      <Text
+        variant="caption"
+        tone={disabled ? 'disabled' : 'title'}
+        weight="medium"
+        style={s.small}
       >
         {creditText(value)}
-      </RNText>
+      </Text>
     </View>
   );
 }
@@ -354,7 +331,6 @@ function Hatch() {
 }
 
 export function CreditMeter({ balance, cost, free, style }: CreditMeterProps) {
-  const t = useTheme();
   const s = useStyles();
   const spend = free ? 0 : Math.max(0, cost);
   const short = spend > balance;
@@ -362,7 +338,6 @@ export function CreditMeter({ balance, cost, free, style }: CreditMeterProps) {
   const label = short
     ? `크레딧 잔액 ${creditText(balance)}, ${creditText(spend - balance)} 부족`
     : `크레딧 잔액 ${creditText(balance)}, 사용 후 ${creditText(after)}`;
-  const tint = short ? { color: t.colors.danger } : null;
   let bar;
   if (short) {
     const have = balance > 0 ? (balance / spend) * 100 : 0;
@@ -395,20 +370,24 @@ export function CreditMeter({ balance, cost, free, style }: CreditMeterProps) {
     <View accessible accessibilityLabel={label} style={[s.meter, style]}>
       <View style={s.cost}>
         <CreditMark />
-        <RNText
-          maxFontSizeMultiplier={t.maxFontScale}
-          style={[s.value, { color: t.colors.title }, tint]}
+        <Text
+          variant="label"
+          tone={short ? 'danger' : 'title'}
+          weight="medium"
+          style={s.value}
         >
           {creditText(balance)}
-        </RNText>
+        </Text>
       </View>
       <View style={s.track}>{bar}</View>
-      <RNText
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[s.value, s.after, tint]}
+      <Text
+        variant="label"
+        tone={short ? 'danger' : 'muted'}
+        weight="regular"
+        style={s.value}
       >
         {short ? `${MINUS}${creditText(spend - balance)}` : creditText(after)}
-      </RNText>
+      </Text>
     </View>
   );
 }

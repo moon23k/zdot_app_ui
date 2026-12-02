@@ -7,7 +7,6 @@ import {
   type Ref,
 } from 'react';
 import {
-  Text,
   Keyboard,
   Platform,
   TextInput,
@@ -32,6 +31,7 @@ import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
+import { Text } from '../text/text';
 
 export type FieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -107,14 +107,7 @@ const useStyles = makeStyles((t) => ({
     letterSpacing: t.typography.bodyLg.letterSpacing,
     color: t.colors.foreground,
   },
-  error: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    paddingLeft: t.space[1],
-    color: t.colors.danger,
-  },
+  note: { paddingLeft: t.space[1] },
   warned: { borderColor: t.colors.warningText },
   noteRow: {
     flexDirection: 'row',
@@ -122,23 +115,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     paddingLeft: t.space[1],
   },
-  grow: { flex: 1, paddingLeft: 0 },
-  hint: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    paddingLeft: t.space[1],
-    color: t.colors.mutedForeground,
-  },
-  warning: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    paddingLeft: t.space[1],
-    color: t.colors.foreground,
-  },
+  grow: { flex: 1 },
 }));
 
 const RETRIES = 3;
@@ -316,16 +293,20 @@ export function FieldBase({
         ) : null}
       </Animated.View>
       {error ? (
-        <Animated.Text
+        <Animated.View
           entering={
             reduced ? undefined : FadeIn.duration(t.motion.duration.press)
           }
-          maxFontSizeMultiplier={t.maxFontScale}
-          accessibilityLiveRegion="polite"
-          style={s.error}
         >
-          {error}
-        </Animated.Text>
+          <Text
+            variant="label"
+            tone="danger"
+            accessibilityLiveRegion="polite"
+            style={s.note}
+          >
+            {error}
+          </Text>
+        </Animated.View>
       ) : warn ? (
         <View style={s.noteRow}>
           <AlertGlyph
@@ -334,16 +315,12 @@ export function FieldBase({
             onColor={t.colors.background}
             size={t.iconSize.sm}
           />
-          <Text
-            maxFontSizeMultiplier={t.maxFontScale}
-            accessibilityLiveRegion="polite"
-            style={[s.warning, s.grow]}
-          >
+          <Text variant="label" accessibilityLiveRegion="polite" style={s.grow}>
             {warn}
           </Text>
         </View>
       ) : hint ? (
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.hint}>
+        <Text variant="label" tone="muted" style={s.note}>
           {hint}
         </Text>
       ) : null}

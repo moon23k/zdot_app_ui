@@ -1,9 +1,10 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Won } from '../text/figures';
+import { Text, type TextTone } from '../text/text';
 
 export type ValueTone = 'default' | 'warning' | 'success';
 
@@ -28,31 +29,18 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'baseline',
     gap: t.space[4],
   },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    color: t.colors.mutedForeground,
-  },
-  value: {
-    flex: 1,
-    textAlign: 'right',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    color: t.colors.foreground,
-  },
-  warning: { color: t.colors.warningText },
-  success: { color: t.colors.success },
+  value: { flex: 1, textAlign: 'right' },
 }));
 
 export function ValueRows({ rows, style }: ValueRowsProps) {
   const t = useTheme();
   const s = useStyles();
-  const tone = (value?: ValueTone) =>
-    value === 'warning' ? s.warning : value === 'success' ? s.success : null;
+  const tone = (value?: ValueTone): TextTone =>
+    value === 'warning'
+      ? 'warning'
+      : value === 'success'
+        ? 'success'
+        : 'foreground';
   return (
     <View style={[s.root, style]}>
       {rows.map((row) => (
@@ -63,17 +51,17 @@ export function ValueRows({ rows, style }: ValueRowsProps) {
           style={s.row}
         >
           <Text
-            style={[s.label, row.tone === 'warning' && s.warning]}
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="label"
+            tone={row.tone === 'warning' ? 'warning' : 'muted'}
           >
             {row.label}
           </Text>
-          <Text
-            style={[s.value, tone(row.tone)]}
-            maxFontSizeMultiplier={t.maxFontScale}
-          >
+          <Text variant="label" tone={tone(row.tone)} style={s.value}>
             {row.note ? (
-              <Text style={tone(row.note.tone)}>{`${row.note.text}   `}</Text>
+              <Text
+                variant="label"
+                tone={tone(row.note.tone ?? row.tone)}
+              >{`${row.note.text}   `}</Text>
             ) : null}
             <Won
               size={t.typography.label.fontSize}

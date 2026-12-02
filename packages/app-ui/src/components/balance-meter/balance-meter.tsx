@@ -1,11 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  Text as RNText,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useTheme } from '../../theme/theme-provider';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
@@ -20,23 +14,12 @@ export type BalanceMeterProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const LG_SIZE = 36;
-const LG_LEADING = 44;
-const LG_TRACKING = -0.8;
 const BAR = { md: 5, lg: 8 } as const;
 const DOT = 6;
 
 const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   text: { flex: 1, minWidth: 0 },
-  lg: {
-    fontFamily: t.fontFamily,
-    fontSize: LG_SIZE,
-    lineHeight: LG_LEADING,
-    letterSpacing: LG_TRACKING,
-    fontWeight: t.weight.strong,
-    color: t.colors.title,
-  },
   track: {
     overflow: 'hidden',
     borderRadius: t.radius.full,
@@ -75,7 +58,6 @@ export function BalanceMeter({
   action,
   style,
 }: BalanceMeterProps) {
-  const t = useTheme();
   const s = useStyles();
   const part = Math.min(1, Math.max(0, ratio));
   const lg = size === 'lg';
@@ -88,14 +70,14 @@ export function BalanceMeter({
             {label}
           </Text>
           {lg ? (
-            <RNText
+            <Text
               numberOfLines={1}
               adjustsFontSizeToFit
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={s.lg}
+              variant="hero"
+              weight="strong"
             >
               {value}
-            </RNText>
+            </Text>
           ) : (
             <Text numberOfLines={1} adjustsFontSizeToFit variant="title">
               {value}

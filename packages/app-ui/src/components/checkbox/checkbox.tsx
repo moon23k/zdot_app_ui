@@ -1,4 +1,3 @@
-import { Text } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { FILL_FROM, usePop } from '../../internal/motion';
@@ -8,6 +7,7 @@ import {
 } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 import { haptic } from '../../internal/haptics';
 
 export type CheckboxProps = Omit<
@@ -39,11 +39,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   checked: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
-  label: {
-    ...t.typography.body,
-    fontFamily: t.fontFamily,
-    color: t.colors.foreground,
-  },
 }));
 
 export function Checkbox({
@@ -74,11 +69,7 @@ export function Checkbox({
       <Animated.View style={[s.box, value && s.checked, pop]}>
         <DrawnCheck on={value} color={t.colors.primaryForeground} size={14} />
       </Animated.View>
-      {label ? (
-        <Text maxFontSizeMultiplier={t.maxFontScale} style={s.label}>
-          {label}
-        </Text>
-      ) : null}
+      {label ? <Text>{label}</Text> : null}
     </PressableBase>
   );
 }

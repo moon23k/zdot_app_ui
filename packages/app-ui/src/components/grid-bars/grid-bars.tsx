@@ -1,5 +1,6 @@
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type GridBarsProps = {
   data: readonly number[];
@@ -17,8 +18,6 @@ const SCALE_WIDTH = 34;
 const BAR_GAP = 4;
 const BAR_RADIUS = 4;
 const MIN_BAR = 2;
-const AXIS_SIZE = 11;
-const AXIS_LEADING = 14;
 const TICK_LIFT = 17;
 const AXIS_TOP = 6;
 const CHART_TOP = 16;
@@ -36,11 +35,6 @@ const useStyles = makeStyles((t) => ({
     position: 'absolute',
     right: 0,
     top: -TICK_LIFT,
-    fontSize: AXIS_SIZE,
-    lineHeight: AXIS_LEADING,
-    letterSpacing: 0,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
   },
   base: { bottom: 0 },
   cols: {
@@ -66,13 +60,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     marginTop: AXIS_TOP,
     marginRight: SCALE_WIDTH,
-  },
-  axisLabel: {
-    fontSize: AXIS_SIZE,
-    lineHeight: AXIS_LEADING,
-    letterSpacing: 0,
-    fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
   },
 }));
 
@@ -119,7 +106,12 @@ export function GridBars({
             key={step}
             style={[s.grid, { top: height - (height * step) / lines }]}
           >
-            <Text allowFontScaling={false} style={s.tick}>
+            <Text
+              allowFontScaling={false}
+              variant="micro"
+              tone="muted"
+              style={s.tick}
+            >
               {formatTick((top * step) / lines)}
             </Text>
           </View>
@@ -144,7 +136,8 @@ export function GridBars({
             <Text
               key={`${label}-${i}`}
               allowFontScaling={false}
-              style={s.axisLabel}
+              variant="micro"
+              tone="muted"
             >
               {label}
             </Text>

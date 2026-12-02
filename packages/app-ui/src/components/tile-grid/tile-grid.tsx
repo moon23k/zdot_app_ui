@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Image,
   type ImageSourcePropType,
-  Text,
   View,
   type StyleProp,
   type ViewStyle,
@@ -19,6 +18,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { nextSingle } from '../../internal/selection';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type TileGridItem<T extends string> = {
   value: T;
@@ -47,9 +47,6 @@ const INSET_X = 14;
 const CAPTION_TOP = 12;
 const NAME_TOP = 32;
 const NAME_WIDTH = 88;
-const NAME_SIZE = 16;
-const NAME_LEADING = 21;
-const NAME_TRACKING = -0.19;
 const CHECK = 22;
 const CHECK_INSET = 12;
 
@@ -104,24 +101,12 @@ const useStyles = makeStyles((t) => ({
     left: INSET_X,
     top: CAPTION_TOP,
     right: INSET_X,
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: t.weight.regular,
-    color: t.colors.mutedForeground,
   },
   name: {
     position: 'absolute',
     left: INSET_X,
     top: NAME_TOP,
     width: NAME_WIDTH,
-    fontFamily: t.fontFamily,
-    fontSize: NAME_SIZE,
-    lineHeight: NAME_LEADING,
-    letterSpacing: NAME_TRACKING,
-    fontWeight: t.weight.medium,
-    color: t.colors.title,
   },
   check: {
     position: 'absolute',
@@ -198,7 +183,9 @@ function Tile<T extends string>({
           {item.caption ? (
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={t.maxFontScale}
+              variant="eyebrow"
+              tone="muted"
+              weight="regular"
               style={s.caption}
             >
               {item.caption}
@@ -206,8 +193,9 @@ function Tile<T extends string>({
           ) : null}
           <Text
             numberOfLines={2}
-            lineBreakStrategyIOS="hangul-word"
-            maxFontSizeMultiplier={t.maxFontScale}
+            variant="callout"
+            tone="title"
+            weight="medium"
             style={s.name}
           >
             {item.label}

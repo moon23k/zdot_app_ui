@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -15,6 +15,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { CreditChip } from '../credit/credit';
+import { Text, type TextTone } from '../text/text';
 
 import type {
   ButtonSize,
@@ -89,27 +90,9 @@ const useStyles = makeStyles((t) => ({
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: t.colors.danger },
   success: { backgroundColor: t.colors.success },
-  label: { fontFamily: t.fontFamily, fontWeight: t.weight.medium },
-  strong: { fontWeight: t.weight.strong },
-  smLabel: {
-    fontSize: t.typography.label.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-  },
-  mdLabel: {
-    fontSize: t.typography.body.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.body.letterSpacing,
-    lineHeight: t.typography.body.lineHeight,
-  },
-  lgLabel: {
-    fontSize: t.typography.bodyLg.fontSize,
-    fontFamily: t.fontFamily,
-    letterSpacing: t.typography.bodyLg.letterSpacing,
-    lineHeight: t.typography.bodyLg.lineHeight,
-  },
 }));
+
+const LABEL = { sm: 'label', md: 'body', lg: 'bodyLg' } as const;
 
 export function Button({
   variant = 'primary',
@@ -133,17 +116,28 @@ export function Button({
   const off = !!disabled && !busy;
   const flat = (variant === 'primary' || variant === 'danger') && !point;
   const still = off && (flat || steady);
-  const color = {
-    primary: t.colors.primaryForeground,
-    secondary: t.colors.title,
-    ghost: t.colors.title,
-    danger: t.colors.dangerForeground,
-  }[variant];
+  const tone: TextTone = still
+    ? 'disabled'
+    : point
+      ? 'primary'
+      : (
+          {
+            primary: 'onPrimary',
+            secondary: 'title',
+            ghost: 'title',
+            danger: 'onDanger',
+          } as const
+        )[variant];
   const ink = still
     ? t.colors.disabledForeground
     : point
       ? t.colors.primary
-      : color;
+      : {
+          primary: t.colors.primaryForeground,
+          secondary: t.colors.title,
+          ghost: t.colors.title,
+          danger: t.colors.dangerForeground,
+        }[variant];
   const mark = size === 'sm' ? t.iconSize.sm : t.iconSize.md;
   const radius = s[size].borderRadius;
 
@@ -208,13 +202,9 @@ export function Button({
         {typeof children === 'string' ? (
           <Text
             numberOfLines={1}
-            maxFontSizeMultiplier={t.maxFontScale}
-            style={[
-              s.label,
-              s[`${size}Label`],
-              flat && s.strong,
-              { color: ink },
-            ]}
+            variant={LABEL[size]}
+            tone={tone}
+            weight={flat ? 'strong' : 'medium'}
           >
             {children}
           </Text>
