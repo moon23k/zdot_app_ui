@@ -116,7 +116,7 @@ export function revealOut(t: ThemeTokens) {
   );
 }
 
-const styles = StyleSheet.create({ hidden: { opacity: 0 } });
+const styles = StyleSheet.create({ hidden: { opacity: 0 }, fill: { flex: 1 } });
 
 export function SkeletonSlot({
   gate,
@@ -170,14 +170,17 @@ export function Settle({
   loading,
   skeleton,
   children,
-  style,
+  fill = false,
+  style: given,
 }: {
   loading: boolean;
   skeleton: ReactNode;
   children: ReactNode;
+  fill?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const gate = useLoadGate(loading);
+  const style = fill ? [styles.fill, given] : given;
   return gate.phase === 'content' ? (
     <RevealSlot key="content" gate={gate} style={style}>
       {children}

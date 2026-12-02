@@ -12,6 +12,7 @@ import {
   Group,
   ListRow,
   ListTemplate,
+  Settle,
   Skeleton,
   Text,
   defaultThemes,
@@ -300,5 +301,29 @@ describe('Skeleton text', () => {
     );
     const line = text.lineHeight * scale;
     expect(lineHeightOf(screen.toJSON())).toEqual([line, line]);
+  });
+});
+
+describe('Settle fill', () => {
+  it('fills the parent so a wrapped template keeps its height', async () => {
+    await render(
+      <Settle loading={false} skeleton={null} fill>
+        <RNText>내용</RNText>
+      </Settle>
+    );
+    const slot = screen.getByTestId('load-content');
+    expect(StyleSheet.flatten(slot.props.style)).toMatchObject({ flex: 1 });
+  });
+
+  it('stays content-sized by default', async () => {
+    await render(
+      <Settle loading={false} skeleton={null}>
+        <RNText>내용</RNText>
+      </Settle>
+    );
+    const slot = screen.getByTestId('load-content');
+    expect(StyleSheet.flatten(slot.props.style) ?? {}).not.toHaveProperty(
+      'flex'
+    );
   });
 });
