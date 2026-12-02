@@ -47,11 +47,6 @@ export {
   type StudioToolItem,
   type StudioToolsProps,
 } from './studio-tools';
-export {
-  StudioSteps,
-  type StudioStep,
-  type StudioStepsProps,
-} from './studio-steps';
 export { SectionCover, type SectionCoverProps } from './section-cover';
 export {
   AlignCenterGlyph,
@@ -60,7 +55,6 @@ export {
   ArrowUpGlyph,
   ArrowUpToLineGlyph,
   BoldGlyph,
-  DotsGlyph,
   FoldVerticalGlyph,
   LayersGlyph,
   LockGlyph,
@@ -96,7 +90,6 @@ export {
   type AssetGridItem,
   type AssetGridProps,
 } from './asset-grid';
-export { ImagePrompt, type ImagePromptProps } from './image-prompt';
 export {
   StudioToggle,
   StudioToggleList,

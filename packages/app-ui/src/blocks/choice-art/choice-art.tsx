@@ -191,27 +191,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
   },
   buttonText: { height: t.space[1] / 2, borderRadius: t.space[1] },
-  paper: {
-    width: t.space[6] + t.space[1],
-    height: t.space[10],
-    justifyContent: 'flex-end',
-    gap: t.space[1] / 2,
-    padding: t.space[1],
-    borderRadius: t.space[1] / 2,
-    backgroundColor: t.colors.surface,
-  },
-  paperLine: {
-    height: t.space[1],
-    borderRadius: t.space[1],
-    backgroundColor: t.colors.border,
-  },
-  paperShort: { width: '60%' },
-  paperButton: {
-    height: t.space[1],
-    marginTop: t.space[1],
-    borderRadius: t.space[1],
-    backgroundColor: t.colors.faint,
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: t.space[4] },
   chip: {
     height: t.space[8] + t.space[1],
@@ -427,21 +406,6 @@ export function ButtonArt({ text, color }: ButtonArtProps) {
   return (
     <View style={[s.button, { borderColor: color }]}>
       <View style={[s.buttonText, { width, backgroundColor: color }]} />
-    </View>
-  );
-}
-
-export function FormThumb() {
-  const s = useStyles();
-  return (
-    <View style={s.thumb}>
-      <View style={s.paper}>
-        <View style={s.paperLine} />
-        <View style={s.paperLine} />
-        <View style={s.paperLine} />
-        <View style={[s.paperLine, s.paperShort]} />
-        <View style={s.paperButton} />
-      </View>
     </View>
   );
 }

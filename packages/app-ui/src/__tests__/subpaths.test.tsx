@@ -1,24 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { SortableList } from '../sortable';
-import { summarize } from '../charts/summary';
 import { moveItem } from '../sortable/move';
 
 describe('subpath entries', () => {
   it('load', () => {
-    expect(require('../charts').DayBars).toBeDefined();
+    expect(require('../charts').ProgressRing).toBeDefined();
     expect(require('../adjust').DialStrip).toBeDefined();
     expect(require('../sortable').SortableGrid).toBeDefined();
     expect(require('../sortable').PhotoField).toBeDefined();
-  });
-});
-
-describe('chart summary', () => {
-  it('summarizes for screen readers', () => {
-    expect(summarize([], String)).toBe('데이터 없음');
-    expect(summarize([1, 3, 2], String)).toBe(
-      '3개 구간, 최고 3, 최저 1, 마지막 2'
-    );
   });
 });
 

@@ -1,1 +1,1 @@
-export { DotLabel, type DotLabelProps, type DotLabelTone } from './dot-label';
+export type { DotLabelTone } from './dot-label';

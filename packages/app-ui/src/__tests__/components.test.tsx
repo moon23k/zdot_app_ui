@@ -10,7 +10,6 @@ import {
   Dialog,
   EmptyState,
   FloatingTabBar,
-  formatPrice,
   SegmentedTabs,
   Switch,
   ToastProvider,
@@ -134,18 +133,6 @@ describe('Switch', () => {
     );
     await fireEvent(screen.getByLabelText('알림'), 'valueChange', true);
     expect(onValueChange).toHaveBeenCalledWith(true);
-  });
-});
-
-describe('formatPrice', () => {
-  it.each([
-    [0, '0원'],
-    [999, '999원'],
-    [35000, '35,000원'],
-    [1280000.4, '1,280,000원'],
-    [-4500, '-4,500원'],
-  ])('%p → %s', (value, expected) => {
-    expect(formatPrice(value)).toBe(expected);
   });
 });
 

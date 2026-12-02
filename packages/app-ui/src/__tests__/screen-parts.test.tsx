@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   ActionRow,
-  AmountPicker,
   Button,
   CircleActions,
   CountTabs,
@@ -22,7 +21,6 @@ import {
   PreviewRow,
   SiteCard,
   SlotRow,
-  SplitBar,
   StepRing,
   StoreCard,
   TotalBar,
@@ -240,28 +238,6 @@ describe('SlotRow', () => {
   });
 });
 
-describe('AmountPicker', () => {
-  it('marks the selected amount with a primary edge', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <AmountPicker
-        options={[
-          { value: '5000', label: '5,000' },
-          { value: '10000', label: '10,000' },
-        ]}
-        value="10000"
-        onValueChange={onValueChange}
-      />
-    );
-    const on = screen.getByRole('radio', { selected: true });
-    expect(StyleSheet.flatten(on.props.style).borderColor).toBe(
-      light.colors.primary
-    );
-    await fireEvent.press(screen.getByText('5,000'));
-    expect(onValueChange).toHaveBeenCalledWith('5000');
-  });
-});
-
 describe('MemberRow', () => {
   it('opens the role picker and dismisses an invite', async () => {
     const onRolePress = jest.fn();
@@ -308,26 +284,6 @@ describe('charts', () => {
     );
     expect(screen.getByText('24만')).toBeTruthy();
     expect(screen.getByText('12만')).toBeTruthy();
-  });
-
-  it('drops empty parts from the bar but keeps them in the legend', async () => {
-    await render(
-      <SplitBar
-        parts={[
-          { key: 'net', label: '순매출', value: 833000, display: '833,000원' },
-          {
-            key: 'refund',
-            label: '환불',
-            value: 0,
-            display: '0원',
-            tone: 'muted',
-          },
-        ]}
-        total={{ label: '결제 금액', display: '833,000원' }}
-      />
-    );
-    expect(screen.getByText('환불')).toBeTruthy();
-    expect(screen.getByText('결제 금액')).toBeTruthy();
   });
 });
 

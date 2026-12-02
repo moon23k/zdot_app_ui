@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import {
   DetailTemplate,
   ListRow,
-  OrderBlock,
   PressableBase,
   ThumbStrip,
   ValueRows,
@@ -48,11 +47,6 @@ describe('rows without a press handler', () => {
         {null}
       </DetailTemplate>
     );
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-  });
-
-  it('OrderBlock without onPress is not a disabled button', async () => {
-    await render(<OrderBlock title="머그컵" meta="1개" amount="12,000원" />);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 

@@ -131,12 +131,6 @@ export function HeaderButton({
   );
 }
 
-export function headerButton(props: HeaderButtonProps) {
-  return function HeaderSlot() {
-    return <HeaderButton {...props} />;
-  };
-}
-
 export function PageHeaderButton({
   action,
   last = false,

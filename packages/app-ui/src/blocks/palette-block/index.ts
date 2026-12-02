@@ -1,15 +1,10 @@
 export {
   ColorDots,
   PaletteBlock,
-  PaletteLegend,
   PaletteStrips,
-  PaletteThumbs,
   type ColorDotsProps,
   type PaletteBlockProps,
   type PaletteColors,
-  type PaletteLegendItem,
-  type PaletteLegendProps,
   type PaletteThumb,
   type PaletteStripsProps,
-  type PaletteThumbsProps,
 } from './palette-block';

@@ -50,7 +50,6 @@ export {
   ChecklistGlyph,
   AddProductGlyph,
   OpenGlyph,
-  PasteGlyph,
   SparklesGlyph,
   StarGlyph,
   StarFillGlyph,
@@ -64,12 +63,9 @@ export {
   TrashGlyph,
   WandGlyph,
   ImagesGlyph,
-  KeyboardGlyph,
   LayoutGlyph,
   AlignLeftGlyph,
   AlignRightGlyph,
-  GemGlyph,
-  SlidersGlyph,
   CropGlyph,
   EraserGlyph,
   BucketGlyph,
@@ -86,7 +82,6 @@ export {
   MailGlyph,
   TicketGlyph,
   ButtonGlyph,
-  BoltGlyph,
   BoxGlyph,
   GearGlyph,
   MoonGlyph,
@@ -102,7 +97,6 @@ export * from './components/credit';
 export * from './components/chip';
 export * from './components/calendar';
 export * from './components/chip-group';
-export * from './components/circle-grid';
 export * from './components/dialog';
 export * from './components/divider';
 export * from './components/dropdown-menu';
@@ -115,8 +109,6 @@ export * from './components/filter-tabs';
 export * from './components/floating-tab-bar';
 export * from './components/list-row';
 export * from './components/photo';
-export * from './components/price';
-export * from './components/progress-bar';
 export * from './components/search-field';
 export * from './components/status-steps';
 export * from './components/slider';
@@ -125,7 +117,6 @@ export * from './components/progress-circle';
 export * from './components/result-mark';
 export * from './components/page-header';
 export * from './blocks/setup-guide';
-export * from './components/section-tabs';
 export * from './components/segmented-control';
 export * from './components/segmented-tabs';
 export * from './components/tile-grid';
@@ -178,20 +169,14 @@ export * from './components/info-block';
 export * from './components/order-card';
 export * from './components/preview-row';
 export * from './components/count-tabs';
-export * from './components/floating-button';
 export * from './components/photo-slots';
 export * from './components/coupon-ticket';
 export * from './components/week-strip';
 export * from './components/slot-row';
-export * from './components/price-change';
-export * from './components/balance-meter';
-export * from './components/amount-picker';
 export * from './components/ledger-row';
-export * from './components/profile-hero';
 export * from './components/member-row';
 export * from './components/store-card';
 export * from './components/grid-bars';
-export * from './components/split-bar';
 export * from './components/total-bar';
 export * from './components/balance-hero';
 export * from './components/notice-row';

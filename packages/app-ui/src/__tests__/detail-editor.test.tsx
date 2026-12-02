@@ -3,7 +3,6 @@ import {
   CompareSlider,
   DetailCanvas,
   FontPicker,
-  LayoutPicker,
   type DetailDocValue,
   detailBlockSpace,
   detailLineHeight,
@@ -61,17 +60,11 @@ it('canvas never nests a pressable inside another', async () => {
 });
 
 it('pickers report the chosen value', async () => {
-  const onLayout = jest.fn();
   const onFont = jest.fn();
   await render(
-    <>
-      <LayoutPicker value="text" onValueChange={onLayout} />
-      <FontPicker value="gothic" onValueChange={onFont} sample="Aa" />
-    </>
+    <FontPicker value="gothic" onValueChange={onFont} sample="Aa" />
   );
-  await fireEvent.press(screen.getByLabelText('카드'));
   await fireEvent.press(screen.getByLabelText('명조'));
-  expect(onLayout).toHaveBeenCalledWith('card');
   expect(onFont).toHaveBeenCalledWith('serif');
 });
 

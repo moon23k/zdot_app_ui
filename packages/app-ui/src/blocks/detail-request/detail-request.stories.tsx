@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { demoPhotoIds, sample, Section } from '../../__stories__/helpers';
-import { AddThumbs, FactRows, PhotoMosaic, TintButton } from './detail-request';
+import { FactRows, PhotoMosaic } from './detail-request';
 
 const photos = [
   demoPhotoIds.mug,
@@ -27,20 +27,6 @@ function Demo() {
             { label: '용량', value: '300ml' },
           ]}
         />
-      </Section>
-      <Section title="참고">
-        <AddThumbs images={[]} onAdd={() => {}} addLabel="참고" />
-        <AddThumbs
-          images={photos.slice(0, 2)}
-          onAdd={() => {}}
-          addLabel="참고"
-        />
-      </Section>
-      <Section title="단추">
-        <TintButton cost={1000} onPress={() => {}}>
-          만들기
-        </TintButton>
-        <TintButton onPress={() => {}}>편집</TintButton>
       </Section>
     </>
   );

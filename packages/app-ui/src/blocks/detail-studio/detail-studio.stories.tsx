@@ -16,6 +16,7 @@ import {
   ImageGlyph,
   ImagesGlyph,
   LayoutGlyph,
+  MoreGlyph,
   PaletteGlyph,
   PlusGlyph,
   ReturnGlyph,
@@ -28,7 +29,6 @@ import { demoPhotoList, sample } from '../../__stories__/helpers';
 import { SectionBoard } from '../../sortable/section-board';
 import {
   DETAIL_COLORS,
-  DETAIL_LAYOUTS,
   type DetailFont,
   type DetailLayout,
 } from '../detail-editor/detail-types';
@@ -40,7 +40,6 @@ import { AdjustTiles } from './adjust-tiles';
 import { AssetGrid } from './asset-grid';
 import { ConfirmRow } from './confirm-row';
 import { DetailStudioTemplate } from './detail-studio-template';
-import { ImagePrompt } from './image-prompt';
 import { RewriteTray } from './rewrite-tray';
 import { SectionEditTemplate } from './section-edit-template';
 import { SectionCover } from './section-cover';
@@ -51,8 +50,7 @@ import { TextFormatPanel, type TextFormatTab } from './text-format-panel';
 import { SectionKindGrid } from './section-kind-grid';
 import { StudioBar } from './studio-bar';
 import { StudioDock } from './studio-dock';
-import { DotsGlyph, MinusGlyph, RetryGlyph, WaveGlyph } from './studio-glyphs';
-import { StudioSteps } from './studio-steps';
+import { MinusGlyph, RetryGlyph, WaveGlyph } from './studio-glyphs';
 import { StudioTools } from './studio-tools';
 import {
   studioKinds,
@@ -164,18 +162,7 @@ function MakingScreen() {
   return (
     <Phone>
       <DetailStudioTemplate
-        bar={
-          <>
-            <StudioBar title="상세페이지" onClose={() => {}} />
-            <StudioSteps
-              steps={[
-                { key: 'writing', label: '글 쓰기' },
-                { key: 'composing', label: '구획 만들기' },
-              ]}
-              current="composing"
-            />
-          </>
-        }
+        bar={<StudioBar title="상세페이지" onClose={() => {}} />}
       >
         <SectionBoard
           items={items}
@@ -314,7 +301,7 @@ function keyboardBar(open?: 'font' | 'size' | 'color' | 'more') {
         },
         {
           key: 'more',
-          icon: DotsGlyph,
+          icon: MoreGlyph,
           label: '더보기',
           onPress: () => {},
           active: open === 'more',
@@ -436,7 +423,7 @@ function SettingsScreen() {
         <StudioSheet open title="구획" onClose={() => {}}>
           <SectionSettings
             layout={layout}
-            layouts={DETAIL_LAYOUTS}
+            layouts={['image_top', 'text_top', 'side', 'image', 'text']}
             onLayoutChange={setLayout}
             background={background}
             onBackgroundChange={setBackground}
@@ -457,7 +444,7 @@ const photoTools = [
   { key: 'ai', icon: SparklesGlyph, label: 'AI 이미지', onPress: () => {} },
   { key: 'adjust', icon: WandGlyph, label: '보정', onPress: () => {} },
   { key: 'crop', icon: CropGlyph, label: '자르기', onPress: () => {} },
-  { key: 'more', icon: DotsGlyph, label: '더보기', onPress: () => {} },
+  { key: 'more', icon: MoreGlyph, label: '더보기', onPress: () => {} },
 ];
 
 const adjustTiles = [
@@ -580,15 +567,12 @@ function LibraryScreen() {
   );
 }
 
-const scenes = ['나무 식탁', '리넨 천', '창가 햇빛', '흰 배경'];
-const sceneAsk = '나무 식탁 위, 아침 햇빛';
 const madeItems = demoPhotoList.slice(0, 4).map((id) => ({
   key: `gen-${id}`,
   uri: sample(id, 240, 320).uri,
 }));
 
 function AiImageScreen() {
-  const [ask, setAsk] = useState(sceneAsk);
   return (
     <EditScreen
       title={scene.name}
@@ -602,12 +586,6 @@ function AiImageScreen() {
           onClose={() => {}}
           end={<CreditPill balance={126} />}
         >
-          <ImagePrompt
-            source={scenePhoto.url ?? null}
-            value={ask}
-            onChangeText={setAsk}
-            suggestions={scenes}
-          />
           <ConfirmRow
             primary={{ label: '만들기', cost: 1, onPress: () => {} }}
           />
@@ -633,11 +611,6 @@ function AiImagePickScreen() {
           onClose={() => {}}
           end={<CreditPill balance={125} />}
         >
-          <ImagePrompt
-            source={scenePhoto.url ?? null}
-            value={sceneAsk}
-            onEdit={() => {}}
-          />
           <AssetGrid
             variant="row"
             items={madeItems}

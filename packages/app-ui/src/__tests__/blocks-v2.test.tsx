@@ -9,7 +9,6 @@ import {
   GenerationProgress,
   orderStatusLabel,
   orderStatusText,
-  ProgressBar,
   SelectionBar,
   ServiceStateBanner,
   trackingIssues,
@@ -288,15 +287,6 @@ describe('GenerationProgress', () => {
     expect(screen.getByText('크레딧은 차감되지 않아요')).toBeTruthy();
     await fireEvent.press(screen.getByText('다시 시도'));
     expect(onRetry).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('ProgressBar', () => {
-  it('shows done/total and progress value', async () => {
-    await render(<ProgressBar done={5} total={12} label="송장 등록" />);
-    const bar = screen.getByRole('progressbar');
-    expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 12, now: 5 });
-    expect(screen.getByText('5')).toBeTruthy();
   });
 });
 

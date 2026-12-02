@@ -1,5 +1,4 @@
 import { StyleSheet, View } from 'react-native';
-import { MoreGlyph } from '../../internal/glyphs';
 import type { IconRenderProps } from '../../internal/icon';
 import { strokeOf } from '../../internal/stroke';
 import {
@@ -23,7 +22,6 @@ const OPEN = 'transparent';
 const g = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   arc: { position: 'absolute', transform: [{ rotate: '45deg' }] },
-  turn: { transform: [{ rotate: '90deg' }] },
   open: { borderBottomWidth: 0 },
 });
 
@@ -79,14 +77,6 @@ export function WaveGlyph({ color, size }: IconRenderProps) {
           },
         ]}
       />
-    </View>
-  );
-}
-
-export function DotsGlyph({ color, size }: IconRenderProps) {
-  return (
-    <View style={g.turn}>
-      <MoreGlyph color={color} size={size} />
     </View>
   );
 }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Field } from '../components/field/field';
 import { ListRow } from '../components/list-row/list-row';
-import { SectionTabs } from '../components/section-tabs/section-tabs';
+import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
 import { PhotoField } from '../blocks/photo-field/photo-field';
 import { demoPhotoIds, sample } from '../__stories__/helpers';
 import { Phone } from '../__stories__/phone';
@@ -19,12 +19,12 @@ function Screen() {
           onBack={() => {}}
           action={{ label: '미리보기', onPress: () => {} }}
           tabs={
-            <SectionTabs
+            <SegmentedTabs
               items={[
                 { value: 'photo', label: '사진' },
                 { value: 'info', label: '정보' },
                 { value: 'detail', label: '상세페이지' },
-                { value: 'sale', label: '판매', dot: true },
+                { value: 'sale', label: '판매' },
               ]}
               value={tab}
               onValueChange={setTab}

@@ -54,24 +54,6 @@ export type DetailDocValue = {
 
 export type DetailSelection = { block: string; layer?: string } | null;
 
-export const DETAIL_LAYOUTS: readonly DetailLayout[] = [
-  'image_top',
-  'text_top',
-  'side',
-  'image',
-  'two_images',
-  'card',
-  'text',
-];
-
-export const DETAIL_LIST_LAYOUTS: readonly DetailLayout[] = ['table', 'steps'];
-
-export function detailLayoutsFor(block: DetailBlock): readonly DetailLayout[] {
-  return block.layers.some((l) => l.type === 'image')
-    ? DETAIL_LAYOUTS
-    : [...DETAIL_LAYOUTS, ...DETAIL_LIST_LAYOUTS];
-}
-
 const LINE_INK = '#1A1A1A';
 
 export function detailLineColor(color?: string | null): string {

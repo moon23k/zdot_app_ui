@@ -3,16 +3,12 @@ import { useState } from 'react';
 import { Column, Section } from '../../__stories__/helpers';
 import { DetailCanvas } from './detail-canvas';
 import {
-  DETAIL_LAYOUTS,
-  DETAIL_LIST_LAYOUTS,
   type DetailDocValue,
   type DetailEffect,
   type DetailFont,
-  type DetailLayout,
 } from './detail-types';
 import { EffectPicker } from './effect-picker';
 import { FontPicker } from './font-picker';
-import { LayoutPicker } from './layout-picker';
 import { CompareSlider } from './compare-slider';
 
 const photo = 'https://picsum.photos/seed/zdot-vase/600/750';
@@ -81,7 +77,6 @@ const doc: DetailDocValue = {
 };
 
 function Demo() {
-  const [layout, setLayout] = useState<DetailLayout>('side');
   const [font, setFont] = useState<DetailFont>('serif');
   const [effect, setEffect] = useState<DetailEffect>('shadow');
   return (
@@ -95,13 +90,6 @@ function Demo() {
       </Section>
       <Section title="원본과 비교">
         <CompareSlider before={photo} after={photo} />
-      </Section>
-      <Section title="블록 배치">
-        <LayoutPicker
-          value={layout}
-          onValueChange={setLayout}
-          items={[...DETAIL_LAYOUTS, ...DETAIL_LIST_LAYOUTS]}
-        />
       </Section>
       <Section title="글꼴">
         <FontPicker value={font} onValueChange={setFont} sample="Aa 한 송이" />

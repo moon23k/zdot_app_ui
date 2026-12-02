@@ -3,7 +3,6 @@ import { Text } from 'react-native';
 import {
   AssetGrid,
   DetailCanvas,
-  ImagePrompt,
   Sheet,
   SparklesGlyph,
   type DetailDocValue,
@@ -40,36 +39,6 @@ function uris(tree: unknown) {
   walk(tree);
   return found;
 }
-
-it('image prompt fills the request from chips and typing, and edits from the pencil', async () => {
-  const onChangeText = jest.fn();
-  const view = await render(
-    <ImagePrompt
-      source="https://example.test/a.jpg"
-      value=""
-      onChangeText={onChangeText}
-      suggestions={['나무 식탁', '리넨 천']}
-    />
-  );
-  await fireEvent.press(screen.getByText('나무 식탁'));
-  expect(onChangeText).toHaveBeenLastCalledWith('나무 식탁');
-  await fireEvent.changeText(screen.getByLabelText('요청'), '창가');
-  expect(onChangeText).toHaveBeenLastCalledWith('창가');
-
-  const onEdit = jest.fn();
-  await view.rerender(
-    <ImagePrompt source={null} value="나무 식탁" onEdit={onEdit} />
-  );
-  expect(screen.queryByLabelText('요청')).toBeNull();
-  await fireEvent.press(screen.getByLabelText('수정'));
-  expect(onEdit).toHaveBeenCalledTimes(1);
-
-  await view.rerender(
-    <ImagePrompt source={null} value="나무 식탁" onEdit={onEdit} editDisabled />
-  );
-  await fireEvent.press(screen.getByLabelText('수정'));
-  expect(onEdit).toHaveBeenCalledTimes(1);
-});
 
 it('asset row picks one of four results and ignores pending cells', async () => {
   const onValueChange = jest.fn();

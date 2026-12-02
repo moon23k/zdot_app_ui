@@ -2,7 +2,6 @@ export {
   CreditBadge,
   CreditChip,
   CreditCost,
-  CreditGlyph,
   CreditMark,
   CreditMeter,
   CreditPill,

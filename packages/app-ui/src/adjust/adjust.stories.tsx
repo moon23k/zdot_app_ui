@@ -7,11 +7,7 @@ import { StepScreen } from '../blocks/step-screen/step-screen';
 import { AdjustTemplate } from './adjust-template';
 import { AxisAdjust } from './axis-adjust';
 import { AXIS_MAX, AXIS_MID, AXIS_MIN, AxisRuler } from './axis-ruler';
-import { AxisDial } from './axis-dial';
-import { AxisDialGroup } from './axis-dial-group';
 import { AxisTabs } from './axis-tabs';
-import { AxisWheel, type AxisLevel } from './axis-wheel';
-import { BrandFeelArt } from './brand-feel-art';
 import { ColorAdjustNote } from './color-adjust-note';
 import { ColorTrack } from './color-track';
 import { AxisRing, DialStrip } from './dial-strip';
@@ -163,79 +159,19 @@ export const Font: StoryObj<typeof meta> = {
   render: () => <FontDemo />,
 };
 
-export const BrandFeel: StoryObj = {
+export const Rings: StoryObj = {
   render: () => (
-    <View style={feel.stack}>
-      <View style={feel.rings}>
-        <AxisRing value={2} on />
-        <AxisRing value={-1} />
-        <AxisRing value={0} />
-      </View>
-      <BrandFeelArt
-        width={328}
-        axes={axes.map((a, i) => ({
-          key: a.key,
-          label: a.label,
-          value: [1, -1, 2, 0, -1][i] ?? 0,
-        }))}
-        strong={['temperature', 'softness']}
-        sample={{
-          primary: '#0E7490',
-          onPrimary: '#FFFFFF',
-          surface: '#FAF7F3',
-          surfaceAlt: '#F6F1EA',
-          border: '#C3DCE3',
-          radius: 22,
-          buttonRadius: 999,
-          photoRatio: 1,
-          button: '객실 보기',
-        }}
-        captions={['모서리 22', '사진 1:1', '둥근 버튼']}
-      />
+    <View style={feel.rings}>
+      <AxisRing value={2} on />
+      <AxisRing value={-1} />
+      <AxisRing value={0} />
     </View>
   ),
 };
 
 const feel = StyleSheet.create({
-  stack: { gap: 16 },
   rings: { flexDirection: 'row', gap: 12 },
 });
-
-function DialDemo() {
-  const [values, setValues] = useState<Record<string, number>>({
-    temperature: 86,
-    energy: 68,
-    softness: 32,
-    era: 70,
-    intensity: 74,
-  });
-  return (
-    <View style={dial.frame}>
-      <StepScreen
-        total={3}
-        current={1}
-        onBack={() => {}}
-        title="가게 분위기를 맞춰 볼까요?"
-        primaryAction={{ label: '다음', onPress: () => {} }}
-      >
-        <AxisDialGroup
-          items={axes.map((a) => ({
-            key: a.key,
-            label: a.label,
-            startLabel: a.neg,
-            endLabel: a.pos,
-          }))}
-          values={values}
-          onChange={(key, v) => setValues({ ...values, [key]: v })}
-        />
-      </StepScreen>
-    </View>
-  );
-}
-
-export const Dial: StoryObj = {
-  render: () => <DialDemo />,
-};
 
 function RulerDemo() {
   const [value, setValue] = useState(AXIS_MID);
@@ -247,27 +183,6 @@ function RulerDemo() {
 export const Ruler: StoryObj = {
   render: () => <RulerDemo />,
 };
-
-function DialSingleDemo() {
-  const [value, setValue] = useState(74);
-  return (
-    <AxisDial
-      value={value}
-      onChange={setValue}
-      startLabel="은은한"
-      endLabel="강한"
-      accessibilityLabel="존재감"
-    />
-  );
-}
-
-export const DialSingle: StoryObj = {
-  render: () => <DialSingleDemo />,
-};
-
-const dial = StyleSheet.create({
-  frame: { height: 760, maxWidth: 390 },
-});
 
 const scenes: Record<string, StoreSampleScene> = {
   temperature: 'color',
@@ -359,26 +274,12 @@ export const Adjust: StoryObj = {
   render: () => <AxisAdjustDemo />,
 };
 
-function AxisWheelDemo() {
-  const [level, setLevel] = useState<AxisLevel>(0);
-  return (
-    <View>
-      <AxisWheel
-        level={level}
-        onChange={setLevel}
-        startLabel="반듯한"
-        endLabel="둥근"
-        accessibilityLabel="모양"
-      />
-      <AxisTabs
-        items={axes.map((a) => ({ key: a.key, label: a.label }))}
-        selected="softness"
-        onSelect={() => {}}
-      />
-    </View>
-  );
-}
-
-export const Wheel: StoryObj = {
-  render: () => <AxisWheelDemo />,
+export const Tabs: StoryObj = {
+  render: () => (
+    <AxisTabs
+      items={axes.map((a) => ({ key: a.key, label: a.label }))}
+      selected="softness"
+      onSelect={() => {}}
+    />
+  ),
 };

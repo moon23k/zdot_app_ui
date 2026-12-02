@@ -5,7 +5,6 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import type { IconRenderProps } from '../../internal/icon';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
@@ -52,7 +51,6 @@ const GROUP = /\B(?=(\d{3})+(?!\d))/g;
 const MINUS = '−';
 const LINE = 1.5;
 const DIAMOND = 0.32;
-const RING = 0.8;
 const WAS = 0.6;
 const STRIPE = 0.55;
 const HATCH = 0.18;
@@ -205,15 +203,6 @@ export function CreditMark({ size, tone = 'coin', color }: CreditMarkProps) {
           transform: [{ rotate: '45deg' }],
         }}
       />
-    </View>
-  );
-}
-
-export function CreditGlyph({ color, size }: IconRenderProps) {
-  const s = useStyles();
-  return (
-    <View style={[s.center, { width: size, height: size }]}>
-      <CreditMark size={size * RING} color={color} />
     </View>
   );
 }

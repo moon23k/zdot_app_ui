@@ -12,14 +12,7 @@ export {
   AxisRuler,
   type AxisRulerProps,
 } from './axis-ruler';
-export { AxisDial, type AxisDialProps } from './axis-dial';
-export {
-  AxisDialGroup,
-  type AxisDialGroupItem,
-  type AxisDialGroupProps,
-} from './axis-dial-group';
 export { AxisTabs, type AxisTab, type AxisTabsProps } from './axis-tabs';
-export { AxisWheel, type AxisLevel, type AxisWheelProps } from './axis-wheel';
 export {
   ColorAdjustNote,
   type ColorAdjustNoteProps,
@@ -32,12 +25,6 @@ export {
   type DialItem,
   type DialStripProps,
 } from './dial-strip';
-export {
-  BrandFeelArt,
-  type BrandFeelArtProps,
-  type BrandFeelAxis,
-  type BrandFeelSample,
-} from './brand-feel-art';
 export {
   FontControls,
   type FontControlsProps,

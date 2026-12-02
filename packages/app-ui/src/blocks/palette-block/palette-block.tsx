@@ -1,5 +1,4 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
@@ -22,21 +21,10 @@ export type PaletteBlockProps = {
 
 export type ColorDotsProps = { colors: readonly string[] };
 
-export type PaletteLegendItem = { key: string; label: string; color: string };
-
-export type PaletteLegendProps = { items: readonly PaletteLegendItem[] };
-
 export type PaletteThumb<T extends string = string> = {
   key: T;
   label: string;
   colors: PaletteColors;
-};
-
-export type PaletteThumbsProps<T extends string = string> = {
-  items: readonly PaletteThumb<T>[];
-  value: T;
-  onValueChange: (key: T) => void;
-  height?: number;
 };
 
 export type PaletteStripsProps<T extends string = string> = {
@@ -63,11 +51,6 @@ const STRIP_SHARE = [
 
 const AREA = { main: 62, secondary: 26, accent: 12, upper: 78, lower: 22 };
 const DOT = 20;
-const LEGEND_DOT = 12;
-const THUMB = 64;
-const HALO = 4;
-const BADGE = 24;
-const BADGE_RING = 2.5;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -91,42 +74,6 @@ const useStyles = makeStyles((t) => ({
     borderWidth: 1,
     borderColor: t.colors.border,
   },
-  legend: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: t.space[4],
-    rowGap: t.space[1],
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[2],
-  },
-  legendDot: {
-    width: LEGEND_DOT,
-    height: LEGEND_DOT,
-    borderRadius: t.radius.full,
-    borderWidth: 1,
-    borderColor: t.colors.border,
-  },
-  thumbs: { flexDirection: 'row', gap: t.space[3] },
-  thumb: { flex: 1, minWidth: 0, gap: t.space[3] },
-  halo: {
-    position: 'absolute',
-    top: -HALO,
-    left: -HALO,
-    right: -HALO,
-    bottom: -HALO,
-    borderRadius: t.radius.lg + HALO,
-    backgroundColor: t.colors.raised,
-    boxShadow: t.shadow.lift,
-  },
-  badge: {
-    position: 'absolute',
-    right: -BADGE_RING - HALO,
-    bottom: -BADGE_RING - HALO,
-  },
-  thumbLabel: { textAlign: 'center' },
   strips: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -189,72 +136,6 @@ export function ColorDots({ colors }: ColorDotsProps) {
           style={[s.dot, { backgroundColor: color }]}
         />
       ))}
-    </View>
-  );
-}
-
-export function PaletteLegend({ items }: PaletteLegendProps) {
-  const s = useStyles();
-  return (
-    <View style={s.legend}>
-      {items.map((item) => (
-        <View key={item.key} style={s.legendItem}>
-          <View style={[s.legendDot, { backgroundColor: item.color }]} />
-          <Text variant="label" tone="muted">
-            {item.label}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function PaletteThumbs<T extends string = string>({
-  items,
-  value,
-  onValueChange,
-  height = THUMB,
-}: PaletteThumbsProps<T>) {
-  const s = useStyles();
-  return (
-    <View accessibilityRole="radiogroup" style={s.thumbs}>
-      {items.map((item) => {
-        const selected = item.key === value;
-        return (
-          <PressableBase
-            key={item.key}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            accessibilityLabel={item.label}
-            feedback="small"
-            onPress={() => {
-              haptic('select');
-              onValueChange(item.key);
-            }}
-            style={s.thumb}
-          >
-            <View>
-              {selected ? <View pointerEvents="none" style={s.halo} /> : null}
-              <PaletteBlock
-                colors={item.colors}
-                height={height}
-                label={item.label}
-              />
-              {selected ? (
-                <CheckDisc size={BADGE} ring={BADGE_RING} style={s.badge} />
-              ) : null}
-            </View>
-            <Text
-              variant="label"
-              tone={selected ? 'default' : 'muted'}
-              numberOfLines={1}
-              style={s.thumbLabel}
-            >
-              {item.label}
-            </Text>
-          </PressableBase>
-        );
-      })}
     </View>
   );
 }

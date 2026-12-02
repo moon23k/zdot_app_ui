@@ -1,6 +1,5 @@
 export {
   HeaderButton,
-  headerButton,
   PageHeader,
   type HeaderButtonProps,
   type PageHeaderAction,

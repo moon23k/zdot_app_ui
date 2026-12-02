@@ -6,7 +6,6 @@ import {
   ChoiceChips,
   FieldArt,
   FoldArt,
-  FormThumb,
   MailGlyph,
   TicketGlyph,
   CloseGlyph,
@@ -221,7 +220,6 @@ describe('choice art and framed header action', () => {
         <FoldArt open={false} color="red" />
         <ButtonArt text={0.7} color="red" />
         <ButtonArt text={2} color="red" />
-        <FormThumb />
         <MailGlyph color="red" size={20} />
         <TicketGlyph color="red" size={20} />
         <ButtonGlyph color="red" size={20} />

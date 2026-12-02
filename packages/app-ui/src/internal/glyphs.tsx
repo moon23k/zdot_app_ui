@@ -5,7 +5,6 @@ import {
   ALIGN_LEFT,
   ALIGN_RIGHT,
   BELL,
-  BOLT,
   BOX,
   BUCKET,
   CAMERA,
@@ -23,7 +22,6 @@ import {
   GEAR,
   GLOBE,
   IMAGES,
-  KEYBOARD,
   LAYOUT,
   LINK,
   MENU,
@@ -33,7 +31,6 @@ import {
   NOTE,
   OPEN,
   PALETTE,
-  PASTE,
   PENCIL,
   PERSON,
   PHONE,
@@ -44,7 +41,6 @@ import {
   SEARCH,
   SEND,
   SHARE,
-  SLIDERS,
   SMS,
   SPARKLES,
   STAR,
@@ -252,23 +248,6 @@ export function GripGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-export function GemGlyph({ color, size }: IconRenderProps) {
-  const side = size * 0.72;
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View
-        style={{
-          width: side,
-          height: side,
-          borderRadius: size * 0.12,
-          backgroundColor: color,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-    </View>
-  );
-}
-
 export const BellGlyph = vectorGlyph(BELL);
 export const SearchGlyph = vectorGlyph(SEARCH);
 export const ReceiptGlyph = vectorGlyph(RECEIPT);
@@ -289,7 +268,6 @@ export const CardGlyph = vectorGlyph(CARD);
 export const ClockGlyph = vectorGlyph(CLOCK);
 export const SparklesGlyph = vectorGlyph(SPARKLES);
 export const MoonGlyph = vectorGlyph(MOON);
-export const BoltGlyph = vectorGlyph(BOLT);
 export const GearGlyph = vectorGlyph(GEAR);
 export const BoxGlyph = vectorGlyph(BOX);
 export const StoreGlyph = vectorGlyph(STORE);
@@ -305,7 +283,6 @@ export const TypeGlyph = vectorGlyph(TYPE);
 export const TextSizeGlyph = vectorGlyph(TEXT_SIZE);
 export const AlignGlyph = vectorGlyph(ALIGN);
 export const CopyGlyph = vectorGlyph(COPY);
-export const PasteGlyph = vectorGlyph(PASTE);
 export const SmsGlyph = vectorGlyph(SMS);
 export const NoteGlyph = vectorGlyph(NOTE);
 export const SendGlyph = vectorGlyph(SEND);
@@ -317,11 +294,9 @@ export const EyeOffGlyph = vectorGlyph(EYE_OFF);
 export const TrashGlyph = vectorGlyph(TRASH);
 export const WandGlyph = vectorGlyph(WAND);
 export const ImagesGlyph = vectorGlyph(IMAGES);
-export const KeyboardGlyph = vectorGlyph(KEYBOARD);
 export const LayoutGlyph = vectorGlyph(LAYOUT);
 export const AlignLeftGlyph = vectorGlyph(ALIGN_LEFT);
 export const AlignRightGlyph = vectorGlyph(ALIGN_RIGHT);
-export const SlidersGlyph = vectorGlyph(SLIDERS);
 export const CropGlyph = vectorGlyph(CROP);
 export const EraserGlyph = vectorGlyph(ERASER);
 export const BucketGlyph = vectorGlyph(BUCKET);

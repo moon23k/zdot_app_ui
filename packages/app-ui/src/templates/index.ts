@@ -17,8 +17,6 @@ export type { NoticeConsent, NoticeTemplateProps } from './notice-template';
 export type { CalendarTemplateProps } from './calendar-template';
 export { ListTemplate } from './list-template';
 export type { ListTemplateProps, ListTemplateStatus } from './list-template';
-export { IntroTemplate } from './intro-template';
-export type { IntroPage, IntroTemplateProps } from './intro-template';
 export { DeckTemplate } from './deck-template';
 export type { DeckBrand, DeckCard, DeckTemplateProps } from './deck-template';
 export { ResultTemplate } from './result-template';

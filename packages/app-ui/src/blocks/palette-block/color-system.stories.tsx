@@ -1,23 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { ListRow } from '../../components/list-row/list-row';
 import { Phone } from '../../__stories__/phone';
 import { ListSection } from '../../templates/parts';
 import { Group } from '../../templates/group';
 import { DetailTemplate } from '../../templates/scroll-templates';
-import { BrandPaletteArt } from '../brand-palette-art/brand-palette-art';
 import { ColorBandList } from '../color-band-list/color-band-list';
 import { ColorFamilyTabs } from '../color-family-tabs/color-family-tabs';
 import { ColorHero } from '../color-hero/color-hero';
 import { StepScreen } from '../step-screen/step-screen';
 import { ToneStrip } from '../tone-strip/tone-strip';
-import {
-  ColorDots,
-  PaletteBlock,
-  PaletteLegend,
-  PaletteThumbs,
-} from './palette-block';
+import { ColorDots, PaletteBlock } from './palette-block';
 
 const families = [
   { value: 'red', label: '빨강', color: '#B64C2F' },
@@ -104,10 +97,6 @@ const palettes = [
 
 const tones = ['#F7E0CC', '#D9A988', '#9D6038', '#7A4421', '#4A2A12'];
 
-const styles = StyleSheet.create({
-  art: { padding: 16 },
-});
-
 function Pick() {
   const [family, setFamily] = useState('green');
   const [value, setValue] = useState<string | null>('05-C03');
@@ -168,17 +157,8 @@ function Detail() {
   );
 }
 
-const roles = [
-  { key: 'main', label: '메인' },
-  { key: 'secondary', label: '보조' },
-  { key: 'accent', label: '강조' },
-  { key: 'background', label: '배경' },
-  { key: 'text', label: '글자' },
-] as const;
-
 function Palettes() {
-  const [value, setValue] = useState('tonal');
-  const current = palettes.find((p) => p.key === value) ?? palettes[0]!;
+  const current = palettes.find((p) => p.key === 'tonal') ?? palettes[0]!;
   return (
     <Phone>
       <StepScreen
@@ -194,56 +174,9 @@ function Palettes() {
             height={252}
             label={current.label}
           />
-          <PaletteLegend
-            items={roles.map((role) => ({
-              key: role.key,
-              label: role.label,
-              color: current.colors[role.key],
-            }))}
-          />
         </Group>
-        <PaletteThumbs
-          items={palettes}
-          value={value}
-          onValueChange={setValue}
-        />
       </StepScreen>
     </Phone>
-  );
-}
-
-function Art() {
-  return (
-    <View style={styles.art}>
-      <BrandPaletteArt
-        width={328}
-        label="메인 컬러"
-        name="ANTIQUE AMBER"
-        code="YR 57"
-        primary="#9D6038"
-        onPrimary="#FFFFFF"
-        swatches={[
-          {
-            label: '배경',
-            color: '#FBF0EA',
-            ink: '#1E130E',
-            name: 'SILK MUSK',
-          },
-          {
-            label: '보조',
-            color: '#F7E0CC',
-            ink: '#1E130E',
-            name: 'PALE CHAMPACA',
-          },
-          {
-            label: '글자',
-            color: '#1E130E',
-            ink: '#FFFFFF',
-            name: 'SMOKY INCENSE',
-          },
-        ]}
-      />
-    </View>
   );
 }
 
@@ -260,4 +193,3 @@ export const ColorDetail: StoryObj<typeof meta> = { render: () => <Detail /> };
 export const PalettePick: StoryObj<typeof meta> = {
   render: () => <Palettes />,
 };
-export const Reveal: StoryObj<typeof meta> = { render: () => <Art /> };

@@ -5,10 +5,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Button, type ButtonProps } from '../../components/button/button';
 import { Photo } from '../../components/photo/photo';
 import { Text } from '../../components/text/text';
-import { ImageGlyph, PlusGlyph } from '../../internal/glyphs';
+import { ImageGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
@@ -25,14 +24,6 @@ export type FactRow = { label: string; value: string };
 export type FactRowsProps = {
   rows: readonly FactRow[];
 };
-
-export type AddThumbsProps = {
-  images: readonly string[];
-  onAdd: () => void;
-  addLabel: string;
-};
-
-export type TintButtonProps = Omit<ButtonProps, 'variant' | 'point' | 'pill'>;
 
 const SCRIM = 0.45;
 
@@ -60,22 +51,6 @@ const useStyles = makeStyles((t) => ({
   },
   factLabel: { width: t.space[16] },
   factValue: { flex: 1 },
-  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
-  add: {
-    width: t.space[16],
-    height: t.space[16],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.md,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: t.colors.input,
-  },
-  thumb: { width: t.space[16] },
-  tint: {
-    paddingHorizontal: t.space[4],
-    backgroundColor: t.colors.primaryTint,
-  },
 }));
 
 function Cell({ uri, style }: { uri?: string; style?: StyleProp<ViewStyle> }) {
@@ -158,38 +133,4 @@ export function FactRows({ rows }: FactRowsProps) {
       ))}
     </View>
   );
-}
-
-export function AddThumbs({ images, onAdd, addLabel }: AddThumbsProps) {
-  const t = useTheme();
-  const s = useStyles();
-  return (
-    <View style={s.thumbs}>
-      <PressableBase
-        accessibilityRole="button"
-        accessibilityLabel={addLabel}
-        onPress={onAdd}
-        feedback="small"
-        style={s.add}
-      >
-        <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
-      </PressableBase>
-      {images.map((uri, index) => (
-        <PressableBase
-          key={`${uri}-${index}`}
-          accessibilityRole="imagebutton"
-          accessibilityLabel={`${addLabel} ${index + 1}`}
-          onPress={onAdd}
-          feedback="small"
-        >
-          <Photo source={{ uri }} radius={t.radius.md} style={s.thumb} />
-        </PressableBase>
-      ))}
-    </View>
-  );
-}
-
-export function TintButton({ style, ...rest }: TintButtonProps) {
-  const s = useStyles();
-  return <Button {...rest} variant="secondary" point style={[s.tint, style]} />;
 }

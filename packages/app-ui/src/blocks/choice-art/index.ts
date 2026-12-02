@@ -4,7 +4,6 @@ export {
   ColumnsArt,
   FieldArt,
   FoldArt,
-  FormThumb,
   FooterArt,
   PlacementArt,
   PlacementThumb,

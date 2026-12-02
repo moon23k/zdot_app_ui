@@ -1,18 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text, View } from 'react-native';
 import {
-  DETAIL_LAYOUTS,
   DetailCanvas,
   DetailStudioTemplate,
-  LayoutPicker,
-  detailLayoutsFor,
   DropdownMenu,
   SectionKindGrid,
   SectionCover,
   SectionSettings,
   StudioBar,
   StudioDock,
-  StudioSteps,
   RewriteTray,
   TextFormatPanel,
   ImageGlyph,
@@ -273,23 +269,6 @@ describe('table and steps', () => {
     expect(screen.queryByText('초벌')).toBeNull();
   });
 
-  it('offers list layouts only for blocks without photos', async () => {
-    expect(detailLayoutsFor(doc.blocks[0]!)).toEqual(DETAIL_LAYOUTS);
-    expect(detailLayoutsFor(listDoc.blocks[0]!)).toHaveLength(9);
-    const onValueChange = jest.fn();
-    await render(
-      <LayoutPicker
-        value="table"
-        onValueChange={onValueChange}
-        items={detailLayoutsFor(listDoc.blocks[0]!)}
-      />
-    );
-    expect(screen.getAllByRole('radio')).toHaveLength(9);
-    await fireEvent.press(screen.getByLabelText('순서'));
-    expect(onValueChange).toHaveBeenCalledWith('steps');
-    expect(screen.getByLabelText('표')).toBeTruthy();
-  });
-
   it('kind grid draws table rows and steps', async () => {
     await render(
       <SectionKindGrid
@@ -375,7 +354,15 @@ it('section settings show layout, color and space in one sheet', async () => {
   await render(
     <SectionSettings
       layout="image_top"
-      layouts={DETAIL_LAYOUTS}
+      layouts={[
+        'image_top',
+        'text_top',
+        'side',
+        'image',
+        'two_images',
+        'card',
+        'text',
+      ]}
       onLayoutChange={onLayoutChange}
       background="#FFFFFF"
       onBackgroundChange={jest.fn()}
@@ -442,19 +429,4 @@ it('format panel hides the tabs for a single tab', async () => {
   expect(screen.getByText('간격')).toBeTruthy();
   expect(screen.getByText('효과')).toBeTruthy();
   expect(screen.queryByText('글꼴')).toBeNull();
-});
-
-it('steps fill the finished step and half of the current one', async () => {
-  await render(
-    <StudioSteps
-      steps={[
-        { key: 'writing', label: '글 쓰기' },
-        { key: 'composing', label: '구획 만들기' },
-      ]}
-      current="composing"
-    />
-  );
-  const bar = screen.getByRole('progressbar');
-  expect(bar.props.accessibilityLabel).toBe('구획 만들기');
-  expect(bar.props.accessibilityValue).toMatchObject({ now: 1, max: 2 });
 });

@@ -8,7 +8,6 @@ import {
   ColumnsArt,
   FieldArt,
   FoldArt,
-  FormThumb,
   LevelsArt,
   RatioArt,
   SampleArt,
@@ -296,12 +295,7 @@ function OrderScreen({ start }: { start: string }) {
         tool={tool}
         onToolChange={setTool}
       >
-        <ListRow
-          title="주문서"
-          leading={<FormThumb />}
-          chevron
-          onPress={() => {}}
-        />
+        <ListRow title="주문서" chevron onPress={() => {}} />
       </PreviewEditTemplate>
     </Phone>
   );

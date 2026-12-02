@@ -1,6 +1,1 @@
-export {
-  OrderBlock,
-  SwipeAction,
-  type OrderBlockAction,
-  type OrderBlockProps,
-} from './order-block';
+export { SwipeAction } from './order-block';

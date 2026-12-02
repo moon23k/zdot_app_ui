@@ -3,11 +3,8 @@ import { Text } from 'react-native';
 import {
   AdjustTemplate,
   AxisAdjust,
-  AxisDial,
-  AxisDialGroup,
   AxisRuler,
   AxisTabs,
-  AxisWheel,
   ColorAdjustNote,
   ColorTrack,
   DialStrip,
@@ -63,82 +60,6 @@ describe('DialStrip percent', () => {
     expect(screen.queryByText('+2')).toBeNull();
     await fireEvent.press(screen.getByLabelText('모양 32'));
     expect(onSelect).toHaveBeenCalledWith('b');
-  });
-});
-
-describe('AxisDial', () => {
-  it('shows the number and word and steps by five inside 0 to 100', async () => {
-    const onChange = jest.fn();
-    await render(
-      <AxisDial
-        value={98}
-        onChange={onChange}
-        startLabel="은은한"
-        endLabel="강한"
-        accessibilityLabel="존재감"
-      />
-    );
-    const dial = screen.getByLabelText('존재감');
-    expect(dial.props.accessibilityValue).toEqual({
-      min: 0,
-      max: 100,
-      now: 98,
-      text: '98 강한',
-    });
-    await fireEvent(dial, 'accessibilityAction', {
-      nativeEvent: { actionName: 'increment' },
-    });
-    expect(onChange).toHaveBeenLastCalledWith(100);
-    await fireEvent(dial, 'accessibilityAction', {
-      nativeEvent: { actionName: 'decrement' },
-    });
-    expect(onChange).toHaveBeenLastCalledWith(93);
-  });
-
-  it('names the middle with the center label', async () => {
-    await render(
-      <AxisDial
-        value={50}
-        onChange={jest.fn()}
-        startLabel="은은한"
-        endLabel="강한"
-        accessibilityLabel="존재감"
-      />
-    );
-    expect(screen.getByLabelText('존재감').props.accessibilityValue.text).toBe(
-      '50 중간'
-    );
-  });
-});
-
-describe('AxisDialGroup', () => {
-  it('switches the dial to the picked axis and reports its key', async () => {
-    const onChange = jest.fn();
-    await render(
-      <AxisDialGroup
-        items={[
-          { key: 'a', label: '색감', startLabel: '시원한', endLabel: '따뜻한' },
-          {
-            key: 'b',
-            label: '움직임',
-            startLabel: '차분한',
-            endLabel: '활기찬',
-          },
-        ]}
-        values={{ a: 74, b: 20 }}
-        onChange={onChange}
-      />
-    );
-    expect(screen.getByLabelText('색감').props.accessibilityValue.text).toBe(
-      '74 따뜻한'
-    );
-    await fireEvent.press(screen.getByLabelText('움직임 20'));
-    const dial = screen.getByLabelText('움직임');
-    expect(dial.props.accessibilityValue.text).toBe('20 차분한');
-    await fireEvent(dial, 'accessibilityAction', {
-      nativeEvent: { actionName: 'increment' },
-    });
-    expect(onChange).toHaveBeenLastCalledWith('b', 25);
   });
 });
 
@@ -272,45 +193,6 @@ describe('FontControls', () => {
     );
     await fireEvent.press(screen.getByLabelText('제목 기울임'));
     expect(onToggle).not.toHaveBeenCalled();
-  });
-});
-
-describe('AxisWheel', () => {
-  const wheel = (level: -1 | 0 | 1, onChange: () => void) => (
-    <AxisWheel
-      level={level}
-      onChange={onChange}
-      startLabel="반듯한"
-      endLabel="둥근"
-      accessibilityLabel="모양"
-    />
-  );
-
-  it('picks an end by its name', async () => {
-    const onChange = jest.fn();
-    await render(wheel(0, onChange));
-    await fireEvent.press(screen.getByText('둥근'));
-    expect(onChange).toHaveBeenLastCalledWith(1);
-    await fireEvent.press(screen.getByText('반듯한'));
-    expect(onChange).toHaveBeenLastCalledWith(-1);
-  });
-
-  it('steps by accessibility actions and stays in range', async () => {
-    const onChange = jest.fn();
-    await render(wheel(1, onChange));
-    const dial = screen.getByLabelText('모양');
-    expect(dial.props.accessibilityValue).toMatchObject({
-      now: 1,
-      text: '둥근',
-    });
-    await fireEvent(dial, 'accessibilityAction', {
-      nativeEvent: { actionName: 'increment' },
-    });
-    expect(onChange).not.toHaveBeenCalled();
-    await fireEvent(dial, 'accessibilityAction', {
-      nativeEvent: { actionName: 'decrement' },
-    });
-    expect(onChange).toHaveBeenLastCalledWith(0);
   });
 });
 

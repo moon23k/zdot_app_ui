@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Chip } from '../components/chip/chip';
-import { OrderBlock } from '../blocks/order-block/order-block';
+import { ListRow } from '../components/list-row/list-row';
 import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
 import { SearchGlyph } from '../internal/glyphs';
 import { useTheme } from '../theme/theme-provider';
@@ -21,10 +21,10 @@ type Order = {
 function Row({ order }: { order: Order }) {
   const [first, ...rest] = order.items;
   return (
-    <OrderBlock
+    <ListRow
       title={rest.length ? `${first!.name} 외 ${rest.length}건` : first!.name}
-      meta={`${order.items.reduce((n, i) => n + i.quantity, 0)}개`}
-      amount={`${order.total.toLocaleString('ko-KR')}원`}
+      description={`${order.items.reduce((n, i) => n + i.quantity, 0)}개`}
+      value={`${order.total.toLocaleString('ko-KR')}원`}
       onPress={() => {}}
     />
   );

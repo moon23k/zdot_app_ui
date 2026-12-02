@@ -155,15 +155,6 @@ export const MOON: IconNode = [
   ],
 ];
 
-export const BOLT: IconNode = [
-  [
-    'path',
-    {
-      d: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
-    },
-  ],
-];
-
 export const GEAR: IconNode = [
   [
     'path',
@@ -413,18 +404,6 @@ export const IMAGES: IconNode = [
   ['rect', { x: '8', y: '2', width: '14', height: '14', rx: '2' }],
 ];
 
-export const KEYBOARD: IconNode = [
-  ['path', { d: 'M10 8h.01' }],
-  ['path', { d: 'M12 12h.01' }],
-  ['path', { d: 'M14 8h.01' }],
-  ['path', { d: 'M16 12h.01' }],
-  ['path', { d: 'M18 8h.01' }],
-  ['path', { d: 'M6 8h.01' }],
-  ['path', { d: 'M7 16h10' }],
-  ['path', { d: 'M8 12h.01' }],
-  ['rect', { width: '20', height: '16', x: '2', y: '4', rx: '2' }],
-];
-
 export const LAYOUT: IconNode = [
   ['rect', { width: '18', height: '7', x: '3', y: '3', rx: '1' }],
   ['rect', { width: '7', height: '7', x: '3', y: '14', rx: '1' }],
@@ -441,18 +420,6 @@ export const ALIGN_RIGHT: IconNode = [
   ['path', { d: 'M21 5H3' }],
   ['path', { d: 'M21 12H9' }],
   ['path', { d: 'M21 19H7' }],
-];
-
-export const SLIDERS: IconNode = [
-  ['path', { d: 'M10 5H3' }],
-  ['path', { d: 'M12 19H3' }],
-  ['path', { d: 'M14 3v4' }],
-  ['path', { d: 'M16 17v4' }],
-  ['path', { d: 'M21 12h-9' }],
-  ['path', { d: 'M21 19h-5' }],
-  ['path', { d: 'M21 5h-7' }],
-  ['path', { d: 'M8 10v4' }],
-  ['path', { d: 'M8 12H3' }],
 ];
 
 export const CROP: IconNode = [
@@ -571,15 +538,4 @@ export const ALIGN_CENTER: IconNode = [
   ['path', { d: 'M21 5H3' }],
   ['path', { d: 'M17 12H7' }],
   ['path', { d: 'M19 19H5' }],
-];
-
-export const PASTE: IconNode = [
-  ['path', { d: 'M11 14h10' }],
-  ['path', { d: 'M16 4h2a2 2 0 0 1 2 2v1.344' }],
-  ['path', { d: 'm17 18 4-4-4-4' }],
-  [
-    'path',
-    { d: 'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113' },
-  ],
-  ['rect', { x: '8', y: '2', width: '8', height: '4', rx: '1' }],
 ];

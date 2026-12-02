@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { AiMark } from '../components/ai-mark/ai-mark';
-import { BoltGlyph, PencilGlyph, StoreGlyph } from '../internal/glyphs';
+import { PencilGlyph, SparklesGlyph, StoreGlyph } from '../internal/glyphs';
 import { Phone } from '../__stories__/phone';
 import { StartTemplate } from './start-template';
 
@@ -13,7 +13,7 @@ function Demo() {
         items={[
           {
             key: 'a',
-            icon: BoltGlyph,
+            icon: SparklesGlyph,
             label: '자주 묻는 문의는 AI가 바로 답변해요',
           },
           {

@@ -20,11 +20,8 @@ export {
   DETAIL_TITLE_SIZE,
   detailIsTitle,
   DETAIL_FONT_FAMILY,
-  DETAIL_LAYOUTS,
-  DETAIL_LIST_LAYOUTS,
   detailBlockSpace,
   detailFontSize,
-  detailLayoutsFor,
   detailLineHeight,
   detailTracking,
   type DetailBlock,
@@ -39,13 +36,7 @@ export {
 } from './detail-types';
 export { EffectPicker, type EffectPickerProps } from './effect-picker';
 export { FontPicker, type FontPickerProps } from './font-picker';
-export { LayoutPicker, type LayoutPickerProps } from './layout-picker';
 export { CompareSlider, type CompareSliderProps } from './compare-slider';
-export {
-  StructurePicker,
-  type StructureOption,
-  type StructurePickerProps,
-} from './structure-picker';
 export {
   DraftPreview,
   draftPreviewFit,
