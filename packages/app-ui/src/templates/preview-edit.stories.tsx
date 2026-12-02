@@ -176,7 +176,7 @@ function PopupScreen() {
             }))
           : [true, false].map((on) => ({
               key: String(on),
-              label: on ? '오늘 하루 열지 않기' : '닫기만',
+              label: on ? '오늘 하루 보지 않기' : '닫기만',
               art: ({ color }) => <FooterArt text={on} color={color} />,
               selected: text === on,
               onPress: () => setText(on),
