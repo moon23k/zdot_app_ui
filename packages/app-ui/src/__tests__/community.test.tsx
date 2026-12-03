@@ -87,6 +87,21 @@ describe('PostCard', () => {
     ).toMatchObject({ selected: true });
   });
 
+  it('opens the author from the avatar and name without pressing the card', async () => {
+    const onPress = jest.fn();
+    const onAuthorPress = jest.fn();
+    await render(
+      <PostCard {...post} onPress={onPress} onAuthorPress={onAuthorPress} />
+    );
+    const author = screen.getByLabelText('카페 온기 가게 보기');
+    expect(author.props.accessibilityRole).toBe('button');
+    await fireEvent.press(author);
+    expect(onAuthorPress).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+    await render(<PostCard {...post} />);
+    expect(screen.queryByLabelText('카페 온기 가게 보기')).toBeNull();
+  });
+
   it('clamps the body to four lines and expands with 더보기', async () => {
     await render(<PostCard {...post} />);
     const shown = screen.getAllByText(post.body)[0]!;

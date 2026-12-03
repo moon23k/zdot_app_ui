@@ -38,6 +38,7 @@ function Feed() {
         likes={4}
         comments={2}
         onPress={noop}
+        onAuthorPress={noop}
         onMore={noop}
       />
       <Liked
@@ -113,6 +114,7 @@ const meta = {
     likes: 3,
     comments: 1,
     onMore: noop,
+    onAuthorPress: noop,
   },
 } satisfies Meta<typeof Liked>;
 export default meta;

@@ -38,6 +38,7 @@ export type PostCardProps = {
   status?: PostCardStatus;
   children?: ReactNode;
   onPress?: () => void;
+  onAuthorPress?: () => void;
   onLike?: () => void;
   onMore?: () => void;
   onPhotoPress?: (index: number) => void;
@@ -67,6 +68,13 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  author: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+  },
   who: { flex: 1, minWidth: 0 },
   side: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   more: {
@@ -204,6 +212,7 @@ function PostCardView({
   status = 'visible',
   children,
   onPress,
+  onAuthorPress,
   onLike,
   onMore,
   onPhotoPress,
@@ -218,6 +227,21 @@ function PostCardView({
   const measure = (e: TextLayoutEvent) =>
     setOverflow(e.nativeEvent.lines.length > BODY_LINES);
   const Heart = liked ? HeartFillGlyph : HeartGlyph;
+  const author = (
+    <>
+      <Avatar size="sm" uri={logo} fallback={StoreGlyph} />
+      <View style={s.who}>
+        <Text variant="label" tone="title" numberOfLines={1}>
+          {storeName}
+        </Text>
+        {meta ? (
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+    </>
+  );
   return (
     <PressableBase
       onPress={onPress}
@@ -226,17 +250,19 @@ function PostCardView({
       style={[s.root, style]}
     >
       <View style={s.head}>
-        <Avatar size="sm" uri={logo} fallback={StoreGlyph} />
-        <View style={s.who}>
-          <Text variant="label" tone="title" numberOfLines={1}>
-            {storeName}
-          </Text>
-          {meta ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {meta}
-            </Text>
-          ) : null}
-        </View>
+        {onAuthorPress ? (
+          <PressableBase
+            accessibilityRole="button"
+            accessibilityLabel={`${storeName} 가게 보기`}
+            onPress={onAuthorPress}
+            feedback="small"
+            style={s.author}
+          >
+            {author}
+          </PressableBase>
+        ) : (
+          <View style={s.author}>{author}</View>
+        )}
         <View style={s.side}>
           {hidden ? (
             <Text variant="caption" tone="muted">
