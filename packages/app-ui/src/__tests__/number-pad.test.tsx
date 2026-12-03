@@ -72,6 +72,17 @@ describe('NumberPad', () => {
     expect(buzz).toHaveBeenCalledWith('select');
   });
 
+  it('keeps every digit when keys are pressed before the parent re-renders', async () => {
+    const onChange = jest.fn();
+    await render(<NumberPad value="" onChange={onChange} testID="pad" />);
+    await press('0', '1', '0');
+    expect(onChange.mock.calls.map(([next]) => next)).toEqual([
+      '0',
+      '01',
+      '010',
+    ]);
+  });
+
   it('stops at maxLength', async () => {
     const onChange = jest.fn();
     await render(<Controlled maxLength={4} onChange={onChange} />);

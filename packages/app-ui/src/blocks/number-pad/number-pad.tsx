@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../../components/text/text';
 import { DeleteGlyph } from '../../internal/glyphs';
@@ -67,24 +68,20 @@ export function NumberPad({
   const t = useTheme();
   const s = useStyles();
   const digits = value.replace(/\D/g, '').slice(0, maxLength);
-  const full = digits.length >= maxLength;
+  const latest = useRef(digits);
+  latest.current = digits;
   const empty = digits.length === 0;
 
-  const type = (digit: string) => {
-    if (full) return;
+  const send = (next: string) => {
+    if (next === latest.current) return;
     haptic('select');
-    onChange(digits + digit);
+    latest.current = next;
+    onChange(next);
   };
-  const erase = () => {
-    if (empty) return;
-    haptic('select');
-    onChange(digits.slice(0, -1));
-  };
-  const clear = () => {
-    if (empty) return;
-    haptic('select');
-    onChange('');
-  };
+  const type = (digit: string) =>
+    send((latest.current + digit).slice(0, maxLength));
+  const erase = () => send(latest.current.slice(0, -1));
+  const clear = () => send('');
 
   const key = (digit: string) => (
     <PressableBase
