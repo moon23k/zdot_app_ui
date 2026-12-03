@@ -7,6 +7,7 @@ import {
   CopyGlyph,
   MoreGlyph,
   PhoneGlyph,
+  ReturnGlyph,
   SmsGlyph,
   StoreGlyph,
   TruckGlyph,
@@ -156,6 +157,17 @@ function Demo() {
           description="김민지 · 11월 3일"
           image={null}
           value="42,000원"
+          onPress={() => {}}
+        />
+        <ListRow
+          image={null}
+          overline="반품요청"
+          overlineIcon={ReturnGlyph}
+          title={demoProducts.shirt}
+          description="김민지"
+          value="42,000원"
+          valueTone="ink"
+          chevron={false}
           onPress={() => {}}
         />
         <ListRow title="결제 금액" value="42,000원" strong />

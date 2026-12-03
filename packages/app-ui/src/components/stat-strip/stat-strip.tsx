@@ -3,7 +3,12 @@ import { makeStyles } from '../../utils/styles';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
-export type StatStripItem = { label: string; value: string; unit?: string };
+export type StatStripItem = {
+  label: string;
+  value: string;
+  unit?: string;
+  tone?: 'danger';
+};
 
 export type StatStripVariant = 'strip' | 'summary';
 
@@ -114,7 +119,12 @@ function StatStripView({
   return (
     <View style={[root, style]}>
       {items.slice(0, MAX).map((item, i) => {
-        const tone = summary && item.value === '0' ? 'disabled' : 'title';
+        const tone =
+          item.tone === 'danger'
+            ? 'danger'
+            : summary && item.value === '0'
+              ? 'disabled'
+              : 'title';
         return (
           <View
             key={item.label}

@@ -47,6 +47,7 @@ export type ListRowProps = Omit<
   description?: string;
   overline?: string;
   overlineTone?: ListRowTone;
+  overlineIcon?: IconSlot;
   leading?: IconSlot;
   image?: string | null;
   images?: readonly string[];
@@ -207,6 +208,7 @@ const useStyles = makeStyles((t) => ({
     borderTopColor: t.colors.muted,
   },
   description: { marginTop: t.space[1] / 2 },
+  overline: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   chevron: { marginLeft: -t.space[1], marginRight: -t.space[1] },
   markSpace: { width: MARK, height: MARK },
   chevronSpace: {
@@ -583,6 +585,7 @@ function ListRowContent({
   description,
   overline,
   overlineTone = 'muted',
+  overlineIcon,
   leading,
   image,
   images,
@@ -689,7 +692,27 @@ function ListRowContent({
         />
       ) : null}
       <View style={[s.body, dimmed && s.dimmed]}>
-        {overline ? (
+        {overline && overlineIcon ? (
+          <View style={s.overline}>
+            {renderIcon(overlineIcon, {
+              color:
+                overlineTone === 'muted'
+                  ? t.icon.default
+                  : overlineTone === 'danger'
+                    ? t.icon.danger
+                    : t.colors.warningText,
+              size: t.iconSize.sm,
+            })}
+            <Text
+              numberOfLines={1}
+              variant="caption"
+              weight="medium"
+              tone={overlineTone}
+            >
+              {overline}
+            </Text>
+          </View>
+        ) : overline ? (
           <Text
             numberOfLines={1}
             variant="caption"

@@ -14,6 +14,8 @@ export type ValueRow = {
   value: string;
   tone?: ValueTone;
   note?: { text: string; tone?: ValueTone };
+  was?: string;
+  struck?: boolean;
   onPress?: () => void;
 };
 
@@ -38,6 +40,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[4],
   },
   value: { flex: 1, textAlign: 'right' },
+  struck: { textDecorationLine: 'line-through' },
   rowLoading: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -100,13 +103,23 @@ function ValueRowsView({ rows, style }: ValueRowsProps) {
           >
             {row.label}
           </Text>
-          <Text variant="label" tone={tone(row.tone)} style={s.value}>
+          <Text
+            variant="label"
+            tone={row.struck ? 'muted' : tone(row.tone)}
+            style={[s.value, row.struck && s.struck]}
+          >
             {row.note ? (
               <Text
                 variant="label"
                 tone={tone(row.note.tone ?? row.tone)}
               >{`${row.note.text}   `}</Text>
             ) : null}
+            {row.was ? (
+              <Text variant="label" tone="muted" style={s.struck}>
+                {row.was}
+              </Text>
+            ) : null}
+            {row.was ? '  ' : null}
             <Won
               size={t.typography.label.fontSize}
               tracking={t.typography.label.letterSpacing}

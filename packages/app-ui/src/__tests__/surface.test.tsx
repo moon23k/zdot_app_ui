@@ -261,12 +261,12 @@ describe('BottomBar pair', () => {
     await render(
       <DetailTemplate
         primaryAction={{ label: '승인', onPress: () => {} }}
-        secondaryAction={{ label: '거부', beside: true, onPress: () => {} }}
+        secondaryAction={{ label: '거절', beside: true, onPress: () => {} }}
       >
         <Text>본문</Text>
       </DetailTemplate>
     );
-    for (const label of ['승인', '거부']) {
+    for (const label of ['승인', '거절']) {
       const holder = screen.getByRole('button', { name: label })
         .parent as never as {
         props: { style?: unknown };

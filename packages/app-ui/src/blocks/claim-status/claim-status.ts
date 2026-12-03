@@ -13,6 +13,6 @@ export const claimStatusLabel: Record<ClaimStatus, string> = {
   collected: '수거 완료',
   held: '보류',
   completed: '완료',
-  rejected: '거부',
+  rejected: '거절',
   withdrawn: '철회',
 };

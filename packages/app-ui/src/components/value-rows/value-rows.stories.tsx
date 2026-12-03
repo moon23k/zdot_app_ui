@@ -36,3 +36,28 @@ export const Loading: StoryObj<typeof meta> = {
     </Column>
   ),
 };
+
+export const Struck: StoryObj<typeof meta> = {
+  args: { rows },
+  render: () => (
+    <Column>
+      <Section title="판매자 책임 · 반품 배송비 0원">
+        <ValueRows
+          rows={[
+            { label: '상품 금액', value: '69,000원' },
+            { label: '반품 배송비', value: '0원', was: '6,000원' },
+            { label: '환불 수단', value: '신용카드' },
+          ]}
+        />
+      </Section>
+      <Section title="검수 조정 · 계산 금액">
+        <ValueRows
+          rows={[
+            { label: '계산 금액', value: '69,000원', struck: true },
+            { label: '조정', value: '−14,000원' },
+          ]}
+        />
+      </Section>
+    </Column>
+  ),
+};

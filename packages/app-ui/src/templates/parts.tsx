@@ -192,6 +192,7 @@ export function ActionButton({
       onBlocked={action.onBlocked}
       cost={action.cost}
       was={action.was}
+      icon={action.icon}
     >
       {action.label}
     </Button>

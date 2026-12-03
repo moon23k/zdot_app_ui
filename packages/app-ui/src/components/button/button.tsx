@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { timing, useSwitch } from '../../internal/motion';
 import {
   PressableBase,
@@ -39,6 +40,7 @@ export type ButtonProps = Omit<
   steady?: boolean;
   cost?: number | null;
   was?: number | null;
+  icon?: IconSlot;
   children: ReactNode;
 };
 
@@ -105,6 +107,7 @@ export function Button({
   steady = false,
   cost,
   was,
+  icon,
   children,
   style,
   accessibilityState,
@@ -199,6 +202,7 @@ export function Button({
         style={[s.center, s.success, { borderRadius: radius }, fill]}
       />
       <Animated.View style={[s.content, content]}>
+        {icon ? renderIcon(icon, { color: ink, size: mark }) : null}
         {typeof children === 'string' ? (
           <Text
             numberOfLines={1}

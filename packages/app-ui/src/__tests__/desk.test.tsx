@@ -143,12 +143,12 @@ describe('ClaimCard', () => {
           { label: '사유', value: '색상이 달라요' },
           { label: '환불 예정', value: '32,000원', emphasis: true },
         ]}
-        reject={{ label: '거부', onPress: reject }}
+        reject={{ label: '거절', onPress: reject }}
         approve={{ label: '승인', onPress: approve }}
       />
     );
     expect(screen.getByText('32,000원')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('거부'));
+    await fireEvent.press(screen.getByLabelText('거절'));
     await fireEvent.press(screen.getByLabelText('승인'));
     expect(reject).toHaveBeenCalledTimes(1);
     expect(approve).toHaveBeenCalledTimes(1);

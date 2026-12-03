@@ -107,7 +107,7 @@ function Claim() {
             { label: '사유', value: '색상이 사진과 달라요' },
             { label: '환불 예정', value: '32,000원', emphasis: true },
           ]}
-          reject={{ label: '거부', onPress: () => {} }}
+          reject={{ label: '거절', onPress: () => {} }}
           approve={{ label: '승인', onPress: () => {} }}
         />
       </View>

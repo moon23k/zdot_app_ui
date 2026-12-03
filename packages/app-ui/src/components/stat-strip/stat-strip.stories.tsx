@@ -17,7 +17,7 @@ function Demo() {
     backgroundColor: t.colors.surface,
   };
   return (
-    <Section title="쿠폰 상세 · 발급 · 사용 · 사용률">
+    <Section title="쿠폰 상세 · 발급 · 사용 · 사용률 · 클레임 지연">
       <View style={page}>
         <StatStrip
           items={[
@@ -33,6 +33,16 @@ function Demo() {
           items={[
             { label: '이번 주 AI 답변', value: '84', unit: '건' },
             { label: '직접 답변', value: '15', unit: '건' },
+          ]}
+        />
+      </View>
+      <View style={page}>
+        <StatStrip
+          items={[
+            { label: '요청', value: '4' },
+            { label: '수거중', value: '2' },
+            { label: '수거완료', value: '1' },
+            { label: '지연', value: '1', tone: 'danger' },
           ]}
         />
       </View>
