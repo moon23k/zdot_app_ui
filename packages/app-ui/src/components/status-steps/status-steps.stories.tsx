@@ -1,8 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Section } from '../../__stories__/helpers';
+import {
+  BoxGlyph,
+  CameraGlyph,
+  TruckGlyph,
+  WalletGlyph,
+} from '../../internal/glyphs';
 import { StatusSteps } from './status-steps';
 
 const STEPS = ['결제', '상품 준비', '배송 중', '배송 완료'];
+
+const RETURN_STEPS = ['요청', '수거중', '수거완료', '완료'];
+
+const RETURN_ICONS = [CameraGlyph, TruckGlyph, BoxGlyph, WalletGlyph];
 
 function Demo() {
   return (
@@ -33,11 +43,43 @@ export const Vertical: StoryObj<typeof meta> = {
   ),
 };
 
+export const Icon: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="반품 진행 · 아이콘 · 요청 · 수거완료 · 완료">
+      <StatusSteps
+        variant="icon"
+        steps={RETURN_STEPS}
+        icons={RETURN_ICONS}
+        current={0}
+      />
+      <StatusSteps
+        variant="icon"
+        steps={RETURN_STEPS}
+        icons={RETURN_ICONS}
+        current={2}
+      />
+      <StatusSteps
+        variant="icon"
+        steps={RETURN_STEPS}
+        icons={RETURN_ICONS}
+        current={3}
+        done
+      />
+    </Section>
+  ),
+};
+
 export const Loading: StoryObj<typeof meta> = {
   render: () => (
     <Section title="주문 진행 · 불러오는 중">
       <StatusSteps loading steps={STEPS} />
       <StatusSteps steps={STEPS} current={1} />
+      <StatusSteps
+        loading
+        variant="icon"
+        steps={RETURN_STEPS}
+        icons={RETURN_ICONS}
+      />
       <StatusSteps
         loading
         orientation="vertical"

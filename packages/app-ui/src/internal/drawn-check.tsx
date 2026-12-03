@@ -16,6 +16,7 @@ export type DrawnCheckProps = {
   color: string;
   draw?: Duration;
   after?: Duration;
+  delay?: number;
 };
 
 const styles = StyleSheet.create({
@@ -28,14 +29,18 @@ export function DrawnCheck({
   color,
   draw = 'base',
   after = 'short',
+  delay,
 }: DrawnCheckProps) {
   const t = useTheme();
   const progress = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     progress.value = on
-      ? withDelay(t.motion.duration[after], withTiming(1, timing(t, draw)))
+      ? withDelay(
+          delay ?? t.motion.duration[after],
+          withTiming(1, timing(t, draw))
+        )
       : withTiming(0, timing(t, 'short'));
-  }, [on, progress, t, draw, after]);
+  }, [on, progress, t, draw, after, delay]);
   const clip = useAnimatedStyle(() => ({ width: size * progress.value }));
   return (
     <View style={{ width: size, height: size }}>

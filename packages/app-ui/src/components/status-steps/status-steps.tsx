@@ -5,13 +5,18 @@ import { FILL_FROM, usePop, useSwitch } from '../../internal/motion';
 import { Pulse } from '../../internal/pulse';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import type { IconGlyph } from '../icon/icon';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
+
+export type StatusStepsVariant = 'dot' | 'icon';
 
 export type StatusStepsProps = {
   steps: readonly string[];
   current: number;
   orientation?: 'horizontal' | 'vertical';
+  variant?: StatusStepsVariant;
+  icons?: readonly (IconGlyph | null | undefined)[];
   times?: readonly (string | null | undefined)[];
   notes?: readonly (string | null | undefined)[];
   done?: boolean;
@@ -24,6 +29,8 @@ export type StatusStepsLoadingProps = {
   loading: true;
   steps: readonly string[];
   orientation?: 'horizontal' | 'vertical';
+  variant?: StatusStepsVariant;
+  icons?: readonly (IconGlyph | null | undefined)[];
   times?: number;
   style?: StyleProp<ViewStyle>;
 };
@@ -38,6 +45,10 @@ const HNOW = 10;
 const HRING = 3;
 const HLINE = 1.5;
 const SPREAD = 7;
+const ICON_MARK = 30;
+const ICON_RING = 4;
+const ICON_STEP = 56;
+const ICON_GLYPH = 16;
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', paddingVertical: t.space[2] },
@@ -126,11 +137,64 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   label: { flex: 1 },
+  iconRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingVertical: t.space[2],
+  },
+  iconStep: {
+    width: ICON_STEP,
+    alignItems: 'center',
+    gap: t.space[1] + t.space[1] / 2,
+  },
+  iconLink: {
+    flex: 1,
+    height: t.lineWidth.focus,
+    marginTop: ICON_MARK / 2 - t.lineWidth.focus / 2,
+    backgroundColor: t.colors.border,
+  },
+  fillInk: { backgroundColor: t.colors.secondaryForeground },
+  iconSlot: { width: ICON_MARK, height: ICON_MARK },
+  iconRing: {
+    position: 'absolute',
+    top: -ICON_RING,
+    left: -ICON_RING,
+    width: ICON_MARK + ICON_RING * 2,
+    height: ICON_MARK + ICON_RING * 2,
+    borderRadius: (ICON_MARK + ICON_RING * 2) / 2,
+    backgroundColor: t.colors.primaryContainer,
+  },
+  iconMark: {
+    width: ICON_MARK,
+    height: ICON_MARK,
+    borderRadius: ICON_MARK / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: t.lineWidth.focus,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surface,
+  },
+  iconDone: {
+    borderColor: t.colors.secondaryForeground,
+    backgroundColor: t.colors.secondaryForeground,
+  },
+  iconNow: {
+    borderColor: t.colors.primary,
+    backgroundColor: t.colors.primary,
+  },
 }));
 
 type State = 'done' | 'now' | 'todo';
 
-function Fill({ on, axis }: { on: boolean; axis: 'x' | 'y' }) {
+function Fill({
+  on,
+  axis,
+  ink = false,
+}: {
+  on: boolean;
+  axis: 'x' | 'y';
+  ink?: boolean;
+}) {
   const s = useStyles();
   const grow = useSwitch(on, 'long');
   const fill = useAnimatedStyle(() =>
@@ -141,7 +205,12 @@ function Fill({ on, axis }: { on: boolean; axis: 'x' | 'y' }) {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[s.fill, axis === 'x' ? s.fromLeft : s.fromTop, fill]}
+      style={[
+        s.fill,
+        ink && s.fillInk,
+        axis === 'x' ? s.fromLeft : s.fromTop,
+        fill,
+      ]}
     />
   );
 }
@@ -188,6 +257,91 @@ function Mark({ state }: { state: State }) {
   );
 }
 
+function IconMark({
+  state,
+  glyph: Glyph,
+}: {
+  state: State;
+  glyph?: IconGlyph | null;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  const done = state === 'done';
+  const pop = usePop(done, FILL_FROM);
+  return (
+    <View style={s.iconSlot}>
+      {state === 'now' ? <View style={s.iconRing} /> : null}
+      <Animated.View
+        style={[
+          s.iconMark,
+          done ? s.iconDone : state === 'now' && s.iconNow,
+          pop,
+        ]}
+      >
+        {!done && Glyph ? (
+          <Glyph
+            color={
+              state === 'now' ? t.colors.primaryForeground : t.icon.disabled
+            }
+            size={ICON_GLYPH}
+          />
+        ) : null}
+        <View style={s.center}>
+          <DrawnCheck
+            on={done}
+            color={t.colors.surface}
+            size={ICON_GLYPH}
+            draw="long"
+          />
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+function IconSteps({
+  steps,
+  icons,
+  stateOf,
+}: {
+  steps: readonly string[];
+  icons?: readonly (IconGlyph | null | undefined)[];
+  stateOf: (i: number) => State;
+}) {
+  const s = useStyles();
+  return (
+    <>
+      {steps.map((label, i) => {
+        const state = stateOf(i);
+        return [
+          i > 0 ? (
+            <View key={`link-${i}`} style={s.iconLink}>
+              <Fill on={stateOf(i) !== 'todo'} axis="x" ink />
+            </View>
+          ) : null,
+          <View key={`${label}-${i}`} style={s.iconStep}>
+            <IconMark state={state} glyph={icons?.[i]} />
+            <Text
+              variant="caption"
+              tone={
+                state === 'now'
+                  ? 'title'
+                  : state === 'done'
+                    ? 'secondary'
+                    : 'muted'
+              }
+              weight={state === 'now' ? 'medium' : undefined}
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+          </View>,
+        ];
+      })}
+    </>
+  );
+}
+
 export function StatusSteps(props: StatusStepsProps | StatusStepsLoadingProps) {
   if (props.loading) return <StatusStepsLoading {...props} />;
   return <StatusStepsView {...props} />;
@@ -196,11 +350,20 @@ export function StatusSteps(props: StatusStepsProps | StatusStepsLoadingProps) {
 function StatusStepsLoading({
   steps,
   orientation = 'horizontal',
+  variant = 'dot',
+  icons,
   times = 0,
   style,
 }: StatusStepsLoadingProps) {
   const s = useStyles();
   const last = steps.length - 1;
+  if (variant === 'icon' && orientation === 'horizontal') {
+    return (
+      <View style={[s.iconRow, style]}>
+        <IconSteps steps={steps} icons={icons} stateOf={() => 'todo'} />
+      </View>
+    );
+  }
   if (orientation === 'vertical') {
     return (
       <View style={[s.column, style]}>
@@ -241,6 +404,8 @@ function StatusStepsView({
   steps,
   current,
   orientation = 'horizontal',
+  variant = 'dot',
+  icons,
   times,
   notes,
   done = false,
@@ -258,6 +423,13 @@ function StatusStepsView({
     accessibilityLabel: `${steps.length}단계 중 ${index + 1}단계, ${steps[index] ?? ''}`,
     accessibilityValue: { min: 1, max: steps.length, now: index + 1 },
   };
+  if (variant === 'icon' && orientation === 'horizontal') {
+    return (
+      <View style={[s.iconRow, style]} {...a11y}>
+        <IconSteps steps={steps} icons={icons} stateOf={stateOf} />
+      </View>
+    );
+  }
   if (orientation === 'vertical') {
     return (
       <View style={[s.column, style]} {...a11y}>

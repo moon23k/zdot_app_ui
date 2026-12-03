@@ -13,6 +13,8 @@ module.exports = {
     '^react-native-reanimated$': 'react-native-reanimated/mock',
     '^react-native-worklets$': 'react-native-worklets/src/mock',
     '^react-native-sortables$': '<rootDir>/jest/react-native-sortables.js',
+    '^react-native-gesture-handler/ReanimatedSwipeable$':
+      '<rootDir>/jest/reanimated-swipeable.js',
     '^@ezpg/app-ui$': '<rootDir>/packages/app-ui/src/index',
     '^@ezpg/app-ui/(adjust|charts|sortable)$':
       '<rootDir>/packages/app-ui/src/$1',
