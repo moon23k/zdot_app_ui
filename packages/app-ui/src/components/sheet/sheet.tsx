@@ -92,6 +92,7 @@ export function Sheet({
 }: SheetProps) {
   const t = useTheme();
   const s = useStyles();
+  const head = (compact && !!title) || !!action;
   const { height } = useWindowDimensions();
   const { mounted, progress, shown } = useOverlayTransition(open);
   useRowEdge(null);
@@ -180,7 +181,7 @@ export function Sheet({
             ]}
           >
             <View style={s.grip} {...grip.panHandlers}>
-              {compact && title ? (
+              {head ? (
                 <View style={s.compact}>
                   <SheetHead
                     title={title}
@@ -194,7 +195,7 @@ export function Sheet({
               ) : (
                 <View style={s.handle} />
               )}
-              {title && !compact ? (
+              {title && !head ? (
                 <Text accessibilityRole="header" variant="title">
                   {title}
                 </Text>

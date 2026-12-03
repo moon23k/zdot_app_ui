@@ -118,3 +118,19 @@ it('compact sheet head shows the end slot and runs its action', async () => {
   await fireEvent.press(screen.getByLabelText('AI 이미지'));
   expect(onPress).toHaveBeenCalledTimes(1);
 });
+
+it('sheet shows its head action without compact or title', async () => {
+  const onPress = jest.fn();
+  await render(
+    <Sheet
+      open
+      action={{ icon: SparklesGlyph, label: '사진 바꾸기', onPress }}
+      onOpenChange={() => {}}
+    >
+      {null}
+    </Sheet>
+  );
+  expect(screen.queryByRole('header')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('사진 바꾸기'));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});

@@ -91,6 +91,22 @@ describe('RatioGlyphRow', () => {
     expect(onValueChange).toHaveBeenCalledWith('o');
   });
 
+  it('offers a plain rectangle shape', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <RatioGlyphRow
+        items={[
+          { key: 'rect', label: '사각형', shape: 'rect' },
+          { key: 'round', label: '둥근 모서리', shape: 'round' },
+        ]}
+        value="round"
+        onValueChange={onValueChange}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('사각형'));
+    expect(onValueChange).toHaveBeenCalledWith('rect');
+  });
+
   it('draws glyphs at the exact ratio', () => {
     const wide = ratioGlyphSize(4 / 3);
     expect(wide.width / wide.height).toBeCloseTo(4 / 3);

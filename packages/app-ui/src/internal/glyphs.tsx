@@ -14,6 +14,7 @@ import {
   CLOCK,
   COPY,
   CROP,
+  DROPLET,
   ERASER,
   EYE,
   EYE_OFF,
@@ -46,6 +47,7 @@ import {
   SWAP,
   STAR,
   STORE,
+  SUN,
   TEXT_SIZE,
   TRASH,
   TRUCK,
@@ -259,6 +261,8 @@ export const CameraGlyph = vectorGlyph(CAMERA);
 export const TruckGlyph = vectorGlyph(TRUCK);
 export const ReturnGlyph = vectorGlyph(RETURN);
 export const SwapGlyph = vectorGlyph(SWAP);
+export const DropletGlyph = vectorGlyph(DROPLET);
+export const SunGlyph = vectorGlyph(SUN);
 export const StarGlyph = vectorGlyph(STAR);
 export const StarFillGlyph = vectorGlyph(STAR, true);
 export const MoreGlyph = vectorGlyph(MORE);

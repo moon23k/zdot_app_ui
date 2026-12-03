@@ -14,7 +14,7 @@ export type SheetHeadAction = {
 };
 
 export type SheetHeadProps = {
-  title: string;
+  title?: string;
   onClose: () => void;
   ai?: boolean;
   end?: ReactNode;
@@ -66,16 +66,18 @@ export function SheetHead({
         {ai ? (
           <SparklesGlyph color={t.icon.default} size={t.iconSize.md} />
         ) : null}
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          variant="bodyLg"
-          tone="title"
-          weight="medium"
-          style={s.title}
-        >
-          {title}
-        </Text>
+        {title ? (
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            variant="bodyLg"
+            tone="title"
+            weight="medium"
+            style={s.title}
+          >
+            {title}
+          </Text>
+        ) : null}
         <View style={s.end}>
           {end}
           {action ? (

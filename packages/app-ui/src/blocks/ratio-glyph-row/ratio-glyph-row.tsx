@@ -5,7 +5,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
-export type RatioGlyphShape = 'round' | 'arch' | 'circle';
+export type RatioGlyphShape = 'rect' | 'round' | 'arch' | 'circle';
 
 export type RatioGlyphItem = {
   key: string;
@@ -75,14 +75,14 @@ function Figure({
         d={`M${mid - half} ${mid + half}V${mid}a${half} ${half} 0 0 1 ${SQUARE} 0V${mid + half}Z`}
       />
     );
-  } else if (item.shape === 'round') {
+  } else if (item.shape === 'round' || item.shape === 'rect') {
     body = (
       <Rect
         x={mid - half}
         y={mid - half}
         width={SQUARE}
         height={SQUARE}
-        rx={ROUND}
+        rx={item.shape === 'round' ? ROUND : 0}
       />
     );
   } else {
