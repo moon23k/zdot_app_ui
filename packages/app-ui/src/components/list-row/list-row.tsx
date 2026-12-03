@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useRef, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -16,6 +16,7 @@ import {
 } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import type { SectionAnchor } from '../dropdown-menu/dropdown-menu';
 import { IconButton } from '../icon-button/icon-button';
 import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
@@ -32,7 +33,8 @@ export type ListRowAction = TextAction;
 export type ListRowIconAction = {
   icon: IconSlot;
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
+  onPressAt?: (anchor: SectionAnchor) => void;
 };
 
 export type ListRowKind = 'default' | 'danger' | 'info' | 'total';
@@ -47,7 +49,9 @@ export type ListRowProps = Omit<
   overlineTone?: ListRowTone;
   leading?: IconSlot;
   image?: string | null;
+  images?: readonly string[];
   imageSize?: 'md' | 'lg';
+  dimmed?: boolean;
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
@@ -111,6 +115,8 @@ type ListRowLoadingView = Omit<
 
 const IMAGE = 52;
 const IMAGE_LG = 56;
+const MOSAIC_GAP = 2;
+const MOSAIC_MAX = 4;
 const VALUE_TILE_H = 44;
 const MARK = 22;
 const CIRCLE = 40;
@@ -134,6 +140,27 @@ const useStyles = makeStyles((t) => ({
   top: { alignItems: 'flex-start' },
   image: { width: IMAGE },
   imageLg: { width: IMAGE_LG },
+  mosaic: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: MOSAIC_GAP,
+    overflow: 'hidden',
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.muted,
+  },
+  mosaicMd: { width: IMAGE, height: IMAGE },
+  mosaicLg: { width: IMAGE_LG, height: IMAGE_LG },
+  halfMd: { width: (IMAGE - MOSAIC_GAP) / 2, height: IMAGE },
+  halfLg: { width: (IMAGE_LG - MOSAIC_GAP) / 2, height: IMAGE_LG },
+  quarterMd: {
+    width: (IMAGE - MOSAIC_GAP) / 2,
+    height: (IMAGE - MOSAIC_GAP) / 2,
+  },
+  quarterLg: {
+    width: (IMAGE_LG - MOSAIC_GAP) / 2,
+    height: (IMAGE_LG - MOSAIC_GAP) / 2,
+  },
+  dimmed: { opacity: t.opacity.disabled },
   body: { flex: 1 },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   mark: {
@@ -294,6 +321,30 @@ function Leading({
   );
 }
 
+function AnchoredIconAction({
+  item,
+  disabled,
+}: {
+  item: ListRowIconAction;
+  disabled?: boolean;
+}) {
+  const box = useRef<ComponentRef<typeof View>>(null);
+  return (
+    <View ref={box} collapsable={false}>
+      <IconButton
+        icon={item.icon}
+        accessibilityLabel={item.label}
+        onPress={() =>
+          box.current?.measureInWindow((x, y, width, height) =>
+            item.onPressAt?.({ x, y, width, height })
+          )
+        }
+        disabled={disabled}
+      />
+    </View>
+  );
+}
+
 function IconActions({
   actions,
   disabled,
@@ -303,16 +354,64 @@ function IconActions({
 }) {
   return (
     <>
-      {actions.map((item) => (
-        <IconButton
-          key={item.label}
-          icon={item.icon}
-          accessibilityLabel={item.label}
-          onPress={item.onPress}
-          disabled={disabled}
+      {actions.map((item) =>
+        item.onPressAt ? (
+          <AnchoredIconAction
+            key={item.label}
+            item={item}
+            disabled={disabled}
+          />
+        ) : (
+          <IconButton
+            key={item.label}
+            icon={item.icon}
+            accessibilityLabel={item.label}
+            onPress={item.onPress}
+            disabled={disabled}
+          />
+        )
+      )}
+    </>
+  );
+}
+
+function Mosaic({
+  images,
+  size,
+  seed,
+  dimmed,
+}: {
+  images: readonly string[];
+  size: 'md' | 'lg';
+  seed: string;
+  dimmed: boolean;
+}) {
+  const s = useStyles();
+  const shown = images.slice(0, MOSAIC_MAX);
+  const lg = size === 'lg';
+  const pair = shown.length === 2;
+  const cell = pair
+    ? lg
+      ? s.halfLg
+      : s.halfMd
+    : lg
+      ? s.quarterLg
+      : s.quarterMd;
+  return (
+    <View
+      testID="list-row-mosaic"
+      style={[s.mosaic, lg ? s.mosaicLg : s.mosaicMd, dimmed && s.dimmed]}
+    >
+      {shown.map((uri, i) => (
+        <Photo
+          key={`${i}-${uri}`}
+          source={{ uri }}
+          radius={0}
+          seed={`${seed}-${i}`}
+          style={cell}
         />
       ))}
-    </>
+    </View>
   );
 }
 
@@ -486,7 +585,9 @@ function ListRowContent({
   overlineTone = 'muted',
   leading,
   image,
+  images,
   imageSize,
+  dimmed = false,
   trailing,
   chevron,
   value,
@@ -572,15 +673,22 @@ function ListRowContent({
         tile={leadingTile}
         value={leadingValue}
       />
-      {image !== undefined ? (
+      {images && images.length > 1 ? (
+        <Mosaic
+          images={images}
+          size={imageSize ?? 'md'}
+          seed={title}
+          dimmed={dimmed}
+        />
+      ) : image !== undefined || images ? (
         <Photo
-          source={{ uri: image ?? '' }}
+          source={{ uri: image ?? images?.[0] ?? '' }}
           radius={t.radius.lg}
           seed={title}
-          style={imageSize === 'lg' ? s.imageLg : s.image}
+          style={[imageSize === 'lg' ? s.imageLg : s.image, dimmed && s.dimmed]}
         />
       ) : null}
-      <View style={s.body}>
+      <View style={[s.body, dimmed && s.dimmed]}>
         {overline ? (
           <Text
             numberOfLines={1}

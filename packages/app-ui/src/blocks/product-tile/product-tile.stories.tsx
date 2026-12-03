@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 import { Section } from '../../__stories__/helpers';
 import { ProductTile, ProductTileSpacer } from './product-tile';
 
@@ -61,4 +62,36 @@ export const Loading: StoryObj<typeof meta> = {
       </View>
     </Section>
   ),
+};
+
+function Picking() {
+  const [picked, setPicked] = useState<string[]>(['a']);
+  const toggle = (key: string) =>
+    setPicked((now) =>
+      now.includes(key) ? now.filter((k) => k !== key) : [...now, key]
+    );
+  return (
+    <Section title="2열 상품 · 길게 눌러 선택">
+      <View style={styles.row}>
+        <ProductTile
+          name="패브릭 무드등"
+          price="45,000원"
+          state="판매 중"
+          selected={picked.includes('a')}
+          onPress={() => toggle('a')}
+        />
+        <ProductTile
+          name="면 러그 120x180"
+          price="69,000원"
+          state="품절"
+          selected={picked.includes('b')}
+          onPress={() => toggle('b')}
+        />
+      </View>
+    </Section>
+  );
+}
+
+export const Selecting: StoryObj<typeof meta> = {
+  render: () => <Picking />,
 };

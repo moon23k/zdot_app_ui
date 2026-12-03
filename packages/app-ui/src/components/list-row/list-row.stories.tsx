@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
-import { demoProducts, Section } from '../../__stories__/helpers';
+import { demoProducts, sample, Section } from '../../__stories__/helpers';
 import { View } from 'react-native';
 import {
   BellGlyph,
   CopyGlyph,
+  MoreGlyph,
   PhoneGlyph,
   SmsGlyph,
   StoreGlyph,
@@ -203,4 +204,35 @@ export const AllVariants: StoryObj<typeof meta> = {};
 
 export const Loading: StoryObj<typeof meta> = {
   render: () => <LoadingDemo />,
+};
+
+function MosaicDemo() {
+  const photos = [1060, 1080, 225, 30].map((id) => sample(id).uri);
+  return (
+    <Section title="사진 모음 · 숨김 · 더보기 위치">
+      <ListRow
+        images={photos.slice(0, 2)}
+        imageSize="lg"
+        title="머그 · 컵"
+        description="상품 3개"
+        iconActions={[
+          { icon: MoreGlyph, label: '더보기', onPressAt: () => {} },
+        ]}
+      />
+      <ListRow
+        images={photos}
+        imageSize="lg"
+        title="캔들 · 향"
+        description="상품 4개 · 숨김"
+        dimmed
+        iconActions={[
+          { icon: MoreGlyph, label: '더보기', onPressAt: () => {} },
+        ]}
+      />
+    </Section>
+  );
+}
+
+export const Mosaic: StoryObj<typeof meta> = {
+  render: () => <MosaicDemo />,
 };

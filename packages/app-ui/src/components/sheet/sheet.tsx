@@ -36,6 +36,7 @@ export type SheetProps = {
   closeLabel?: string;
   compact?: boolean;
   tall?: boolean;
+  bleed?: boolean;
   ai?: boolean;
   end?: ReactNode;
   action?: SheetHeadAction;
@@ -70,6 +71,7 @@ const useStyles = makeStyles((t) => ({
   },
   compact: { marginHorizontal: -t.space[4] },
   tall: { height: '90%' },
+  bleed: { flexShrink: 1, marginHorizontal: -t.space[4] },
 }));
 
 export function Sheet({
@@ -81,6 +83,7 @@ export function Sheet({
   closeLabel = '닫기',
   compact = false,
   tall = false,
+  bleed = false,
   ai,
   end,
   action,
@@ -198,7 +201,13 @@ export function Sheet({
               ) : null}
             </View>
             <OverlayShown.Provider value={shown && visible}>
-              {children}
+              {bleed ? (
+                <View testID="sheet-bleed" style={s.bleed}>
+                  {children}
+                </View>
+              ) : (
+                children
+              )}
             </OverlayShown.Provider>
           </Animated.View>
         </KeyboardAvoidingView>

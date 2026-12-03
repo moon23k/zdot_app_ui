@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
-import { Row } from '../../__stories__/helpers';
+import { Row, sample } from '../../__stories__/helpers';
+import { PhotoPickGrid } from '../../blocks/photo-pick-grid/photo-pick-grid';
 import { Button } from '../button/button';
 import { Field } from '../field/field';
 import { Text } from '../text/text';
 import { Sheet, SheetOptions } from './sheet';
+
+const PHOTOS = [1060, 1080, 225, 30, 42, 63];
 
 function Demo() {
   const [memo, setMemo] = useState(false);
@@ -13,6 +16,8 @@ function Demo() {
   const [carrier, setCarrier] = useState<string | null>('cj');
   const [charge, setCharge] = useState(false);
   const [amount, setAmount] = useState<string | null>('30000');
+  const [photos, setPhotos] = useState(false);
+  const [picked, setPicked] = useState<string[]>(['1060']);
   return (
     <Row>
       <Button variant="secondary" onPress={() => setMemo(true)}>
@@ -27,6 +32,22 @@ function Demo() {
       <Button variant="secondary" onPress={() => setCharge(true)}>
         라디오 · 보조 값
       </Button>
+      <Button variant="secondary" onPress={() => setPhotos(true)}>
+        사진 고르기 (가장자리까지)
+      </Button>
+
+      <Sheet open={photos} onOpenChange={setPhotos} bleed>
+        <PhotoPickGrid
+          items={PHOTOS.map((id) => ({
+            key: String(id),
+            image: sample(id).uri,
+          }))}
+          value={picked}
+          onValueChange={setPicked}
+          max={6}
+          onDone={() => setPhotos(false)}
+        />
+      </Sheet>
 
       <Sheet open={charge} onOpenChange={setCharge} title="충전할 금액">
         <SheetOptions
