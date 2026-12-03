@@ -1,11 +1,11 @@
-import type { ComponentRef, ReactNode, Ref } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Photo } from '../components/photo/photo';
 import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
 import { Won, isFigureText } from '../components/text/figures';
-import { CopyGlyph } from '../internal/glyphs';
+import { CopyGlyph, StoreGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
 import { useRefreshControl } from '../internal/refresh';
 import {
@@ -38,6 +38,7 @@ export type TemplateHero = {
   caption?: string;
   onCopy?: () => void;
   copyLabel?: string;
+  image?: string | null;
   children?: ReactNode;
 };
 
@@ -59,6 +60,7 @@ type ScrollTemplateProps = {
 };
 
 const MEDIA = 64;
+const HERO_MEDIA = 56;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
@@ -88,6 +90,30 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
     backgroundColor: t.colors.surface,
   },
+  heroCard: {
+    marginTop: t.space[2],
+    marginHorizontal: t.layout.screenX,
+    paddingTop: t.space[5],
+    paddingBottom: t.space[5],
+    paddingHorizontal: t.space[5],
+    borderRadius: t.radius.xl,
+  },
+  heroLead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[4],
+  },
+  heroLeadText: { flex: 1, gap: t.space[1] },
+  heroMedia: {
+    width: HERO_MEDIA,
+    height: HERO_MEDIA,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.recess,
+  },
+  heroImage: { width: '100%', height: '100%' },
   heroHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -118,7 +144,38 @@ const useStyles = makeStyles((t) => ({
   pad: { paddingHorizontal: t.layout.screenX },
 }));
 
-function HeroBlock({ hero }: { hero: TemplateHero }) {
+function HeroMedia({ uri, waiting }: { uri: string | null; waiting: boolean }) {
+  const t = useTheme();
+  const s = useStyles();
+  const [failed, setFailed] = useState<string | null>(null);
+  if (waiting) {
+    return (
+      <Skeleton
+        shape="media"
+        width={HERO_MEDIA}
+        height={HERO_MEDIA}
+        radius={t.radius.lg}
+      />
+    );
+  }
+  const shown = uri && failed !== uri ? uri : null;
+  return (
+    <View style={s.heroMedia}>
+      {shown ? (
+        <Image
+          source={{ uri: shown }}
+          resizeMode="cover"
+          style={s.heroImage}
+          onError={() => setFailed(shown)}
+        />
+      ) : (
+        <StoreGlyph color={t.icon.muted} size={t.iconSize.md} />
+      )}
+    </View>
+  );
+}
+
+function HeroBlock({ hero, card }: { hero: TemplateHero; card: boolean }) {
   const t = useTheme();
   const s = useStyles();
   const heroCopyIcon = t.iconSize.sm;
@@ -126,9 +183,62 @@ function HeroBlock({ hero }: { hero: TemplateHero }) {
   const heroWaiting = heroGate.phase !== 'content';
   const amount = isFigureText(hero.title);
   const titleVariant = amount ? 'hero' : 'screenTitle';
+  const head = (
+    <View style={s.heroHead}>
+      {heroWaiting ? (
+        <SkeletonSlot gate={heroGate} style={s.heroTitle}>
+          <SkeletonText variant={titleVariant} span="mid" />
+        </SkeletonSlot>
+      ) : (
+        <RevealSlot gate={heroGate} style={s.heroTitle}>
+          <Text
+            accessibilityRole="header"
+            variant={titleVariant}
+            tone={amount ? 'title' : undefined}
+            weight={amount ? 'strong' : 'regular'}
+          >
+            <Won>{hero.title}</Won>
+            {hero.titleSuffix ? (
+              <Text
+                variant={amount ? 'question' : 'label'}
+                tone={amount ? 'secondary' : 'muted'}
+                weight="regular"
+              >
+                {` ${hero.titleSuffix}`}
+              </Text>
+            ) : null}
+          </Text>
+        </RevealSlot>
+      )}
+      {hero.aside}
+    </View>
+  );
+  const caption =
+    hero.caption && heroWaiting ? (
+      <SkeletonSlot gate={heroGate}>
+        <SkeletonText variant="label" span="long" />
+      </SkeletonSlot>
+    ) : hero.caption ? (
+      <PressableBase
+        accessibilityLabel={hero.onCopy ? hero.copyLabel : undefined}
+        onPress={hero.onCopy}
+        style={s.heroCaption}
+      >
+        <Text
+          variant="label"
+          tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
+          weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
+        >
+          {hero.caption}
+        </Text>
+        {hero.onCopy ? (
+          <CopyGlyph color={t.colors.mutedForeground} size={heroCopyIcon} />
+        ) : null}
+      </PressableBase>
+    ) : null;
   return (
     <View
-      style={s.hero}
+      style={[s.hero, card && s.heroCard]}
       accessibilityState={
         hero.status ? { busy: hero.status === 'loading' } : undefined
       }
@@ -152,56 +262,20 @@ function HeroBlock({ hero }: { hero: TemplateHero }) {
         </View>
       ) : null}
       {hero.overline}
-      <View style={s.heroHead}>
-        {heroWaiting ? (
-          <SkeletonSlot gate={heroGate} style={s.heroTitle}>
-            <SkeletonText variant={titleVariant} span="mid" />
-          </SkeletonSlot>
-        ) : (
-          <RevealSlot gate={heroGate} style={s.heroTitle}>
-            <Text
-              accessibilityRole="header"
-              variant={titleVariant}
-              tone={amount ? 'title' : undefined}
-              weight={amount ? 'strong' : 'regular'}
-            >
-              <Won>{hero.title}</Won>
-              {hero.titleSuffix ? (
-                <Text
-                  variant={amount ? 'question' : 'label'}
-                  tone={amount ? 'secondary' : 'muted'}
-                  weight="regular"
-                >
-                  {` ${hero.titleSuffix}`}
-                </Text>
-              ) : null}
-            </Text>
-          </RevealSlot>
-        )}
-        {hero.aside}
-      </View>
-      {hero.caption && heroWaiting ? (
-        <SkeletonSlot gate={heroGate}>
-          <SkeletonText variant="label" span="long" />
-        </SkeletonSlot>
-      ) : hero.caption ? (
-        <PressableBase
-          accessibilityLabel={hero.onCopy ? hero.copyLabel : undefined}
-          onPress={hero.onCopy}
-          style={s.heroCaption}
-        >
-          <Text
-            variant="label"
-            tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
-            weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
-          >
-            {hero.caption}
-          </Text>
-          {hero.onCopy ? (
-            <CopyGlyph color={t.colors.mutedForeground} size={heroCopyIcon} />
-          ) : null}
-        </PressableBase>
-      ) : null}
+      {hero.image !== undefined ? (
+        <View style={s.heroLead}>
+          <HeroMedia uri={hero.image} waiting={heroWaiting} />
+          <View style={s.heroLeadText}>
+            {head}
+            {caption}
+          </View>
+        </View>
+      ) : (
+        <>
+          {head}
+          {caption}
+        </>
+      )}
       {hero.children ? <View style={s.heroBody}>{hero.children}</View> : null}
     </View>
   );
@@ -246,7 +320,7 @@ function ScrollTemplate({
             keyboardShouldPersistTaps="handled"
             refreshControl={refreshControl}
           >
-            {hero ? <HeroBlock hero={hero} /> : null}
+            {hero ? <HeroBlock hero={hero} card={!plain} /> : null}
             {heading ? (
               <View style={s.heading}>
                 {heading.image !== undefined ? (
@@ -316,6 +390,7 @@ export type DetailTemplateProps = {
   bottomInset?: number;
   footer?: ReactNode;
   pinned?: ReactNode;
+  surface?: Surface;
   children: ReactNode;
 };
 

@@ -36,7 +36,11 @@ export {
   type SectionSettingsProps,
   type SectionSpace,
 } from './section-settings';
-export { StudioSheet, type StudioSheetProps } from './studio-sheet';
+export {
+  StudioSheet,
+  type StudioSheetDone,
+  type StudioSheetProps,
+} from './studio-sheet';
 export {
   TextFormatPanel,
   type TextFormatPanelProps,

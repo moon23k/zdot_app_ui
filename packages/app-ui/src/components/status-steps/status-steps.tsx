@@ -11,11 +11,14 @@ import { Text } from '../text/text';
 
 export type StatusStepsVariant = 'dot' | 'icon';
 
+export type StatusStepsLabels = 'below' | 'beside';
+
 export type StatusStepsProps = {
   steps: readonly string[];
   current: number;
   orientation?: 'horizontal' | 'vertical';
   variant?: StatusStepsVariant;
+  labels?: StatusStepsLabels;
   icons?: readonly (IconGlyph | null | undefined)[];
   times?: readonly (string | null | undefined)[];
   notes?: readonly (string | null | undefined)[];
@@ -30,6 +33,7 @@ export type StatusStepsLoadingProps = {
   steps: readonly string[];
   orientation?: 'horizontal' | 'vertical';
   variant?: StatusStepsVariant;
+  labels?: StatusStepsLabels;
   icons?: readonly (IconGlyph | null | undefined)[];
   times?: number;
   style?: StyleProp<ViewStyle>;
@@ -49,6 +53,9 @@ const ICON_MARK = 30;
 const ICON_RING = 4;
 const ICON_STEP = 56;
 const ICON_GLYPH = 16;
+const BAR_MARK = 24;
+const BAR_RING = 3;
+const BAR_GLYPH = 14;
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', paddingVertical: t.space[2] },
@@ -152,6 +159,41 @@ const useStyles = makeStyles((t) => ({
     height: t.lineWidth.focus,
     marginTop: ICON_MARK / 2 - t.lineWidth.focus / 2,
     backgroundColor: t.colors.border,
+  },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: t.space[3],
+    paddingHorizontal: t.space[4],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.background,
+  },
+  barStep: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[2],
+  },
+  barLink: {
+    flex: 1,
+    minWidth: t.space[3],
+    height: t.lineWidth.focus,
+    marginHorizontal: t.space[2],
+    backgroundColor: t.colors.border,
+  },
+  barSlot: { width: BAR_MARK, height: BAR_MARK },
+  barRing: {
+    position: 'absolute',
+    top: -BAR_RING,
+    left: -BAR_RING,
+    width: BAR_MARK + BAR_RING * 2,
+    height: BAR_MARK + BAR_RING * 2,
+    borderRadius: (BAR_MARK + BAR_RING * 2) / 2,
+    backgroundColor: t.colors.primaryContainer,
+  },
+  barMark: {
+    width: BAR_MARK,
+    height: BAR_MARK,
+    borderRadius: BAR_MARK / 2,
   },
   fillInk: { backgroundColor: t.colors.secondaryForeground },
   iconSlot: { width: ICON_MARK, height: ICON_MARK },
@@ -260,20 +302,24 @@ function Mark({ state }: { state: State }) {
 function IconMark({
   state,
   glyph: Glyph,
+  small = false,
 }: {
   state: State;
   glyph?: IconGlyph | null;
+  small?: boolean;
 }) {
   const t = useTheme();
   const s = useStyles();
   const done = state === 'done';
   const pop = usePop(done, FILL_FROM);
+  const size = small ? BAR_GLYPH : ICON_GLYPH;
   return (
-    <View style={s.iconSlot}>
-      {state === 'now' ? <View style={s.iconRing} /> : null}
+    <View style={small ? s.barSlot : s.iconSlot}>
+      {state === 'now' ? <View style={small ? s.barRing : s.iconRing} /> : null}
       <Animated.View
         style={[
           s.iconMark,
+          small && s.barMark,
           done ? s.iconDone : state === 'now' && s.iconNow,
           pop,
         ]}
@@ -283,14 +329,14 @@ function IconMark({
             color={
               state === 'now' ? t.colors.primaryForeground : t.icon.disabled
             }
-            size={ICON_GLYPH}
+            size={size}
           />
         ) : null}
         <View style={s.center}>
           <DrawnCheck
             on={done}
             color={t.colors.surface}
-            size={ICON_GLYPH}
+            size={size}
             draw="long"
           />
         </View>
@@ -342,6 +388,49 @@ function IconSteps({
   );
 }
 
+function BarSteps({
+  steps,
+  icons,
+  stateOf,
+}: {
+  steps: readonly string[];
+  icons?: readonly (IconGlyph | null | undefined)[];
+  stateOf: (i: number) => State;
+}) {
+  const s = useStyles();
+  return (
+    <>
+      {steps.map((label, i) => {
+        const state = stateOf(i);
+        return [
+          i > 0 ? (
+            <View key={`link-${i}`} style={s.barLink}>
+              <Fill on={state !== 'todo'} axis="x" ink />
+            </View>
+          ) : null,
+          <View key={`${label}-${i}`} style={s.barStep}>
+            <IconMark state={state} glyph={icons?.[i]} small />
+            <Text
+              variant="label"
+              tone={
+                state === 'now'
+                  ? 'title'
+                  : state === 'done'
+                    ? 'secondary'
+                    : 'muted'
+              }
+              weight={state === 'now' ? 'medium' : undefined}
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+          </View>,
+        ];
+      })}
+    </>
+  );
+}
+
 export function StatusSteps(props: StatusStepsProps | StatusStepsLoadingProps) {
   if (props.loading) return <StatusStepsLoading {...props} />;
   return <StatusStepsView {...props} />;
@@ -351,12 +440,24 @@ function StatusStepsLoading({
   steps,
   orientation = 'horizontal',
   variant = 'dot',
+  labels = 'below',
   icons,
   times = 0,
   style,
 }: StatusStepsLoadingProps) {
   const s = useStyles();
   const last = steps.length - 1;
+  if (
+    variant === 'icon' &&
+    orientation === 'horizontal' &&
+    labels === 'beside'
+  ) {
+    return (
+      <View style={[s.bar, style]}>
+        <BarSteps steps={steps} icons={icons} stateOf={() => 'todo'} />
+      </View>
+    );
+  }
   if (variant === 'icon' && orientation === 'horizontal') {
     return (
       <View style={[s.iconRow, style]}>
@@ -405,6 +506,7 @@ function StatusStepsView({
   current,
   orientation = 'horizontal',
   variant = 'dot',
+  labels = 'below',
   icons,
   times,
   notes,
@@ -423,6 +525,17 @@ function StatusStepsView({
     accessibilityLabel: `${steps.length}단계 중 ${index + 1}단계, ${steps[index] ?? ''}`,
     accessibilityValue: { min: 1, max: steps.length, now: index + 1 },
   };
+  if (
+    variant === 'icon' &&
+    orientation === 'horizontal' &&
+    labels === 'beside'
+  ) {
+    return (
+      <View style={[s.bar, style]} {...a11y}>
+        <BarSteps steps={steps} icons={icons} stateOf={stateOf} />
+      </View>
+    );
+  }
   if (variant === 'icon' && orientation === 'horizontal') {
     return (
       <View style={[s.iconRow, style]} {...a11y}>

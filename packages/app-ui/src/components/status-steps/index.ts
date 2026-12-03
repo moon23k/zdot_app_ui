@@ -1,5 +1,6 @@
 export {
   StatusSteps,
+  type StatusStepsLabels,
   type StatusStepsLoadingProps,
   type StatusStepsProps,
   type StatusStepsVariant,

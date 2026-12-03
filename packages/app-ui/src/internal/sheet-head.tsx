@@ -20,6 +20,7 @@ export type SheetHeadProps = {
   end?: ReactNode;
   action?: SheetHeadAction;
   closeLabel?: string;
+  closeButton?: boolean;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -56,6 +57,7 @@ export function SheetHead({
   end,
   action,
   closeLabel = '닫기',
+  closeButton = true,
 }: SheetHeadProps) {
   const t = useTheme();
   const s = useStyles();
@@ -92,13 +94,15 @@ export function SheetHead({
               })}
             </PressableBase>
           ) : null}
-          <PressableBase
-            onPress={onClose}
-            accessibilityLabel={closeLabel}
-            style={s.close}
-          >
-            <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
-          </PressableBase>
+          {closeButton ? (
+            <PressableBase
+              onPress={onClose}
+              accessibilityLabel={closeLabel}
+              style={s.close}
+            >
+              <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
+            </PressableBase>
+          ) : null}
         </View>
       </View>
     </View>

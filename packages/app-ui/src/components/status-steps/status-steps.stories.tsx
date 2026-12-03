@@ -69,6 +69,32 @@ export const Icon: StoryObj<typeof meta> = {
   ),
 };
 
+export const IconBeside: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="사업자 심사 · 아이콘 · 글자 옆">
+      <StatusSteps
+        variant="icon"
+        labels="beside"
+        steps={['제출', '심사 중', '승인']}
+        current={1}
+      />
+      <StatusSteps
+        variant="icon"
+        labels="beside"
+        steps={['제출', '심사 중', '승인']}
+        current={2}
+        done
+      />
+      <StatusSteps
+        loading
+        variant="icon"
+        labels="beside"
+        steps={['제출', '심사 중', '승인']}
+      />
+    </Section>
+  ),
+};
+
 export const Loading: StoryObj<typeof meta> = {
   render: () => (
     <Section title="주문 진행 · 불러오는 중">

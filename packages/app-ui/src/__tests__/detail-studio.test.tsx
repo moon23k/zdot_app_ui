@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { BackHandler, Text, View } from 'react-native';
 import {
   DetailCanvas,
   DetailStudioTemplate,
@@ -9,6 +9,7 @@ import {
   SectionSettings,
   StudioBar,
   StudioDock,
+  StudioSheet,
   RewriteTray,
   TextFormatPanel,
   ImageGlyph,
@@ -429,4 +430,40 @@ it('format panel hides the tabs for a single tab', async () => {
   expect(screen.getByText('간격')).toBeTruthy();
   expect(screen.getByText('효과')).toBeTruthy();
   expect(screen.queryByText('글꼴')).toBeNull();
+});
+
+it('studio sheet with done shows one filled check and closes on back', async () => {
+  const onClose = jest.fn();
+  const onDone = jest.fn();
+  const back = jest.spyOn(BackHandler, 'addEventListener');
+  await render(
+    <StudioSheet
+      open
+      title="꾸미기"
+      onClose={onClose}
+      done={{ label: '완료', onPress: onDone }}
+    >
+      <Text>본문</Text>
+    </StudioSheet>
+  );
+  expect(screen.queryByLabelText('닫기')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('완료'));
+  expect(onDone).toHaveBeenCalledTimes(1);
+  const handler = back.mock.calls.find(
+    ([name]) => name === 'hardwareBackPress'
+  )?.[1] as (() => boolean) | undefined;
+  expect(handler?.()).toBe(true);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  back.mockRestore();
+});
+
+it('studio sheet without done keeps the close button', async () => {
+  const onClose = jest.fn();
+  await render(
+    <StudioSheet open title="꾸미기" onClose={onClose}>
+      <Text>본문</Text>
+    </StudioSheet>
+  );
+  await fireEvent.press(screen.getByLabelText('닫기'));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

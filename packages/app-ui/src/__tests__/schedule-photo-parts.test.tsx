@@ -197,6 +197,19 @@ describe('StatusSteps icon', () => {
     expect(screen.getByLabelText('3단계 중 2단계, 수거중')).toBeTruthy();
     expect(screen.getByText('수거완료')).toBeTruthy();
   });
+
+  it('puts labels beside the marks in one bar', async () => {
+    await render(
+      <StatusSteps
+        variant="icon"
+        labels="beside"
+        steps={['제출', '심사 중', '승인']}
+        current={1}
+      />
+    );
+    expect(screen.getByLabelText('3단계 중 2단계, 심사 중')).toBeTruthy();
+    expect(screen.getByText('승인')).toBeTruthy();
+  });
 });
 
 describe('PhotoViewer', () => {
