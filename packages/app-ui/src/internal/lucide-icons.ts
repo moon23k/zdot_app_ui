@@ -77,6 +77,13 @@ export const RETURN: IconNode = [
   ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11' }],
 ];
 
+export const SWAP: IconNode = [
+  ['path', { d: 'M8 3 4 7l4 4' }],
+  ['path', { d: 'M4 7h16' }],
+  ['path', { d: 'm16 21 4-4-4-4' }],
+  ['path', { d: 'M20 17H4' }],
+];
+
 export const STAR: IconNode = [
   [
     'path',

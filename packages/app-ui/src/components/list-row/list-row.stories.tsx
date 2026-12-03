@@ -10,6 +10,7 @@ import {
   ReturnGlyph,
   SmsGlyph,
   StoreGlyph,
+  SwapGlyph,
   TruckGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
@@ -166,6 +167,17 @@ function Demo() {
           title={demoProducts.shirt}
           description="김민지"
           value="42,000원"
+          valueTone="ink"
+          chevron={false}
+          onPress={() => {}}
+        />
+        <ListRow
+          image={null}
+          overline="교환요청"
+          overlineIcon={SwapGlyph}
+          title={demoProducts.shirt}
+          description="김하나 · 화이트 → 블루"
+          value="28,000원"
           valueTone="ink"
           chevron={false}
           onPress={() => {}}

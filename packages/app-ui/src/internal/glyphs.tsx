@@ -43,6 +43,7 @@ import {
   SHARE,
   SMS,
   SPARKLES,
+  SWAP,
   STAR,
   STORE,
   TEXT_SIZE,
@@ -257,6 +258,7 @@ export const PersonGlyph = vectorGlyph(PERSON, true);
 export const CameraGlyph = vectorGlyph(CAMERA);
 export const TruckGlyph = vectorGlyph(TRUCK);
 export const ReturnGlyph = vectorGlyph(RETURN);
+export const SwapGlyph = vectorGlyph(SWAP);
 export const StarGlyph = vectorGlyph(STAR);
 export const StarFillGlyph = vectorGlyph(STAR, true);
 export const MoreGlyph = vectorGlyph(MORE);

@@ -35,6 +35,7 @@ export {
   PlusGlyph,
   ReceiptGlyph,
   ReturnGlyph,
+  SwapGlyph,
   ScanGlyph,
   SearchGlyph,
   ShareGlyph,
