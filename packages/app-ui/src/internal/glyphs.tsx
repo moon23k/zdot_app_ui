@@ -14,6 +14,7 @@ import {
   CLOCK,
   COPY,
   CROP,
+  DELETE,
   DROPLET,
   ERASER,
   EYE,
@@ -298,6 +299,7 @@ export const AddProductGlyph = vectorGlyph(ADD_PRODUCT);
 export const OpenGlyph = vectorGlyph(OPEN);
 export const EyeOffGlyph = vectorGlyph(EYE_OFF);
 export const TrashGlyph = vectorGlyph(TRASH);
+export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
 export const ImagesGlyph = vectorGlyph(IMAGES);
 export const LayoutGlyph = vectorGlyph(LAYOUT);

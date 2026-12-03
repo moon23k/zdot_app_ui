@@ -26,6 +26,7 @@ export * from './oauth-buttons';
 export * from './order-status';
 export * from './order-block';
 export * from './send-bar';
+export * from './number-pad';
 export * from './review-card';
 export * from './draft-box';
 export * from './selection-bar';

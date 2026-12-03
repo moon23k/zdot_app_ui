@@ -64,6 +64,7 @@ export {
   GripGlyph,
   EyeOffGlyph,
   TrashGlyph,
+  DeleteGlyph,
   WandGlyph,
   ImagesGlyph,
   LayoutGlyph,
