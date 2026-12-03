@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../../components/text/text';
+import { TrashGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type SwipeActionTone = 'primary' | 'danger';
@@ -23,10 +26,20 @@ const useStyles = makeStyles((t) => ({
   },
   danger: {
     width: SWIPE_ACTION_WIDTH,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingRight: t.layout.screenX,
+    backgroundColor: t.colors.surface,
+  },
+  circle: {
+    width: t.controlSize.md,
+    height: t.controlSize.md,
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.danger,
+    backgroundColor: t.colors.dangerFill,
   },
+  circleLg: { width: t.controlSize.lg, height: t.controlSize.lg },
 }));
 
 export function SwipeAction({
@@ -34,19 +47,27 @@ export function SwipeAction({
   tone = 'primary',
   onPress,
 }: SwipeActionProps) {
+  const t = useTheme();
   const s = useStyles();
+  const [tall, setTall] = useState(false);
   if (tone === 'danger') {
     return (
       <PressableBase
         accessibilityRole="button"
         accessibilityLabel={label}
-        feedback="row"
+        feedback="small"
         onPress={onPress}
         style={s.danger}
+        onLayout={(e) =>
+          setTall(e.nativeEvent.layout.height >= t.listRow.twoLine)
+        }
       >
-        <Text tone="onDanger" weight="medium">
-          {label}
-        </Text>
+        <View style={[s.circle, tall && s.circleLg]}>
+          <TrashGlyph
+            color={t.colors.dangerForeground}
+            size={tall ? t.iconSize.lg : t.iconSize.md}
+          />
+        </View>
       </PressableBase>
     );
   }

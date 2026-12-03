@@ -91,19 +91,41 @@ describe('pull to refresh', () => {
 });
 
 describe('SwipeAction danger', () => {
-  it('draws a red face with white text at the fixed width and fires', async () => {
+  it('draws a red circle with a trash icon at the fixed width and fires', async () => {
     const onPress = jest.fn();
     await render(<SwipeAction label="삭제" tone="danger" onPress={onPress} />);
-    const face = StyleSheet.flatten(
-      screen.getByRole('button', { name: '삭제' }).props.style
-    );
-    expect(face).toMatchObject({
+    const button = screen.getByRole('button', { name: '삭제' });
+    expect(StyleSheet.flatten(button.props.style)).toMatchObject({
       width: SWIPE_ACTION_WIDTH,
-      backgroundColor: t.colors.danger,
+      backgroundColor: t.colors.surface,
     });
-    expect(styleOf('삭제').color).toBe(t.colors.dangerForeground);
-    await fireEvent.press(screen.getByText('삭제'));
+    const circle = hosts(
+      (n) => fill(n).backgroundColor === t.colors.dangerFill
+    );
+    expect(circle).toHaveLength(1);
+    expect(fill(circle[0]!)).toMatchObject({
+      width: t.controlSize.md,
+      height: t.controlSize.md,
+      borderRadius: t.radius.full,
+      backgroundColor: t.colors.dangerFill,
+    });
+    expect(screen.queryByText('삭제')).toBeNull();
+    await fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('grows the circle on two-line rows', async () => {
+    await render(<SwipeAction label="삭제" tone="danger" onPress={() => {}} />);
+    await fireEvent(screen.getByRole('button', { name: '삭제' }), 'layout', {
+      nativeEvent: { layout: { height: t.listRow.twoLine } },
+    });
+    const circle = hosts(
+      (n) => fill(n).backgroundColor === t.colors.dangerFill
+    );
+    expect(fill(circle[0]!)).toMatchObject({
+      width: t.controlSize.lg,
+      height: t.controlSize.lg,
+    });
   });
 });
 
