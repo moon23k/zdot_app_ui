@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Text } from 'react-native';
 import { PhotoViewer } from '../blocks/photo-viewer/photo-viewer';
+import { Calendar } from '../components/calendar/calendar';
+import { DayHoursRow } from '../components/day-hours-row/day-hours-row';
 import { DayToggleRow } from '../components/day-toggle-row/day-toggle-row';
 import { GridBars } from '../components/grid-bars/grid-bars';
 import { StatusSteps } from '../components/status-steps/status-steps';
@@ -78,6 +80,68 @@ describe('DayToggleRow', () => {
     expect(
       screen.getByLabelText('목요일').props.accessibilityState
     ).toMatchObject({ checked: true });
+  });
+});
+
+describe('DayHoursRow', () => {
+  it('opens each time cell and switches the day', async () => {
+    const onOpenChange = jest.fn();
+    const onStartPress = jest.fn();
+    const onEndPress = jest.fn();
+    await render(
+      <DayHoursRow
+        label="화"
+        open
+        onOpenChange={onOpenChange}
+        start="10:00"
+        end="18:00"
+        onStartPress={onStartPress}
+        onEndPress={onEndPress}
+      />
+    );
+    await fireEvent.press(screen.getByLabelText('화 시작 10:00'));
+    await fireEvent.press(screen.getByLabelText('화 종료 18:00'));
+    expect(onStartPress).toHaveBeenCalledTimes(1);
+    expect(onEndPress).toHaveBeenCalledTimes(1);
+    await fireEvent(screen.getByLabelText('화 영업'), 'valueChange', false);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByText('휴무')).toBeNull();
+  });
+
+  it('shows the closed label instead of times when off', async () => {
+    await render(
+      <DayHoursRow
+        label="월"
+        open={false}
+        onOpenChange={() => {}}
+        start="10:00"
+        end="18:00"
+      />
+    );
+    expect(screen.getByText('휴무')).toBeTruthy();
+    expect(screen.queryByText('10:00')).toBeNull();
+  });
+});
+
+describe('Calendar bands', () => {
+  const days = ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09'].map(
+    (date) => ({ date })
+  );
+
+  it('names the band on its days and lists it under the month', async () => {
+    await render(
+      <Calendar
+        days={days}
+        mode="range"
+        value={{}}
+        onValueChange={() => {}}
+        bands={[{ start: '2026-11-07', end: '2026-11-08', label: '성수기' }]}
+      />
+    );
+    expect(screen.getByLabelText('11월 7일 토요일 성수기')).toBeTruthy();
+    expect(screen.getByLabelText('11월 8일 일요일 성수기')).toBeTruthy();
+    expect(screen.getByLabelText('11월 9일 월요일')).toBeTruthy();
+    expect(screen.getAllByText('성수기')).toHaveLength(1);
   });
 });
 

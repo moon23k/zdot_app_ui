@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
-import { Calendar, type CalendarDate, type CalendarValue } from './calendar';
+import {
+  Calendar,
+  type CalendarBand,
+  type CalendarDate,
+  type CalendarValue,
+} from './calendar';
 
 const days: CalendarDate[] = Array.from({ length: 40 }, (_, i) => {
   const date = new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10);
@@ -13,12 +18,19 @@ const days: CalendarDate[] = Array.from({ length: 40 }, (_, i) => {
   };
 });
 
+const bands: CalendarBand[] = [
+  { start: '2026-11-12', end: '2026-11-18', label: '가을 성수기' },
+  { start: '2026-11-27', end: '2026-12-03', label: '연말 성수기' },
+];
+
 function Demo({
   mode,
   stacked,
+  banded,
 }: {
   mode: 'single' | 'range';
   stacked?: boolean;
+  banded?: boolean;
 }) {
   const [value, setValue] = useState<CalendarValue>({
     start: '2026-11-06',
@@ -29,6 +41,7 @@ function Demo({
       days={days}
       mode={mode}
       stacked={stacked}
+      bands={banded ? bands : undefined}
       today="2026-11-03"
       value={value}
       onValueChange={setValue}
@@ -51,4 +64,7 @@ export const Single: StoryObj<typeof meta> = {
 };
 export const Stacked: StoryObj<typeof meta> = {
   render: () => <Demo mode="range" stacked />,
+};
+export const Bands: StoryObj<typeof meta> = {
+  render: () => <Demo mode="range" banded />,
 };

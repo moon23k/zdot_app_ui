@@ -13,6 +13,7 @@ export type CalendarDate = {
   marked?: boolean;
 };
 export type CalendarValue = { start?: string; end?: string };
+export type CalendarBand = { start: string; end: string; label?: string };
 
 export type CalendarProps = {
   days: readonly CalendarDate[];
@@ -21,6 +22,7 @@ export type CalendarProps = {
   onValueChange: (value: CalendarValue) => void;
   stacked?: boolean;
   today?: string;
+  bands?: readonly CalendarBand[];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -97,6 +99,34 @@ const useStyles = makeStyles((t) => ({
   },
   bandStart: { left: '50%' },
   bandEnd: { right: '50%' },
+  season: {
+    position: 'absolute',
+    top: t.space[1],
+    height: DOT,
+    left: 0,
+    right: 0,
+    backgroundColor: t.colors.primaryContainer,
+  },
+  seasonStart: {
+    left: '50%',
+    marginLeft: -DOT / 2,
+    borderTopLeftRadius: t.radius.full,
+    borderBottomLeftRadius: t.radius.full,
+  },
+  seasonEnd: {
+    right: '50%',
+    marginRight: -DOT / 2,
+    borderTopRightRadius: t.radius.full,
+    borderBottomRightRadius: t.radius.full,
+  },
+  legend: { gap: t.space[1], paddingTop: t.space[3] },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  swatch: {
+    width: t.space[4],
+    height: t.space[2],
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.primaryContainer,
+  },
   day: {
     width: DOT,
     height: DOT,
@@ -122,6 +152,7 @@ export function Calendar({
   onValueChange,
   stacked = false,
   today = localToday(),
+  bands = [],
   style,
 }: CalendarProps) {
   const t = useTheme();
@@ -153,6 +184,8 @@ export function Calendar({
     else if (!day.disabled) onValueChange({ start: day.date });
   };
   const ranged = !!value.start && !!value.end && value.start !== value.end;
+  const bandOf = (iso: string) =>
+    bands.find((band) => band.start <= iso && band.end >= iso);
   const look = (iso: string) => {
     if (iso === value.start || iso === value.end) return 'edge';
     if (ranged && iso > value.start! && iso < value.end!) return 'inside';
@@ -190,8 +223,18 @@ export function Calendar({
                   ? 'primary'
                   : 'foreground';
           const [, m, d] = iso.split('-').map(Number);
+          const band = bandOf(iso);
           return (
             <View key={iso} style={[s.cell, { height }]}>
+              {band ? (
+                <View
+                  style={[
+                    s.season,
+                    iso === band.start && s.seasonStart,
+                    iso === band.end && s.seasonEnd,
+                  ]}
+                />
+              ) : null}
               {ranged && state !== 'none' ? (
                 <View
                   style={[
@@ -207,6 +250,7 @@ export function Calendar({
                 accessibilityLabel={[
                   `${m}월 ${d}일`,
                   `${WEEKDAYS[weekday(iso)]}요일`,
+                  band?.label,
                   day?.label,
                 ]
                   .filter(Boolean)
@@ -246,6 +290,27 @@ export function Calendar({
     );
   };
 
+  const legend = (month: string) => {
+    const first = `${month}-01`;
+    const last = `${month}-31`;
+    const shown = bands.filter(
+      (band) => band.label && band.start <= last && band.end >= first
+    );
+    if (!shown.length) return null;
+    return (
+      <View style={s.legend}>
+        {shown.map((band) => (
+          <View key={`${band.start}-${band.end}`} style={s.legendRow}>
+            <View style={s.swatch} />
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {band.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   const title = (month: string) => {
     const [y, m] = month.split('-').map(Number);
     return `${y}년 ${m}월`;
@@ -267,6 +332,7 @@ export function Calendar({
                 {title(month)}
               </Text>
               {grid(month)}
+              {legend(month)}
             </View>
           ))}
         </ScrollView>
@@ -306,6 +372,7 @@ export function Calendar({
       </View>
       {weekdays(false)}
       {grid(month)}
+      {legend(month)}
     </View>
   );
 }

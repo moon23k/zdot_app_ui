@@ -159,6 +159,7 @@ export * from './blocks';
 export * from './components/context-menu';
 export * from './components/time-wheel';
 export * from './components/day-toggle-row';
+export * from './components/day-hours-row';
 export * from './blocks/detail-studio';
 export * from './templates';
 export * from './components/face';
