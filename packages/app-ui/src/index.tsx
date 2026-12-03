@@ -56,6 +56,8 @@ export {
   SparklesGlyph,
   StarGlyph,
   StarFillGlyph,
+  HeartGlyph,
+  HeartFillGlyph,
   MoreGlyph,
   StoreGlyph,
   TruckGlyph,
@@ -191,3 +193,6 @@ export * from './components/balance-hero';
 export * from './components/notice-row';
 export * from './components/stat-strip';
 export * from './components/payment-card-face';
+export * from './components/comment-row';
+export * from './blocks/post-card';
+export * from './blocks/course-strip';

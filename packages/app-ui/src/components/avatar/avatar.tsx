@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
 import { CameraGlyph, PersonGlyph } from '../../internal/glyphs';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -12,6 +13,7 @@ export type AvatarProps = {
   size?: AvatarSize;
   editable?: boolean;
   hero?: boolean;
+  fallback?: IconSlot;
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -50,6 +52,7 @@ export function Avatar({
   size = 'md',
   editable = false,
   hero = false,
+  fallback = PersonGlyph,
   onPress,
   accessibilityLabel,
   style,
@@ -69,7 +72,7 @@ export function Avatar({
             onError={() => setFailed(shown)}
           />
         ) : (
-          <PersonGlyph size={px * 0.5} color={t.icon.muted} />
+          renderIcon(fallback, { size: px * 0.5, color: t.icon.muted })
         )}
       </View>
       {editable ? (

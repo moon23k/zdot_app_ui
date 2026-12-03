@@ -23,6 +23,7 @@ import {
   FOCUS,
   GEAR,
   GLOBE,
+  HEART,
   IMAGES,
   LAYOUT,
   LINK,
@@ -266,6 +267,8 @@ export const DropletGlyph = vectorGlyph(DROPLET);
 export const SunGlyph = vectorGlyph(SUN);
 export const StarGlyph = vectorGlyph(STAR);
 export const StarFillGlyph = vectorGlyph(STAR, true);
+export const HeartGlyph = vectorGlyph(HEART);
+export const HeartFillGlyph = vectorGlyph(HEART, true);
 export const MoreGlyph = vectorGlyph(MORE);
 export const ImageGlyph = vectorGlyph(PICTURE);
 export const GlobeGlyph = vectorGlyph(GLOBE);

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { demoPhotoIds, Row, sample, Section } from '../../__stories__/helpers';
+import { StoreGlyph } from '../../internal/glyphs';
 import { Avatar } from './avatar';
 
 function Demo() {
@@ -21,6 +22,13 @@ function Demo() {
             onPress={() => {}}
             accessibilityLabel="사진 바꾸기"
           />
+        </Row>
+      </Section>
+      <Section title="가게">
+        <Row>
+          <Avatar size="sm" fallback={StoreGlyph} />
+          <Avatar size="md" fallback={StoreGlyph} />
+          <Avatar size="lg" fallback={StoreGlyph} />
         </Row>
       </Section>
     </>
