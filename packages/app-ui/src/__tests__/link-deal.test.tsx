@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { semantic, frame } from '../theme/base';
 import {
@@ -85,7 +85,15 @@ describe('PhotoPair', () => {
     const backdrop = screen.getByTestId('photo-pair-backdrop', {
       includeHiddenElements: true,
     });
-    expect(JSON.stringify(screen.toJSON())).toMatch(/"blurRadius":\d+/);
+    await act(async () => {
+      fireEvent(backdrop, 'layout', {
+        nativeEvent: { layout: { width: 390, height: 330 } },
+      });
+    });
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree).toContain('RNSVGFeGaussianBlur');
+    expect(tree).toContain('RNSVGMask');
+    expect(tree.match(/RNSVGImage/g)).toHaveLength(2);
     expect(flat(backdrop.parent!).paddingTop).toBe(24 + frame.header);
     expect(
       screen.queryByTestId('photo-pair-ring', { includeHiddenElements: true })

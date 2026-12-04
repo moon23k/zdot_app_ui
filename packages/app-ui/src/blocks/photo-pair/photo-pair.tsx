@@ -1,6 +1,16 @@
 import { useId, useState } from 'react';
 import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, {
+  Defs,
+  FeGaussianBlur,
+  Filter,
+  G,
+  Image as SvgImage,
+  LinearGradient,
+  Mask,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 import { LogoTile } from '../../components/logo-tile/logo-tile';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
@@ -39,9 +49,10 @@ const TILE = 40;
 const DUO = 46;
 const DUO_OVERLAP = 8;
 const DUO_TOP = 128;
-const BLUR = 30;
-const BACKDROP_SHARE = '60%';
-const BACKDROP_SHIFT = '-10%';
+const BLUR = 40;
+const BLEED = 0.1;
+const BLEND_FROM = 0.35;
+const BLEND_TO = 0.65;
 const FADE_FROM = 0.55;
 const SHADE = 0.16;
 const SHADE_TO = 0.4;
@@ -71,14 +82,6 @@ const useStyles = makeStyles((t) => ({
     overflow: 'hidden',
     backgroundColor: t.colors.background,
   },
-  blur: {
-    position: 'absolute',
-    top: -t.space[10],
-    bottom: -t.space[10],
-    width: BACKDROP_SHARE,
-  },
-  blurLeft: { left: BACKDROP_SHIFT },
-  blurRight: { right: BACKDROP_SHIFT },
   stage: { height: STAGE },
   card: {
     position: 'absolute',
@@ -144,6 +147,17 @@ function Backdrop({
   const s = useStyles();
   const id = useId().replace(/:/g, '');
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const first = left ?? right;
+  const second = right ?? left;
+  const bleed = size.width * BLEED;
+  const layer = {
+    x: -bleed,
+    y: -bleed,
+    width: size.width + bleed * 2,
+    height: size.height + bleed * 2,
+    preserveAspectRatio: 'xMidYMid slice',
+    filter: `url(#${id}b)`,
+  } as const;
   return (
     <View
       testID="photo-pair-backdrop"
@@ -156,20 +170,31 @@ function Backdrop({
         })
       }
     >
-      {[left ?? right, right ?? left].map((uri, i) =>
-        uri ? (
-          <Image
-            key={i}
-            source={{ uri }}
-            blurRadius={BLUR}
-            resizeMode="cover"
-            style={[s.blur, i === 0 ? s.blurLeft : s.blurRight]}
-          />
-        ) : null
-      )}
-      {size.height > 0 ? (
+      {size.height > 0 && first && second ? (
         <Svg width={size.width} height={size.height}>
           <Defs>
+            <Filter id={`${id}b`} x="-20%" y="-20%" width="140%" height="140%">
+              <FeGaussianBlur stdDeviation={BLUR} />
+            </Filter>
+            <LinearGradient id={`${id}h`} x1="0" y1="0" x2="1" y2="0">
+              <Stop
+                offset={BLEND_FROM}
+                stopColor={t.colors.surface}
+                stopOpacity={0}
+              />
+              <Stop
+                offset={BLEND_TO}
+                stopColor={t.colors.surface}
+                stopOpacity={1}
+              />
+            </LinearGradient>
+            <Mask id={`${id}m`}>
+              <Rect
+                width={size.width}
+                height={size.height}
+                fill={`url(#${id}h)`}
+              />
+            </Mask>
             <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
               <Stop offset={0} stopColor={t.colors.point} stopOpacity={SHADE} />
               <Stop
@@ -191,6 +216,10 @@ function Backdrop({
               />
             </LinearGradient>
           </Defs>
+          <SvgImage href={{ uri: first }} {...layer} />
+          <G mask={`url(#${id}m)`}>
+            <SvgImage href={{ uri: second }} {...layer} />
+          </G>
           <Rect width={size.width} height={size.height} fill={`url(#${id}s)`} />
           <Rect width={size.width} height={size.height} fill={`url(#${id}f)`} />
         </Svg>

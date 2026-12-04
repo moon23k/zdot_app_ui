@@ -19,7 +19,7 @@ const MIN_HEIGHT = 384;
 const URL_BAR = 26;
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, gap: t.space[2] },
+  root: { flexGrow: 1, gap: t.space[2] },
   caption: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -27,7 +27,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[1],
   },
   frame: {
-    flex: 1,
+    flexGrow: 1,
     minHeight: MIN_HEIGHT,
     overflow: 'hidden',
     borderRadius: t.radius['2xl'],
@@ -36,6 +36,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.lift,
   },
+  label: { flexShrink: 1 },
   url: {
     height: URL_BAR,
     margin: t.space[2],
@@ -69,7 +70,7 @@ export function MiniScreen({
           {icon
             ? renderIcon(icon, { color: t.icon.default, size: t.iconSize.md })
             : null}
-          <Text variant="label" tone="muted" numberOfLines={1}>
+          <Text variant="label" tone="muted" numberOfLines={1} style={s.label}>
             {label}
           </Text>
         </View>
