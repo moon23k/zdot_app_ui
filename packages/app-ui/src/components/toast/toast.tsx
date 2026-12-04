@@ -12,6 +12,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Keyboard,
   Platform,
   View,
 } from 'react-native';
@@ -161,6 +162,26 @@ export function ToastHost({ bottom }: ToastHostProps = {}) {
   return store ? <ToastHostInner store={store} bottom={bottom} /> : null;
 }
 
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const shown = Keyboard.addListener(
+      ios ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => setHeight(e.endCoordinates.height)
+    );
+    const hidden = Keyboard.addListener(
+      ios ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setHeight(0)
+    );
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return height;
+}
+
 function ToastHostInner({
   store,
   bottom,
@@ -173,6 +194,7 @@ function ToastHostInner({
   const id = useId();
   const reduced = useReducedMotion();
   const opacity = useRef(new Animated.Value(0)).current;
+  const keyboard = useKeyboardHeight();
   const current = useSyncExternalStore(store.subscribe, store.getCurrent);
   const isTop = useSyncExternalStore(
     store.subscribe,
@@ -218,7 +240,15 @@ function ToastHostInner({
   return (
     <View
       pointerEvents="box-none"
-      style={[s.layer, { bottom: bottom ?? t.space[4] + store.bottomInset }]}
+      style={[
+        s.layer,
+        {
+          bottom: Math.max(
+            bottom ?? t.space[4] + store.bottomInset,
+            keyboard ? keyboard + t.space[4] : 0
+          ),
+        },
+      ]}
     >
       <Animated.View
         accessibilityRole="alert"

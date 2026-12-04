@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 import {
   Button,
   defaultThemes,
@@ -254,6 +254,40 @@ describe('Toast', () => {
       jest.advanceTimersByTime(defaultThemes.light.motion.duration.short);
     });
     expect(screen.queryByText('저장했어요')).toBeNull();
+  });
+
+  it('rises above the keyboard while it is open', async () => {
+    const handlers: Record<string, (e?: unknown) => void> = {};
+    const spy = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((name, handler) => {
+        handlers[name] = handler as (e?: unknown) => void;
+        return { remove: () => {} } as ReturnType<typeof Keyboard.addListener>;
+      });
+    const layer = () => {
+      let node = screen.getByText('저장했어요').parent;
+      while (node && StyleSheet.flatten(node.props.style)?.bottom === undefined)
+        node = node.parent;
+      return StyleSheet.flatten(node?.props.style) as { bottom: number };
+    };
+    await render(
+      <ToastProvider bottomInset={40}>
+        <Trigger />
+      </ToastProvider>
+    );
+    await fireEvent.press(screen.getByText('저장'));
+    const base = layer().bottom;
+    await act(async () => {
+      (handlers.keyboardWillShow ?? handlers.keyboardDidShow)?.({
+        endCoordinates: { height: 300 },
+      });
+    });
+    expect(layer().bottom).toBe(300 + defaultThemes.light.space[4]);
+    await act(async () => {
+      (handlers.keyboardWillHide ?? handlers.keyboardDidHide)?.();
+    });
+    expect(layer().bottom).toBe(base);
+    spy.mockRestore();
   });
 });
 
