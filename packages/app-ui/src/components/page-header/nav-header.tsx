@@ -1,4 +1,11 @@
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph, CloseGlyph, MoreGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
@@ -37,6 +44,7 @@ export type NavHeaderProps = {
   onLeadingPress?: () => void;
   right?: ReactNode;
   topInset?: number;
+  overlay?: boolean;
   style?: StyleProp<ViewStyle>;
   navigation?: { goBack: () => void };
   options?: NavHeaderOptions;
@@ -66,8 +74,16 @@ export type HeaderMenuProps = {
 const DOT = 7;
 const CLOSE = 20;
 
+const OverlayContext = createContext(false);
+
+function useHeaderTint(base: string) {
+  const t = useTheme();
+  return useContext(OverlayContext) ? t.colors.surface : base;
+}
+
 const useStyles = makeStyles((t) => ({
   root: { backgroundColor: t.colors.background },
+  overlay: { backgroundColor: 'transparent' },
   bar: {
     height: t.headerHeight,
     flexDirection: 'row',
@@ -154,6 +170,7 @@ export function headerAction(props: HeaderActionProps) {
 export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
   const t = useTheme();
   const s = useStyles();
+  const tint = useHeaderTint(t.icon.default);
   return (
     <PressableBase
       onPress={onPress}
@@ -162,7 +179,7 @@ export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
       feedback="small"
       style={s.icon}
     >
-      {renderIcon(icon, { color: t.icon.default, size: HEADER_ICON })}
+      {renderIcon(icon, { color: tint, size: HEADER_ICON })}
       {badge ? <View style={s.dot} /> : null}
     </PressableBase>
   );
@@ -171,6 +188,7 @@ export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
 export function HeaderMenu({ items, label = '더보기' }: HeaderMenuProps) {
   const t = useTheme();
   const s = useStyles();
+  const tint = useHeaderTint(t.icon.default);
   const cell = useRef<ComponentRef<typeof View> | null>(null);
   const [anchor, setAnchor] = useState<SectionAnchor | null>(null);
   const press = () => {
@@ -190,7 +208,7 @@ export function HeaderMenu({ items, label = '더보기' }: HeaderMenuProps) {
           feedback="small"
           style={s.icon}
         >
-          <MoreGlyph color={t.icon.default} size={HEADER_ICON} />
+          <MoreGlyph color={tint} size={HEADER_ICON} />
         </PressableBase>
       </View>
       <DropdownMenu
@@ -215,7 +233,15 @@ function titleOf(props: NavHeaderProps): string {
 export function NavHeader(props: NavHeaderProps) {
   const t = useTheme();
   const s = useStyles();
-  const { options, navigation, back, topInset = 0, style } = props;
+  const {
+    options,
+    navigation,
+    back,
+    topInset = 0,
+    overlay = false,
+    style,
+  } = props;
+  const strong = overlay ? t.colors.surface : t.icon.strong;
   const leading: NavHeaderLeading =
     props.leading ??
     (options?.headerBackVisible === false ? 'none' : back ? 'back' : 'none');
@@ -241,55 +267,60 @@ export function NavHeader(props: NavHeaderProps) {
     </Text>
   );
   return (
-    <View style={[s.root, { paddingTop: topInset }, style]}>
-      <View style={s.bar}>
-        <View style={s.side}>
-          {leading !== 'none' && goBack ? (
-            <PressableBase
-              onPress={goBack}
-              accessibilityRole="button"
-              accessibilityLabel={
-                props.leadingLabel ?? (leading === 'close' ? '닫기' : '뒤로')
-              }
-              feedback="small"
-              style={s.icon}
-            >
-              {leading === 'close' ? (
-                <CloseGlyph color={t.icon.strong} size={CLOSE} />
-              ) : (
-                <View style={s.mirror}>
-                  <ChevronGlyph color={t.icon.strong} size={HEADER_ICON} />
-                </View>
-              )}
-            </PressableBase>
-          ) : null}
-        </View>
-        {title || titleLoading || props.titleTag ? (
-          <View style={s.center}>
-            {(title || titleLoading) && (props.subtitle || subtitleLoading) ? (
-              <View style={s.stack}>
-                {heading}
-                {subtitleLoading ? (
-                  <SkeletonText variant="caption" span="mid" />
+    <OverlayContext.Provider value={overlay}>
+      <View
+        style={[s.root, overlay && s.overlay, { paddingTop: topInset }, style]}
+      >
+        <View style={s.bar}>
+          <View style={s.side}>
+            {leading !== 'none' && goBack ? (
+              <PressableBase
+                onPress={goBack}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  props.leadingLabel ?? (leading === 'close' ? '닫기' : '뒤로')
+                }
+                feedback="small"
+                style={s.icon}
+              >
+                {leading === 'close' ? (
+                  <CloseGlyph color={strong} size={CLOSE} />
                 ) : (
-                  <Text
-                    numberOfLines={1}
-                    variant="caption"
-                    tone="muted"
-                    style={s.subtitle}
-                  >
-                    {props.subtitle}
-                  </Text>
+                  <View style={s.mirror}>
+                    <ChevronGlyph color={strong} size={HEADER_ICON} />
+                  </View>
                 )}
-              </View>
-            ) : title || titleLoading ? (
-              heading
+              </PressableBase>
             ) : null}
-            {props.titleTag}
           </View>
-        ) : null}
-        <View style={[s.side, s.end]}>{right}</View>
+          {title || titleLoading || props.titleTag ? (
+            <View style={s.center}>
+              {(title || titleLoading) &&
+              (props.subtitle || subtitleLoading) ? (
+                <View style={s.stack}>
+                  {heading}
+                  {subtitleLoading ? (
+                    <SkeletonText variant="caption" span="mid" />
+                  ) : (
+                    <Text
+                      numberOfLines={1}
+                      variant="caption"
+                      tone="muted"
+                      style={s.subtitle}
+                    >
+                      {props.subtitle}
+                    </Text>
+                  )}
+                </View>
+              ) : title || titleLoading ? (
+                heading
+              ) : null}
+              {props.titleTag}
+            </View>
+          ) : null}
+          <View style={[s.side, s.end]}>{right}</View>
+        </View>
       </View>
-    </View>
+    </OverlayContext.Provider>
   );
 }

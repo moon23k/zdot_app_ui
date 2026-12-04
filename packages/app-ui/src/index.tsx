@@ -199,3 +199,8 @@ export * from './blocks/course-strip';
 export * from './components/logo-pin';
 export * from './blocks/logo-row';
 export * from './blocks/map-sheet';
+export * from './components/logo-tile';
+export * from './components/perk-coupon';
+export * from './components/screen-thumb';
+export * from './components/mini-screen';
+export * from './blocks/photo-pair';
