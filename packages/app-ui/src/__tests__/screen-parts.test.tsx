@@ -52,7 +52,7 @@ describe('CountTabs', () => {
     expect(onValueChange).toHaveBeenCalledWith('claim');
   });
 
-  it('colors only the selected count', async () => {
+  it('keeps every count plain gray', async () => {
     await render(
       <CountTabs
         items={[
@@ -65,23 +65,22 @@ describe('CountTabs', () => {
     );
     const on = StyleSheet.flatten(screen.getByText('3').props.style);
     const off = StyleSheet.flatten(screen.getByText('4').props.style);
-    expect(on.color).toBe(light.colors.primary);
+    expect(on.color).toBe(light.colors.mutedForeground);
     expect(off.color).toBe(light.colors.mutedForeground);
+    expect(on.fontWeight).toBe(off.fontWeight);
   });
 });
 
 describe('CircleActions', () => {
-  it('fills only the primary action and fires its press', async () => {
+  it('fires the pressed shortcut', async () => {
     const onPress = jest.fn();
     await render(
       <CircleActions
-        variant="action"
         items={[
           {
             key: 'a',
             icon: PlusGlyph,
             label: '발주 확인',
-            primary: true,
             onPress,
           },
           { key: 'b', icon: PlusGlyph, label: '문자', onPress: () => {} },

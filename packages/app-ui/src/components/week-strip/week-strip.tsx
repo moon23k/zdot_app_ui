@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
@@ -32,10 +33,8 @@ const CELL_TOP = 8;
 const CELL_BOTTOM = 9;
 const CELL_RADIUS = 14;
 const MARK = 5;
-const ARROW = 18;
 const ARROW_BOX = 32;
 const HEAD_BOTTOM = 10;
-const SOFT = 0.78;
 
 const useStyles = makeStyles((t) => ({
   head: {
@@ -59,13 +58,12 @@ const useStyles = makeStyles((t) => ({
     paddingTop: CELL_TOP,
     paddingBottom: CELL_BOTTOM,
     borderRadius: CELL_RADIUS,
+    borderWidth: t.lineWidth.focus,
+    borderColor: 'transparent',
   },
-  on: { backgroundColor: t.colors.primary },
   weekday: { letterSpacing: 0 },
-  weekdayOn: { opacity: SOFT },
   mark: { width: MARK, height: MARK, borderRadius: MARK / 2 },
   marked: { backgroundColor: t.colors.primaryEdge },
-  markedOn: { backgroundColor: t.colors.primaryForeground },
 }));
 
 export function WeekStrip<T extends string>({
@@ -81,6 +79,7 @@ export function WeekStrip<T extends string>({
 }: WeekStripProps<T>) {
   const t = useTheme();
   const s = useStyles();
+  const pick = useSelectMarker();
   const arrows = onPrev || onNext;
   return (
     <View style={style}>
@@ -107,7 +106,7 @@ export function WeekStrip<T extends string>({
                 style={s.arrow}
               >
                 <View style={s.back}>
-                  <ChevronGlyph size={ARROW} color={t.icon.default} />
+                  <ChevronGlyph size={t.iconSize.md} color={t.icon.default} />
                 </View>
               </PressableBase>
               <PressableBase
@@ -119,7 +118,7 @@ export function WeekStrip<T extends string>({
                 onPress={onNext}
                 style={s.arrow}
               >
-                <ChevronGlyph size={ARROW} color={t.icon.default} />
+                <ChevronGlyph size={t.iconSize.md} color={t.icon.default} />
               </PressableBase>
             </>
           ) : null}
@@ -144,13 +143,13 @@ export function WeekStrip<T extends string>({
                 haptic('select');
                 onValueChange(day.value);
               }}
-              style={[s.cell, selected && s.on]}
+              style={[s.cell, selected && pick.on]}
             >
               <Text
                 allowFontScaling={false}
                 variant="caption"
-                tone={selected ? 'onPrimary' : 'muted'}
-                style={[s.weekday, selected && s.weekdayOn]}
+                tone={selected ? 'primary' : 'muted'}
+                style={s.weekday}
               >
                 {day.weekday}
               </Text>
@@ -159,17 +158,12 @@ export function WeekStrip<T extends string>({
                 variant="callout"
                 weight="medium"
                 tone={
-                  selected ? 'onPrimary' : day.disabled ? 'disabled' : 'title'
+                  selected ? 'primary' : day.disabled ? 'disabled' : 'title'
                 }
               >
                 {String(day.day)}
               </Text>
-              <View
-                style={[
-                  s.mark,
-                  day.marked && (selected ? s.markedOn : s.marked),
-                ]}
-              />
+              <View style={[s.mark, day.marked && s.marked]} />
             </PressableBase>
           );
         })}

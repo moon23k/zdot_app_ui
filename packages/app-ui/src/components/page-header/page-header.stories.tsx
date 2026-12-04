@@ -55,9 +55,23 @@ function Demo() {
           action={{
             icon: PersonGlyph,
             label: '내 정보',
-            round: true,
             onPress: () => {},
           }}
+        />
+        <PageHeader
+          title="상품"
+          actions={[
+            { icon: SearchGlyph, label: '검색', onPress: () => {} },
+            { icon: ChecklistGlyph, label: '선택', onPress: () => {} },
+            { icon: ShareGlyph, label: '공유', onPress: () => {} },
+          ]}
+        />
+        <NavHeader title="설정" leading="back" onLeadingPress={() => {}} />
+        <NavHeader
+          title="오늘 요약"
+          surface="card"
+          leading="back"
+          onLeadingPress={() => {}}
         />
         <NavHeader
           title="배송"

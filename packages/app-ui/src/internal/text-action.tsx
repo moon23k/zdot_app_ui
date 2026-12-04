@@ -8,6 +8,7 @@ export type TextAction = {
   onPress: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  tone?: 'primary' | 'danger';
 };
 
 export function isTextAction(value: unknown): value is TextAction {
@@ -22,12 +23,12 @@ export function isTextAction(value: unknown): value is TextAction {
 
 export type TextActionTone = Extract<
   TextTone,
-  'primary' | 'danger' | 'secondary' | 'onDanger' | 'onWarning'
+  'muted' | 'primary' | 'danger' | 'secondary' | 'onDanger' | 'onWarning'
 >;
 
 export function TextActionButton({
   action,
-  tone = 'primary',
+  tone,
   style,
 }: {
   action: TextAction;
@@ -46,7 +47,7 @@ export function TextActionButton({
       onPress={action.onPress}
       style={style}
     >
-      <Text tone={tone} weight="medium">
+      <Text tone={tone ?? action.tone ?? 'muted'} weight="medium">
         {action.label}
       </Text>
     </PressableBase>

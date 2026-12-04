@@ -237,7 +237,6 @@ export function StepScreen({
               icon={ChevronGlyph}
               label={backLabel}
               onPress={onBack}
-              size={24}
               mirror
             />
           ) : null}

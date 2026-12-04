@@ -3,11 +3,7 @@ import { View } from 'react-native';
 import { Section } from '../../__stories__/helpers';
 import {
   AddProductGlyph,
-  CheckGlyph,
   ChecklistGlyph,
-  CopyGlyph,
-  PhoneGlyph,
-  SmsGlyph,
   SparklesGlyph,
   TruckGlyph,
 } from '../../internal/glyphs';
@@ -48,36 +44,6 @@ function Demo() {
                 key: 'ai',
                 icon: SparklesGlyph,
                 label: 'AI 응대',
-                onPress: noop,
-              },
-            ]}
-          />
-        </View>
-      </Section>
-      <Section title="주문 동작 · 주 동작 1개만 채움">
-        <View
-          style={{
-            backgroundColor: t.colors.surface,
-            padding: t.space[4],
-            borderRadius: t.radius.xl,
-          }}
-        >
-          <CircleActions
-            variant="action"
-            items={[
-              {
-                key: 'confirm',
-                icon: CheckGlyph,
-                label: '발주 확인',
-                primary: true,
-                onPress: noop,
-              },
-              { key: 'sms', icon: SmsGlyph, label: '문자', onPress: noop },
-              { key: 'call', icon: PhoneGlyph, label: '전화', onPress: noop },
-              {
-                key: 'copy',
-                icon: CopyGlyph,
-                label: '주소 복사',
                 onPress: noop,
               },
             ]}

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Chip } from '../components/chip/chip';
 import { ListRow } from '../components/list-row/list-row';
-import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
+import { CountTabs } from '../components/count-tabs/count-tabs';
 import { SearchGlyph } from '../internal/glyphs';
 import { useTheme } from '../theme/theme-provider';
 import { useLoadDemo } from '../__stories__/helpers';
@@ -88,16 +88,18 @@ function Screen({
         status={status}
         data={data.filter((o) => o.dueInDays === undefined)}
         keyExtractor={(o) => o.id}
+        tabs={
+          <CountTabs
+            items={[
+              { value: 'orders', label: '주문' },
+              { value: 'claims', label: '클레임', count: 2 },
+            ]}
+            value={tab}
+            onValueChange={setTab}
+          />
+        }
         filters={
           <>
-            <SegmentedTabs
-              items={[
-                { value: 'orders', label: '주문' },
-                { value: 'claims', label: '클레임 2' },
-              ]}
-              value={tab}
-              onValueChange={setTab}
-            />
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View style={s.row}>
                 <Chip selected count={3}>

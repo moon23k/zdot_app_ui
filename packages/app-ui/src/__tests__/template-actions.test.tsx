@@ -63,7 +63,6 @@ describe('template actions pass every TemplateAction field to the button', () =>
           onPress: () => {},
           disabled: true,
           onBlocked,
-          beside: true,
         }}
       >
         {null}

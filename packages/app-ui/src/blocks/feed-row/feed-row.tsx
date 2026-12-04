@@ -31,7 +31,6 @@ export type FeedRowLoadingProps = {
 
 const LEAD = 56;
 const DOT = 8;
-const NOTE_ICON = 14;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -163,7 +162,7 @@ function FeedRowContent({
             {note.icon
               ? renderIcon(note.icon, {
                   color: warn ? t.colors.warningText : t.icon.default,
-                  size: NOTE_ICON,
+                  size: t.iconSize.sm,
                 })
               : null}
             <Text variant="eyebrow" tone={warn ? 'warning' : 'muted'}>

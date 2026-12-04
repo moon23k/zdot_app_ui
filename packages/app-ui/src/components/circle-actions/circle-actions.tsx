@@ -1,6 +1,10 @@
+import { useContext } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { FlushRowContext } from '../../internal/flush-row';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { OverlayShown } from '../../internal/overlay';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSurface } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
@@ -10,90 +14,65 @@ export type CircleActionItem = {
   icon: IconSlot;
   label: string;
   onPress?: () => void;
-  primary?: boolean;
   disabled?: boolean;
 };
 
-export type CircleActionsVariant = 'shortcut' | 'action';
-
 export type CircleActionsProps = {
   items: readonly CircleActionItem[];
-  variant?: CircleActionsVariant;
   style?: StyleProp<ViewStyle>;
 };
 
-const SHORTCUT = 52;
-const ACTION = 56;
-const ICON = 22;
-const PRIMARY_ICON = 26;
-const SHORTCUT_GAP = 7;
-
 const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', alignItems: 'flex-start' },
-  item: { flex: 1, alignItems: 'center' },
-  shortcutItem: { gap: SHORTCUT_GAP },
-  actionItem: { gap: t.space[2] },
+  item: { flex: 1, alignItems: 'center', gap: t.space[2] },
   circle: {
+    width: t.buttonSize.lg,
+    height: t.buttonSize.lg,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-  },
-  shortcut: {
-    width: SHORTCUT,
-    height: SHORTCUT,
     backgroundColor: t.colors.surface,
   },
-  action: { width: ACTION, height: ACTION, backgroundColor: t.colors.recess },
-  primary: { backgroundColor: t.colors.primary },
-  shortcutLabel: { letterSpacing: 0 },
+  onWhite: { backgroundColor: t.colors.tile },
+  label: { letterSpacing: 0 },
 }));
 
-export function CircleActions({
-  items,
-  variant = 'shortcut',
-  style,
-}: CircleActionsProps) {
+export function CircleActions({ items, style }: CircleActionsProps) {
   const t = useTheme();
   const s = useStyles();
-  const shortcut = variant === 'shortcut';
+  const sheet = useContext(OverlayShown) !== null;
+  const inCard = useContext(FlushRowContext);
+  const surface = useSurface();
+  const white = sheet || inCard || surface === 'plain';
   return (
     <View style={[s.root, style]}>
-      {items.map((item) => {
-        const primary = !shortcut && !!item.primary;
-        return (
-          <PressableBase
-            key={item.key}
-            accessibilityRole="button"
-            accessibilityLabel={item.label}
-            feedback="small"
-            onPress={item.onPress}
-            disabled={item.disabled}
-            style={[s.item, shortcut ? s.shortcutItem : s.actionItem]}
+      {items.map((item) => (
+        <PressableBase
+          key={item.key}
+          accessibilityRole="button"
+          accessibilityLabel={item.label}
+          feedback="small"
+          onPress={item.onPress}
+          disabled={item.disabled}
+          style={s.item}
+        >
+          <View testID="circle-face" style={[s.circle, white && s.onWhite]}>
+            {renderIcon(item.icon, {
+              color: t.icon.default,
+              size: t.iconSize.lg,
+            })}
+          </View>
+          <Text
+            numberOfLines={1}
+            variant="caption"
+            weight="regular"
+            tone="muted"
+            style={s.label}
           >
-            <View
-              style={[
-                s.circle,
-                shortcut ? s.shortcut : s.action,
-                primary && s.primary,
-              ]}
-            >
-              {renderIcon(item.icon, {
-                color: primary ? t.icon.onAccent : t.icon.default,
-                size: primary ? PRIMARY_ICON : ICON,
-              })}
-            </View>
-            <Text
-              numberOfLines={1}
-              variant={shortcut ? 'caption' : 'eyebrow'}
-              weight="regular"
-              tone="muted"
-              style={shortcut ? s.shortcutLabel : undefined}
-            >
-              {item.label}
-            </Text>
-          </PressableBase>
-        );
-      })}
+            {item.label}
+          </Text>
+        </PressableBase>
+      ))}
     </View>
   );
 }

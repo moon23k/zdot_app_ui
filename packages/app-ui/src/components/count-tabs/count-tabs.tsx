@@ -145,10 +145,7 @@ export function CountTabs<T extends string>({
               {loading ? (
                 <CountBlank />
               ) : count === null ? null : (
-                <Text
-                  weight={selected ? 'medium' : 'regular'}
-                  tone={selected ? 'primary' : 'muted'}
-                >
+                <Text testID="count-tabs-count" weight="regular" tone="muted">
                   {String(count)}
                 </Text>
               )}

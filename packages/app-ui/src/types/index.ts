@@ -88,6 +88,7 @@ export type ThemeTokens = {
     footerBottom: number;
   };
   controlSize: { sm: number; md: number; lg: number };
+  buttonSize: { sm: number; md: number; lg: number };
   headerHeight: number;
   listRow: { oneLine: number; twoLine: number; threeLine: number };
 };

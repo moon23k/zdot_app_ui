@@ -115,6 +115,7 @@ export function SheetFormTemplate({
         leadingLabel={backLabel}
         onLeadingPress={onBack}
         topInset={topInset}
+        surface="card"
         right={
           action ? (
             <HeaderAction
@@ -145,7 +146,6 @@ export function SheetFormTemplate({
       </ScrollView>
       {primaryAction ? (
         <BottomBar
-          split
           primaryAction={primaryAction}
           secondaryAction={secondaryAction}
           bottomInset={bottomInset}

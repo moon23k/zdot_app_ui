@@ -7,7 +7,7 @@ import { InfoBlock } from '../components/info-block/info-block';
 import { ListRow } from '../components/list-row/list-row';
 import { MemberRow } from '../components/member-row/member-row';
 import { NavHeader } from '../components/page-header/nav-header';
-import { SegmentedTabs } from '../components/segmented-tabs/segmented-tabs';
+import { CountTabs } from '../components/count-tabs/count-tabs';
 import { StepRing } from '../components/site-card/step-ring';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { defaultThemes } from '../index';
@@ -229,9 +229,9 @@ const cases: [string, ReactElement, ReactElement][] = [
     <NavHeader titleLoading leading="back" onLeadingPress={noop} />,
   ],
   [
-    'SegmentedTabs',
-    <SegmentedTabs items={tabs} value="all" onValueChange={noop} />,
-    <SegmentedTabs loading items={tabs} value="all" onValueChange={noop} />,
+    'CountTabs',
+    <CountTabs items={tabs} value="all" onValueChange={noop} />,
+    <CountTabs loading items={tabs} value="all" onValueChange={noop} />,
   ],
   [
     'StatStrip',
@@ -319,7 +319,7 @@ describe('row loading content, second set', () => {
           leading="back"
           onLeadingPress={noop}
         />
-        <SegmentedTabs loading items={tabs} value="all" onValueChange={noop} />
+        <CountTabs loading items={tabs} value="all" onValueChange={noop} />
         <StatStrip loading items={['발급', '사용']} />
         <MemberRow loading caption role />
         <BalanceHero loading unit="원 / 월" />
@@ -363,7 +363,7 @@ describe('row loading content, second set', () => {
   it('keeps tabs switchable while counts load', async () => {
     const change = jest.fn();
     await render(
-      <SegmentedTabs loading items={tabs} value="all" onValueChange={change} />
+      <CountTabs loading items={tabs} value="all" onValueChange={change} />
     );
     expect(screen.queryByText('128')).toBeNull();
     expect(screen.getByLabelText('사진 리뷰')).toBeTruthy();

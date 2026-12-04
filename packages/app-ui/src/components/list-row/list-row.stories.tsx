@@ -72,12 +72,7 @@ function Grouped() {
         />
       </FormCard>
       <FormCard divided>
-        <ListRow
-          title="클레임"
-          leading={ReturnGlyph}
-          leadingTile
-          locked="항상"
-        />
+        <ListRow title="클레임" leading={ReturnGlyph} leadingTile locked />
         <ListRow
           title="주문"
           leading={BellGlyph}

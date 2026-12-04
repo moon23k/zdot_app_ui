@@ -1,13 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { Button } from '../components/button/button';
 import { ChoiceCards } from '../components/choice-cards/choice-cards';
 import { ListRow } from '../components/list-row/list-row';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { ValueRows } from '../components/value-rows/value-rows';
 import { AlertGlyph, CheckGlyph } from '../internal/glyphs';
 import { defaultThemes } from '../theme/create-theme';
-import { ActionButton } from '../templates/parts';
 import { Text } from 'react-native';
 
 const ITEMS = [
@@ -51,29 +49,6 @@ describe('ChoiceCards', () => {
 });
 
 describe('claim row parts', () => {
-  it('Button draws its icon before the label', async () => {
-    await render(
-      <Button icon={<Text>잠금</Text>} disabled onPress={() => {}}>
-        거절
-      </Button>
-    );
-    expect(screen.getByText('잠금')).toBeTruthy();
-    expect(screen.getByText('거절')).toBeTruthy();
-  });
-
-  it('ActionButton passes the action icon', async () => {
-    await render(
-      <ActionButton
-        action={{
-          label: '수거 요청',
-          icon: <Text>잠금</Text>,
-          onPress: () => {},
-        }}
-      />
-    );
-    expect(screen.getByText('잠금')).toBeTruthy();
-  });
-
   it('StatStrip paints a danger item value red', async () => {
     await render(
       <StatStrip

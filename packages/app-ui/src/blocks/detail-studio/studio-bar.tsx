@@ -124,8 +124,8 @@ export function StudioBar({
     >
       <View style={item.mirror && s.mirror}>
         {renderIcon(item.icon, {
-          color: item.onPress ? t.icon.default : t.icon.disabled,
-          size: t.iconSize.md,
+          color: item.onPress ? t.icon.strong : t.icon.disabled,
+          size: t.iconSize.lg,
         })}
       </View>
     </PressableBase>
@@ -165,7 +165,7 @@ export function StudioBar({
         style={s.icon}
       >
         <View style={back && s.mirror}>
-          <Glyph color={t.icon.strong} size={t.iconSize.md} />
+          <Glyph color={t.icon.strong} size={t.iconSize.lg} />
         </View>
       </PressableBase>
       {leadTools?.map(tool)}
@@ -191,7 +191,7 @@ export function StudioBar({
             accessibilityLabel={confirm.label}
             style={s.tool}
           >
-            <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
+            <CheckGlyph color={t.icon.accent} size={t.iconSize.lg} />
           </PressableBase>
         ) : null}
       </View>

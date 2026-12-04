@@ -116,7 +116,7 @@ function Order() {
           caption: '20261201-00011 · 12월 1일 주문',
         }}
         primaryAction={{ label: '승인', onPress: () => {} }}
-        secondaryAction={{ label: '거절', beside: true, onPress: () => {} }}
+        secondaryAction={{ label: '거절', onPress: () => {} }}
       >
         <FormCard title="상품">
           <ListRow

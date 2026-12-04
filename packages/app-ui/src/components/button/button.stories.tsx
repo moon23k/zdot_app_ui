@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Row, Section } from '../../__stories__/helpers';
 import { Button } from './button';
+import { RowAction } from './row-action';
 
 const meta = {
   title: 'Components/Button',
@@ -30,7 +31,7 @@ export const AllVariants: StoryObj<typeof meta> = {
           <Button size="lg">크게</Button>
         </Row>
       </Section>
-      <Section title="icon · loading · disabled">
+      <Section title="loading · disabled">
         <Row>
           <Button variant="secondary">검색</Button>
           <Button loading>저장 중</Button>
@@ -38,6 +39,12 @@ export const AllVariants: StoryObj<typeof meta> = {
           <Button variant="secondary" disabled>
             비활성
           </Button>
+        </Row>
+      </Section>
+      <Section title="RowAction · 줄 · 카드 안 회색 면 32">
+        <Row>
+          <RowAction label="발주 확인" onPress={() => {}} />
+          <RowAction label="다시 시도" loading />
         </Row>
       </Section>
     </>

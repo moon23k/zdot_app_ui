@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text, type TextTone } from '../text/text';
@@ -135,7 +136,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  edge: { backgroundColor: t.colors.raised, boxShadow: t.shadow.liftSm },
   dot: {
     width: 4,
     height: 4,
@@ -157,6 +157,7 @@ export function Calendar({
 }: CalendarProps) {
   const t = useTheme();
   const s = useStyles();
+  const mark = useSelectMarker();
   const byDate = new Map(days.map((d) => [d.date, d]));
   const months = [...new Set(days.map((d) => d.date.slice(0, 7)))];
   const [page, setPage] = useState(() =>
@@ -216,7 +217,7 @@ export function Calendar({
           const isToday = iso === today && state !== 'edge';
           const tone: TextTone =
             state === 'edge'
-              ? 'title'
+              ? 'primary'
               : blocked
                 ? 'disabled'
                 : isToday
@@ -245,7 +246,7 @@ export function Calendar({
                 />
               ) : null}
               <PressableBase
-                style={[s.day, state === 'edge' && s.edge]}
+                style={[s.day, state === 'edge' && mark.on]}
                 accessibilityRole="button"
                 accessibilityLabel={[
                   `${m}월 ${d}일`,

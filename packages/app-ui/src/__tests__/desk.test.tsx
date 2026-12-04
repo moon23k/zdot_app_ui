@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import {
-  ActionPair,
+  BottomBar,
   AiMark,
   AiReplyCard,
   AttachDrawer,
@@ -279,9 +279,9 @@ describe('desk conversation parts', () => {
     const close = jest.fn();
     const save = jest.fn();
     await render(
-      <ActionPair
-        secondary={{ label: '닫기', onPress: close }}
-        primary={{ label: '저장', onPress: save }}
+      <BottomBar
+        secondaryAction={{ label: '닫기', onPress: close }}
+        primaryAction={{ label: '저장', onPress: save }}
       />
     );
     await fireEvent.press(screen.getByText('저장'));

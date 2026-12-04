@@ -14,14 +14,13 @@ export type IconButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const SIZE = 40;
 const DOT = 8;
 
 const useStyles = makeStyles((t) => ({
   root: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
+    width: t.controlSize.md,
+    height: t.controlSize.md,
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: t.colors.tile,
@@ -29,7 +28,6 @@ const useStyles = makeStyles((t) => ({
   lg: {
     width: t.controlSize.lg,
     height: t.controlSize.lg,
-    borderRadius: t.controlSize.lg / 2,
   },
   dot: {
     position: 'absolute',
@@ -60,7 +58,7 @@ export function IconButton({
     <PressableBase
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      touchHeight={large ? t.controlSize.lg : SIZE}
+      touchHeight={large ? t.controlSize.lg : t.controlSize.md}
       onPress={onPress}
       disabled={disabled}
       disabledStyle={{}}
@@ -69,7 +67,7 @@ export function IconButton({
     >
       {renderIcon(icon, {
         color: disabled ? t.icon.disabled : t.colors.secondaryForeground,
-        size: large ? t.iconSize.md : (t.iconSize.sm + t.iconSize.md) / 2,
+        size: large ? t.iconSize.lg : t.iconSize.md,
       })}
       {dot ? <View style={s.dot} /> : null}
     </PressableBase>

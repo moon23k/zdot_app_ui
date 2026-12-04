@@ -7,6 +7,7 @@ import type {
   TypographyToken,
 } from '../types';
 import {
+  buttonSize,
   controlSize,
   frame,
   iconSize,
@@ -72,6 +73,7 @@ export const tokens: ThemeTokens = {
   minTouchSize: Platform.OS === 'ios' ? touch.ios : touch.android,
   layout,
   controlSize,
+  buttonSize,
   headerHeight: frame.header,
   listRow: {
     oneLine: frame.listRow,

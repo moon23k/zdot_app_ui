@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ChipGroup } from '../../components/chip-group/chip-group';
-import { FilterTabs } from '../../components/filter-tabs/filter-tabs';
 import { SearchField } from '../../components/search-field/search-field';
 import { TileGrid } from '../../components/tile-grid/tile-grid';
 import { StepScreen } from './step-screen';
@@ -86,11 +85,11 @@ function Floating() {
           onChangeText={() => {}}
           placeholder="업종 검색"
         />
-        <FilterTabs<Filter>
-          bleed
+        <ChipGroup<Filter>
+          scroll
           items={filters}
           value={filter}
-          onValueChange={setFilter}
+          onValueChange={(next) => next && setFilter(next)}
         />
         <TileGrid<Industry>
           items={industries.map((i) => ({ ...i, caption: '분류' }))}

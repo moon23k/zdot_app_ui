@@ -1,0 +1,405 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet, Text } from 'react-native';
+import { ChoiceChips } from '../blocks/choice-art/choice-art';
+import { NumberTabs } from '../blocks/detail-studio/outline-card';
+import { Button } from '../components/button/button';
+import { RowAction } from '../components/button/row-action';
+import { Calendar } from '../components/calendar/calendar';
+import { CountBadge } from '../components/count-badge/count-badge';
+import { CountTabs } from '../components/count-tabs/count-tabs';
+import { DayToggleRow } from '../components/day-toggle-row/day-toggle-row';
+import { Dialog } from '../components/dialog/dialog';
+import { FloatingTabBar } from '../components/floating-tab-bar/floating-tab-bar';
+import { HeaderIcon, NavHeader } from '../components/page-header/nav-header';
+import { SortMenu } from '../components/sort-menu/sort-menu';
+import { TextActions } from '../components/text-actions/text-actions';
+import { WeekStrip } from '../components/week-strip/week-strip';
+import { BellGlyph, SearchGlyph, ShareGlyph } from '../internal/glyphs';
+import { defaultThemes } from '../theme/create-theme';
+import { ListTemplate } from '../templates/list-template';
+import { BottomBar } from '../templates/parts';
+
+const t = defaultThemes.light;
+
+type Host = {
+  type: unknown;
+  props: { style?: unknown; testID?: string };
+  parent: Host | null;
+};
+
+const flat = (node: { props: { style?: unknown } }) =>
+  StyleSheet.flatten(node.props.style as never) ?? {};
+
+const marker = {
+  backgroundColor: t.colors.surface,
+  borderColor: t.colors.primary,
+  borderWidth: t.lineWidth.focus,
+};
+
+describe('bottom tab bar', () => {
+  const items = [
+    { key: 'home', label: '홈', icon: 'home' },
+    { key: 'orders', label: '주문', icon: 'orders' },
+    { key: 'neighbor', label: '동네', icon: 'neighbor' },
+    { key: 'products', label: '상품', icon: 'products' },
+    { key: 'desk', label: '응대', icon: 'desk' },
+  ] as const;
+
+  it('renders every label under its icon', async () => {
+    await render(
+      <FloatingTabBar items={items} value="home" onValueChange={() => {}} />
+    );
+    expect(screen.getAllByTestId('tab-label')).toHaveLength(5);
+    for (const item of items) expect(screen.getByText(item.label)).toBeTruthy();
+  });
+
+  it('marks the chosen tab with a filled icon and a primary label only', async () => {
+    await render(
+      <FloatingTabBar items={items} value="orders" onValueChange={() => {}} />
+    );
+    expect(screen.getAllByTestId('tab-icon-fill')).toHaveLength(1);
+    expect(screen.getAllByTestId('tab-icon-line')).toHaveLength(4);
+    expect(flat(screen.getByText('주문')).color).toBe(t.colors.primary);
+    expect(flat(screen.getByText('홈')).color).toBe(t.colors.mutedForeground);
+    const fill = flat(screen.getByTestId('tab-icon-fill'));
+    expect(fill.tintColor).toBe(t.colors.primary);
+    expect(fill.transform).toBeUndefined();
+  });
+
+  it('sits on the bottom edge as a white bar with a top hairline', async () => {
+    await render(
+      <FloatingTabBar items={items} value="home" onValueChange={() => {}} />
+    );
+    const bar = flat(screen.getByTestId('tab-bar'));
+    expect(bar).toMatchObject({
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      borderTopWidth: t.lineWidth.hairline,
+      backgroundColor: t.colors.surface,
+    });
+    expect(bar.borderRadius).toBeUndefined();
+    expect(bar.boxShadow).toBeUndefined();
+    expect(bar.borderWidth).toBeUndefined();
+  });
+});
+
+describe('count badge', () => {
+  it('hides zero', async () => {
+    await render(<CountBadge count={0} testID="zero" />);
+    expect(screen.queryByTestId('zero')).toBeNull();
+  });
+
+  it('shows 99 and caps anything above at 99+', async () => {
+    await render(
+      <>
+        <CountBadge count={99} />
+        <CountBadge count={100} />
+      </>
+    );
+    expect(screen.getByText('99')).toBeTruthy();
+    expect(screen.getByText('99+')).toBeTruthy();
+  });
+
+  it('fills with primary and writes white medium digits', async () => {
+    await render(<CountBadge count={3} testID="badge" />);
+    expect(flat(screen.getByTestId('badge')).backgroundColor).toBe(
+      t.colors.primary
+    );
+    expect(flat(screen.getByText('3'))).toMatchObject({
+      color: t.colors.primaryForeground,
+      fontWeight: t.weight.medium,
+    });
+  });
+});
+
+describe('header surface', () => {
+  const list = (fill: 'background' | 'surface') => (
+    <ListTemplate
+      fill={fill}
+      header={<NavHeader title="목록" />}
+      data={[]}
+      renderItem={() => null}
+      keyExtractor={(item: string) => item}
+    />
+  );
+
+  it('turns white on a white template', async () => {
+    await render(list('surface'));
+    expect(flat(screen.getByTestId('nav-header')).backgroundColor).toBe(
+      t.colors.surface
+    );
+  });
+
+  it('turns gray on a gray template', async () => {
+    await render(list('background'));
+    expect(flat(screen.getByTestId('nav-header')).backgroundColor).toBe(
+      t.colors.background
+    );
+  });
+
+  it('takes an explicit surface and defaults to white', async () => {
+    await render(
+      <>
+        <NavHeader title="기본" />
+        <NavHeader title="요약" surface="card" />
+      </>
+    );
+    const [plain, card] = screen.getAllByTestId('nav-header');
+    expect(flat(plain!).backgroundColor).toBe(t.colors.surface);
+    expect(flat(card!).backgroundColor).toBe(t.colors.background);
+  });
+
+  it('keeps two right items and moves the rest into more', async () => {
+    await render(
+      <NavHeader
+        title="상세"
+        right={
+          <>
+            <HeaderIcon icon={SearchGlyph} label="검색" onPress={() => {}} />
+            <HeaderIcon icon={ShareGlyph} label="공유" onPress={() => {}} />
+            <HeaderIcon icon={BellGlyph} label="알림" onPress={() => {}} />
+          </>
+        }
+      />
+    );
+    expect(screen.getByRole('button', { name: '검색' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '공유' })).toBeNull();
+    expect(screen.getByRole('button', { name: '더보기' })).toBeTruthy();
+  });
+
+  it('paints header icons in the back icon color', async () => {
+    await render(
+      <NavHeader
+        title="상세"
+        leading="back"
+        onLeadingPress={() => {}}
+        right={
+          <HeaderIcon icon={SearchGlyph} label="검색" onPress={() => {}} />
+        }
+      />
+    );
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree).toContain(t.icon.strong);
+    expect(tree).not.toContain(t.icon.default);
+  });
+});
+
+describe('list tabs slot', () => {
+  it('stays fixed above the scrolling list', async () => {
+    await render(
+      <ListTemplate
+        tabs={
+          <CountTabs
+            items={[
+              { value: 'a', label: '전체', count: 3 },
+              { value: 'b', label: '완료' },
+            ]}
+            value="a"
+            onValueChange={() => {}}
+          />
+        }
+        data={['x']}
+        renderItem={() => <Text>줄</Text>}
+        keyExtractor={(item: string) => item}
+      />
+    );
+    let node = screen.getByTestId('list-tabs') as unknown as Host | null;
+    const kinds: unknown[] = [];
+    while (node) {
+      kinds.push(node.type);
+      node = node.parent;
+    }
+    expect(kinds).not.toContain('RCTScrollView');
+    expect(flat(screen.getByTestId('count-tabs-count')).color).toBe(
+      t.colors.mutedForeground
+    );
+  });
+});
+
+describe('button scale', () => {
+  it('uses 32/8, 40/8 and 52/12', async () => {
+    await render(
+      <>
+        <Button size="sm" onPress={() => {}}>
+          작게
+        </Button>
+        <Button size="md" onPress={() => {}}>
+          보통
+        </Button>
+        <Button size="lg" onPress={() => {}}>
+          크게
+        </Button>
+      </>
+    );
+    const [sm, md, lg] = screen.getAllByRole('button').map(flat);
+    expect(sm).toMatchObject({
+      height: t.buttonSize.sm,
+      borderRadius: t.radius.md,
+    });
+    expect(md).toMatchObject({
+      height: t.buttonSize.md,
+      borderRadius: t.radius.md,
+    });
+    expect(lg).toMatchObject({
+      height: t.buttonSize.lg,
+      borderRadius: t.radius.lg,
+    });
+    expect([sm.height, md.height, lg.height]).toEqual([32, 40, 52]);
+  });
+
+  it('draws a row action as a gray 32 button', async () => {
+    await render(<RowAction label="발주 확인" onPress={() => {}} />);
+    expect(
+      flat(screen.getByRole('button', { name: '발주 확인' }))
+    ).toMatchObject({
+      height: t.buttonSize.sm,
+      backgroundColor: t.colors.tile,
+    });
+  });
+
+  it('gives the dialog a gray secondary button', async () => {
+    await render(
+      <Dialog
+        open
+        onOpenChange={() => {}}
+        title="삭제할까요?"
+        confirmLabel="삭제"
+        onConfirm={() => {}}
+      />
+    );
+    const faces = screen
+      .getAllByRole('button', { name: '닫기' })
+      .map((node) => flat(node).backgroundColor);
+    expect(faces).toContain(t.colors.tile);
+  });
+
+  it('writes text actions in gray unless a tone is passed', async () => {
+    await render(
+      <TextActions
+        items={[
+          { label: '전체 켜기', onPress: () => {} },
+          { label: '보내기', tone: 'primary', onPress: () => {} },
+          { label: '삭제', tone: 'danger', onPress: () => {} },
+        ]}
+      />
+    );
+    expect(flat(screen.getByText('전체 켜기')).color).toBe(
+      t.colors.mutedForeground
+    );
+    expect(flat(screen.getByText('보내기')).color).toBe(t.colors.primary);
+    expect(flat(screen.getByText('삭제')).color).toBe(t.colors.danger);
+  });
+});
+
+describe('bottom bar', () => {
+  it('splits two actions 1:1 with gray on the left and primary on the right', async () => {
+    await render(
+      <BottomBar
+        secondaryAction={{ label: '거절', onPress: () => {} }}
+        primaryAction={{ label: '승인', onPress: () => {} }}
+      />
+    );
+    expect(flat(screen.getByTestId('bottom-bar'))).toMatchObject({
+      flexDirection: 'row',
+      backgroundColor: t.colors.surface,
+    });
+    const [left, right] = screen.getAllByRole('button');
+    expect(left).toBe(screen.getByRole('button', { name: '거절' }));
+    expect(right).toBe(screen.getByRole('button', { name: '승인' }));
+    expect(flat(left!).backgroundColor).toBe(t.colors.tile);
+    expect(flat(right!).backgroundColor).toBe(t.colors.primary);
+    for (const button of [left!, right!]) {
+      const half = (button as unknown as Host).parent!;
+      expect(flat(half as never).flex).toBe(1);
+    }
+  });
+});
+
+describe('select marker', () => {
+  it('DayToggleRow marks chosen days with a white face and primary border', async () => {
+    await render(<DayToggleRow value={[0]} onValueChange={() => {}} />);
+    expect(
+      flat(screen.getByRole('checkbox', { name: '월요일' }))
+    ).toMatchObject(marker);
+    expect(flat(screen.getByText('월')).color).toBe(t.colors.primary);
+  });
+
+  it('NumberTabs marks the chosen number the same way', async () => {
+    await render(<NumberTabs count={3} value={1} onValueChange={() => {}} />);
+    expect(flat(screen.getByRole('tab', { name: '2' }))).toMatchObject(marker);
+    expect(flat(screen.getByText('2')).color).toBe(t.colors.primary);
+  });
+
+  it('ChoiceChips marks the chosen chip the same way', async () => {
+    await render(
+      <ChoiceChips
+        items={[
+          { key: 'a', label: '고딕', selected: true, onPress: () => {} },
+          { key: 'b', label: '명조', selected: false, onPress: () => {} },
+        ]}
+      />
+    );
+    expect(flat(screen.getByRole('checkbox', { name: '고딕' }))).toMatchObject(
+      marker
+    );
+    expect(flat(screen.getByText('고딕')).color).toBe(t.colors.primary);
+  });
+
+  it('Calendar marks the chosen date the same way', async () => {
+    await render(
+      <Calendar
+        days={[{ date: '2026-12-10' }, { date: '2026-12-11' }]}
+        value={{ start: '2026-12-10' }}
+        onValueChange={() => {}}
+        today="2026-12-01"
+      />
+    );
+    const day = screen.getByRole('button', { name: /12월 10일/ });
+    expect(flat(day)).toMatchObject(marker);
+    expect(flat(day).boxShadow).toBeUndefined();
+    expect(flat(screen.getByText('10')).color).toBe(t.colors.primary);
+  });
+
+  it('WeekStrip marks the chosen day the same way', async () => {
+    await render(
+      <WeekStrip
+        days={[
+          { value: 'mon', weekday: '월', day: 8 },
+          { value: 'tue', weekday: '화', day: 9 },
+        ]}
+        value="mon"
+        onValueChange={() => {}}
+      />
+    );
+    expect(flat(screen.getByRole('radio', { name: '월 8' }))).toMatchObject(
+      marker
+    );
+    expect(flat(screen.getByText('8')).color).toBe(t.colors.primary);
+  });
+});
+
+describe('sort menu', () => {
+  it('shows the current order in gray and picks another from a sheet', async () => {
+    const change = jest.fn();
+    await render(
+      <SortMenu
+        items={[
+          { value: 'due', label: '발송 기한순' },
+          { value: 'recent', label: '최근 주문순' },
+        ]}
+        value="due"
+        onValueChange={change}
+      />
+    );
+    expect(flat(screen.getByText('발송 기한순')).color).toBe(
+      t.colors.mutedForeground
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: '정렬, 발송 기한순' })
+    );
+    await fireEvent.press(screen.getByText('최근 주문순'));
+    expect(change).toHaveBeenCalledWith('recent');
+  });
+});

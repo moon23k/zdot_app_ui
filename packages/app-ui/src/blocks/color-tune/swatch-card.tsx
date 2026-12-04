@@ -21,7 +21,6 @@ const BODY = 76;
 const CODE_TRACKING = 0.8;
 const LINE_GAP = 2;
 const RESET = 36;
-const RESET_ICON = 18;
 const RESET_SLOP = (44 - RESET) / 2;
 
 const useStyles = makeStyles((t) => ({
@@ -94,7 +93,7 @@ export function SwatchCard({
               }}
               style={s.reset}
             >
-              <UndoGlyph color={t.icon.default} size={RESET_ICON} />
+              <UndoGlyph color={t.icon.default} size={t.iconSize.md} />
             </PressableBase>
           ) : null}
         </View>

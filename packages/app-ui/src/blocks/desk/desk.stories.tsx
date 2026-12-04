@@ -13,7 +13,7 @@ import {
   StoreGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
-import { ActionPair } from '../../components/button/action-pair';
+import { BottomBar } from '../../templates/parts';
 import { FillField } from '../../components/fill-field/fill-field';
 import { AiReplyCard } from './ai-reply-card';
 import { AskedLine } from './asked-line';
@@ -278,9 +278,9 @@ function Replies() {
         <AskedLine image="" text="머그컵 용량이 몇 ml인가요?" />
         <FillField value={text} onChangeText={setText} lines={4} editing />
         <FillField label="용량" value="350ml" onChangeText={() => {}} />
-        <ActionPair
-          secondary={{ label: '닫기', onPress: () => {} }}
-          primary={{ label: '저장', onPress: () => {} }}
+        <BottomBar
+          secondaryAction={{ label: '닫기', onPress: () => {} }}
+          primaryAction={{ label: '저장', onPress: () => {} }}
         />
       </View>
     </Section>

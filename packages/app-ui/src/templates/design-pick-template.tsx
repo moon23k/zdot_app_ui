@@ -229,7 +229,6 @@ export function DesignPickTemplate<T extends string>({
               icon={ChevronGlyph}
               label={backLabel}
               onPress={onBack}
-              size={24}
               mirror
             />
           </View>

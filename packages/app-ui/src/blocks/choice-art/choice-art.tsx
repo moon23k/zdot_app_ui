@@ -3,6 +3,7 @@ import { Text } from '../../components/text/text';
 import { CheckGlyph, ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -191,12 +192,14 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
   },
   buttonText: { height: t.space[1] / 2, borderRadius: t.space[1] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: t.space[4] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   chip: {
-    height: t.space[8] + t.space[1],
+    height: t.buttonSize.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
+    paddingHorizontal: t.space[3],
+    borderRadius: t.radius.md,
   },
 }));
 
@@ -413,6 +416,7 @@ export function ButtonArt({ text, color }: ButtonArtProps) {
 export function ChoiceChips({ items }: ChoiceChipsProps) {
   const t = useTheme();
   const s = useStyles();
+  const mark = useSelectMarker();
   return (
     <View style={s.chips}>
       {items.map((item) => (
@@ -430,7 +434,7 @@ export function ChoiceChips({ items }: ChoiceChipsProps) {
             haptic('select');
             item.onPress();
           }}
-          style={s.chip}
+          style={[s.chip, item.selected ? mark.on : mark.idle]}
         >
           {item.selected ? (
             <CheckGlyph color={t.icon.accent} size={t.iconSize.sm} />
@@ -438,7 +442,7 @@ export function ChoiceChips({ items }: ChoiceChipsProps) {
           <Text
             numberOfLines={1}
             variant="eyebrow"
-            tone={item.selected ? 'selected' : 'title'}
+            tone={item.selected ? 'primary' : 'title'}
             weight="regular"
           >
             {item.label}

@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
+import { RowAction } from '../../components/button/row-action';
 import { Text } from '../../components/text/text';
 import { makeStyles } from '../../utils/styles';
 
@@ -71,9 +72,7 @@ export function DraftBox({
       </View>
       <Text tone="title">{text}</Text>
       <View style={s.actions}>
-        <Button variant="secondary" size="sm" onPress={onEdit}>
-          {editLabel}
-        </Button>
+        <RowAction label={editLabel} onPress={onEdit} />
         <Button size="sm" loading={loading} onPress={onSend}>
           {sendLabel}
         </Button>

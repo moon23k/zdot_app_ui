@@ -33,7 +33,6 @@ type Slot =
   | { kind: 'empty' };
 
 const CELL = 76;
-const ICON = 22;
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2] },
@@ -172,7 +171,7 @@ export function PhotoSlots({
           style={big ? s.cover : s.cell}
         >
           <View style={[s.frame, s.add]}>
-            <CameraGlyph size={ICON} color={t.icon.muted} />
+            <CameraGlyph size={t.iconSize.lg} color={t.icon.muted} />
           </View>
         </PressableBase>
       );

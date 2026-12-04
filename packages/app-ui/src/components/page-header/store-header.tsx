@@ -6,7 +6,7 @@ import { makeStyles } from '../../utils/styles';
 import { tileColor } from '../photo/photo';
 import { StoreAvatar } from '../store-avatar/store-avatar';
 import { Text } from '../text/text';
-import { PageHeaderButton, type PageHeaderAction } from './page-header';
+import { PageHeaderActions, type PageHeaderAction } from './page-header';
 
 export type StoreMarkProps = {
   name: string;
@@ -26,8 +26,6 @@ export type StoreHeaderProps = {
   topInset?: number;
   style?: StyleProp<ViewStyle>;
 };
-
-const DOWN = 18;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -53,12 +51,6 @@ const useStyles = makeStyles((t) => ({
   name: { flexShrink: 1 },
   lead: { marginRight: t.space[1] },
   down: { transform: [{ rotate: '90deg' }] },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[1],
-    marginRight: -(t.space[2] + t.space[1] / 2),
-  },
 }));
 
 export function StoreMark({
@@ -105,7 +97,7 @@ export function StoreHeader({
 }: StoreHeaderProps) {
   const t = useTheme();
   const s = useStyles();
-  const list = (actions ?? (action ? [action] : [])).slice(0, 2);
+  const list = actions ?? (action ? [action] : []);
   const store = (
     <>
       {logo || cover ? (
@@ -116,7 +108,7 @@ export function StoreHeader({
       </Text>
       {onPress ? (
         <View style={s.down}>
-          <ChevronGlyph color={t.icon.default} size={DOWN} />
+          <ChevronGlyph color={t.icon.default} size={t.iconSize.md} />
         </View>
       ) : null}
     </>
@@ -138,17 +130,7 @@ export function StoreHeader({
         </View>
       )}
       <View style={s.spacer} />
-      {list.length ? (
-        <View style={s.actions}>
-          {list.map((item, i) => (
-            <PageHeaderButton
-              key={item.label}
-              action={item}
-              last={i === list.length - 1}
-            />
-          ))}
-        </View>
-      ) : null}
+      <PageHeaderActions actions={list} />
     </View>
   );
 }

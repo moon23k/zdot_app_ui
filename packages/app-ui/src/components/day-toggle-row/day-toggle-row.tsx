@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
@@ -30,13 +31,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: t.lineWidth.hairline,
-    borderColor: t.colors.border,
-  },
-  on: {
-    borderWidth: t.lineWidth.focus,
-    borderColor: t.colors.primary,
-    backgroundColor: t.colors.selectSurface,
   },
 }));
 
@@ -48,6 +42,7 @@ export function DayToggleRow({
   style,
 }: DayToggleRowProps) {
   const s = useStyles();
+  const mark = useSelectMarker();
   const toggle = (day: number) => {
     haptic('select');
     onValueChange(
@@ -70,7 +65,7 @@ export function DayToggleRow({
             feedback="small"
             disabled={off}
             onPress={() => toggle(day)}
-            style={[s.day, on && s.on]}
+            style={[s.day, on ? mark.on : mark.idle]}
           >
             <Text
               variant="label"

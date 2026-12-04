@@ -15,7 +15,8 @@ const RING_SIZE = 22;
 const MAX = 99;
 
 export function countBadgeText(count: number, max = MAX) {
-  return count > max ? `${max}+` : String(count);
+  const whole = Math.floor(count);
+  return whole > max ? `${max}+` : String(whole);
 }
 
 const useStyles = makeStyles((t) => ({
@@ -26,7 +27,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.primaryEdge,
+    backgroundColor: t.colors.primary,
   },
   ring: {
     minWidth: RING_SIZE,
@@ -44,16 +45,16 @@ export function CountBadge({
   style,
 }: CountBadgeProps) {
   const s = useStyles();
-  if (!(count > 0)) return null;
+  if (!(Math.floor(count) > 0)) return null;
   return (
     <View
       testID={testID}
       accessible
-      accessibilityLabel={`${count}건`}
+      accessibilityLabel={`${Math.floor(count)}건`}
       style={[s.badge, ring && s.ring, style]}
     >
-      <Text variant="micro" tone="onPrimary" weight="strong">
-        {countBadgeText(Math.floor(count), max)}
+      <Text variant="micro" tone="onPrimary" weight="medium">
+        {countBadgeText(count, max)}
       </Text>
     </View>
   );

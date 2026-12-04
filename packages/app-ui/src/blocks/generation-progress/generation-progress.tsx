@@ -98,7 +98,7 @@ export function GenerationProgress({
       case 'done':
         return (
           <View style={[s.dot, s.doneDot]}>
-            <CheckGlyph color={t.icon.onAccent} size={14} />
+            <CheckGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
           </View>
         );
       case 'active':

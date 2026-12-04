@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import {
   ChipGroup,
-  FilterTabs,
   SearchField,
   TileGrid,
   SheetOptions,
@@ -107,29 +106,6 @@ describe('TileGrid', () => {
     );
     expect(screen.getByText('플라워 숍')).toHaveStyle({ fontWeight: '500' });
     expect(screen.getByText('베이커리')).toHaveStyle({ fontWeight: '500' });
-  });
-});
-
-describe('FilterTabs', () => {
-  it('marks the current tab selected and reports a new pick', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <FilterTabs
-        items={[
-          { value: 'all', label: '전체' },
-          { value: 'beauty', label: '뷰티' },
-        ]}
-        value="all"
-        onValueChange={onValueChange}
-      />
-    );
-    expect(
-      screen.getByRole('tab', { name: '전체' }).props.accessibilityState
-    ).toMatchObject({ selected: true });
-    await fireEvent.press(screen.getByRole('tab', { name: '전체' }));
-    expect(onValueChange).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('tab', { name: '뷰티' }));
-    expect(onValueChange).toHaveBeenCalledWith('beauty');
   });
 });
 

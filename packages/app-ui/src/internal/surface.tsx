@@ -21,6 +21,12 @@ export type SectionMark = (lead: boolean) => () => void;
 
 export const SurfaceContext = createContext<Surface>('card');
 
+export const ScreenSurfaceContext = createContext<Surface | null>(null);
+
+export function useScreenSurface(): Surface | null {
+  return useContext(ScreenSurfaceContext);
+}
+
 export const BleedContext = createContext(0);
 
 export const SectionContext = createContext<SectionMark | null>(null);
@@ -143,12 +149,14 @@ export function SurfaceScope({
   children: ReactNode;
 }) {
   return (
-    <SurfaceContext.Provider value={surface}>
-      <SectionContext.Provider
-        value={surface === 'plain' ? ROOT_SECTION : null}
-      >
-        <BleedContext.Provider value={0}>{children}</BleedContext.Provider>
-      </SectionContext.Provider>
-    </SurfaceContext.Provider>
+    <ScreenSurfaceContext.Provider value={surface}>
+      <SurfaceContext.Provider value={surface}>
+        <SectionContext.Provider
+          value={surface === 'plain' ? ROOT_SECTION : null}
+        >
+          <BleedContext.Provider value={0}>{children}</BleedContext.Provider>
+        </SectionContext.Provider>
+      </SurfaceContext.Provider>
+    </ScreenSurfaceContext.Provider>
   );
 }

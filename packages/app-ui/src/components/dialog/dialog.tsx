@@ -43,7 +43,7 @@ const useStyles = makeStyles((t) => ({
   images: { flexDirection: 'row', gap: t.space[2] },
   image: { flex: 1 },
   actions: { flexDirection: 'row', gap: t.space[2] },
-  action: { flex: 1, borderRadius: t.radius.lg },
+  action: { flex: 1 },
 }));
 
 export function Dialog({
@@ -125,7 +125,7 @@ export function Dialog({
           {rows?.length ? <ValueRows rows={rows} /> : null}
           <View style={s.actions}>
             <Button
-              variant="ghost"
+              variant="secondary"
               style={s.action}
               disabled={busy}
               onPress={() => onOpenChange(false)}

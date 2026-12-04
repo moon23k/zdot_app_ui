@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
-import { renderIcon, type IconSlot } from '../../internal/icon';
 import { timing, useSwitch } from '../../internal/motion';
 import {
   PressableBase,
@@ -40,7 +39,6 @@ export type ButtonProps = Omit<
   steady?: boolean;
   cost?: number | null;
   was?: number | null;
-  icon?: IconSlot;
   children: ReactNode;
 };
 
@@ -70,24 +68,24 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   sm: {
-    height: t.space[8] + t.space[1],
-    paddingHorizontal: t.space[3] + t.space[1] / 2,
-    borderRadius: t.radius.lg - t.space[1] / 2,
+    height: t.buttonSize.sm,
+    paddingHorizontal: t.space[3],
+    borderRadius: t.radius.md,
   },
   md: {
-    height: t.controlSize.md,
+    height: t.buttonSize.md,
     paddingHorizontal: t.space[4],
     borderRadius: t.radius.md,
   },
   lg: {
-    height: t.controlSize.lg,
+    height: t.buttonSize.lg,
     paddingHorizontal: t.space[5],
-    borderRadius: t.radius.lg + t.space[1] / 2,
+    borderRadius: t.radius.lg,
   },
   primary: { backgroundColor: t.colors.primary },
   off: { backgroundColor: t.colors.disabledSurface },
   soft: { backgroundColor: t.colors.muted },
-  secondary: { backgroundColor: t.colors.recess },
+  secondary: { backgroundColor: t.colors.tile },
   bare: { paddingHorizontal: 0 },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: t.colors.danger },
@@ -107,7 +105,6 @@ export function Button({
   steady = false,
   cost,
   was,
-  icon,
   children,
   style,
   accessibilityState,
@@ -202,7 +199,6 @@ export function Button({
         style={[s.center, s.success, { borderRadius: radius }, fill]}
       />
       <Animated.View style={[s.content, content]}>
-        {icon ? renderIcon(icon, { color: ink, size: mark }) : null}
         {typeof children === 'string' ? (
           <Text
             numberOfLines={1}

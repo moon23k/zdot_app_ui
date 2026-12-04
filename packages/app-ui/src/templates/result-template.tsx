@@ -7,14 +7,13 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import { NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
-import { CloseGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
   BottomBar,
-  HeaderIconButton,
   Notice,
   PageDots,
   type TemplateAction,
@@ -71,13 +70,6 @@ const useStyles = makeStyles((t) => ({
   progress: { flex: 1, paddingHorizontal: t.layout.screenX },
   notice: { paddingBottom: t.layout.groupGap },
   viewer: { flex: 1, backgroundColor: t.colors.background },
-  viewerHead: {
-    height: t.headerHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: t.space[1],
-    gap: t.space[1],
-  },
   full: { flex: 1 },
 }));
 
@@ -102,19 +94,17 @@ function Viewer({
   const [width, setWidth] = useState(0);
   const current = previews[index];
   return (
-    <View style={[s.viewer, { paddingTop: insets.top }]}>
-      <View style={s.viewerHead}>
-        <HeaderIconButton
-          icon={CloseGlyph}
-          label={closeLabel}
-          onPress={onClose}
-        />
-        <Text variant="bodyLg" weight="medium" accessibilityRole="header">
-          {current
-            ? `${current.label} · ${index + 1} / ${previews.length}`
-            : ''}
-        </Text>
-      </View>
+    <View style={s.viewer}>
+      <NavHeader
+        title={
+          current ? `${current.label} · ${index + 1} / ${previews.length}` : ''
+        }
+        leading="close"
+        leadingLabel={closeLabel}
+        onLeadingPress={onClose}
+        topInset={insets.top}
+        surface="card"
+      />
       <ScrollView
         horizontal
         pagingEnabled

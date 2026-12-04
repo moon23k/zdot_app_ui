@@ -48,7 +48,7 @@ function Demo() {
           title="새 주문 · 정*아"
           meta="크림치즈 베이글 세트 · 18,000원"
           time="3분 전"
-          actions={[{ label: '발주 확인', primary: true, onPress: noop }]}
+          actions={[{ label: '발주 확인', onPress: noop }]}
           onPress={noop}
         />
         <AlertRow
@@ -59,7 +59,7 @@ function Demo() {
           now={NOW}
           actions={[
             { label: '거절', onPress: noop },
-            { label: '승인', primary: true, onPress: noop },
+            { label: '승인', onPress: noop },
           ]}
           onPress={noop}
         />
@@ -72,7 +72,7 @@ function Demo() {
           draft="네, 12월 20일까지 주문하시면 택배로 보내 드려요. 받는 날은 주문 다음 날부터예요."
           actions={[
             { label: '수정', onPress: noop },
-            { label: '보내기', primary: true, onPress: noop },
+            { label: '보내기', onPress: noop },
           ]}
           onPress={noop}
         />
@@ -83,7 +83,7 @@ function Demo() {
           time="10:48"
           actions={[
             { label: '거절', onPress: noop },
-            { label: '수락', primary: true, onPress: noop },
+            { label: '수락', onPress: noop },
           ]}
           onPress={noop}
         />
@@ -120,7 +120,7 @@ function Demo() {
           title="결제 실패 · 3번째 시도"
           meta="구독 9,900원 · 신한카드 1234"
           time="09:00"
-          actions={[{ label: '결제 수단 변경', primary: true, onPress: noop }]}
+          actions={[{ label: '결제 수단 변경', onPress: noop }]}
         />
         <AlertRow
           icon={CardGlyph}
@@ -134,7 +134,7 @@ function Demo() {
             { label: '12.4', state: 'done' },
             { label: '12.5', state: 'next' },
           ]}
-          actions={[{ label: '결제 수단 변경', primary: true, onPress: noop }]}
+          actions={[{ label: '결제 수단 변경', onPress: noop }]}
         />
       </Section>
     </Column>

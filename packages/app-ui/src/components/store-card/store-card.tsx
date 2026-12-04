@@ -23,7 +23,6 @@ const THUMB_HEIGHT = 62;
 const THUMB_RADIUS = 10;
 const EDGE = 1.5;
 const CHECK = 24;
-const CHECK_ICON = 14;
 const SUMMARY_TOP = 6;
 
 const useStyles = makeStyles((t) => ({
@@ -119,7 +118,7 @@ export function StoreCard({
       </View>
       {selected ? (
         <View style={s.check}>
-          <CheckGlyph size={CHECK_ICON} color={t.icon.onAccent} />
+          <CheckGlyph size={t.iconSize.sm} color={t.icon.onAccent} />
         </View>
       ) : null}
     </PressableBase>

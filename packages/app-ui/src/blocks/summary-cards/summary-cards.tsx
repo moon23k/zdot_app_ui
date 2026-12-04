@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Avatar } from '../../components/avatar/avatar';
-import { Button } from '../../components/button/button';
+import { RowAction } from '../../components/button/row-action';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -134,15 +134,12 @@ function SummaryActions({
   return (
     <View style={s.buttons}>
       {actions.map((item) => (
-        <Button
+        <RowAction
           key={item.key}
-          variant="secondary"
-          size="sm"
+          label={item.label}
           style={s.side}
           onPress={item.onPress}
-        >
-          {item.label}
-        </Button>
+        />
       ))}
     </View>
   );

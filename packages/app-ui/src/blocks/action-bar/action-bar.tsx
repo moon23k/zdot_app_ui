@@ -28,7 +28,6 @@ export type ActionBarAction = {
 export type ActionBarProps = {
   tools?: readonly ActionBarTool[];
   action: ActionBarAction;
-  tone?: 'background' | 'surface';
   fade?: boolean;
   bottomInset?: number;
   style?: StyleProp<ViewStyle>;
@@ -55,14 +54,13 @@ const useStyles = makeStyles((t) => ({
 export function ActionBar({
   tools,
   action,
-  tone = 'background',
   fade = true,
   bottomInset = 0,
   style,
 }: ActionBarProps) {
   const t = useTheme();
   const s = useStyles();
-  const fill = tone === 'surface' ? t.colors.surface : t.colors.background;
+  const fill = t.colors.surface;
   return (
     <View
       accessibilityRole="toolbar"

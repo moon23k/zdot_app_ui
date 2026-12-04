@@ -1,5 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button } from '../../components/button/button';
+import { RowAction } from '../../components/button/row-action';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -103,11 +103,7 @@ function RequestCardLoading({
               {''}
             </Text>
           )}
-          {actionLabel ? (
-            <Button variant="secondary" size="sm">
-              {actionLabel}
-            </Button>
-          ) : null}
+          {actionLabel ? <RowAction label={actionLabel} /> : null}
         </View>
       ) : null}
     </>
@@ -170,9 +166,7 @@ function RequestCardView({
             {meta ?? ''}
           </Text>
           {actionLabel && onAction ? (
-            <Button variant="secondary" size="sm" onPress={onAction}>
-              {actionLabel}
-            </Button>
+            <RowAction label={actionLabel} onPress={onAction} />
           ) : null}
         </View>
       ) : null}

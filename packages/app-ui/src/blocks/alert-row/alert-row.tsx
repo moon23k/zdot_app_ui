@@ -1,7 +1,7 @@
 import { Fragment, useContext } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Avatar } from '../../components/avatar/avatar';
-import { Button } from '../../components/button/button';
+import { RowAction } from '../../components/button/row-action';
 import { DueText, type DueInput } from '../../components/due-text/due-text';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -15,7 +15,6 @@ import { makeStyles } from '../../utils/styles';
 export type AlertRowAction = {
   label: string;
   onPress: () => void;
-  primary?: boolean;
   loading?: boolean;
   disabled?: boolean;
 };
@@ -103,11 +102,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
     marginLeft: LEAD + t.space[3],
   },
-  action: {
-    minWidth: t.space[16],
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
-  },
+  action: { minWidth: t.space[16] },
   fit: { maxWidth: '100%' },
   steps: {
     flexDirection: 'row',
@@ -236,7 +231,7 @@ function AlertRowLoading({
               key={i}
               shape="media"
               width={t.space[16]}
-              height={t.space[8] + t.space[1]}
+              height={t.buttonSize.sm}
               radius={t.radius.md}
             />
           ))}
@@ -397,34 +392,17 @@ function AlertRowView({
       {shown.length ? (
         <View style={s.actions}>
           {shown.map((action) => (
-            <Button
+            <RowAction
               key={action.label}
-              variant="ghost"
-              size="sm"
+              label={action.label}
               loading={action.loading}
               disabled={action.disabled}
-              accessibilityLabel={action.label}
               onPress={action.onPress}
               style={s.action}
-            >
-              <ActionLabel label={action.label} primary={!!action.primary} />
-            </Button>
+            />
           ))}
         </View>
       ) : null}
     </View>
-  );
-}
-
-function ActionLabel({ label, primary }: { label: string; primary: boolean }) {
-  return (
-    <Text
-      variant="label"
-      tone={primary ? 'primary' : 'title'}
-      weight="medium"
-      numberOfLines={1}
-    >
-      {label}
-    </Text>
   );
 }

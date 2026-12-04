@@ -7,7 +7,6 @@ export {
 } from './page-header';
 export {
   HeaderAction,
-  headerAction,
   HeaderIcon,
   HeaderMenu,
   NavHeader,
@@ -17,6 +16,7 @@ export {
   type NavHeaderLeading,
   type NavHeaderOptions,
   type NavHeaderProps,
+  type NavHeaderSurface,
 } from './nav-header';
 export {
   StoreHeader,

@@ -33,7 +33,7 @@ export function AttachDrawer({ actions, products, style }: AttachDrawerProps) {
   const s = useStyles();
   return (
     <View style={[s.root, style]}>
-      <CircleActions variant="action" items={actions} />
+      <CircleActions items={actions} />
       {products && products.length > 0 ? (
         <ScrollView
           horizontal

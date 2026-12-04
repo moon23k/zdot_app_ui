@@ -10,7 +10,6 @@ import {
   Dialog,
   EmptyState,
   FloatingTabBar,
-  SegmentedTabs,
   Switch,
   ToastProvider,
   useToast,
@@ -195,26 +194,6 @@ describe('Dialog', () => {
   });
 });
 
-describe('SegmentedTabs', () => {
-  it('reports the pressed tab only when it changes', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <SegmentedTabs
-        items={[
-          { value: 'day', label: '오늘' },
-          { value: 'week', label: '이번 주' },
-        ]}
-        value="day"
-        onValueChange={onValueChange}
-      />
-    );
-    await fireEvent.press(screen.getByText('오늘'));
-    await fireEvent.press(screen.getByText('이번 주'));
-    expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(onValueChange).toHaveBeenCalledWith('week');
-  });
-});
-
 describe('FloatingTabBar', () => {
   const items = [
     { key: 'home', label: '홈', icon: 'home' },
@@ -357,8 +336,8 @@ describe('Calendar', () => {
     expect(onValueChange).toHaveBeenLastCalledWith({});
   });
 
-  it('lifts the chosen day on a raised disc and drops the ring on today', async () => {
-    const { colors, shadow } = defaultThemes.light;
+  it('outlines the chosen day and drops the ring on today', async () => {
+    const { colors, lineWidth } = defaultThemes.light;
     await render(
       <Calendar
         days={days}
@@ -370,11 +349,13 @@ describe('Calendar', () => {
     const day = (name: string) =>
       StyleSheet.flatten(screen.getByLabelText(name).props.style);
     expect(day('11월 6일 금요일 12만')).toMatchObject({
-      backgroundColor: colors.raised,
-      boxShadow: shadow.liftSm,
+      backgroundColor: colors.surface,
+      borderColor: colors.primary,
+      borderWidth: lineWidth.focus,
     });
+    expect(day('11월 6일 금요일 12만').boxShadow).toBeUndefined();
     expect(day('11월 7일 토요일 12만').borderWidth).toBeUndefined();
-    expect(screen.getByText('6')).toHaveStyle({ color: colors.title });
+    expect(screen.getByText('6')).toHaveStyle({ color: colors.primary });
   });
 });
 

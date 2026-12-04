@@ -8,6 +8,7 @@ import {
 import { Text } from '../components/text/text';
 import { AlertGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
+import { OverlayShown } from '../internal/overlay';
 import { PressableBase } from '../internal/pressable-base';
 import { SectionHead } from '../internal/section-head';
 import {
@@ -28,9 +29,6 @@ export type TemplateAction = {
   loading?: boolean;
   done?: boolean;
   onBlocked?: () => void;
-  icon?: IconSlot;
-  outline?: boolean;
-  beside?: boolean;
   quiet?: boolean;
   cost?: number | null;
   was?: number | null;
@@ -42,22 +40,21 @@ export type TemplateNotice = { reason: NoticeReason; text: string };
 
 const useStyles = makeStyles((t) => ({
   bar: {
+    flexDirection: 'row',
     gap: t.layout.itemGap,
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.layout.footerTop,
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   },
-  plainBar: { backgroundColor: t.colors.surface },
+  inSheet: { paddingHorizontal: 0 },
   veil: {
     position: 'absolute',
     left: 0,
     right: 0,
-    top: -t.space[5],
-    height: t.space[5],
+    top: -t.space[6],
+    height: t.space[6],
   },
-  pair: { flexDirection: 'row' },
   half: { flex: 1 },
-  quiet: { backgroundColor: t.colors.tile },
   notice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -122,14 +119,12 @@ export function HeaderIconButton({
   icon,
   label,
   onPress,
-  size,
   color,
   mirror = false,
 }: {
   icon: IconSlot;
   label: string;
   onPress: () => void;
-  size?: number;
   color?: string;
   mirror?: boolean;
 }) {
@@ -137,7 +132,7 @@ export function HeaderIconButton({
   const s = useStyles();
   const glyph = renderIcon(icon, {
     color: color ?? t.icon.strong,
-    size: size ?? t.iconSize.md,
+    size: t.iconSize.lg,
   });
   return (
     <PressableBase
@@ -192,70 +187,56 @@ export function ActionButton({
       onBlocked={action.onBlocked}
       cost={action.cost}
       was={action.was}
-      icon={action.icon}
     >
       {action.label}
     </Button>
   );
 }
 
+export type BottomBarProps = {
+  primaryAction: TemplateAction;
+  secondaryAction?: TemplateAction;
+  bottomInset?: number;
+};
+
 export function BottomBar({
   primaryAction,
   secondaryAction,
   bottomInset = 0,
-  split = false,
-}: {
-  primaryAction: TemplateAction;
-  secondaryAction?: TemplateAction;
-  bottomInset?: number;
-  split?: boolean;
-}) {
+}: BottomBarProps) {
   const t = useTheme();
   const s = useStyles();
+  const sheet = useContext(OverlayShown) !== null;
   const plain = useSurface() === 'plain';
-  const fill = plain ? t.colors.surface : t.colors.background;
-  const veil = plain ? (
-    <View
-      pointerEvents="none"
-      style={[
-        s.veil,
-        gradientStyle(
-          `linear-gradient(180deg, ${withAlpha(fill, 0)}, ${fill})`
-        ),
-      ]}
-    />
-  ) : null;
-  const bar = [
-    s.bar,
-    plain && s.plainBar,
-    { paddingBottom: t.layout.footerBottom + bottomInset },
-  ];
-  if (split || secondaryAction?.outline || secondaryAction?.beside) {
-    return (
-      <View style={[bar, s.pair]}>
-        {veil}
-        {secondaryAction ? (
-          <View style={s.half}>
-            <ActionButton
-              action={secondaryAction}
-              variant="secondary"
-              style={s.quiet}
-            />
-          </View>
-        ) : null}
-        <View style={s.half}>
-          <ActionButton action={primaryAction} />
-        </View>
-      </View>
-    );
-  }
+  const fill = t.colors.surface;
   return (
-    <View style={bar}>
-      {veil}
-      <ActionButton action={primaryAction} />
-      {secondaryAction ? (
-        <ActionButton action={secondaryAction} variant="ghost" size="md" />
+    <View
+      testID="bottom-bar"
+      style={[
+        s.bar,
+        sheet && s.inSheet,
+        { paddingBottom: t.layout.footerBottom + bottomInset },
+      ]}
+    >
+      {plain && !sheet ? (
+        <View
+          pointerEvents="none"
+          style={[
+            s.veil,
+            gradientStyle(
+              `linear-gradient(180deg, ${withAlpha(fill, 0)}, ${fill})`
+            ),
+          ]}
+        />
       ) : null}
+      {secondaryAction ? (
+        <View style={s.half}>
+          <ActionButton action={secondaryAction} variant="secondary" />
+        </View>
+      ) : null}
+      <View style={s.half}>
+        <ActionButton action={primaryAction} />
+      </View>
     </View>
   );
 }

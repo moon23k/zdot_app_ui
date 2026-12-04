@@ -3,15 +3,14 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { CountBadge } from '../count-badge/count-badge';
 import { Text } from '../text/text';
+import { HeaderCount, headerBadgeLabel } from './header-count';
+import { HeaderMenu } from './nav-header';
 
 export type PageHeaderAction = {
   icon?: IconSlot;
   label: string;
   badge?: boolean | number;
-  framed?: boolean;
-  round?: boolean;
   onPress: () => void;
 };
 
@@ -25,24 +24,19 @@ export type PageHeaderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export const HEADER_ICON = 22;
 const DOT = 7;
-const BOX = 40;
-const ROUND = 36;
-const COUNT_TOP = -8;
-const COUNT_SHIFT = -1;
+const RIGHT_MAX = 2;
 
 const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: t.space[2],
-    paddingBottom: t.space[3],
+    minHeight: t.headerHeight,
     paddingHorizontal: t.layout.screenX,
   },
   title: { flexShrink: 1 },
-  captioned: { paddingBottom: t.space[1] },
   caption: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -53,83 +47,33 @@ const useStyles = makeStyles((t) => ({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: t.space[1],
     marginRight: -(t.space[2] + t.space[1] / 2),
   },
-  action: {
-    width: BOX,
-    height: BOX,
+  icon: {
+    width: t.minTouchSize,
+    height: t.minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { paddingHorizontal: t.space[2], width: 'auto' },
-  framed: {
-    height: t.space[8] + t.space[1],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[2],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surface,
-  },
-  round: {
-    width: ROUND,
-    height: ROUND,
-    marginHorizontal: t.space[1] / 2,
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.disabledSurface,
-  },
-  roundEnd: { marginRight: t.space[2] + t.space[1] / 2 },
   dot: {
     position: 'absolute',
-    top: t.space[2],
-    right: t.space[2],
+    top: t.space[2] + t.space[1] / 2,
+    right: t.space[2] + t.space[1] / 2,
     width: DOT,
     height: DOT,
     borderRadius: t.radius.full,
     borderWidth: t.lineWidth.focus,
     borderColor: t.colors.background,
-    backgroundColor: t.colors.primaryEdge,
+    backgroundColor: t.colors.primary,
   },
-  count: { position: 'absolute', left: '50%', marginLeft: COUNT_SHIFT },
   button: {
     minWidth: t.minTouchSize,
     height: t.minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: t.space[2],
   },
 }));
-
-export function headerBadgeLabel(
-  label: string,
-  badge: boolean | number | undefined
-) {
-  return typeof badge === 'number' && badge > 0
-    ? `${label}, 새 알림 ${badge}건`
-    : label;
-}
-
-export function HeaderCount({
-  count,
-  box,
-  icon = HEADER_ICON,
-}: {
-  count: number;
-  box: number;
-  icon?: number;
-}) {
-  const s = useStyles();
-  return (
-    <CountBadge
-      ring
-      count={count}
-      testID="header-count"
-      style={[s.count, { top: (box - icon) / 2 + COUNT_TOP }]}
-    />
-  );
-}
 
 export type HeaderButtonProps = {
   label: string;
@@ -149,14 +93,17 @@ export function HeaderButton({
     <PressableBase
       onPress={onPress}
       disabled={disabled}
+      disabledStyle={{}}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[s.button, s.text]}
+      accessibilityState={{ disabled: !!disabled }}
+      feedback="small"
+      style={s.button}
     >
       <Text
-        variant="bodyLg"
+        numberOfLines={1}
         weight="medium"
-        tone={disabled ? 'muted' : primary ? 'primary' : undefined}
+        tone={disabled ? 'disabled' : primary ? 'primary' : 'muted'}
       >
         {label}
       </Text>
@@ -164,34 +111,9 @@ export function HeaderButton({
   );
 }
 
-export function PageHeaderButton({
-  action,
-  last = false,
-}: {
-  action: PageHeaderAction;
-  last?: boolean;
-}) {
+export function PageHeaderButton({ action }: { action: PageHeaderAction }) {
   const t = useTheme();
   const s = useStyles();
-  if (action.icon && action.framed) {
-    return (
-      <PressableBase
-        onPress={action.onPress}
-        accessibilityRole="button"
-        accessibilityLabel={action.label}
-        feedback="small"
-        style={s.framed}
-      >
-        {renderIcon(action.icon, {
-          color: t.icon.default,
-          size: t.iconSize.md,
-        })}
-        <Text variant="body" weight="medium">
-          {action.label}
-        </Text>
-      </PressableBase>
-    );
-  }
   if (!action.icon) {
     return <HeaderButton label={action.label} onPress={action.onPress} />;
   }
@@ -202,22 +124,46 @@ export function PageHeaderButton({
       accessibilityLabel={headerBadgeLabel(action.label, action.badge)}
       feedback="small"
       touchHeight={t.minTouchSize}
-      style={action.round ? [s.round, last && s.roundEnd] : s.action}
+      style={s.icon}
     >
-      {renderIcon(action.icon, {
-        color: t.icon.default,
-        size: action.round ? t.iconSize.md : HEADER_ICON,
-      })}
+      {renderIcon(action.icon, { color: t.icon.strong, size: t.iconSize.lg })}
       {typeof action.badge === 'number' ? (
-        <HeaderCount
-          count={action.badge}
-          box={action.round ? ROUND : BOX}
-          icon={action.round ? t.iconSize.md : HEADER_ICON}
-        />
+        <HeaderCount count={action.badge} box={t.minTouchSize} />
       ) : action.badge ? (
         <View style={s.dot} />
       ) : null}
     </PressableBase>
+  );
+}
+
+export function PageHeaderActions({
+  actions,
+}: {
+  actions: readonly PageHeaderAction[];
+}) {
+  const s = useStyles();
+  if (!actions.length) return null;
+  const crowded = actions.length > RIGHT_MAX;
+  const shown = crowded ? actions.slice(0, RIGHT_MAX - 1) : actions;
+  const rest = crowded ? actions.slice(RIGHT_MAX - 1) : [];
+  return (
+    <View style={s.actions}>
+      {shown.map((item) => (
+        <PageHeaderButton key={item.label} action={item} />
+      ))}
+      {rest.length ? (
+        <HeaderMenu
+          items={rest
+            .filter((item) => !!item.icon)
+            .map((item) => ({
+              key: item.label,
+              icon: item.icon!,
+              label: item.label,
+              onPress: item.onPress,
+            }))}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -232,34 +178,19 @@ export function PageHeader({
 }: PageHeaderProps) {
   const t = useTheme();
   const s = useStyles();
-  const list = (actions ?? (action ? [action] : [])).slice(0, 2);
+  const list = actions ?? (action ? [action] : []);
   const row = (
-    <View
-      style={[
-        s.root,
-        { paddingTop: t.space[1] + t.space[1] / 2 + topInset },
-        caption ? s.captioned : style,
-      ]}
-    >
+    <View style={[s.root, { paddingTop: topInset }, caption ? null : style]}>
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        variant="screenTitle"
+        variant="title"
+        weight="regular"
         style={s.title}
       >
         {title}
       </Text>
-      {list.length ? (
-        <View style={s.actions}>
-          {list.map((item, i) => (
-            <PageHeaderButton
-              key={item.label}
-              action={item}
-              last={i === list.length - 1}
-            />
-          ))}
-        </View>
-      ) : null}
+      <PageHeaderActions actions={list} />
     </View>
   );
   if (!caption) return row;

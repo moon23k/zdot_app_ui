@@ -78,7 +78,6 @@ export function ColorHero({
               icon={ChevronGlyph}
               label={backLabel}
               onPress={onBack}
-              size={24}
               color={ink.color}
               mirror
             />

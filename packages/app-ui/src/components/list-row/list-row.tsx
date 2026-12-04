@@ -79,7 +79,7 @@ export type ListRowProps = Omit<
   leadingCircle?: boolean;
   leadingTile?: boolean;
   leadingValue?: string;
-  locked?: string;
+  locked?: boolean;
   footer?: ReactNode;
   footerAlign?: 'row' | 'body';
 };
@@ -123,6 +123,7 @@ type ListRowLoadingView = Omit<
   disabled?: boolean | null;
 };
 
+const LOCKED = '항상';
 const IMAGE = 52;
 const IMAGE_LG = 56;
 const MOSAIC_GAP = 2;
@@ -807,7 +808,7 @@ function ListRowContent({
           {locked ? (
             <View testID="list-row-locked" style={s.locked}>
               <Text variant="body" tone="muted">
-                {locked}
+                {LOCKED}
               </Text>
               <LockGlyph color={t.icon.muted} size={t.iconSize.md} />
             </View>
@@ -866,7 +867,7 @@ function ListRowContent({
   if (!onPress) {
     const { testID, accessibilityHint, accessible } = rest;
     const accessibilityLabel =
-      rest.accessibilityLabel ?? (locked ? `${title}, ${locked}` : undefined);
+      rest.accessibilityLabel ?? (locked ? `${title}, ${LOCKED}` : undefined);
     return (
       <View
         testID={testID}

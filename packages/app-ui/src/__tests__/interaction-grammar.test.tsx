@@ -11,7 +11,6 @@ import {
   MenuTemplate,
   ReviewDraftCard,
   SegmentedControl,
-  SegmentedTabs,
   SelectionBar,
   ServiceStateBanner,
   StatStrip,
@@ -125,22 +124,6 @@ describe('SwipeAction danger', () => {
     expect(fill(circle[0]!)).toMatchObject({
       width: t.controlSize.lg,
       height: t.controlSize.lg,
-    });
-  });
-});
-
-describe('SegmentedTabs bleed', () => {
-  it('cancels the screen side padding', async () => {
-    await render(
-      <SegmentedTabs
-        bleed
-        items={[{ value: 'a', label: '전체' }]}
-        value="a"
-        onValueChange={() => {}}
-      />
-    );
-    expect(fill(screen.toJSON() as unknown as Host)).toMatchObject({
-      marginHorizontal: -t.layout.screenX,
     });
   });
 });

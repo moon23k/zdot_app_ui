@@ -275,16 +275,20 @@ describe('choice art and framed header action', () => {
     expect(door).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the framed action with its label and presses it', async () => {
+  it('keeps two header icons and moves the rest behind more', async () => {
     const onPress = jest.fn();
     await render(
       <PageHeader
         title="상품"
-        action={{ icon: ColumnsGlyph, label: '진열', framed: true, onPress }}
+        actions={[
+          { icon: ColumnsGlyph, label: '진열', onPress },
+          { icon: ColumnsGlyph, label: '선택', onPress },
+          { icon: ColumnsGlyph, label: '공유', onPress },
+        ]}
       />
     );
-    expect(screen.getByText('진열')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: '진열' }));
-    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: '진열' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '선택' })).toBeNull();
+    expect(screen.getByRole('button', { name: '더보기' })).toBeTruthy();
   });
 });

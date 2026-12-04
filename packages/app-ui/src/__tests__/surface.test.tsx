@@ -261,7 +261,7 @@ describe('BottomBar pair', () => {
     await render(
       <DetailTemplate
         primaryAction={{ label: '승인', onPress: () => {} }}
-        secondaryAction={{ label: '거절', beside: true, onPress: () => {} }}
+        secondaryAction={{ label: '거절', onPress: () => {} }}
       >
         <Text>본문</Text>
       </DetailTemplate>

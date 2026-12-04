@@ -3,22 +3,21 @@ import { useState } from 'react';
 import { Column, Section } from '../../__stories__/helpers';
 import { FloatingTabBar, type FloatingTabBarItem } from './floating-tab-bar';
 
-type Key = 'home' | 'orders' | 'products' | 'desk' | 'neighbor' | 'menu';
+type Key = 'home' | 'orders' | 'products' | 'desk' | 'neighbor';
 
 const items: FloatingTabBarItem<Key>[] = [
   { key: 'home', label: '홈', icon: 'home' },
   { key: 'orders', label: '주문', icon: 'orders', badge: '신규 주문 1건' },
   { key: 'products', label: '상품', icon: 'products' },
   { key: 'desk', label: '응대', icon: 'desk' },
-  { key: 'menu', label: '메뉴', icon: 'menu' },
 ];
 
 const withNeighbor: FloatingTabBarItem<Key>[] = [
   { key: 'home', label: '홈', icon: 'home' },
   { key: 'orders', label: '주문', icon: 'orders' },
   { key: 'neighbor', label: '동네', icon: 'neighbor', badge: '받은 요청 1건' },
+  { key: 'products', label: '상품', icon: 'products' },
   { key: 'desk', label: '응대', icon: 'desk' },
-  { key: 'menu', label: '메뉴', icon: 'menu' },
 ];
 
 const counted: FloatingTabBarItem<Key>[] = [
@@ -27,7 +26,6 @@ const counted: FloatingTabBarItem<Key>[] = [
   { key: 'neighbor', label: '동네', icon: 'neighbor', badge: 1 },
   { key: 'products', label: '상품', icon: 'products', badge: 0 },
   { key: 'desk', label: '응대', icon: 'desk', badge: 120 },
-  { key: 'menu', label: '메뉴', icon: 'menu' },
 ];
 
 const inline = { position: 'relative', left: 0, right: 0, bottom: 0 } as const;

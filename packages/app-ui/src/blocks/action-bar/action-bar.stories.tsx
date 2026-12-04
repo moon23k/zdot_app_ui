@@ -19,7 +19,6 @@ function Demo() {
       </Section>
       <Section title="막힘 · 크레딧">
         <ActionBar
-          tone="surface"
           tools={[{ ...tools[0]!, disabled: true }]}
           action={{ label: '적용', onPress: () => {}, cost: 200 }}
         />

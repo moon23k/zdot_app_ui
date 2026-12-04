@@ -4,10 +4,10 @@ import Animated, {
   interpolateColor,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { HeaderButton } from '../components/page-header/page-header';
+import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
 import { ToastHost } from '../components/toast/toast';
-import { ChevronGlyph, MobileGlyph, MonitorGlyph } from '../internal/glyphs';
+import { MobileGlyph, MonitorGlyph } from '../internal/glyphs';
 import { haptic } from '../internal/haptics';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { useSwitch } from '../internal/motion';
@@ -16,7 +16,7 @@ import { SteadyText } from '../internal/steady-text';
 import { useSlide } from '../internal/use-slide';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
-import { HeaderIconButton, type TemplateAction } from './parts';
+import type { TemplateAction } from './parts';
 
 export type PreviewDevice = 'web' | 'mobile';
 
@@ -69,15 +69,6 @@ const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
-  head: {
-    height: t.headerHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: t.space[1],
-    paddingRight: t.space[2],
-  },
-  title: { flex: 1 },
-  titleAlone: { paddingLeft: t.space[4] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -263,10 +254,15 @@ function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
       {choice.art
         ? renderIcon(choice.art, {
             color: selected ? t.colors.primaryEdge : t.colors.input,
-            size: t.space[6],
+            size: t.iconSize.lg,
           })
         : null}
-      <Text variant="eyebrow" weight="regular" tone="title" numberOfLines={1}>
+      <Text
+        variant="eyebrow"
+        weight="regular"
+        tone={selected ? 'primary' : 'title'}
+        numberOfLines={1}
+      >
         {choice.label}
       </Text>
     </PressableBase>
@@ -340,32 +336,22 @@ export function PreviewEditTemplate({
     onCompareChange?.(next);
   };
   return (
-    <View style={[s.root, { paddingTop: topInset }]}>
-      <View style={s.head}>
-        {onBack ? (
-          <HeaderIconButton
-            icon={ChevronGlyph}
-            label={backLabel}
-            onPress={onBack}
-            size={24}
-            mirror
+    <View style={s.root}>
+      <NavHeader
+        title={title}
+        leading={onBack ? 'back' : 'none'}
+        leadingLabel={backLabel}
+        onLeadingPress={onBack}
+        topInset={topInset}
+        surface="card"
+        right={
+          <HeaderAction
+            label={saveAction.label}
+            disabled={saveAction.disabled || saveAction.loading}
+            onPress={saveAction.onPress}
           />
-        ) : null}
-        <Text
-          variant="title"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={[s.title, !onBack && s.titleAlone]}
-        >
-          {title}
-        </Text>
-        <HeaderButton
-          label={saveAction.label}
-          primary
-          disabled={saveAction.disabled || saveAction.loading}
-          onPress={saveAction.onPress}
-        />
-      </View>
+        }
+      />
       <View style={s.row}>
         <View accessibilityRole="tablist" style={s.segment}>
           <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />

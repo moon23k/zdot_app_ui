@@ -124,7 +124,12 @@ describe('FloatingTabBar numeric badge', () => {
           { key: 'orders', label: '주문', icon: 'orders', badge: 3 },
           { key: 'products', label: '상품', icon: 'products', badge: 0 },
           { key: 'desk', label: '응대', icon: 'desk', badge: 150 },
-          { key: 'menu', label: '메뉴', icon: 'menu', badge: '새 소식' },
+          {
+            key: 'neighbor',
+            label: '동네',
+            icon: 'neighbor',
+            badge: '새 소식',
+          },
         ]}
         value="home"
         onValueChange={() => {}}
@@ -136,12 +141,12 @@ describe('FloatingTabBar numeric badge', () => {
     expect(screen.getAllByTestId('tab-badge')).toHaveLength(1);
     expect(screen.getByRole('tab', { name: '주문, 새 알림 3건' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: '상품' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: '메뉴, 새 소식' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '동네, 새 소식' })).toBeTruthy();
   });
 });
 
 describe('AlertRow', () => {
-  it('shows due text, draft and outline actions on todo rows', async () => {
+  it('shows due text, draft and gray row actions on todo rows', async () => {
     const onPress = jest.fn();
     const onSend = jest.fn();
     await render(
@@ -154,7 +159,7 @@ describe('AlertRow', () => {
           draft="네, 택배로 보내 드려요."
           actions={[
             { label: '수정', onPress: () => {} },
-            { label: '보내기', primary: true, onPress: onSend },
+            { label: '보내기', onPress: onSend },
             { label: '삭제', onPress: () => {} },
           ]}
           onPress={onPress}
@@ -164,7 +169,10 @@ describe('AlertRow', () => {
     expect(screen.getByText('50분 남음')).toBeTruthy();
     expect(screen.getByTestId('alert-row-draft')).toBeTruthy();
     expect(screen.queryByText('삭제')).toBeNull();
-    expect(flat(screen.getByText('보내기')).color).toBe(semantic.light.primary);
+    expect(flat(screen.getByRole('button', { name: '보내기' }))).toMatchObject({
+      height: 32,
+      backgroundColor: semantic.light.tile,
+    });
     await fireEvent.press(screen.getByRole('button', { name: '보내기' }));
     expect(onSend).toHaveBeenCalledTimes(1);
     await fireEvent.press(
@@ -319,7 +327,7 @@ describe('MessageStatusLine', () => {
 
 describe('ListRow locked', () => {
   it('shows the always label with a lock instead of a switch', async () => {
-    await render(<ListRow title="클레임" locked="항상" />);
+    await render(<ListRow title="클레임" locked />);
     expect(screen.getByText('항상')).toBeTruthy();
     expect(screen.getByTestId('list-row-locked')).toBeTruthy();
     expect(screen.getByLabelText('클레임, 항상')).toBeTruthy();

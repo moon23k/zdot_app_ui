@@ -4,6 +4,7 @@ import { CreditBadge } from '../../components/credit/credit';
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
@@ -100,9 +101,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: TAB / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.muted,
   },
-  tabOn: { backgroundColor: t.colors.primary },
   aside: { marginLeft: 'auto' },
   cost: {
     flexDirection: 'row',
@@ -178,6 +177,7 @@ export function NumberTabs({
   aside,
 }: NumberTabsProps) {
   const s = useStyles();
+  const mark = useSelectMarker();
   return (
     <View accessibilityRole="tablist" style={s.tabs}>
       {Array.from({ length: count }, (_, index) => {
@@ -190,9 +190,9 @@ export function NumberTabs({
             accessibilityLabel={label(index)}
             accessibilityState={{ selected: on }}
             feedback="small"
-            style={[s.tab, on && s.tabOn]}
+            style={[s.tab, on ? mark.on : mark.idle]}
           >
-            <Text variant="body" tone={on ? 'onPrimary' : 'title'}>
+            <Text variant="body" tone={on ? 'primary' : 'title'}>
               {String(index + 1)}
             </Text>
           </PressableBase>

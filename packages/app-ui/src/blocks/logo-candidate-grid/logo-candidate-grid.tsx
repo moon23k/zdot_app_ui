@@ -4,7 +4,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Button } from '../../components/button/button';
+import { RowAction } from '../../components/button/row-action';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { AlertGlyph, CheckGlyph } from '../../internal/glyphs';
@@ -86,17 +86,13 @@ export function LogoCandidateGrid({
               accessibilityLabel={`로고 후보 ${i + 1} 만들지 못함`}
               style={[s.cell, s.failed]}
             >
-              <AlertGlyph color={t.icon.default} size={28} />
+              <AlertGlyph color={t.icon.default} size={t.iconSize.lg} />
               {onRetry ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  accessibilityLabel="다시 시도"
+                <RowAction
+                  label="다시 시도"
                   onPress={() => onRetry(c.id)}
                   style={s.retry}
-                >
-                  다시 시도
-                </Button>
+                />
               ) : null}
             </View>
           );
@@ -115,7 +111,7 @@ export function LogoCandidateGrid({
             <Photo source={c.image} radius={0} />
             {selected ? (
               <View style={s.check}>
-                <CheckGlyph color={t.icon.onAccent} size={14} />
+                <CheckGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
               </View>
             ) : null}
           </PressableBase>

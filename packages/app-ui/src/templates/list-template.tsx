@@ -38,6 +38,7 @@ export type ListTemplateProps<T> = {
   status?: LoadStatus;
   renderSkeleton?: (index: number) => ReactNode;
   header?: ReactNode;
+  tabs?: ReactNode;
   filters?: ReactNode;
   pinned?: ReactNode;
   empty?: { title: string; action?: Pick<TemplateAction, 'label' | 'onPress'> };
@@ -119,6 +120,7 @@ export function ListTemplate<T>({
   status = 'ready',
   renderSkeleton,
   header,
+  tabs,
   filters,
   pinned,
   empty,
@@ -167,6 +169,7 @@ export function ListTemplate<T>({
     <SurfaceScope surface={plain ? 'plain' : 'card'}>
       <View style={[s.root, plain && s.surface]}>
         {header}
+        {tabs ? <View testID="list-tabs">{tabs}</View> : null}
         <FlatList
           key={columns}
           numColumns={columns}

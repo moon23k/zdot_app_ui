@@ -107,7 +107,7 @@ describe('ListRow in a divided card', () => {
     await fireEvent.press(screen.getByRole('button', { name: '공유' }));
     expect(onShare).toHaveBeenCalledTimes(1);
     expect(styleOf('공유')).toMatchObject({
-      color: colors.primary,
+      color: colors.mutedForeground,
       fontWeight: '500',
     });
     expect(styleOf('구독 해지')).toMatchObject({ color: colors.danger });

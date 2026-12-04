@@ -23,10 +23,15 @@ export { ResultTemplate } from './result-template';
 export type { ResultPreview, ResultTemplateProps } from './result-template';
 export { SystemTemplate } from './system-template';
 export type { SystemTemplateProps } from './system-template';
-export { ListSection } from './parts';
+export { BottomBar, ListSection } from './parts';
 export { Group } from './group';
 export type { GroupProps } from './group';
-export type { NoticeReason, TemplateAction, TemplateNotice } from './parts';
+export type {
+  BottomBarProps,
+  NoticeReason,
+  TemplateAction,
+  TemplateNotice,
+} from './parts';
 export { SelectionTemplate } from './selection-template';
 export type { SelectionTemplateProps } from './selection-template';
 export { PreviewTemplate } from './preview-template';
