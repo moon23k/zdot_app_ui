@@ -19,7 +19,7 @@ import {
 } from '../dropdown-menu/dropdown-menu';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
-import { HEADER_ICON } from './page-header';
+import { HEADER_ICON, HeaderCount, headerBadgeLabel } from './page-header';
 
 export type NavHeaderLeading = 'back' | 'close' | 'none';
 
@@ -63,7 +63,7 @@ export type HeaderIconProps = {
   icon: IconSlot;
   label: string;
   onPress: () => void;
-  badge?: boolean;
+  badge?: boolean | number;
 };
 
 export type HeaderMenuProps = {
@@ -175,12 +175,16 @@ export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
     <PressableBase
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={headerBadgeLabel(label, badge)}
       feedback="small"
       style={s.icon}
     >
       {renderIcon(icon, { color: tint, size: HEADER_ICON })}
-      {badge ? <View style={s.dot} /> : null}
+      {typeof badge === 'number' ? (
+        <HeaderCount count={badge} box={t.minTouchSize} />
+      ) : badge ? (
+        <View style={s.dot} />
+      ) : null}
     </PressableBase>
   );
 }
