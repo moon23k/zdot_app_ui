@@ -10,7 +10,7 @@ export type AvatarSize = 'sm' | 'md' | 'lg';
 
 export type AvatarProps = {
   uri?: string | null;
-  size?: AvatarSize;
+  size?: AvatarSize | number;
   editable?: boolean;
   hero?: boolean;
   fallback?: IconSlot;
@@ -60,7 +60,7 @@ export function Avatar({
   const t = useTheme();
   const s = useStyles();
   const [failed, setFailed] = useState<string | null>(null);
-  const px = SIZE[size];
+  const px = typeof size === 'number' ? size : SIZE[size];
   const shown = uri && failed !== uri ? uri : null;
   const body = (
     <View>

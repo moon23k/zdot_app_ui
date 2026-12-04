@@ -196,3 +196,6 @@ export * from './components/payment-card-face';
 export * from './components/comment-row';
 export * from './blocks/post-card';
 export * from './blocks/course-strip';
+export * from './components/logo-pin';
+export * from './blocks/logo-row';
+export * from './blocks/map-sheet';

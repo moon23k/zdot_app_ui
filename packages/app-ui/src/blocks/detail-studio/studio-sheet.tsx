@@ -3,6 +3,7 @@ import { Animated, BackHandler, PanResponder, View } from 'react-native';
 import { CheckGlyph } from '../../internal/glyphs';
 import { useNativeDriver, useOverlayTransition } from '../../internal/overlay';
 import { PressableBase } from '../../internal/pressable-base';
+import { raiseShadow } from '../../internal/raise-shadow';
 import { SheetHead } from '../../internal/sheet-head';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -25,12 +26,9 @@ export type StudioSheetProps = {
   children: ReactNode;
 };
 
-const OFFSET = /(^|,\s*)(-?[\d.]+px)\s+([\d.]+px)/g;
 const DRAG_START = 4;
 const DRAG_CLOSE = 80;
 const FLING = 0.5;
-
-const raise = (shadow: string) => shadow.replace(OFFSET, '$1$2 -$3');
 
 const useStyles = makeStyles((t) => ({
   sheet: {
@@ -38,7 +36,7 @@ const useStyles = makeStyles((t) => ({
     borderTopLeftRadius: t.radius.md * 2,
     borderTopRightRadius: t.radius.md * 2,
     backgroundColor: t.colors.surface,
-    boxShadow: raise(t.shadow.lift),
+    boxShadow: raiseShadow(t.shadow.lift),
   },
   done: {
     width: t.controlSize.md,
