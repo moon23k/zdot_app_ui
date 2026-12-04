@@ -2,6 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { Stepper } from '../../components/stepper/stepper';
 import {
+  LinkGlyph,
+  MessageGlyph,
+  ReceiptGlyph,
+  TruckGlyph,
+} from '../../internal/glyphs';
+import {
   Panel,
   SummaryHeader,
   TimeSpanCard,
@@ -63,6 +69,56 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const LargeTiles: StoryObj<typeof meta> = {
+  render: () => (
+    <>
+      <ValueTiles
+        size="lg"
+        items={[
+          {
+            key: 'orders',
+            label: '오늘 주문',
+            icon: ReceiptGlyph,
+            value: '23',
+            unit: '건',
+          },
+          {
+            key: 'ship',
+            label: '발송 마감',
+            icon: TruckGlyph,
+            value: '2',
+            unit: '건',
+            alert: true,
+          },
+          {
+            key: 'unanswered',
+            label: '미답변',
+            icon: MessageGlyph,
+            value: '1',
+            unit: '건',
+            alert: true,
+          },
+          {
+            key: 'neighbor',
+            label: '동네 손님',
+            icon: LinkGlyph,
+            value: '4',
+            unit: '명',
+          },
+        ]}
+      />
+      <ValueTiles
+        loading
+        size="lg"
+        items={[
+          { key: 'orders', label: '오늘 주문', icon: ReceiptGlyph },
+          { key: 'ship', label: '발송 마감', icon: TruckGlyph },
+        ]}
+      />
+    </>
+  ),
+};
 
 export const Loading: StoryObj<typeof meta> = {
   render: () => (

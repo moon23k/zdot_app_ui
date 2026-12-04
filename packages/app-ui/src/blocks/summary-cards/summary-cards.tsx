@@ -7,6 +7,7 @@ import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { Won } from '../../components/text/figures';
 import { UsersGlyph } from '../../internal/glyphs';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -48,6 +49,15 @@ const useStyles = makeStyles((t) => ({
   band: { flexDirection: 'row', gap: t.space[1] },
   month: { flex: 1, alignItems: 'center', gap: t.space[1] },
   cell: { alignSelf: 'stretch', height: 28, borderRadius: t.radius.sm },
+  tileLg: {
+    gap: t.space[3],
+    paddingHorizontal: t.space[4],
+    paddingVertical: t.space[4],
+    borderRadius: t.radius.xl,
+  },
+  tileHead: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
+  figure: { flexDirection: 'row', alignItems: 'baseline' },
+  unit: { marginLeft: t.space[1] / 2 },
   on: { backgroundColor: t.colors.primary },
   off: { backgroundColor: t.colors.muted },
 }));
@@ -250,69 +260,107 @@ export type ValueTile = {
   label: string;
   value: string;
   emphasis?: boolean;
+  icon?: IconSlot;
+  unit?: string;
+  alert?: boolean;
   onPress?: () => void;
 };
 
-export type ValueTilesProps = { items: readonly ValueTile[]; loading?: false };
+export type ValueTilesSize = 'md' | 'lg';
+
+export type ValueTilesProps = {
+  items: readonly ValueTile[];
+  size?: ValueTilesSize;
+  loading?: false;
+};
 
 export type ValueTilesLoadingProps = {
   loading: true;
-  items: readonly Pick<ValueTile, 'key' | 'label'>[];
+  items: readonly Pick<ValueTile, 'key' | 'label' | 'icon'>[];
+  size?: ValueTilesSize;
 };
+
+function TileHead({ label, icon }: Pick<ValueTile, 'label' | 'icon'>) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={s.tileHead}>
+      {icon
+        ? renderIcon(icon, { color: t.icon.default, size: t.iconSize.md })
+        : null}
+      <Text variant="label" tone="muted" numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
 
 export function ValueTiles(props: ValueTilesProps | ValueTilesLoadingProps) {
   if (props.loading) return <ValueTilesLoading {...props} />;
   return <ValueTilesView {...props} />;
 }
 
-function ValueTilesLoading({ items }: ValueTilesLoadingProps) {
+function ValueTilesLoading({ items, size = 'md' }: ValueTilesLoadingProps) {
   const s = useStyles();
+  const lg = size === 'lg';
   return (
     <View style={s.tiles}>
       {items.map((item) => (
-        <View key={item.key} style={s.tile}>
-          <Text variant="label" tone="muted" numberOfLines={1}>
-            {item.label}
-          </Text>
-          <SkeletonText variant="bodyLg" span="short" />
+        <View key={item.key} style={[s.tile, lg && s.tileLg]}>
+          <TileHead label={item.label} icon={item.icon} />
+          <SkeletonText variant={lg ? 'display' : 'bodyLg'} span="short" />
         </View>
       ))}
     </View>
   );
 }
 
-function ValueTilesView({ items }: ValueTilesProps) {
+function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
   const s = useStyles();
+  const lg = size === 'lg';
   return (
     <View style={s.tiles}>
       {items.map((item) => {
+        const tone = item.alert
+          ? 'primary'
+          : item.emphasis
+            ? 'point'
+            : lg
+              ? 'title'
+              : undefined;
         const body = (
           <>
-            <Text variant="label" tone="muted" numberOfLines={1}>
-              {item.label}
-            </Text>
-            <Text
-              variant="bodyLg"
-              tone={item.emphasis ? 'point' : undefined}
-              numberOfLines={1}
-            >
-              <Won>{item.value}</Won>
-            </Text>
+            <TileHead label={item.label} icon={item.icon} />
+            <View style={s.figure}>
+              <Text
+                variant={lg ? 'display' : 'bodyLg'}
+                tone={tone}
+                weight={lg ? 'medium' : undefined}
+                numberOfLines={1}
+              >
+                <Won>{item.value}</Won>
+              </Text>
+              {item.unit ? (
+                <Text tone={tone} style={s.unit}>
+                  {item.unit}
+                </Text>
+              ) : null}
+            </View>
           </>
         );
         return item.onPress ? (
           <PressableBase
             key={item.key}
             accessibilityRole="button"
-            accessibilityLabel={`${item.label} ${item.value}`}
+            accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
             onPress={item.onPress}
             feedback="row"
-            style={s.tile}
+            style={[s.tile, lg && s.tileLg]}
           >
             {body}
           </PressableBase>
         ) : (
-          <View key={item.key} style={s.tile}>
+          <View key={item.key} style={[s.tile, lg && s.tileLg]}>
             {body}
           </View>
         );

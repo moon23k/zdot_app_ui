@@ -6,6 +6,10 @@ import { Pulse } from '../../internal/pulse';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import type { IconGlyph } from '../icon/icon';
+import {
+  MessageStatusLine,
+  type MessageStatusLineProps,
+} from '../message-status-line/message-status-line';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
@@ -22,11 +26,17 @@ export type StatusStepsProps = {
   icons?: readonly (IconGlyph | null | undefined)[];
   times?: readonly (string | null | undefined)[];
   notes?: readonly (string | null | undefined)[];
+  messages?: readonly (StatusStepsMessage | null | undefined)[];
   done?: boolean;
   due?: boolean;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
+
+export type StatusStepsMessage = Omit<
+  MessageStatusLineProps,
+  'loading' | 'style'
+>;
 
 export type StatusStepsLoadingProps = {
   loading: true;
@@ -135,6 +145,9 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[3] + t.space[1] / 2,
   },
   last: { paddingBottom: 0 },
+  stack: { paddingBottom: t.space[3] + t.space[1] / 2 },
+  stackRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  message: { marginLeft: MARK + t.space[3] },
   rail: {
     position: 'absolute',
     left: MARK / 2 - LINE / 2,
@@ -510,6 +523,7 @@ function StatusStepsView({
   icons,
   times,
   notes,
+  messages,
   done = false,
   due = true,
   style,
@@ -548,13 +562,14 @@ function StatusStepsView({
       <View style={[s.column, style]} {...a11y}>
         {steps.map((label, i) => {
           const state = stateOf(i);
-          return (
-            <View key={`${label}-${i}`} style={[s.item, i === last && s.last]}>
-              {i < last ? (
-                <View style={s.rail}>
-                  <Fill on={state === 'done'} axis="y" />
-                </View>
-              ) : null}
+          const rail =
+            i < last ? (
+              <View style={s.rail}>
+                <Fill on={state === 'done'} axis="y" />
+              </View>
+            ) : null;
+          const head = (
+            <>
               <Mark state={state} />
               <Text
                 tone={
@@ -581,6 +596,25 @@ function StatusStepsView({
                   {times[i]}
                 </Text>
               ) : null}
+            </>
+          );
+          const message = messages?.[i];
+          if (message) {
+            return (
+              <View
+                key={`${label}-${i}`}
+                style={[s.stack, i === last && s.last]}
+              >
+                {rail}
+                <View style={s.stackRow}>{head}</View>
+                <MessageStatusLine {...message} style={s.message} />
+              </View>
+            );
+          }
+          return (
+            <View key={`${label}-${i}`} style={[s.item, i === last && s.last]}>
+              {rail}
+              {head}
             </View>
           );
         })}

@@ -71,6 +71,26 @@ function Grouped() {
       </FormCard>
       <FormCard divided>
         <ListRow
+          title="클레임"
+          leading={ReturnGlyph}
+          leadingTile
+          locked="항상"
+        />
+        <ListRow
+          title="주문"
+          leading={BellGlyph}
+          leadingTile
+          trailing={
+            <Switch
+              value={parcel}
+              onValueChange={setParcel}
+              accessibilityLabel="주문"
+            />
+          }
+        />
+      </FormCard>
+      <FormCard divided>
+        <ListRow
           title="매니저 초대 링크"
           description="12월 6일까지"
           action={{ label: '공유', onPress: () => {} }}

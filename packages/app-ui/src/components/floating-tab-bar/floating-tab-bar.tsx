@@ -14,6 +14,7 @@ import { useTheme } from '../../theme/theme-provider';
 import type { Theme } from '../../types';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
+import { CountBadge } from '../count-badge/count-badge';
 
 export type FloatingTabIcon = keyof typeof TAB_ICONS;
 
@@ -21,7 +22,7 @@ export type FloatingTabBarItem<K extends string> = {
   key: K;
   label: string;
   icon: FloatingTabIcon;
-  badge?: string;
+  badge?: string | number;
 };
 
 export type FloatingTabBarProps<K extends string> = {
@@ -36,6 +37,8 @@ const ICON = 24;
 const DOT = 6;
 const DOT_INSET = 6;
 const LIFT = 1.08;
+const COUNT_TOP = -8;
+const COUNT_LEFT = 11;
 
 export function floatingTabBarSpace(t: Theme, bottomInset = 0) {
   return bottomInset + t.space['16'] + t.space['4'] + t.space['2'];
@@ -81,7 +84,17 @@ const useStyles = makeStyles((t) => ({
     borderRadius: DOT / 2,
     backgroundColor: t.colors.primaryEdge,
   },
+  count: {
+    position: 'absolute',
+    top: COUNT_TOP,
+    left: COUNT_LEFT,
+  },
 }));
+
+function badgeLabel(badge: string | number | undefined) {
+  if (typeof badge === 'number') return badge > 0 ? `새 알림 ${badge}건` : null;
+  return badge || null;
+}
 
 function Tab<K extends string>({
   item,
@@ -105,7 +118,9 @@ function Tab<K extends string>({
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       accessibilityLabel={
-        item.badge ? `${item.label}, ${item.badge}` : item.label
+        badgeLabel(item.badge)
+          ? `${item.label}, ${badgeLabel(item.badge)}`
+          : item.label
       }
       touchHeight={t.space['12']}
       feedback="small"
@@ -123,7 +138,16 @@ function Tab<K extends string>({
             },
           ]}
         />
-        {item.badge ? <View testID="tab-badge" style={s.dot} /> : null}
+        {typeof item.badge === 'number' ? (
+          <CountBadge
+            ring
+            count={item.badge}
+            testID="tab-count"
+            style={s.count}
+          />
+        ) : item.badge ? (
+          <View testID="tab-badge" style={s.dot} />
+        ) : null}
       </Animated.View>
     </PressableBase>
   );

@@ -21,12 +21,22 @@ const withNeighbor: FloatingTabBarItem<Key>[] = [
   { key: 'menu', label: '메뉴', icon: 'menu' },
 ];
 
+const counted: FloatingTabBarItem<Key>[] = [
+  { key: 'home', label: '홈', icon: 'home' },
+  { key: 'orders', label: '주문', icon: 'orders', badge: 3 },
+  { key: 'neighbor', label: '동네', icon: 'neighbor', badge: 1 },
+  { key: 'products', label: '상품', icon: 'products', badge: 0 },
+  { key: 'desk', label: '응대', icon: 'desk', badge: 120 },
+  { key: 'menu', label: '메뉴', icon: 'menu' },
+];
+
 const inline = { position: 'relative', left: 0, right: 0, bottom: 0 } as const;
 
 function Demo() {
   const [home, setHome] = useState<Key>('home');
   const [orders, setOrders] = useState<Key>('orders');
   const [neighbor, setNeighbor] = useState<Key>('neighbor');
+  const [count, setCount] = useState<Key>('home');
   return (
     <Column>
       <Section title="홈 선택 · 주문 배지">
@@ -50,6 +60,14 @@ function Demo() {
           items={withNeighbor}
           value={neighbor}
           onValueChange={setNeighbor}
+          style={inline}
+        />
+      </Section>
+      <Section title="숫자 배지 · 0 숨김 · 99+">
+        <FloatingTabBar
+          items={counted}
+          value={count}
+          onValueChange={setCount}
           style={inline}
         />
       </Section>

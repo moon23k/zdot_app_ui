@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { LockGlyph } from '../../blocks/detail-studio/studio-glyphs';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { FILL_FROM, usePop } from '../../internal/motion';
@@ -73,6 +74,7 @@ export type ListRowProps = Omit<
   leadingCircle?: boolean;
   leadingTile?: boolean;
   leadingValue?: string;
+  locked?: string;
 };
 
 export type ListRowLoadingProps = {
@@ -164,6 +166,7 @@ const useStyles = makeStyles((t) => ({
   dimmed: { opacity: t.opacity.disabled },
   body: { flex: 1 },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  locked: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   mark: {
     width: MARK,
     height: MARK,
@@ -609,6 +612,7 @@ function ListRowContent({
   leadingCircle = false,
   leadingTile = false,
   leadingValue,
+  locked,
   pending = false,
   onPress,
   style,
@@ -623,7 +627,12 @@ function ListRowContent({
   const danger = tone === 'danger';
   const contacts = !!iconActions?.length;
   const showChevron =
-    !danger && !action && !contacts && !pending && (chevron ?? !!onPress);
+    !danger &&
+    !action &&
+    !contacts &&
+    !pending &&
+    !locked &&
+    (chevron ?? !!onPress);
   const lines = [overline, description].filter(Boolean).length;
   const height = heightOf(lines);
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
@@ -762,8 +771,22 @@ function ListRowContent({
           {meta}
         </Text>
       ) : null}
-      {trailing || value || showChevron || action || pending || contacts ? (
+      {trailing ||
+      value ||
+      showChevron ||
+      action ||
+      pending ||
+      contacts ||
+      locked ? (
         <View style={s.trailing}>
+          {locked ? (
+            <View testID="list-row-locked" style={s.locked}>
+              <Text variant="body" tone="muted">
+                {locked}
+              </Text>
+              <LockGlyph color={t.icon.muted} size={t.iconSize.md} />
+            </View>
+          ) : null}
           {value ? (
             <Text
               variant={valueVariant}
@@ -802,7 +825,9 @@ function ListRowContent({
   );
 
   if (!onPress) {
-    const { testID, accessibilityLabel, accessibilityHint, accessible } = rest;
+    const { testID, accessibilityHint, accessible } = rest;
+    const accessibilityLabel =
+      rest.accessibilityLabel ?? (locked ? `${title}, ${locked}` : undefined);
     return (
       <View
         testID={testID}

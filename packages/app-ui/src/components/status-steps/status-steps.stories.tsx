@@ -43,6 +43,29 @@ export const Vertical: StoryObj<typeof meta> = {
   ),
 };
 
+export const Messages: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="주문 진행 · 손님 알림톡">
+      <StatusSteps
+        orientation="vertical"
+        steps={['주문 접수', '발주 확인', '발송']}
+        times={['09:12', '10:30', '12:04']}
+        messages={[
+          { label: '손님 알림톡', status: 'sent', detail: '발송 완료 09:12' },
+          null,
+          {
+            label: '손님 알림톡',
+            status: 'skipped',
+            detail: '번호 없음 · 보내지 않음',
+          },
+        ]}
+        current={2}
+        done
+      />
+    </Section>
+  ),
+};
+
 export const Icon: StoryObj<typeof meta> = {
   render: () => (
     <Section title="반품 진행 · 아이콘 · 요청 · 수거완료 · 완료">
