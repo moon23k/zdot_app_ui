@@ -69,6 +69,47 @@ const STROKE = [
   },
 ];
 
+const ICON_SIZE = [
+  {
+    selector:
+      'JSXOpeningElement[name.name=/Glyph$|^HeaderIconButton$/] > JSXAttribute[name.name="size"] > JSXExpressionContainer > Literal',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+  },
+  {
+    selector:
+      'CallExpression[callee.name="renderIcon"] Property[key.name="size"] > Literal',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+  },
+  {
+    selector: 'VariableDeclarator[id.name=/ICON$/][init.type="Literal"]',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+  },
+];
+
+const DELETED_PARTS = [
+  {
+    group: ['**/filter-tabs', '**/filter-tabs/**'],
+    message:
+      'FilterTabs는 지웠어요. 목록 이동은 CountTabs, 조건은 ChipGroup을 쓰세요.',
+  },
+  {
+    group: ['**/segmented-tabs', '**/segmented-tabs/**'],
+    message:
+      'SegmentedTabs는 지웠어요. 목록 이동은 CountTabs, 보기 전환은 SegmentedControl을 쓰세요.',
+  },
+  {
+    group: ['**/action-pair'],
+    message: 'ActionPair는 지웠어요. 두 단추는 BottomBar(1:1)를 쓰세요.',
+  },
+];
+
+const DELETED_NAMES = {
+  name: '@ezpg/app-ui',
+  importNames: ['FilterTabs', 'SegmentedTabs', 'ActionPair'],
+  message:
+    '지운 부품이에요. CountTabs · SegmentedControl · ChipGroup · BottomBar를 쓰세요.',
+};
+
 const COLOR_DATA = [
   `${SRC}/blocks/oauth-buttons/**`,
   `${SRC}/blocks/alimtalk-preview/**`,
@@ -123,12 +164,12 @@ export default defineConfig([
   {
     files: [`${SRC}/**/*.{ts,tsx}`],
     ignores: [...NOT_SOURCE, ...COLOR_DATA, ...DIALS, ...DRAWING],
-    rules: restrict(SPACING, ...WEIGHT, ...COLOR, ...STROKE),
+    rules: restrict(SPACING, ...WEIGHT, ...COLOR, ...STROKE, ...ICON_SIZE),
   },
   {
     files: COLOR_DATA,
     ignores: NOT_SOURCE,
-    rules: restrict(SPACING, ...WEIGHT, ...STROKE),
+    rules: restrict(SPACING, ...WEIGHT, ...STROKE, ...ICON_SIZE),
   },
   {
     files: DIALS,
@@ -154,8 +195,19 @@ export default defineConfig([
               message:
                 '글자는 app-ui Text(variant · tone · weight)를 쓰세요. 그림 · 데이터 색 견본만 RAW_TEXT 예외.',
             },
+            DELETED_NAMES,
           ],
+          patterns: DELETED_PARTS,
         },
+      ],
+    },
+  },
+  {
+    files: [...NOT_SOURCE, ...RAW_TEXT, 'example/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [DELETED_NAMES], patterns: DELETED_PARTS },
       ],
     },
   },
