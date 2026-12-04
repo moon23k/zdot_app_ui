@@ -308,6 +308,12 @@ export const controlSize = {
   lg: 52,
 } as const;
 
+export const buttonSize = {
+  sm: 32,
+  md: 40,
+  lg: 52,
+} as const;
+
 export const frame = {
   header: 56,
   listRow: 48,
