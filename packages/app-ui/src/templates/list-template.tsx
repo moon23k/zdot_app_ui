@@ -270,7 +270,11 @@ export function ListTemplate<T>({
             ) : null}
           </PressableBase>
         ) : null}
-        {selectionBar}
+        {selectionBar ? (
+          <View testID="list-selection" style={{ paddingBottom: bottomInset }}>
+            {selectionBar}
+          </View>
+        ) : null}
       </View>
     </SurfaceScope>
   );

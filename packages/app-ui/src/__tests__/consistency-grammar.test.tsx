@@ -1,5 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ChoiceChips } from '../blocks/choice-art/choice-art';
 import { NumberTabs } from '../blocks/detail-studio/outline-card';
 import { Button } from '../components/button/button';
@@ -9,7 +14,12 @@ import { CountBadge } from '../components/count-badge/count-badge';
 import { CountTabs } from '../components/count-tabs/count-tabs';
 import { DayToggleRow } from '../components/day-toggle-row/day-toggle-row';
 import { Dialog } from '../components/dialog/dialog';
-import { FloatingTabBar } from '../components/floating-tab-bar/floating-tab-bar';
+import {
+  FloatingTabBar,
+  floatingTabBarHeight,
+  floatingTabBarSpace,
+  type FloatingTabGlassProps,
+} from '../components/floating-tab-bar/floating-tab-bar';
 import { HeaderIcon, NavHeader } from '../components/page-header/nav-header';
 import { SortMenu } from '../components/sort-menu/sort-menu';
 import { TextActions } from '../components/text-actions/text-actions';
@@ -66,22 +76,74 @@ describe('bottom tab bar', () => {
     expect(fill.transform).toBeUndefined();
   });
 
-  it('sits on the bottom edge as a white bar with a top hairline', async () => {
+  it('floats above the bottom edge as a rounded translucent bar', async () => {
     await render(
-      <FloatingTabBar items={items} value="home" onValueChange={() => {}} />
+      <FloatingTabBar
+        items={items}
+        value="home"
+        onValueChange={() => {}}
+        bottomInset={24}
+      />
     );
     const bar = flat(screen.getByTestId('tab-bar'));
     expect(bar).toMatchObject({
       position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: 0,
-      borderTopWidth: t.lineWidth.hairline,
-      backgroundColor: t.colors.surface,
+      left: t.space[4],
+      right: t.space[4],
+      bottom: 24 + t.space[2],
+      borderRadius: t.radius.full,
+      borderWidth: t.lineWidth.hairline,
+      borderColor: t.colors.line,
+      boxShadow: t.shadow.lift,
     });
-    expect(bar.borderRadius).toBeUndefined();
-    expect(bar.boxShadow).toBeUndefined();
-    expect(bar.borderWidth).toBeUndefined();
+    expect(bar.backgroundColor).toBeUndefined();
+    expect(bar.borderTopWidth).toBeUndefined();
+    expect(flat(screen.getByTestId('tab-bar-tint')).backgroundColor).toBe(
+      t.colors.glass
+    );
+    expect(flat(screen.getByTestId('tab-highlight')).backgroundColor).toBe(
+      t.colors.glassSelect
+    );
+  });
+
+  it('puts the tabs inside an injected glass surface under a lighter tint', async () => {
+    const Glass = ({ style, children }: FloatingTabGlassProps) => (
+      <View testID="glass" style={style}>
+        {children}
+      </View>
+    );
+    await render(
+      <FloatingTabBar
+        items={items}
+        value="home"
+        onValueChange={() => {}}
+        glass={Glass}
+      />
+    );
+    const glass = screen.getByTestId('glass');
+    expect(flat(glass)).toMatchObject({
+      flexDirection: 'row',
+      overflow: 'hidden',
+      borderRadius: t.radius.full,
+    });
+    expect(screen.queryByTestId('tab-bar-surface')).toBeNull();
+    expect(within(glass).getAllByTestId('tab-label')).toHaveLength(5);
+    expect(flat(screen.getByTestId('tab-bar-tint')).backgroundColor).toBe(
+      t.colors.glassTint
+    );
+    expect(screen.getByTestId('tab-bar-tint').props.pointerEvents).toBe('none');
+  });
+
+  it('reserves the bar height and both gaps for content underneath', () => {
+    expect(floatingTabBarHeight(t)).toBe(
+      t.space[1] * 2 +
+        t.space[2] * 2 +
+        t.iconSize.lg +
+        t.typography.caption.lineHeight
+    );
+    expect(floatingTabBarSpace(t, 24)).toBe(
+      24 + t.space[2] * 2 + floatingTabBarHeight(t)
+    );
   });
 });
 
@@ -215,6 +277,22 @@ describe('list tabs slot', () => {
     expect(flat(screen.getByTestId('count-tabs-count')).color).toBe(
       t.colors.mutedForeground
     );
+  });
+});
+
+describe('list bottom space', () => {
+  it('lifts the selection bar above the floating tab bar space', async () => {
+    await render(
+      <ListTemplate
+        data={['x']}
+        renderItem={() => <Text>줄</Text>}
+        keyExtractor={(item: string) => item}
+        bottomInset={96}
+        selectionBar={<Text testID="selection">선택</Text>}
+      />
+    );
+    expect(flat(screen.getByTestId('list-selection')).paddingBottom).toBe(96);
+    expect(screen.getByTestId('selection')).toBeTruthy();
   });
 });
 
