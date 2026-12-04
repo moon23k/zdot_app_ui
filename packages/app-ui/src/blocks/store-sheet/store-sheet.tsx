@@ -13,6 +13,8 @@ export type StoreSheetItem = {
   name: string;
   description?: string;
   count?: number;
+  logo?: string | null;
+  cover?: string | null;
 };
 
 export type StoreSheetProps = {
@@ -78,7 +80,12 @@ export function StoreSheet({
               style={s.row}
               feedback="row"
             >
-              <StoreMark name={store.name} size="lg" />
+              <StoreMark
+                name={store.name}
+                logo={store.logo}
+                cover={store.cover}
+                size="lg"
+              />
               <View style={s.body}>
                 <Text variant="bodyLg" weight="medium" numberOfLines={1}>
                   {store.name}

@@ -10,7 +10,11 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { RowEdgeContext, useRowEdge } from '../../internal/flush-row';
+import {
+  FlushRowContext,
+  RowEdgeContext,
+  useRowEdge,
+} from '../../internal/flush-row';
 import { CheckGlyph } from '../../internal/glyphs';
 import {
   Backdrop,
@@ -147,73 +151,75 @@ export function Sheet({
 
   return (
     <RowEdgeContext.Provider value={null}>
-      <Modal
-        visible={mounted}
-        transparent
-        animationType="none"
-        statusBarTranslucent
-        navigationBarTranslucent
-        onRequestClose={close}
-        onShow={() => setShowing(true)}
-      >
-        <KeyboardAvoidingView behavior="padding" style={s.root}>
-          <Backdrop progress={progress} onPress={close} label={closeLabel} />
-          <Animated.View
-            accessibilityViewIsModal
-            style={[
-              s.panel,
-              tall && s.tall,
-              { paddingBottom: t.space[4] + bottomInset },
-              {
-                transform: [
-                  {
-                    translateY: Animated.add(
-                      progress.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [height, 0],
-                      }),
-                      drag
-                    ),
-                  },
-                ],
-              },
-              style,
-            ]}
-          >
-            <View style={s.grip} {...grip.panHandlers}>
-              {head ? (
-                <View style={s.compact}>
-                  <SheetHead
-                    title={title}
-                    ai={ai}
-                    end={end}
-                    action={action}
-                    closeLabel={closeLabel}
-                    onClose={() => onOpenChange(false)}
-                  />
-                </View>
-              ) : (
-                <View style={s.handle} />
-              )}
-              {title && !head ? (
-                <Text accessibilityRole="header" variant="title">
-                  {title}
-                </Text>
-              ) : null}
-            </View>
-            <OverlayShown.Provider value={shown && visible}>
-              {bleed ? (
-                <View testID="sheet-bleed" style={s.bleed}>
-                  {children}
-                </View>
-              ) : (
-                children
-              )}
-            </OverlayShown.Provider>
-          </Animated.View>
-        </KeyboardAvoidingView>
-        <ToastHost />
-      </Modal>
+      <FlushRowContext.Provider value={false}>
+        <Modal
+          visible={mounted}
+          transparent
+          animationType="none"
+          statusBarTranslucent
+          navigationBarTranslucent
+          onRequestClose={close}
+          onShow={() => setShowing(true)}
+        >
+          <KeyboardAvoidingView behavior="padding" style={s.root}>
+            <Backdrop progress={progress} onPress={close} label={closeLabel} />
+            <Animated.View
+              accessibilityViewIsModal
+              style={[
+                s.panel,
+                tall && s.tall,
+                { paddingBottom: t.space[4] + bottomInset },
+                {
+                  transform: [
+                    {
+                      translateY: Animated.add(
+                        progress.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [height, 0],
+                        }),
+                        drag
+                      ),
+                    },
+                  ],
+                },
+                style,
+              ]}
+            >
+              <View style={s.grip} {...grip.panHandlers}>
+                {head ? (
+                  <View style={s.compact}>
+                    <SheetHead
+                      title={title}
+                      ai={ai}
+                      end={end}
+                      action={action}
+                      closeLabel={closeLabel}
+                      onClose={() => onOpenChange(false)}
+                    />
+                  </View>
+                ) : (
+                  <View style={s.handle} />
+                )}
+                {title && !head ? (
+                  <Text accessibilityRole="header" variant="title">
+                    {title}
+                  </Text>
+                ) : null}
+              </View>
+              <OverlayShown.Provider value={shown && visible}>
+                {bleed ? (
+                  <View testID="sheet-bleed" style={s.bleed}>
+                    {children}
+                  </View>
+                ) : (
+                  children
+                )}
+              </OverlayShown.Provider>
+            </Animated.View>
+          </KeyboardAvoidingView>
+          <ToastHost />
+        </Modal>
+      </FlushRowContext.Provider>
     </RowEdgeContext.Provider>
   );
 }

@@ -12,6 +12,8 @@ import {
   GridBars,
   Group,
   Sheet,
+  SheetOptions,
+  ListRow,
   ListSection,
   MemberRow,
   OrderCard,
@@ -319,6 +321,29 @@ describe('rows inside FormCard', () => {
     for (const name of ['배송', '김매니저', '14:00']) {
       expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(0);
     }
+  });
+});
+
+describe('sheet opened from a row inside FormCard', () => {
+  it('keeps the screen side padding on its option rows', async () => {
+    await render(
+      <FormCard>
+        <ListRow title="택배사" value="선택" />
+        <Sheet open onOpenChange={() => {}} title="택배사 선택">
+          <SheetOptions
+            items={[{ value: 'cj', label: 'CJ대한통운' }]}
+            value={null}
+            onValueChange={() => {}}
+          />
+        </Sheet>
+      </FormCard>
+    );
+    expect(rowOf(screen.getByText('택배사') as never)?.paddingHorizontal).toBe(
+      0
+    );
+    expect(
+      rowOf(screen.getByText('CJ대한통운') as never)?.paddingHorizontal
+    ).toBe(light.layout.screenX);
   });
 });
 

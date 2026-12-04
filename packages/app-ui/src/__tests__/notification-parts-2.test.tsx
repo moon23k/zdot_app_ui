@@ -87,6 +87,35 @@ describe('StoreSheet count', () => {
   });
 });
 
+describe('StoreSheet marks', () => {
+  it('uses the store logo, then the cover, then the initial', async () => {
+    await render(
+      <StoreSheet
+        open
+        onOpenChange={() => {}}
+        stores={[
+          {
+            value: 'a',
+            name: '로마 베이커리',
+            logo: 'https://cdn.test/logo.png',
+          },
+          {
+            value: 'b',
+            name: '말끔 청소',
+            cover: 'https://cdn.test/cover.jpg',
+          },
+          { value: 'c', name: '소담' },
+        ]}
+        value="a"
+        onValueChange={() => {}}
+      />
+    );
+    expect(screen.getAllByTestId('store-avatar-logo')).toHaveLength(1);
+    expect(screen.getAllByTestId('store-avatar-cover')).toHaveLength(1);
+    expect(screen.getByText('소')).toBeTruthy();
+  });
+});
+
 describe('ListRow footer', () => {
   it('draws the footer under the row content', async () => {
     await render(
