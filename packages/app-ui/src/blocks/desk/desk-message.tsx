@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
+import { LogoTile } from '../../components/logo-tile/logo-tile';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -13,7 +14,14 @@ export type DeskMessageProps = {
   ai?: boolean;
   aiLabel?: string;
   photos?: readonly string[];
+  avatar?: DeskMessageAvatar;
   style?: StyleProp<ViewStyle>;
+};
+
+export type DeskMessageAvatar = {
+  uri?: string | null;
+  name?: string;
+  hidden?: boolean;
 };
 
 export type DeskMessageLoadingProps = {
@@ -27,9 +35,14 @@ export type DeskDayProps = { label: string; style?: StyleProp<ViewStyle> };
 
 const PHOTO = 92;
 const MARK = 16;
+const AVATAR = 36;
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[1] + t.space[1] / 2 },
+  party: { flexDirection: 'row', gap: t.space[2] },
+  partyBody: { flex: 1, minWidth: 0 },
+  avatar: { width: AVATAR, height: AVATAR },
+  name: { paddingHorizontal: t.space[1] },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
   bubble: {
@@ -97,13 +110,22 @@ function DeskMessageContent({
   ai = false,
   aiLabel = 'AI가 보냄',
   photos = [],
+  avatar,
   style,
 }: DeskMessageProps) {
   const t = useTheme();
   const s = useStyles();
   const meta = ai ? [aiLabel, time].filter(Boolean).join(' · ') : time;
-  return (
-    <View style={[s.root, mine ? s.mine : s.theirs, style]}>
+  const party = avatar && !mine ? avatar : null;
+  const content = (
+    <View
+      style={[s.root, mine ? s.mine : s.theirs, party ? s.partyBody : style]}
+    >
+      {party?.name && !party.hidden ? (
+        <Text variant="caption" tone="muted" numberOfLines={1} style={s.name}>
+          {party.name}
+        </Text>
+      ) : null}
       {body ? (
         <View style={[s.bubble, mine && s.bubbleMine]}>
           <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
@@ -129,6 +151,22 @@ function DeskMessageContent({
           </Text>
         </View>
       ) : null}
+    </View>
+  );
+  if (!party) return content;
+  return (
+    <View style={[s.party, style]}>
+      {party.hidden ? (
+        <View style={s.avatar} />
+      ) : (
+        <LogoTile
+          uri={party.uri}
+          size={AVATAR}
+          lifted={false}
+          accessibilityLabel={party.name}
+        />
+      )}
+      {content}
     </View>
   );
 }

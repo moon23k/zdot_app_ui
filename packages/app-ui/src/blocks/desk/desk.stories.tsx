@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Section } from '../../__stories__/helpers';
+import { demoPhotoIds, sample, Section } from '../../__stories__/helpers';
 import { FormCard } from '../../components/form-card/form-card';
 import { ListRow } from '../../components/list-row/list-row';
 import { Switch } from '../../components/switch/switch';
@@ -156,6 +156,26 @@ function Review() {
           onSubmit={() => {}}
         />
         <ReviewDraftCard
+          product={{
+            name: '린넨 테이블 매트',
+            image: sample(demoPhotoIds.flatlay, 200).uri,
+          }}
+          author="이도윤"
+          date="11월 19일"
+          rating={4}
+          body="마감이 깔끔해요. 배송이 하루 늦었어요."
+          photos={[
+            sample(demoPhotoIds.flatlay).uri,
+            sample(demoPhotoIds.mug).uri,
+            sample(demoPhotoIds.desk).uri,
+            sample(demoPhotoIds.latte).uri,
+          ]}
+          onPhotoPress={() => {}}
+          draft="불편을 드려 정말 죄송해요. 말씀해 주신 부분 꼼꼼히 살펴볼게요."
+          onSkip={() => {}}
+          onSubmit={() => {}}
+        />
+        <ReviewDraftCard
           product={{ name: '우드 트레이' }}
           author="정유나"
           date="어제"
@@ -214,6 +234,29 @@ function Messages() {
           time="09:38"
         />
         <DeskMessage photos={['', 'b']} time="09:40" />
+        <DeskMessage
+          avatar={{
+            uri: sample(demoPhotoIds.cafe, 200).uri,
+            name: '서교 베이커리',
+          }}
+          body="사장님 안녕하세요, 서교 베이커리예요"
+          time="17:50"
+        />
+        <DeskMessage
+          avatar={{ hidden: true }}
+          body="동네 링크 맺어 주셔서 감사해요"
+          time="17:50"
+        />
+        <DeskMessage
+          mine
+          body="반가워요! 저희 손님들께도 소개해 드릴게요"
+          time="17:51"
+        />
+        <DeskMessage
+          avatar={{ uri: null }}
+          body="이번 주말에 빵 나오는 시간 맞춰서 손님 보내 주세요"
+          time="17:52"
+        />
       </View>
     </Section>
   );

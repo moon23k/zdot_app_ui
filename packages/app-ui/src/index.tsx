@@ -212,3 +212,4 @@ export * from './blocks/todo-block';
 export * from './blocks/due-countdown';
 export * from './components/store-avatar';
 export * from './blocks/alimtalk-preview';
+export * from './blocks/estimate-paper';

@@ -25,6 +25,7 @@ export {
   DeskMessage,
   DeskDay,
   type DeskMessageProps,
+  type DeskMessageAvatar,
   type DeskDayProps,
 } from './desk-message';
 export {

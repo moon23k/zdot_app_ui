@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
-import { Section } from '../../__stories__/helpers';
+import { demoPhotoIds, sample, Section } from '../../__stories__/helpers';
 import {
   CardGlyph,
   ClockGlyph,
@@ -24,6 +24,25 @@ function Demo() {
     <>
       <Section title="내역 줄 · 아이콘 원 + 시각 + 금액(+ 초록 · − 잉크)">
         <View style={page}>
+          <ListSection title="12월 2일">
+            <FormCard divided style={card}>
+              <LedgerRow
+                icon={WandGlyph}
+                image={sample(demoPhotoIds.mug, 120, 184).uri}
+                imageKind="page"
+                title="상세페이지 만들기"
+                caption="한정 수제 화병 · 20:56"
+                amount="−1,000"
+              />
+              <LedgerRow
+                icon={WandGlyph}
+                image={sample(demoPhotoIds.mug, 160).uri}
+                title="배경 지우기"
+                caption="한정 수제 화병 · 20:41"
+                amount="−100"
+              />
+            </FormCard>
+          </ListSection>
           <ListSection title="12월 1일">
             <FormCard divided style={card}>
               <LedgerRow

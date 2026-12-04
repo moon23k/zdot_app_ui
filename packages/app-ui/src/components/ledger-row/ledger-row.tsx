@@ -5,11 +5,14 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
 export type LedgerRowProps = {
   icon?: IconSlot;
+  image?: string | null;
+  imageKind?: 'photo' | 'page';
   title: string;
   caption?: string;
   amount: string;
@@ -28,6 +31,8 @@ export type LedgerRowLoadingProps = {
 };
 
 const CIRCLE = 40;
+const PAGE_W = 34;
+const PAGE_H = 52;
 const ROW_ONE = 56;
 const ROW_TWO = 64;
 const ROW_Y = 10;
@@ -51,6 +56,15 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderRadius: t.radius.full,
     backgroundColor: t.colors.background,
+  },
+  photo: { width: CIRCLE, height: CIRCLE },
+  page: {
+    width: PAGE_W,
+    height: PAGE_H,
+    marginHorizontal: (CIRCLE - PAGE_W) / 2,
+    borderWidth: t.lineWidth.hairline,
+    borderColor: t.colors.border,
+    boxShadow: t.shadow.sm,
   },
   text: { flex: 1, minWidth: 0 },
   caption: { marginTop: CAPTION_GAP },
@@ -93,6 +107,8 @@ function LedgerRowLoading({
 
 function LedgerRowContent({
   icon,
+  image,
+  imageKind = 'photo',
   title,
   caption,
   amount,
@@ -114,7 +130,15 @@ function LedgerRowContent({
       onPress={onPress}
       style={[s.row, !!caption && s.two, style]}
     >
-      {icon ? (
+      {image ? (
+        <Photo
+          testID="ledger-row-image"
+          source={{ uri: image }}
+          aspectRatio={imageKind === 'page' ? PAGE_W / PAGE_H : 1}
+          radius={imageKind === 'page' ? t.radius.sm : t.radius.lg}
+          style={imageKind === 'page' ? s.page : s.photo}
+        />
+      ) : icon ? (
         <View style={s.circle}>
           {renderIcon(icon, {
             color: t.icon.default,

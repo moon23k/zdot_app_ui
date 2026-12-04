@@ -7,6 +7,7 @@ import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
+import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 
 export type ReviewDraftCardProps = {
@@ -15,6 +16,8 @@ export type ReviewDraftCardProps = {
   date: string;
   rating: number;
   body: string;
+  photos?: readonly string[];
+  onPhotoPress?: (index: number) => void;
   draft: string;
   draftLabel?: string;
   editing?: boolean;
@@ -46,6 +49,9 @@ const MAX = 5;
 const MARK = 16;
 const BODY_LINES = 2;
 const DRAFT_LINES = 2;
+const PHOTO = 96;
+const PHOTO_MAX = 3;
+const SCRIM = 0.45;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -58,6 +64,23 @@ const useStyles = makeStyles((t) => ({
   who: { flex: 1, minWidth: 0 },
   stars: { flexDirection: 'row', marginTop: t.space[3] },
   body: { marginTop: t.space[1] },
+  photos: {
+    flexDirection: 'row',
+    gap: t.space[1] + t.space[1] / 2,
+    marginTop: t.space[2],
+  },
+  photo: { width: PHOTO, height: PHOTO },
+  more: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.lg,
+    backgroundColor: withAlpha(t.colors.foreground, SCRIM),
+  },
   draft: {
     marginTop: t.space[3],
     paddingHorizontal: t.space[3] + t.space[1] / 2,
@@ -193,6 +216,8 @@ function ReviewDraftCardView({
   date,
   rating,
   body,
+  photos = [],
+  onPhotoPress,
   draft,
   draftLabel = '답글 초안',
   editing = false,
@@ -271,6 +296,34 @@ function ReviewDraftCardView({
           />
         ))}
       </View>
+      {photos.length ? (
+        <View testID="review-draft-photos" style={s.photos}>
+          {photos.slice(0, PHOTO_MAX).map((uri, index) => {
+            const extra =
+              index === PHOTO_MAX - 1 ? photos.length - PHOTO_MAX : 0;
+            return (
+              <PressableBase
+                key={`${index}-${uri}`}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={`사진 ${index + 1}`}
+                feedback="small"
+                disabled={!onPhotoPress}
+                onPress={() => onPhotoPress?.(index)}
+                style={s.photo}
+              >
+                <Photo source={{ uri }} radius={t.radius.lg} style={s.photo} />
+                {extra > 0 ? (
+                  <View pointerEvents="none" style={s.more}>
+                    <Text variant="label" weight="medium" tone="onPrimary">
+                      {`+${extra}`}
+                    </Text>
+                  </View>
+                ) : null}
+              </PressableBase>
+            );
+          })}
+        </View>
+      ) : null}
       <Text tone="foreground" style={s.body}>
         {body}
       </Text>

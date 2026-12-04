@@ -1,8 +1,11 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
-import { SkeletonText } from '../../components/skeleton/skeleton';
+import { Photo } from '../../components/photo/photo';
+import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
+import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 
 export type RequestCardProps = {
@@ -11,6 +14,7 @@ export type RequestCardProps = {
   urgent?: boolean;
   summary?: string;
   meta?: string;
+  photos?: readonly string[];
   actionLabel?: string;
   onAction?: () => void;
   onPress?: () => void;
@@ -23,9 +27,13 @@ export type RequestCardLoadingProps = {
   due?: boolean;
   summary?: boolean;
   meta?: boolean;
+  photo?: boolean;
   actionLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
+
+const PHOTO = 76;
+const SCRIM = 0.55;
 
 const useStyles = makeStyles((t) => ({
   card: {
@@ -35,6 +43,17 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
+  },
+  withPhoto: { flexDirection: 'row', gap: t.space[3] },
+  body: { flex: 1, minWidth: 0, gap: t.space[2] },
+  photo: { width: PHOTO, height: PHOTO },
+  more: {
+    position: 'absolute',
+    right: t.space[1],
+    bottom: t.space[1],
+    paddingHorizontal: t.space[1],
+    borderRadius: t.radius.sm,
+    backgroundColor: withAlpha(t.colors.foreground, SCRIM),
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   name: { flexShrink: 1 },
@@ -57,12 +76,14 @@ function RequestCardLoading({
   due = true,
   summary = true,
   meta = true,
+  photo = false,
   actionLabel,
   style,
 }: RequestCardLoadingProps) {
+  const t = useTheme();
   const s = useStyles();
-  return (
-    <View style={[s.card, style]}>
+  const body = (
+    <>
       <View style={s.head}>
         <View style={s.name}>
           <SkeletonText variant="bodyLg" span="mid" style={s.fit} />
@@ -89,6 +110,18 @@ function RequestCardLoading({
           ) : null}
         </View>
       ) : null}
+    </>
+  );
+  if (!photo) return <View style={[s.card, style]}>{body}</View>;
+  return (
+    <View style={[s.card, s.withPhoto, style]}>
+      <View style={s.body}>{body}</View>
+      <Skeleton
+        shape="media"
+        width={PHOTO}
+        height={PHOTO}
+        radius={t.radius.lg}
+      />
     </View>
   );
 }
@@ -99,20 +132,18 @@ function RequestCardView({
   urgent = false,
   summary,
   meta,
+  photos = [],
   actionLabel,
   onAction,
   onPress,
   style,
 }: RequestCardProps) {
+  const t = useTheme();
   const s = useStyles();
-  return (
-    <PressableBase
-      accessibilityRole="button"
-      accessibilityLabel={[name, due, summary].filter(Boolean).join(' ')}
-      onPress={onPress}
-      feedback="row"
-      style={[s.card, style]}
-    >
+  const first = photos[0];
+  const extra = photos.length - 1;
+  const body = (
+    <>
       <View style={s.head}>
         <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>
           {name}
@@ -142,6 +173,36 @@ function RequestCardView({
             <Button variant="secondary" size="sm" onPress={onAction}>
               {actionLabel}
             </Button>
+          ) : null}
+        </View>
+      ) : null}
+    </>
+  );
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={[
+        name,
+        due,
+        summary,
+        first ? `사진 ${photos.length}장` : undefined,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      onPress={onPress}
+      feedback="row"
+      style={[s.card, first ? s.withPhoto : null, style]}
+    >
+      {first ? <View style={s.body}>{body}</View> : body}
+      {first ? (
+        <View testID="request-card-photo" style={s.photo}>
+          <Photo source={{ uri: first }} radius={t.radius.lg} style={s.photo} />
+          {extra > 0 ? (
+            <View style={s.more}>
+              <Text variant="caption" weight="medium" tone="onPrimary">
+                {`+${extra}`}
+              </Text>
+            </View>
           ) : null}
         </View>
       ) : null}
