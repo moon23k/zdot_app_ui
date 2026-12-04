@@ -5,8 +5,8 @@ import {
   type TextLayoutEvent,
   type ViewStyle,
 } from 'react-native';
-import { Avatar } from '../../components/avatar/avatar';
 import { Photo } from '../../components/photo/photo';
+import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import {
@@ -15,7 +15,6 @@ import {
   ImageGlyph,
   MessageGlyph,
   MoreGlyph,
-  StoreGlyph,
 } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -27,6 +26,7 @@ export type PostCardStatus = 'visible' | 'hidden';
 export type PostCardProps = {
   storeName: string;
   logo?: string | null;
+  cover?: string | null;
   dong?: string;
   time: string;
   kind?: string;
@@ -201,6 +201,7 @@ function PostPhotos({
 function PostCardView({
   storeName,
   logo,
+  cover,
   dong,
   time,
   kind,
@@ -229,7 +230,7 @@ function PostCardView({
   const Heart = liked ? HeartFillGlyph : HeartGlyph;
   const author = (
     <>
-      <Avatar size="sm" uri={logo} fallback={StoreGlyph} />
+      <StoreAvatar size="sm" logo={logo} cover={cover} />
       <View style={s.who}>
         <Text variant="label" tone="title" numberOfLines={1}>
           {storeName}

@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -7,6 +8,8 @@ import { makeStyles } from '../../utils/styles';
 
 export type InviteCardProps = {
   title: string;
+  logo?: string | null;
+  cover?: string | null;
   rows?: readonly { label: string; value: string }[];
   compact?: boolean;
   description?: string;
@@ -58,6 +61,8 @@ const initial = (title: string) => Array.from(title.trim())[0] ?? '';
 
 export function InviteCard({
   title,
+  logo,
+  cover,
   rows = [],
   compact,
   description,
@@ -69,11 +74,20 @@ export function InviteCard({
   if (compact) {
     const content = (
       <>
-        <View style={s.small}>
-          <Text variant="bodyLg" weight="medium">
-            {initial(title)}
-          </Text>
-        </View>
+        {logo || cover ? (
+          <StoreAvatar
+            shape="tile"
+            size={t.space[10]}
+            logo={logo}
+            cover={cover}
+          />
+        ) : (
+          <View style={s.small}>
+            <Text variant="bodyLg" weight="medium">
+              {initial(title)}
+            </Text>
+          </View>
+        )}
         <View style={s.body}>
           <Text variant="body" weight="medium">
             {title}
@@ -104,9 +118,18 @@ export function InviteCard({
   }
   return (
     <View style={[s.card, style]}>
-      <View style={s.mark}>
-        <Text variant="title">{initial(title)}</Text>
-      </View>
+      {logo || cover ? (
+        <StoreAvatar
+          shape="tile"
+          size={t.space[12] + t.space[2]}
+          logo={logo}
+          cover={cover}
+        />
+      ) : (
+        <View style={s.mark}>
+          <Text variant="title">{initial(title)}</Text>
+        </View>
+      )}
       <Text variant="title" accessibilityRole="header">
         {title}
       </Text>

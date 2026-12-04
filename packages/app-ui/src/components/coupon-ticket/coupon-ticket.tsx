@@ -1,5 +1,6 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { CopyGlyph } from '../../internal/glyphs';
+import { useState } from 'react';
+import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ChevronGlyph, CopyGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -11,6 +12,9 @@ export type CouponTicketProps = {
   unit?: string;
   kind: string;
   title: string;
+  amount?: string;
+  image?: string | null;
+  images?: readonly string[];
   condition?: string;
   code?: string;
   onCopyCode?: () => void;
@@ -18,6 +22,7 @@ export type CouponTicketProps = {
   issued?: number;
   usageLabel?: string;
   ended?: boolean;
+  chevron?: boolean;
   onPress?: () => void;
   loading?: false;
   style?: StyleProp<ViewStyle>;
@@ -62,6 +67,17 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: STUB_X,
   },
   stubOff: { backgroundColor: t.colors.recess },
+  photos: {
+    width: STUB,
+    minHeight: STUB,
+    flexDirection: 'row',
+    gap: t.lineWidth.selected,
+    backgroundColor: t.colors.surface,
+  },
+  photo: { flex: 1, backgroundColor: t.colors.tile },
+  image: { width: '100%', height: '100%' },
+  photoOff: { opacity: t.opacity.disabled },
+  chevron: { alignSelf: 'center', marginRight: t.space[3] },
   flat: { letterSpacing: 0 },
   dashes: {
     position: 'absolute',
@@ -175,11 +191,53 @@ function CouponTicketLoading({
   );
 }
 
+const MAX_PHOTOS = 2;
+
+export function couponPhotos(
+  image?: string | null,
+  images?: readonly string[]
+): string[] {
+  return [...(images ?? []), ...(image ? [image] : [])]
+    .filter(Boolean)
+    .slice(0, MAX_PHOTOS);
+}
+
+function PhotoStub({
+  photos,
+  ended,
+}: {
+  photos: readonly string[];
+  ended: boolean;
+}) {
+  const s = useStyles();
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  return (
+    <View testID="coupon-ticket-photos" style={s.photos}>
+      {photos.map((uri, i) => (
+        <View key={`${uri}-${i}`} style={[s.photo, ended && s.photoOff]}>
+          {failed.includes(uri) ? null : (
+            <Image
+              testID="coupon-ticket-photo"
+              source={{ uri }}
+              resizeMode="cover"
+              style={s.image}
+              onError={() => setFailed((list) => [...list, uri])}
+            />
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function CouponTicketView({
   value,
   unit,
   kind,
   title,
+  amount,
+  image,
+  images,
   condition,
   code,
   onCopyCode,
@@ -187,37 +245,55 @@ function CouponTicketView({
   issued,
   usageLabel,
   ended = false,
+  chevron = false,
   onPress,
   style,
 }: CouponTicketProps) {
   const t = useTheme();
   const s = useStyles();
+  const photos = couponPhotos(image, images);
+  const pictured = photos.length > 0;
   const total = issued ?? 0;
   const count = Math.min(Math.max(0, used ?? 0), total);
   const ratio = total > 0 ? count / total : 0;
   const label = usageLabel ?? `${count}장 사용 · ${total}장 발급`;
   const content = (
     <>
-      <View style={[s.stub, ended && s.stubOff]}>
-        <Text
-          numberOfLines={1}
-          variant="amount"
-          weight="medium"
-          tone={ended ? 'disabled' : 'title'}
-        >
-          {value}
-          {unit ? (
-            <Text variant="eyebrow" tone={ended ? 'disabled' : 'title'}>
-              {unit}
-            </Text>
-          ) : null}
-        </Text>
-        <Text numberOfLines={1} variant="caption" tone="muted" style={s.flat}>
-          {kind}
-        </Text>
-      </View>
+      {pictured ? (
+        <PhotoStub photos={photos} ended={ended} />
+      ) : (
+        <View style={[s.stub, ended && s.stubOff]}>
+          <Text
+            numberOfLines={1}
+            variant="amount"
+            weight="medium"
+            tone={ended ? 'disabled' : 'primary'}
+          >
+            {value}
+            {unit ? (
+              <Text variant="eyebrow" tone={ended ? 'disabled' : 'primary'}>
+                {unit}
+              </Text>
+            ) : null}
+          </Text>
+          <Text numberOfLines={1} variant="caption" tone="muted" style={s.flat}>
+            {kind}
+          </Text>
+        </View>
+      )}
       <Perforation />
       <View style={s.body}>
+        {pictured ? (
+          <Text
+            testID="coupon-ticket-amount"
+            numberOfLines={1}
+            variant="bodyLg"
+            weight="medium"
+            tone={ended ? 'disabled' : 'primary'}
+          >
+            {amount ?? `${value}${unit ?? ''}`}
+          </Text>
+        ) : null}
         <Text
           numberOfLines={1}
           weight="medium"
@@ -269,6 +345,11 @@ function CouponTicketView({
           </View>
         ) : null}
       </View>
+      {chevron ? (
+        <View style={s.chevron}>
+          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+        </View>
+      ) : null}
     </>
   );
   if (!onPress) return <View style={[s.root, style]}>{content}</View>;

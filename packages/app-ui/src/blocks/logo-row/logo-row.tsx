@@ -1,7 +1,7 @@
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Avatar } from '../../components/avatar/avatar';
+import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Text } from '../../components/text/text';
-import { PlusGlyph, StoreGlyph } from '../../internal/glyphs';
+import { PlusGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -12,6 +12,7 @@ export type LogoRowItem = {
   key: string;
   name: string;
   logo?: string | null;
+  cover?: string | null;
   state?: LogoRowState;
   badge?: number;
   onPress?: () => void;
@@ -113,7 +114,7 @@ function Logo({ item }: { item: LogoRowItem }) {
           (state === 'incoming' || state === 'outgoing') && s.waiting,
         ]}
       >
-        <Avatar size={LOGO} uri={item.logo} fallback={StoreGlyph} />
+        <StoreAvatar size={LOGO} logo={item.logo} cover={item.cover} />
       </View>
       {badge ? (
         <View testID={`logo-row-badge-${item.key}`} style={s.badge}>

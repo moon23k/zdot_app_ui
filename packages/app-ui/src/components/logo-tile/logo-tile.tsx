@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
-import { StoreGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type LogoTileProps = {
   uri?: string | null;
+  cover?: string | null;
   size?: number;
   lifted?: boolean;
   accessibilityLabel?: string;
@@ -13,7 +13,6 @@ export type LogoTileProps = {
 };
 
 const ROUND = 0.3;
-const GLYPH = 0.5;
 
 const useStyles = makeStyles((t) => ({
   frame: {
@@ -37,6 +36,7 @@ export function logoTileRadius(size: number) {
 
 export function LogoTile({
   uri,
+  cover,
   size = 40,
   lifted = true,
   accessibilityLabel,
@@ -44,8 +44,11 @@ export function LogoTile({
 }: LogoTileProps) {
   const t = useTheme();
   const s = useStyles();
-  const [failed, setFailed] = useState<string | null>(null);
-  const shown = uri && failed !== uri ? uri : null;
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const shown =
+    [uri, cover].find(
+      (item): item is string => !!item && !failed.includes(item)
+    ) ?? null;
   const radius = logoTileRadius(size);
   const inner = radius - t.lineWidth.selected;
   return (
@@ -66,11 +69,9 @@ export function LogoTile({
             source={{ uri: shown }}
             resizeMode="cover"
             style={s.image}
-            onError={() => setFailed(shown)}
+            onError={() => setFailed((list) => [...list, shown])}
           />
-        ) : (
-          <StoreGlyph color={t.icon.muted} size={Math.round(size * GLYPH)} />
-        )}
+        ) : null}
       </View>
     </View>
   );

@@ -71,6 +71,7 @@ const STROKE = [
 
 const COLOR_DATA = [
   `${SRC}/blocks/oauth-buttons/**`,
+  `${SRC}/blocks/alimtalk-preview/**`,
   `${SRC}/blocks/detail-editor/detail-types.ts`,
   `${SRC}/blocks/detail-editor/detail-canvas.tsx`,
   `${SRC}/blocks/color-tune/**`,

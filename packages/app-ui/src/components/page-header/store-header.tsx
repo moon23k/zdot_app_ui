@@ -4,17 +4,22 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { tileColor } from '../photo/photo';
+import { StoreAvatar } from '../store-avatar/store-avatar';
 import { Text } from '../text/text';
 import { PageHeaderButton, type PageHeaderAction } from './page-header';
 
 export type StoreMarkProps = {
   name: string;
+  logo?: string | null;
+  cover?: string | null;
   size?: 'sm' | 'lg';
   style?: StyleProp<ViewStyle>;
 };
 
 export type StoreHeaderProps = {
   name: string;
+  logo?: string | null;
+  cover?: string | null;
   onPress?: () => void;
   action?: PageHeaderAction;
   actions?: readonly PageHeaderAction[];
@@ -46,6 +51,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
   },
   name: { flexShrink: 1 },
+  lead: { marginRight: t.space[1] },
   down: { transform: [{ rotate: '90deg' }] },
   actions: {
     flexDirection: 'row',
@@ -55,10 +61,19 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function StoreMark({ name, size = 'sm', style }: StoreMarkProps) {
+export function StoreMark({
+  name,
+  logo,
+  cover,
+  size = 'sm',
+  style,
+}: StoreMarkProps) {
   const t = useTheme();
   const s = useStyles();
   const px = size === 'lg' ? t.controlSize.sm : t.space[8];
+  if (logo || cover) {
+    return <StoreAvatar size={px} logo={logo} cover={cover} style={style} />;
+  }
   return (
     <View
       style={[
@@ -80,6 +95,8 @@ export function StoreMark({ name, size = 'sm', style }: StoreMarkProps) {
 
 export function StoreHeader({
   name,
+  logo,
+  cover,
   onPress,
   action,
   actions,
@@ -91,6 +108,9 @@ export function StoreHeader({
   const list = (actions ?? (action ? [action] : [])).slice(0, 2);
   const store = (
     <>
+      {logo || cover ? (
+        <StoreMark name={name} logo={logo} cover={cover} style={s.lead} />
+      ) : null}
       <Text numberOfLines={1} variant="title" style={s.name}>
         {name}
       </Text>

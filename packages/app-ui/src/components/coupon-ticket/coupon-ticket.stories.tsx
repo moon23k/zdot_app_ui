@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
-import { Section } from '../../__stories__/helpers';
+import { sample, Section } from '../../__stories__/helpers';
 import { useTheme } from '../../theme/theme-provider';
 import { CouponTicket } from './coupon-ticket';
 
@@ -56,6 +56,28 @@ function Demo() {
           used={4}
           issued={9}
           ended
+        />
+        <CouponTicket
+          value="10"
+          unit="%"
+          kind="주문 할인"
+          amount="10% 할인"
+          images={[sample(431, 200).uri, sample(292, 200).uri]}
+          title="우드 트레이 · 린넨 테이블 매트"
+          condition="3만 원 이상 · 최대 5,000원"
+          chevron
+          onPress={noop}
+        />
+        <CouponTicket
+          value="3,000"
+          unit="원"
+          kind="주문 할인"
+          amount="3,000원 할인"
+          image={sample(1080, 200).uri}
+          title="봄맞이 3천원 할인"
+          condition="2만 원 이상 · 1월 21일까지"
+          chevron
+          onPress={noop}
         />
         <CouponTicket
           value="3,000"

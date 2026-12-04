@@ -1,10 +1,10 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { MoreGlyph, StoreGlyph } from '../../internal/glyphs';
+import { MoreGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { Avatar } from '../avatar/avatar';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
+import { StoreAvatar } from '../store-avatar/store-avatar';
 import { Text } from '../text/text';
 
 export type CommentRowProps = {
@@ -12,6 +12,7 @@ export type CommentRowProps = {
   time: string;
   body: string;
   logo?: string | null;
+  cover?: string | null;
   onMore?: () => void;
   loading?: false;
   style?: StyleProp<ViewStyle>;
@@ -33,6 +34,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[3],
   },
   main: { flex: 1, minWidth: 0, gap: t.space[1] / 2 },
+  mark: { alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   name: { flexShrink: 1 },
   more: {
@@ -69,6 +71,7 @@ function CommentRowView({
   time,
   body,
   logo,
+  cover,
   onMore,
   style,
 }: CommentRowProps) {
@@ -76,7 +79,7 @@ function CommentRowView({
   const s = useStyles();
   return (
     <View style={[s.root, style]}>
-      <Avatar size="sm" uri={logo} fallback={StoreGlyph} />
+      <StoreAvatar size="sm" logo={logo} cover={cover} style={s.mark} />
       <View style={s.main}>
         <View style={s.head}>
           <Text variant="caption" tone="title" numberOfLines={1} style={s.name}>

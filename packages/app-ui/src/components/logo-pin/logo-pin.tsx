@@ -1,14 +1,14 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { StoreGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
-import { Avatar } from '../avatar/avatar';
+import { StoreAvatar } from '../store-avatar/store-avatar';
 import { Text } from '../text/text';
 
 export type LogoPinKind = 'store' | 'linked' | 'me';
 
 export type LogoPinProps = {
   logo?: string | null;
+  cover?: string | null;
   kind?: LogoPinKind;
   selected?: boolean;
   dot?: boolean;
@@ -69,6 +69,7 @@ const useStyles = makeStyles((t) => ({
 
 export function LogoPin({
   logo,
+  cover,
   kind = 'store',
   selected = false,
   dot = false,
@@ -96,7 +97,7 @@ export function LogoPin({
           testID="logo-pin-ring"
           style={[s.ring, { width: px, height: px }, linked && s.linked]}
         >
-          <Avatar size={px - RING * 2} uri={logo} fallback={StoreGlyph} />
+          <StoreAvatar size={px - RING * 2} logo={logo} cover={cover} />
         </View>
         {dot ? <View testID="logo-pin-dot" style={s.dot} /> : null}
       </View>

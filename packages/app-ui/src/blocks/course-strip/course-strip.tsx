@@ -1,7 +1,6 @@
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Avatar } from '../../components/avatar/avatar';
+import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Text } from '../../components/text/text';
-import { StoreGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 
@@ -12,6 +11,7 @@ export type CourseStop = {
   name: string;
   day: string;
   logo?: string | null;
+  cover?: string | null;
   status: CourseStopStatus;
 };
 
@@ -43,6 +43,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   dim: { opacity: t.opacity.disabled },
+  mark: { alignSelf: 'center' },
   labels: { alignItems: 'center' },
 }));
 
@@ -73,11 +74,11 @@ export function CourseStrip({ stops, onPressStop, style }: CourseStripProps) {
               style={s.stop}
             >
               <View style={s.backing}>
-                <Avatar
+                <StoreAvatar
                   size="md"
-                  uri={stop.logo}
-                  fallback={StoreGlyph}
-                  style={invited && s.dim}
+                  logo={stop.logo}
+                  cover={stop.cover}
+                  style={[s.mark, invited && s.dim]}
                 />
               </View>
               <View style={s.labels}>

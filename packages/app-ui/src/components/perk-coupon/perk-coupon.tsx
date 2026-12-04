@@ -13,6 +13,7 @@ export type PerkCouponProps = {
   at?: string;
   photo?: string | null;
   logo?: string | null;
+  cover?: string | null;
   muted?: boolean;
   size?: PerkCouponSize;
   testID?: string;
@@ -56,6 +57,7 @@ export function PerkCoupon({
   at,
   photo,
   logo,
+  cover,
   muted = false,
   size = 'md',
   testID,
@@ -98,6 +100,7 @@ export function PerkCoupon({
       </View>
       <LogoTile
         uri={logo}
+        cover={cover}
         size={tile}
         style={[s.tile, small && s.tileSm, { top: PHOTO[size] - tile / 2 }]}
       />
