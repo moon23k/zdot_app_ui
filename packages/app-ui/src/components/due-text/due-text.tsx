@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { kstParts } from '../../internal/kst';
 import { useTheme } from '../../theme/theme-provider';
 import type { TypographyKey } from '../../types';
 import { makeStyles } from '../../utils/styles';
@@ -42,7 +43,7 @@ const URGENT = 2 * HOUR;
 const FAR = 48 * HOUR;
 const DIGITS = /(\d+)/;
 
-function msOf(value: DueInput) {
+export function msOf(value: DueInput) {
   return value instanceof Date
     ? value.getTime()
     : typeof value === 'number'
@@ -71,9 +72,9 @@ export function dueInfo(due: DueInput, now: DueInput = Date.now()): DueState {
   }
   const minutes = Math.max(1, Math.floor(diff / MINUTE));
   if (minutes >= FAR) {
-    const at = new Date(msOf(due));
+    const at = kstParts(msOf(due));
     return {
-      text: `${at.getMonth() + 1}월 ${at.getDate()}일까지`,
+      text: `${at.month}월 ${at.day}일까지`,
       overdue: false,
       urgent: false,
       minutes,

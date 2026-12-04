@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { CountBadge } from '../../components/count-badge/count-badge';
 import { StoreMark } from '../../components/page-header/store-header';
 import { Sheet } from '../../components/sheet/sheet';
 import { Text } from '../../components/text/text';
@@ -11,6 +12,7 @@ export type StoreSheetItem = {
   value: string;
   name: string;
   description?: string;
+  count?: number;
 };
 
 export type StoreSheetProps = {
@@ -34,6 +36,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2],
   },
   body: { flex: 1, gap: t.space[1] },
+  check: { width: t.iconSize.md, height: t.iconSize.md },
 }));
 
 export function StoreSheet({
@@ -47,6 +50,7 @@ export function StoreSheet({
 }: StoreSheetProps) {
   const t = useTheme();
   const s = useStyles();
+  const counted = stores.some((store) => (store.count ?? 0) > 0);
   return (
     <Sheet
       open={open}
@@ -62,7 +66,11 @@ export function StoreSheet({
               key={store.value}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={store.name}
+              accessibilityLabel={
+                store.count && store.count > 0
+                  ? `${store.name}, 새 알림 ${store.count}건`
+                  : store.name
+              }
               onPress={() => {
                 onOpenChange(false);
                 if (!on) onValueChange(store.value);
@@ -81,8 +89,13 @@ export function StoreSheet({
                   </Text>
                 ) : null}
               </View>
+              {store.count ? (
+                <CountBadge count={store.count} testID="store-sheet-count" />
+              ) : null}
               {on ? (
                 <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
+              ) : counted ? (
+                <View style={s.check} />
               ) : null}
             </PressableBase>
           );

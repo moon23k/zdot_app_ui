@@ -25,6 +25,24 @@ function Demo() {
             { icon: BellGlyph, label: '알림', badge: true, onPress: () => {} },
           ]}
         />
+        <StoreHeader
+          name="로마 베이커리"
+          onPress={() => {}}
+          actions={[
+            { icon: OpenGlyph, label: '사이트 열기', onPress: () => {} },
+            { icon: BellGlyph, label: '알림', badge: 6, onPress: () => {} },
+          ]}
+        />
+        <StoreHeader
+          name="로마 베이커리 연남점"
+          onPress={() => {}}
+          action={{
+            icon: BellGlyph,
+            label: '알림',
+            badge: 128,
+            onPress: () => {},
+          }}
+        />
         <PageHeader
           title="주문"
           actions={[
@@ -72,6 +90,19 @@ function Demo() {
                 ]}
               />
             </>
+          }
+        />
+        <NavHeader
+          title="주문"
+          leading="back"
+          onLeadingPress={() => {}}
+          right={
+            <HeaderIcon
+              icon={BellGlyph}
+              label="알림"
+              badge={3}
+              onPress={() => {}}
+            />
           }
         />
         <HeaderAction label="저장" disabled onPress={() => {}} />

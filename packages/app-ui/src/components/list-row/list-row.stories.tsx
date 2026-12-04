@@ -12,9 +12,11 @@ import {
   StoreGlyph,
   SwapGlyph,
   TruckGlyph,
+  WalletGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { Divider } from '../divider/divider';
+import { DueBar, DueText } from '../due-text/due-text';
 import { FormCard } from '../form-card/form-card';
 import { Switch } from '../switch/switch';
 import { Text } from '../text/text';
@@ -279,4 +281,61 @@ function MosaicDemo() {
 
 export const Mosaic: StoryObj<typeof meta> = {
   render: () => <MosaicDemo />,
+};
+
+const NOW = new Date('2026-12-04T13:24:00+09:00');
+const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+function FooterDemo() {
+  const claims = [
+    {
+      title: '반품 요청 · 한*수',
+      description: '무화과 깜파뉴 · 8,500원',
+      icon: ReturnGlyph,
+      due: at(-40),
+      from: at(-24 * 60 - 40),
+    },
+    {
+      title: '취소 요청 · 박*우',
+      description: '버터 소금빵 6입 · 12,000원',
+      icon: ReturnGlyph,
+      due: at(108),
+      from: at(-22 * 60 - 12),
+    },
+    {
+      title: '환불 · 오*연',
+      description: '시즌 슈톨렌 · 32,000원',
+      icon: WalletGlyph,
+      due: at(21 * 60 + 36),
+      from: at(-2 * 60 - 24),
+    },
+  ];
+  return (
+    <Section title="아래 칸 · 처리 기한 선">
+      {claims.map((item) => (
+        <ListRow
+          key={item.title}
+          title={item.title}
+          description={item.description}
+          leading={item.icon}
+          leadingTile
+          trailing={<DueText due={item.due} now={NOW} />}
+          footerAlign="body"
+          footer={<DueBar due={item.due} from={item.from} now={NOW} />}
+          onPress={() => {}}
+        />
+      ))}
+      <ListRow
+        title="취소 요청 · 박*우"
+        description="버터 소금빵 6입 · 12,000원"
+        leading={ReturnGlyph}
+        leadingTile
+        footer={<DueBar due={at(108)} from={at(-22 * 60)} now={NOW} />}
+      />
+    </Section>
+  );
+}
+
+export const Footer: StoryObj<typeof meta> = {
+  render: () => <FooterDemo />,
 };

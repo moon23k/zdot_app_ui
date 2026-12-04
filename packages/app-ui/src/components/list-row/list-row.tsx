@@ -1,4 +1,10 @@
-import { useContext, useRef, type ComponentRef } from 'react';
+import {
+  useContext,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import {
   ActivityIndicator,
   View,
@@ -6,9 +12,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { LockGlyph } from '../../blocks/detail-studio/studio-glyphs';
 import { DrawnCheck } from '../../internal/drawn-check';
-import { ChevronGlyph } from '../../internal/glyphs';
+import { ChevronGlyph, LockGlyph } from '../../internal/glyphs';
 import { FILL_FROM, usePop } from '../../internal/motion';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import {
@@ -75,6 +80,8 @@ export type ListRowProps = Omit<
   leadingTile?: boolean;
   leadingValue?: string;
   locked?: string;
+  footer?: ReactNode;
+  footerAlign?: 'row' | 'body';
 };
 
 export type ListRowLoadingProps = {
@@ -221,6 +228,13 @@ const useStyles = makeStyles((t) => ({
     marginRight: -t.space[1],
   },
   fit: { maxWidth: '100%' },
+  stacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: t.space[2],
+  },
+  line: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  lineTop: { alignItems: 'flex-start' },
 }));
 
 type ValueTone = NonNullable<ListRowProps['valueTone']>;
@@ -613,6 +627,8 @@ function ListRowContent({
   leadingTile = false,
   leadingValue,
   locked,
+  footer,
+  footerAlign = 'row',
   pending = false,
   onPress,
   style,
@@ -620,6 +636,7 @@ function ListRowContent({
 }: ListRowProps) {
   const t = useTheme();
   const s = useStyles();
+  const [bodyX, setBodyX] = useState(0);
   const flush = useContext(FlushRowContext);
   useRowEdge(t.space[1]);
   const pop = usePop(selected, FILL_FROM);
@@ -656,10 +673,11 @@ function ListRowContent({
     meta && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
+    footer ? s.stacked : null,
     style,
   ];
 
-  const content = (
+  const line = (
     <>
       {selection ? (
         <Animated.View
@@ -700,7 +718,14 @@ function ListRowContent({
           style={[imageSize === 'lg' ? s.imageLg : s.image, dimmed && s.dimmed]}
         />
       ) : null}
-      <View style={[s.body, dimmed && s.dimmed]}>
+      <View
+        style={[s.body, dimmed && s.dimmed]}
+        onLayout={
+          footer && footerAlign === 'body'
+            ? (event) => setBodyX(event.nativeEvent.layout.x)
+            : undefined
+        }
+      >
         {overline && overlineIcon ? (
           <View style={s.overline}>
             {renderIcon(overlineIcon, {
@@ -822,6 +847,20 @@ function ListRowContent({
         </View>
       ) : null}
     </>
+  );
+
+  const content = footer ? (
+    <>
+      <View style={[s.line, meta && s.lineTop]}>{line}</View>
+      <View
+        testID="list-row-footer"
+        style={footerAlign === 'body' ? { marginLeft: bodyX } : undefined}
+      >
+        {footer}
+      </View>
+    </>
+  ) : (
+    line
   );
 
   if (!onPress) {

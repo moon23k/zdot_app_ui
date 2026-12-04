@@ -23,6 +23,27 @@ function Demo() {
   );
 }
 
+type Tab = 'all' | 'order' | 'desk' | 'neighbor' | 'ops';
+
+function DotDemo() {
+  const [value, setValue] = useState<Tab>('all');
+  return (
+    <Section title="읽지 않음 점">
+      <CountTabs
+        value={value}
+        onValueChange={setValue}
+        items={[
+          { value: 'all', label: '전체' },
+          { value: 'order', label: '주문', dot: true },
+          { value: 'desk', label: '응대', dot: true },
+          { value: 'neighbor', label: '동네', dot: true },
+          { value: 'ops', label: '운영' },
+        ]}
+      />
+    </Section>
+  );
+}
+
 function LoadingDemo() {
   const [value, setValue] = useState<Stage>('new');
   return (
@@ -49,6 +70,10 @@ const meta = {
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
+
+export const Dot: StoryObj<typeof meta> = {
+  render: () => <DotDemo />,
+};
 
 export const Loading: StoryObj<typeof meta> = {
   render: () => <LoadingDemo />,

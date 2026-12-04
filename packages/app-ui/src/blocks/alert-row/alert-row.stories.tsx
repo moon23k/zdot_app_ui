@@ -122,6 +122,20 @@ function Demo() {
           time="09:00"
           actions={[{ label: '결제 수단 변경', primary: true, onPress: noop }]}
         />
+        <AlertRow
+          icon={CardGlyph}
+          title="결제 실패 · 3번째 시도 · 내일 다시"
+          meta="구독 9,900원 · 신한카드 1234"
+          time="09:00"
+          unread
+          steps={[
+            { label: '12.2', state: 'done' },
+            { label: '12.3', state: 'done' },
+            { label: '12.4', state: 'done' },
+            { label: '12.5', state: 'next' },
+          ]}
+          actions={[{ label: '결제 수단 변경', primary: true, onPress: noop }]}
+        />
       </Section>
     </Column>
   );
@@ -140,6 +154,7 @@ export const Loading: StoryObj<typeof meta> = {
     <Column>
       <AlertRow loading />
       <AlertRow loading logo actions={2} />
+      <AlertRow loading steps={4} actions={1} />
     </Column>
   ),
 };

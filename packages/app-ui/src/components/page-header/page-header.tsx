@@ -3,12 +3,13 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { CountBadge } from '../count-badge/count-badge';
 import { Text } from '../text/text';
 
 export type PageHeaderAction = {
   icon?: IconSlot;
   label: string;
-  badge?: boolean;
+  badge?: boolean | number;
   framed?: boolean;
   round?: boolean;
   onPress: () => void;
@@ -28,6 +29,8 @@ export const HEADER_ICON = 22;
 const DOT = 7;
 const BOX = 40;
 const ROUND = 36;
+const COUNT_TOP = -8;
+const COUNT_SHIFT = -1;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -90,6 +93,7 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.background,
     backgroundColor: t.colors.primaryEdge,
   },
+  count: { position: 'absolute', left: '50%', marginLeft: COUNT_SHIFT },
   button: {
     minWidth: t.minTouchSize,
     height: t.minTouchSize,
@@ -97,6 +101,35 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
 }));
+
+export function headerBadgeLabel(
+  label: string,
+  badge: boolean | number | undefined
+) {
+  return typeof badge === 'number' && badge > 0
+    ? `${label}, 새 알림 ${badge}건`
+    : label;
+}
+
+export function HeaderCount({
+  count,
+  box,
+  icon = HEADER_ICON,
+}: {
+  count: number;
+  box: number;
+  icon?: number;
+}) {
+  const s = useStyles();
+  return (
+    <CountBadge
+      ring
+      count={count}
+      testID="header-count"
+      style={[s.count, { top: (box - icon) / 2 + COUNT_TOP }]}
+    />
+  );
+}
 
 export type HeaderButtonProps = {
   label: string;
@@ -166,7 +199,7 @@ export function PageHeaderButton({
     <PressableBase
       onPress={action.onPress}
       accessibilityRole="button"
-      accessibilityLabel={action.label}
+      accessibilityLabel={headerBadgeLabel(action.label, action.badge)}
       feedback="small"
       touchHeight={t.minTouchSize}
       style={action.round ? [s.round, last && s.roundEnd] : s.action}
@@ -175,7 +208,15 @@ export function PageHeaderButton({
         color: t.icon.default,
         size: action.round ? t.iconSize.md : HEADER_ICON,
       })}
-      {action.badge ? <View style={s.dot} /> : null}
+      {typeof action.badge === 'number' ? (
+        <HeaderCount
+          count={action.badge}
+          box={action.round ? ROUND : BOX}
+          icon={action.round ? t.iconSize.md : HEADER_ICON}
+        />
+      ) : action.badge ? (
+        <View style={s.dot} />
+      ) : null}
     </PressableBase>
   );
 }

@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   scanLine: { position: 'absolute' },
   center: { alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute' },
+  open: { borderBottomWidth: 0 },
 });
 
 export function ChevronGlyph({ color, size }: IconRenderProps) {
@@ -218,6 +219,40 @@ export function PlusGlyph({ color, size }: IconRenderProps) {
     <View style={[styles.center, { width: size, height: size }]}>
       <View style={[bar, { width: size * 0.6, height: stroke }]} />
       <View style={[bar, { width: stroke, height: size * 0.6 }]} />
+    </View>
+  );
+}
+
+export function LockGlyph({ color, size }: IconRenderProps) {
+  const stroke = strokeOf(size);
+  const body = size * 0.72;
+  const tall = size * 0.5;
+  const loop = size * 0.44;
+  return (
+    <View style={[styles.center, { width: size, height: size }]}>
+      <View
+        style={[
+          {
+            width: loop,
+            height: size * 0.4,
+            marginBottom: -stroke,
+            borderWidth: stroke,
+            borderColor: color,
+            borderTopLeftRadius: loop / 2,
+            borderTopRightRadius: loop / 2,
+          },
+          styles.open,
+        ]}
+      />
+      <View
+        style={{
+          width: body,
+          height: tall,
+          borderWidth: stroke,
+          borderColor: color,
+          borderRadius: stroke * 1.5,
+        }}
+      />
     </View>
   );
 }

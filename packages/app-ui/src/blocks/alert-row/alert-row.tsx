@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { Fragment, useContext } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Avatar } from '../../components/avatar/avatar';
 import { Button } from '../../components/button/button';
@@ -20,6 +20,11 @@ export type AlertRowAction = {
   disabled?: boolean;
 };
 
+export type AlertRowStep = {
+  label: string;
+  state: 'done' | 'next';
+};
+
 export type AlertRowProps = {
   title: string;
   titleTail?: string;
@@ -33,6 +38,7 @@ export type AlertRowProps = {
   unread?: boolean;
   done?: string;
   draft?: string;
+  steps?: readonly AlertRowStep[];
   actions?: readonly AlertRowAction[];
   onPress?: () => void;
   testID?: string;
@@ -45,6 +51,7 @@ export type AlertRowLoadingProps = {
   meta?: boolean;
   logo?: boolean;
   actions?: number;
+  steps?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -52,6 +59,7 @@ const LEAD = 40;
 const DOT = 8;
 const MAX_ACTIONS = 2;
 const DRAFT_LINES = 3;
+const STEP_DOT = 10;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -101,7 +109,88 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   fit: { maxWidth: '100%' },
+  steps: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginLeft: LEAD + t.space[3],
+  },
+  step: { alignItems: 'center', gap: t.space[2] },
+  stepDot: {
+    width: STEP_DOT,
+    height: STEP_DOT,
+    borderRadius: t.radius.full,
+    backgroundColor: t.icon.default,
+  },
+  stepNext: {
+    borderWidth: t.lineWidth.selected,
+    borderColor: t.colors.primaryEdge,
+    backgroundColor: t.colors.surface,
+  },
+  link: {
+    flex: 1,
+    height: t.lineWidth.selected,
+    marginTop: (STEP_DOT - t.lineWidth.selected) / 2,
+    marginHorizontal: t.space[2],
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.line,
+  },
 }));
+
+function StepTrack({ steps }: { steps: readonly AlertRowStep[] }) {
+  const s = useStyles();
+  return (
+    <View
+      testID="alert-row-steps"
+      accessible
+      accessibilityLabel={steps
+        .map(
+          (step) => `${step.label} ${step.state === 'next' ? '예정' : '완료'}`
+        )
+        .join(', ')}
+      style={s.steps}
+    >
+      {steps.map((step, i) => {
+        const next = step.state === 'next';
+        return (
+          <Fragment key={`${i}-${step.label}`}>
+            {i ? <View style={s.link} /> : null}
+            <View style={s.step}>
+              <View
+                testID={next ? 'alert-row-step-next' : 'alert-row-step-done'}
+                style={[s.stepDot, next && s.stepNext]}
+              />
+              <Text
+                variant="label"
+                tone={next ? 'primary' : 'muted'}
+                weight={next ? 'medium' : undefined}
+                numberOfLines={1}
+              >
+                {step.label}
+              </Text>
+            </View>
+          </Fragment>
+        );
+      })}
+    </View>
+  );
+}
+
+function StepTrackLoading({ count }: { count: number }) {
+  const s = useStyles();
+  return (
+    <View style={s.steps}>
+      {Array.from({ length: count }, (_, i) => (
+        <Fragment key={i}>
+          {i ? <View style={s.link} /> : null}
+          <View style={s.step}>
+            <Skeleton shape="circle" width={STEP_DOT} />
+            <SkeletonText variant="label" span="short" />
+          </View>
+        </Fragment>
+      ))}
+    </View>
+  );
+}
 
 export function AlertRow(props: AlertRowProps | AlertRowLoadingProps) {
   if (props.loading) return <AlertRowLoading {...props} />;
@@ -112,6 +201,7 @@ function AlertRowLoading({
   meta = true,
   logo = false,
   actions = 0,
+  steps = 0,
   style,
 }: AlertRowLoadingProps) {
   const t = useTheme();
@@ -138,6 +228,7 @@ function AlertRowLoading({
           ) : null}
         </View>
       </View>
+      {steps > 0 ? <StepTrackLoading count={steps} /> : null}
       {shown ? (
         <View style={s.actions}>
           {Array.from({ length: shown }, (_, i) => (
@@ -201,6 +292,7 @@ function AlertRowView({
   unread = false,
   done,
   draft,
+  steps,
   actions,
   onPress,
   testID,
@@ -301,6 +393,7 @@ function AlertRowView({
           {content}
         </View>
       )}
+      {steps?.length && !finished ? <StepTrack steps={steps} /> : null}
       {shown.length ? (
         <View style={s.actions}>
           {shown.map((action) => (

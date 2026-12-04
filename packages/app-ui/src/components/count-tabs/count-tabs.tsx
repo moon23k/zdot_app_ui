@@ -18,6 +18,7 @@ export type CountTabsItem<T extends string> = {
   value: T;
   label: string;
   count?: number;
+  dot?: boolean;
 };
 
 export type CountTabsProps<T extends string> = {
@@ -33,6 +34,8 @@ const TAB_TOP = 10;
 const TAB_BOTTOM = 11;
 const LINE = 2;
 const COUNT_GAP = 3;
+const DOT = 6;
+const DOT_SHIFT = -4;
 
 const useStyles = makeStyles((t) => ({
   root: { borderBottomWidth: 1, borderBottomColor: t.colors.line },
@@ -53,6 +56,15 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primary,
   },
   ghost: { opacity: 0 },
+  dot: {
+    position: 'absolute',
+    top: TAB_TOP,
+    right: DOT_SHIFT,
+    width: DOT,
+    height: DOT,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.primaryEdge,
+  },
   label: {
     fontFamily: t.fontFamily,
     fontSize: t.typography.body.fontSize,
@@ -101,13 +113,18 @@ export function CountTabs<T extends string>({
         {items.map((item) => {
           const selected = item.value === value;
           const count = !loading && item.count ? item.count : null;
+          const dot = !loading && count === null && !!item.dot;
           return (
             <PressableBase
               key={item.value}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               accessibilityLabel={
-                count === null ? item.label : `${item.label} ${count}건`
+                count !== null
+                  ? `${item.label} ${count}건`
+                  : dot
+                    ? `${item.label}, 새 알림`
+                    : item.label
               }
               feedback={selected ? 'none' : 'row'}
               onPress={() => {
@@ -135,6 +152,7 @@ export function CountTabs<T extends string>({
                   {String(count)}
                 </Text>
               )}
+              {dot ? <View testID="count-tabs-dot" style={s.dot} /> : null}
             </PressableBase>
           );
         })}

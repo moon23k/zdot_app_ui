@@ -209,3 +209,4 @@ export * from './components/due-text';
 export * from './components/message-status-line';
 export * from './blocks/alert-row';
 export * from './blocks/todo-block';
+export * from './blocks/due-countdown';

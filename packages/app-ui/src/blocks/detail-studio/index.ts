@@ -61,13 +61,13 @@ export {
   BoldGlyph,
   FoldVerticalGlyph,
   LayersGlyph,
-  LockGlyph,
   MinusGlyph,
   ResetGlyph,
   RetryGlyph,
   UnfoldVerticalGlyph,
   WaveGlyph,
 } from './studio-glyphs';
+export { LockGlyph } from '../../internal/glyphs';
 export {
   CanvasTools,
   RewritePager,

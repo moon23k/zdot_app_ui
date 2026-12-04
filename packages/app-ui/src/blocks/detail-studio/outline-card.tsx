@@ -7,7 +7,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
-import { LockGlyph } from './studio-glyphs';
+import { LockGlyph } from '../../internal/glyphs';
 
 export type PlanOutlineRow = { text: string; sub?: string };
 
