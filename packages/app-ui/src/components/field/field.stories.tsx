@@ -31,6 +31,12 @@ export const AllVariants: StoryObj<typeof meta> = {
       <Field label="상품명" placeholder={`예) ${demoProducts.shirt}`} />
       <Field label="상호" defaultValue={demoStore.name} />
       <Field
+        label="최소 주문 금액"
+        unit="원"
+        keyboardType="number-pad"
+        defaultValue="30,000"
+      />
+      <Field
         label="연락처"
         defaultValue="010-12"
         error="번호를 끝까지 입력해 주세요"

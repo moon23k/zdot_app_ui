@@ -320,6 +320,22 @@ describe('EmptyState', () => {
   });
 });
 
+describe('Field unit', () => {
+  it('right-aligns the value and shows the unit after it', async () => {
+    const { colors } = defaultThemes.light;
+    await render(
+      <Field accessibilityLabel="최소 주문 금액" unit="원" value="30,000" />
+    );
+    expect(
+      StyleSheet.flatten(screen.getByLabelText('최소 주문 금액').props.style)
+        .textAlign
+    ).toBe('right');
+    expect(screen.getByText('원')).toHaveStyle({
+      color: colors.mutedForeground,
+    });
+  });
+});
+
 describe('Calendar', () => {
   const days = ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09'].map(
     (date, i) => ({
@@ -370,7 +386,7 @@ describe('Calendar', () => {
     expect(onValueChange).toHaveBeenLastCalledWith({});
   });
 
-  it('outlines the chosen day and drops the ring on today', async () => {
+  it('outlines the chosen day and keeps today plain', async () => {
     const { colors, lineWidth } = defaultThemes.light;
     await render(
       <Calendar
@@ -390,6 +406,28 @@ describe('Calendar', () => {
     expect(day('11월 6일 금요일 12만').boxShadow).toBeUndefined();
     expect(day('11월 7일 토요일 12만').borderWidth).toBeUndefined();
     expect(screen.getByText('6')).toHaveStyle({ color: colors.primary });
+    expect(screen.getByText('7')).toHaveStyle({ color: colors.foreground });
+  });
+
+  it('bridges a range with a neutral band between filled ends', async () => {
+    const { colors } = defaultThemes.light;
+    await render(
+      <Calendar
+        days={days.map((d) => ({ date: d.date }))}
+        mode="range"
+        value={{ start: '2026-11-06', end: '2026-11-08' }}
+        onValueChange={() => {}}
+      />
+    );
+    const day = (name: string) =>
+      StyleSheet.flatten(screen.getByLabelText(name).props.style);
+    expect(day('11월 6일 금요일').backgroundColor).toBe(colors.primary);
+    expect(screen.getByText('6')).toHaveStyle({
+      color: colors.primaryForeground,
+    });
+    expect(day('11월 8일 일요일').backgroundColor).toBe(colors.primary);
+    expect(day('11월 7일 토요일').backgroundColor).toBeUndefined();
+    expect(screen.getByText('7')).toHaveStyle({ color: colors.foreground });
   });
 });
 

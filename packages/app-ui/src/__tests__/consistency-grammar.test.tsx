@@ -406,6 +406,18 @@ describe('button scale', () => {
 });
 
 describe('bottom bar', () => {
+  it('puts a summary line above the action', async () => {
+    await render(
+      <BottomBar
+        summary={{ from: '12월 8일(월)', to: '12월 11일(목)', value: '4일' }}
+        primaryAction={{ label: '성수기로 지정', onPress: () => {} }}
+      />
+    );
+    expect(screen.getByText('12월 8일(월) → 12월 11일(목)')).toBeTruthy();
+    expect(flat(screen.getByText('4일')).color).toBe(t.colors.mutedForeground);
+    expect(flat(screen.getByTestId('bottom-bar')).flexWrap).toBe('wrap');
+  });
+
   it('splits two actions 1:1 with gray on the left and primary on the right', async () => {
     await render(
       <BottomBar

@@ -169,6 +169,25 @@ function Overdue() {
   );
 }
 
+function RangeSummary() {
+  return (
+    <Phone title="성수기 기간" leading="back">
+      <DetailTemplate
+        actionSummary={{
+          from: '12월 8일(월)',
+          to: '12월 11일(목)',
+          value: '4일',
+        }}
+        primaryAction={{ label: '성수기로 지정', onPress: () => {} }}
+      >
+        <FormCard title="기간">
+          <ListRow title="여름 성수기" description="12월 15일 ~ 1월 10일" />
+        </FormCard>
+      </DetailTemplate>
+    </Phone>
+  );
+}
+
 function Demo() {
   return <Screen />;
 }
@@ -186,4 +205,8 @@ export const Sections: StoryObj<typeof meta> = {
 
 export const OverdueWithCost: StoryObj<typeof meta> = {
   render: () => <Overdue />,
+};
+
+export const WithSummary: StoryObj<typeof meta> = {
+  render: () => <RangeSummary />,
 };

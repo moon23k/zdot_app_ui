@@ -22,6 +22,7 @@ import { makeStyles } from '../utils/styles';
 import {
   BottomBar,
   Notice,
+  type BottomBarSummary,
   type TemplateAction,
   type TemplateNotice,
 } from './parts';
@@ -49,6 +50,7 @@ type ScrollTemplateProps = {
   notice?: TemplateNotice;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
+  actionSummary?: BottomBarSummary;
   refreshing?: boolean;
   onRefresh?: () => void;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
@@ -288,6 +290,7 @@ function ScrollTemplate({
   notice,
   primaryAction,
   secondaryAction,
+  actionSummary,
   refreshing = false,
   onRefresh,
   scrollRef,
@@ -366,6 +369,7 @@ function ScrollTemplate({
             <BottomBar
               primaryAction={primaryAction}
               secondaryAction={secondaryAction}
+              summary={actionSummary}
               bottomInset={bottomInset}
             />
           ) : null}
@@ -384,6 +388,7 @@ export type DetailTemplateProps = {
   notice?: TemplateNotice;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
+  actionSummary?: BottomBarSummary;
   refreshing?: boolean;
   onRefresh?: () => void;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;

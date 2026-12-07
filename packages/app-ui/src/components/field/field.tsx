@@ -44,6 +44,7 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
   trailing?: IconSlot;
   onTrailingPress?: () => void;
   trailingLabel?: string;
+  unit?: string;
   valid?: boolean;
   showCount?: boolean;
   required?: boolean;
@@ -78,6 +79,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[3],
   },
   multiInput: { textAlignVertical: 'top' },
+  unitInput: { textAlign: 'right' },
   focused: {
     borderColor: t.colors.primary,
   },
@@ -137,6 +139,7 @@ export function FieldBase({
   trailing,
   onTrailingPress,
   trailingLabel,
+  unit,
   valid,
   showCount = false,
   required = false,
@@ -254,7 +257,11 @@ export function FieldBase({
           ref={attach}
           autoFocus={autoFocus && shown !== false}
           editable={editable && !readOnly}
-          style={[s.input, input.multiline && s.multiInput]}
+          style={[
+            s.input,
+            input.multiline && s.multiInput,
+            !!unit && s.unitInput,
+          ]}
           onFocus={(e) => {
             setFocused(true);
             if (quiet.current) {
@@ -269,6 +276,11 @@ export function FieldBase({
             onBlur?.(e);
           }}
         />
+        {unit ? (
+          <Text variant="bodyLg" tone="muted">
+            {unit}
+          </Text>
+        ) : null}
         {valid !== undefined && !error ? (
           <PopCheck on={valid} size={t.iconSize.md} />
         ) : null}

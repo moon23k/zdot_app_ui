@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
+  ControlRow,
   defaultThemes,
   FormCard,
   FormTemplate,
@@ -153,6 +154,27 @@ describe('InlineField', () => {
   it('hides the unit while the value is empty', async () => {
     await render(<InlineField label="할인 전 가격" unit="원" value="" />);
     expect(screen.queryByText('원')).toBeNull();
+  });
+});
+
+describe('ControlRow', () => {
+  it('lays two controls side by side with equal width', async () => {
+    await render(
+      <ControlRow>
+        <View testID="left" />
+        <View testID="right" />
+      </ControlRow>
+    );
+    const style = (node: { props: { style?: unknown } } | null) =>
+      StyleSheet.flatten(node!.props.style as never) ?? {};
+    const left = screen.getByTestId('left').parent!;
+    const right = screen.getByTestId('right').parent!;
+    expect(style(left.parent)).toMatchObject({
+      flexDirection: 'row',
+      gap: defaultThemes.light.layout.itemGap,
+    });
+    expect(style(left).flex).toBe(1);
+    expect(style(right).flex).toBe(1);
   });
 });
 

@@ -47,6 +47,15 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   inSheet: { paddingHorizontal: 0 },
+  wrap: { flexWrap: 'wrap' },
+  summary: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[2],
+    marginBottom: t.space[1],
+  },
+  summaryText: { flex: 1, minWidth: 0 },
   veil: {
     position: 'absolute',
     left: 0,
@@ -193,15 +202,19 @@ export function ActionButton({
   );
 }
 
+export type BottomBarSummary = { from: string; to?: string; value?: string };
+
 export type BottomBarProps = {
   primaryAction: TemplateAction;
   secondaryAction?: TemplateAction;
+  summary?: BottomBarSummary;
   bottomInset?: number;
 };
 
 export function BottomBar({
   primaryAction,
   secondaryAction,
+  summary,
   bottomInset = 0,
 }: BottomBarProps) {
   const t = useTheme();
@@ -215,6 +228,7 @@ export function BottomBar({
       style={[
         s.bar,
         sheet && s.inSheet,
+        summary && s.wrap,
         { paddingBottom: t.layout.footerBottom + bottomInset },
       ]}
     >
@@ -228,6 +242,31 @@ export function BottomBar({
             ),
           ]}
         />
+      ) : null}
+      {summary ? (
+        <View style={s.summary}>
+          <Text
+            variant="body"
+            tone="title"
+            numberOfLines={1}
+            style={s.summaryText}
+          >
+            {summary.from}
+            {summary.to ? (
+              <>
+                <Text variant="body" tone="muted">
+                  {' → '}
+                </Text>
+                {summary.to}
+              </>
+            ) : null}
+          </Text>
+          {summary.value ? (
+            <Text variant="label" tone="muted">
+              {summary.value}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
       {secondaryAction ? (
         <View style={s.half}>

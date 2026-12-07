@@ -3,6 +3,7 @@ import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useSelectMarker } from '../../internal/select-marker';
+import { withAlpha } from '../../utils/color';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text, type TextTone } from '../text/text';
@@ -32,6 +33,7 @@ const DAY_MS = 86_400_000;
 const CELL = 48;
 const LABELED = 64;
 const DOT = 40;
+const BAR = 3;
 
 function utc(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number);
@@ -53,6 +55,11 @@ function monthDates(month: string): string[] {
     { length: last },
     (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`
   );
+}
+
+function dotDay(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${m}.${d}`;
 }
 
 function localToday(): string {
@@ -102,21 +109,19 @@ const useStyles = makeStyles((t) => ({
   bandEnd: { right: '50%' },
   season: {
     position: 'absolute',
-    top: t.space[1],
-    height: DOT,
+    bottom: 0,
+    height: BAR,
     left: 0,
     right: 0,
-    backgroundColor: t.colors.primaryContainer,
+    backgroundColor: withAlpha(t.colors.primaryEdge, t.opacity.disabled),
   },
   seasonStart: {
-    left: '50%',
-    marginLeft: -DOT / 2,
+    left: t.space[2],
     borderTopLeftRadius: t.radius.full,
     borderBottomLeftRadius: t.radius.full,
   },
   seasonEnd: {
-    right: '50%',
-    marginRight: -DOT / 2,
+    right: t.space[2],
     borderTopRightRadius: t.radius.full,
     borderBottomRightRadius: t.radius.full,
   },
@@ -124,9 +129,9 @@ const useStyles = makeStyles((t) => ({
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   swatch: {
     width: t.space[4],
-    height: t.space[2],
+    height: BAR,
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.primaryContainer,
+    backgroundColor: withAlpha(t.colors.primaryEdge, t.opacity.disabled),
   },
   day: {
     width: DOT,
@@ -135,6 +140,15 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  picked: { backgroundColor: t.colors.primary },
+  today: {
+    position: 'absolute',
+    bottom: t.space[1],
+    width: t.space[1],
+    height: t.space[1],
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.title,
   },
   dot: {
     width: 4,
@@ -158,6 +172,7 @@ export function Calendar({
   const t = useTheme();
   const s = useStyles();
   const mark = useSelectMarker();
+  const filled = mode === 'range';
   const byDate = new Map(days.map((d) => [d.date, d]));
   const months = [...new Set(days.map((d) => d.date.slice(0, 7)))];
   const [page, setPage] = useState(() =>
@@ -217,22 +232,25 @@ export function Calendar({
           const isToday = iso === today && state !== 'edge';
           const tone: TextTone =
             state === 'edge'
-              ? 'primary'
+              ? filled
+                ? 'onPrimary'
+                : 'primary'
               : blocked
                 ? 'disabled'
-                : isToday
-                  ? 'primary'
-                  : 'foreground';
+                : 'foreground';
           const [, m, d] = iso.split('-').map(Number);
           const band = bandOf(iso);
+          const last = monthDates(iso.slice(0, 7)).length;
           return (
             <View key={iso} style={[s.cell, { height }]}>
               {band ? (
                 <View
                   style={[
                     s.season,
-                    iso === band.start && s.seasonStart,
-                    iso === band.end && s.seasonEnd,
+                    (iso === band.start || weekday(iso) === 0 || d === 1) &&
+                      s.seasonStart,
+                    (iso === band.end || weekday(iso) === 6 || d === last) &&
+                      s.seasonEnd,
                   ]}
                 />
               ) : null}
@@ -246,7 +264,10 @@ export function Calendar({
                 />
               ) : null}
               <PressableBase
-                style={[s.day, state === 'edge' && mark.on]}
+                style={[
+                  s.day,
+                  state === 'edge' && (filled ? s.picked : mark.on),
+                ]}
                 accessibilityRole="button"
                 accessibilityLabel={[
                   `${m}월 ${d}일`,
@@ -265,14 +286,11 @@ export function Calendar({
               >
                 <Text
                   tone={tone}
-                  weight={
-                    state === 'edge' || (isToday && !blocked)
-                      ? 'medium'
-                      : undefined
-                  }
+                  weight={state === 'edge' ? 'medium' : undefined}
                 >
                   {d}
                 </Text>
+                {isToday ? <View style={s.today} /> : null}
               </PressableBase>
               {day?.label ? (
                 <Text
@@ -304,7 +322,7 @@ export function Calendar({
           <View key={`${band.start}-${band.end}`} style={s.legendRow}>
             <View style={s.swatch} />
             <Text variant="caption" tone="muted" numberOfLines={1}>
-              {band.label}
+              {`${band.label} ${dotDay(band.start)} ~ ${dotDay(band.end)}`}
             </Text>
           </View>
         ))}

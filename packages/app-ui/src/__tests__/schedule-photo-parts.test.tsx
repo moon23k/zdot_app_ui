@@ -141,7 +141,7 @@ describe('Calendar bands', () => {
     expect(screen.getByLabelText('11월 7일 토요일 성수기')).toBeTruthy();
     expect(screen.getByLabelText('11월 8일 일요일 성수기')).toBeTruthy();
     expect(screen.getByLabelText('11월 9일 월요일')).toBeTruthy();
-    expect(screen.getAllByText('성수기')).toHaveLength(1);
+    expect(screen.getAllByText('성수기 11.7 ~ 11.8')).toHaveLength(1);
   });
 });
 

@@ -110,6 +110,7 @@ export * from './components/empty-state';
 export * from './components/field';
 export * from './components/fill-field';
 export * from './components/field-group';
+export * from './components/control-row';
 export * from './components/form-card';
 export * from './components/floating-tab-bar';
 export * from './components/list-row';

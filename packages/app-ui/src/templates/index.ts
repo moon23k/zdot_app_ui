@@ -28,6 +28,7 @@ export { Group } from './group';
 export type { GroupProps } from './group';
 export type {
   BottomBarProps,
+  BottomBarSummary,
   NoticeReason,
   TemplateAction,
   TemplateNotice,
