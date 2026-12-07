@@ -3,7 +3,6 @@ import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useSelectMarker } from '../../internal/select-marker';
-import { withAlpha } from '../../utils/color';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text, type TextTone } from '../text/text';
@@ -111,9 +110,9 @@ const useStyles = makeStyles((t) => ({
     position: 'absolute',
     bottom: 0,
     height: BAR,
-    left: 0,
-    right: 0,
-    backgroundColor: withAlpha(t.colors.primaryEdge, t.opacity.disabled),
+    left: -1,
+    right: -1,
+    backgroundColor: t.colors.primaryContainer,
   },
   seasonStart: {
     left: t.space[2],
@@ -131,7 +130,7 @@ const useStyles = makeStyles((t) => ({
     width: t.space[4],
     height: BAR,
     borderRadius: t.radius.full,
-    backgroundColor: withAlpha(t.colors.primaryEdge, t.opacity.disabled),
+    backgroundColor: t.colors.primaryContainer,
   },
   day: {
     width: DOT,
@@ -154,9 +153,10 @@ const useStyles = makeStyles((t) => ({
     width: 4,
     height: 4,
     borderRadius: t.radius.full,
-    marginTop: t.space[1] / 2,
     backgroundColor: t.colors.faint,
   },
+  dotOnly: { marginTop: t.space[1] / 2 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] / 2 },
 }));
 
 export function Calendar({
@@ -293,15 +293,19 @@ export function Calendar({
                 {isToday ? <View style={s.today} /> : null}
               </PressableBase>
               {day?.label ? (
-                <Text
-                  numberOfLines={1}
-                  variant="caption"
-                  tone={state === 'none' ? 'muted' : 'foreground'}
-                >
-                  {day.label}
-                </Text>
+                <View style={s.labelRow}>
+                  <Text
+                    numberOfLines={1}
+                    variant="caption"
+                    tone={state === 'none' ? 'muted' : 'foreground'}
+                  >
+                    {day.label}
+                  </Text>
+                  {day.marked ? <View style={s.dot} /> : null}
+                </View>
+              ) : day?.marked ? (
+                <View style={[s.dot, s.dotOnly]} />
               ) : null}
-              {day?.marked ? <View style={s.dot} /> : null}
             </View>
           );
         })}
