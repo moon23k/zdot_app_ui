@@ -2,21 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { FormCard } from '../../components/form-card/form-card';
-import {
-  CardGlyph,
-  ChecklistGlyph,
-  FileGlyph,
-  LinkGlyph,
-  MessageGlyph,
-  ReturnGlyph,
-  TruckGlyph,
-  WalletGlyph,
-} from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { TodoBlock } from './todo-block';
 
-const NOW = new Date('2026-12-04T12:00:00+09:00');
-const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 const noop = () => {};
 
 function Page({ children }: { children: ReactNode }) {
@@ -32,94 +20,35 @@ function Page({ children }: { children: ReactNode }) {
 function Demo() {
   return (
     <Page>
-      <FormCard title="할 일" count={11}>
+      <FormCard title="할 일" aside="12.7 09:00 기준">
         <TodoBlock
-          now={NOW}
-          buckets={[
+          items={[
             {
-              key: 'overdue',
-              label: '기한 지남',
+              key: 'ship-overdue',
+              label: '발송 기한 초과',
+              count: 3,
               overdue: true,
-              items: [
-                {
-                  key: 'ship',
-                  label: '발송',
-                  icon: TruckGlyph,
-                  count: 1,
-                  due: at(-40),
-                  onPress: noop,
-                },
-              ],
+              onPress: noop,
             },
             {
-              key: 'today',
-              label: '오늘',
-              items: [
-                {
-                  key: 'inquiry',
-                  label: '문의 응답',
-                  icon: MessageGlyph,
-                  count: 2,
-                  due: at(50),
-                  onPress: noop,
-                },
-                {
-                  key: 'claim',
-                  label: '취소 · 반품 결정',
-                  icon: ReturnGlyph,
-                  count: 1,
-                  due: at(192),
-                  onPress: noop,
-                },
-                {
-                  key: 'quote',
-                  label: '견적 요청',
-                  icon: FileGlyph,
-                  count: 1,
-                  time: '11:20',
-                  onPress: noop,
-                },
-                {
-                  key: 'neighbor',
-                  label: '동네 요청',
-                  icon: LinkGlyph,
-                  count: 1,
-                  time: '10:48',
-                  onPress: noop,
-                },
-              ],
+              key: 'claim-overdue',
+              label: '취소 · 반품 결정 기한 초과',
+              count: 1,
+              overdue: true,
+              onPress: noop,
             },
             {
-              key: 'tomorrow',
-              label: '내일',
-              items: [
-                {
-                  key: 'billing',
-                  label: '결제 문제',
-                  icon: CardGlyph,
-                  count: 1,
-                  time: '09:00',
-                  onPress: noop,
-                },
-                {
-                  key: 'refund',
-                  label: '환불',
-                  icon: WalletGlyph,
-                  count: 1,
-                  time: '11:00',
-                  onPress: noop,
-                },
-                {
-                  key: 'reservation',
-                  label: '예약 확정',
-                  icon: ChecklistGlyph,
-                  count: 1,
-                  time: '12:00',
-                  onPress: noop,
-                },
-              ],
+              key: 'inquiry-today',
+              label: '오늘 문의 응답',
+              count: 2,
+              onPress: noop,
             },
-            { key: 'later', label: '이후', items: [] },
+            {
+              key: 'reservation-tomorrow',
+              label: '내일 예약 확정',
+              count: 1,
+              onPress: noop,
+            },
           ]}
         />
       </FormCard>
@@ -133,7 +62,7 @@ const meta = {
 } satisfies Meta<typeof Demo>;
 export default meta;
 
-export const Buckets: StoryObj<typeof meta> = {};
+export const Rows: StoryObj<typeof meta> = {};
 
 export const Loading: StoryObj<typeof meta> = {
   render: () => (

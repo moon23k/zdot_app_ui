@@ -14,10 +14,10 @@ export type StepperProps = {
   max?: number;
   step?: number;
   suffix?: string;
+  divided?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-const SIZE = 36;
 const MID = VIEW_BOX / 2;
 const ARM = 7;
 
@@ -27,23 +27,31 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: t.space[3],
+    minHeight: t.listRow.oneLine,
+    paddingVertical: t.space[3] + t.space[1] / 2,
+  },
+  divided: {
+    borderTopWidth: t.lineWidth.hairline,
+    borderTopColor: t.colors.muted,
   },
   label: { flexShrink: 1 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
+  controls: { flexDirection: 'row', alignItems: 'center' },
   button: {
-    width: SIZE,
-    height: SIZE,
+    width: t.buttonSize.sm,
+    height: t.buttonSize.sm,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.tile,
+    borderWidth: t.lineWidth.hairline,
+    borderColor: t.colors.line,
+    backgroundColor: t.colors.surface,
   },
-  value: { minWidth: t.space[10], textAlign: 'center' },
+  value: { minWidth: t.controlSize.sm, textAlign: 'center' },
 }));
 
 function Sign({ plus }: { plus?: boolean }) {
   const t = useTheme();
-  const size = (t.iconSize.sm + t.iconSize.md) / 2;
+  const size = t.iconSize.sm;
   return (
     <Svg
       width={size}
@@ -67,16 +75,17 @@ export function Stepper({
   max = 999,
   step = 1,
   suffix = '',
+  divided = false,
   style,
 }: StepperProps) {
   const t = useTheme();
   const s = useStyles();
   const down = value - step >= min;
   const up = value + step <= max;
-  const reach = Math.ceil((t.minTouchSize - SIZE) / 2);
+  const reach = Math.ceil((t.minTouchSize - t.buttonSize.sm) / 2);
   const slop = { top: reach, bottom: reach, left: reach, right: reach };
   return (
-    <View style={[s.root, style]}>
+    <View style={[s.root, divided && s.divided, style]}>
       <Text style={s.label}>{label}</Text>
       <View style={s.controls}>
         <PressableBase

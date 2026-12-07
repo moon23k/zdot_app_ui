@@ -62,25 +62,34 @@ describe('Bubble quote', () => {
 });
 
 describe('Stepper', () => {
-  it('draws tile circles, widens the touch area and blocks the floor', async () => {
+  it('draws outlined circles, widens the touch area and blocks the floor', async () => {
     const onValueChange = jest.fn();
     await render(
       <Stepper
         label="객실 수"
         value={1}
         min={1}
+        divided
         onValueChange={onValueChange}
       />
     );
     const down = screen.getByLabelText('객실 수 줄이기');
     const up = screen.getByLabelText('객실 수 늘리기');
     expect(flat(up)).toMatchObject({
-      backgroundColor: t.colors.tile,
+      width: t.buttonSize.sm,
+      height: t.buttonSize.sm,
+      borderWidth: t.lineWidth.hairline,
+      borderColor: t.colors.line,
+      backgroundColor: t.colors.surface,
       borderRadius: t.radius.full,
     });
     expect(flat(down).opacity).toBe(t.opacity.disabled);
+    expect(flat(screen.getByText('1'))).toMatchObject({
+      minWidth: t.controlSize.sm,
+      fontSize: t.typography.bodyLg.fontSize,
+    });
     const reach = up.props.hitSlop.top;
-    expect(36 + reach * 2).toBeGreaterThanOrEqual(t.minTouchSize);
+    expect(t.buttonSize.sm + reach * 2).toBeGreaterThanOrEqual(t.minTouchSize);
     await fireEvent.press(down);
     await fireEvent.press(up);
     expect(onValueChange).toHaveBeenCalledTimes(1);

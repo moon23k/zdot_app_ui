@@ -232,49 +232,38 @@ describe('AlertRow', () => {
 });
 
 describe('TodoBlock', () => {
-  it('lists non-empty buckets with due text, counts and presses', async () => {
+  it('lists state rows with counts, marks overdue counts and presses', async () => {
     const onPress = jest.fn();
     await render(
       <ThemeProvider>
         <TodoBlock
-          now={NOW}
-          buckets={[
+          items={[
             {
-              key: 'overdue',
-              label: '기한 지남',
+              key: 'ship',
+              label: '발송 기한 초과',
+              count: 3,
               overdue: true,
-              items: [
-                {
-                  key: 'ship',
-                  label: '발송',
-                  count: 1,
-                  due: at(-40),
-                  onPress,
-                },
-              ],
+              onPress,
             },
-            {
-              key: 'today',
-              label: '오늘',
-              items: [
-                { key: 'quote', label: '견적 요청', count: 2, time: '11:20' },
-              ],
-            },
-            { key: 'later', label: '이후', items: [] },
+            { key: 'inquiry', label: '오늘 문의 응답', count: 2, onPress },
+            { key: 'quote', label: '내일 견적 요청', count: 1 },
           ]}
         />
       </ThemeProvider>
     );
-    expect(screen.getByText('기한 지남')).toBeTruthy();
-    expect(screen.queryByTestId('todo-bucket-later')).toBeNull();
-    expect(flat(screen.getByText('기한 지남')).color).toBe(
-      semantic.light.primary
-    );
+    expect(flat(screen.getByText('3건'))).toMatchObject({
+      color: semantic.light.danger,
+      fontWeight: '500',
+    });
+    expect(flat(screen.getByText('2건'))).toMatchObject({
+      color: semantic.light.title,
+      fontWeight: '400',
+    });
     await fireEvent.press(
-      screen.getByRole('button', { name: '발송, 기한 지남 40분, 1건' })
+      screen.getByRole('button', { name: '발송 기한 초과, 3건' })
     );
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText('견적 요청, 11:20, 2건')).toBeTruthy();
+    expect(screen.getByLabelText('내일 견적 요청, 1건')).toBeTruthy();
   });
 
   it('has a loading variant', async () => {
