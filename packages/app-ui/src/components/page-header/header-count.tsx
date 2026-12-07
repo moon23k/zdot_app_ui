@@ -1,13 +1,11 @@
+import { View } from 'react-native';
+import { CutBadge, useBadgeCut } from '../../internal/cut-badge';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { CountBadge } from '../count-badge/count-badge';
 
 const useStyles = makeStyles((t) => ({
-  count: {
-    position: 'absolute',
-    left: '50%',
-    marginLeft: -t.lineWidth.hairline,
-  },
+  glyph: { width: t.iconSize.lg, height: t.iconSize.lg },
 }));
 
 export function headerBadgeLabel(
@@ -19,15 +17,23 @@ export function headerBadgeLabel(
     : label;
 }
 
-export function HeaderCount({ count, box }: { count: number; box: number }) {
+export function HeaderGlyph({
+  icon,
+  color,
+  badge,
+}: {
+  icon: IconSlot;
+  color: string;
+  badge?: boolean | number;
+}) {
   const t = useTheme();
   const s = useStyles();
+  const size = t.iconSize.lg;
+  const { shape, cut } = useBadgeCut(badge, size);
   return (
-    <CountBadge
-      ring
-      count={count}
-      testID="header-count"
-      style={[s.count, { top: (box - t.iconSize.lg) / 2 - t.space[2] }]}
-    />
+    <View style={s.glyph}>
+      {renderIcon(icon, { color, size, cut })}
+      <CutBadge shape={shape} testID="header-count" dotTestID="header-dot" />
+    </View>
   );
 }

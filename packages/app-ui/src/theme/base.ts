@@ -34,7 +34,7 @@ export const semantic = {
     skeleton: 'rgba(52, 56, 62, 0.12)',
     glass: 'rgba(255, 255, 255, 0.86)',
     glassTint: 'rgba(255, 255, 255, 0.62)',
-    glassSelect: 'rgba(52, 56, 62, 0.07)',
+    glassSelect: 'rgba(52, 56, 62, 0.11)',
     danger: '#b91c1c',
     dangerForeground: '#ffffff',
     success: '#15803d',

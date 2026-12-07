@@ -4,12 +4,11 @@ import { CountBadge } from './count-badge';
 
 function Demo() {
   return (
-    <Section title="개수 · 99+ · 테두리">
+    <Section title="개수 · 99+">
       <Row>
         <CountBadge count={1} />
         <CountBadge count={12} />
         <CountBadge count={120} />
-        <CountBadge count={3} ring />
         <CountBadge count={0} />
       </Row>
     </Section>

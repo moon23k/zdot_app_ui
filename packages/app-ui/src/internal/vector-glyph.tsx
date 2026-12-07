@@ -1,4 +1,5 @@
-import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Polyline, Rect } from 'react-native-svg';
+import { CutMask } from './cut-badge';
 import type { IconRenderProps } from './icon';
 import { strokeOf } from './stroke';
 
@@ -30,7 +31,8 @@ export function viewStrokeOf(size: number): number {
 }
 
 export function vectorGlyph(node: IconNode, filled = false) {
-  return function Glyph({ color, size }: IconRenderProps) {
+  return function Glyph({ color, size, cut }: IconRenderProps) {
+    const shapes = node.map(([tag, attrs], index) => draw(tag, attrs, index));
     return (
       <Svg
         width={size}
@@ -42,7 +44,14 @@ export function vectorGlyph(node: IconNode, filled = false) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {node.map(([tag, attrs], index) => draw(tag, attrs, index))}
+        {cut ? (
+          <>
+            <CutMask cut={cut} extent={VIEW_BOX} scale={VIEW_BOX / size} />
+            <G mask={`url(#${cut.id})`}>{shapes}</G>
+          </>
+        ) : (
+          shapes
+        )}
       </Svg>
     );
   };

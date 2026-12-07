@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import type { BadgeCut } from './cut-badge';
 
-export type IconRenderProps = { color: string; size: number };
+export type IconRenderProps = { color: string; size: number; cut?: BadgeCut };
 
 export type IconSlot = ReactNode | ((props: IconRenderProps) => ReactNode);
 

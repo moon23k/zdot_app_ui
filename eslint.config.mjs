@@ -130,6 +130,7 @@ const DRAWING = [`${SRC}/charts/**`, `${SRC}/blocks/color-swatch-picker/**`];
 const RAW_TEXT = [
   `${SRC}/components/text/**`,
   `${SRC}/internal/steady-text.tsx`,
+  `${SRC}/internal/cut-badge.tsx`,
   `${SRC}/adjust/axis-dial.tsx`,
   `${SRC}/adjust/brand-feel-art.tsx`,
   `${SRC}/adjust/store-sample.tsx`,

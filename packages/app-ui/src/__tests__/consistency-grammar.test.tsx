@@ -4,7 +4,7 @@ import {
   screen,
   within,
 } from '@testing-library/react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, processColor } from 'react-native';
 import { ChoiceChips } from '../blocks/choice-art/choice-art';
 import { NumberTabs } from '../blocks/detail-studio/outline-card';
 import { Button } from '../components/button/button';
@@ -40,6 +40,9 @@ type Host = {
 const flat = (node: { props: { style?: unknown } }) =>
   StyleSheet.flatten(node.props.style as never) ?? {};
 
+const brush = (node: { props: Record<string, unknown> }) =>
+  (node.props.fill as { payload?: unknown } | undefined)?.payload;
+
 const marker = {
   backgroundColor: t.colors.surface,
   borderColor: t.colors.primary,
@@ -63,17 +66,48 @@ describe('bottom tab bar', () => {
     for (const item of items) expect(screen.getByText(item.label)).toBeTruthy();
   });
 
-  it('marks the chosen tab with a filled icon and a primary label only', async () => {
+  it('marks the chosen tab with a dark gray filled icon and a title label', async () => {
     await render(
       <FloatingTabBar items={items} value="orders" onValueChange={() => {}} />
     );
     expect(screen.getAllByTestId('tab-icon-fill')).toHaveLength(1);
     expect(screen.getAllByTestId('tab-icon-line')).toHaveLength(4);
-    expect(flat(screen.getByText('주문')).color).toBe(t.colors.primary);
-    expect(flat(screen.getByText('홈')).color).toBe(t.colors.mutedForeground);
-    const fill = flat(screen.getByTestId('tab-icon-fill'));
-    expect(fill.tintColor).toBe(t.colors.primary);
-    expect(fill.transform).toBeUndefined();
+    expect(flat(screen.getByText('주문'))).toMatchObject({
+      color: t.colors.title,
+      fontWeight: t.weight.medium,
+    });
+    expect(flat(screen.getByText('홈'))).toMatchObject({
+      color: t.colors.secondaryForeground,
+      fontWeight: t.weight.regular,
+    });
+    expect(brush(screen.getByTestId('tab-icon-fill'))).toBe(
+      processColor(t.colors.secondaryForeground)
+    );
+    for (const line of screen.getAllByTestId('tab-icon-line'))
+      expect(brush(line)).toBe(processColor(t.icon.muted));
+    expect(t.icon.muted).toBe(t.colors.faint);
+  });
+
+  it('keeps orange for badges only', async () => {
+    await render(
+      <FloatingTabBar
+        items={[
+          { key: 'home', label: '홈', icon: 'home', badge: 12 },
+          { key: 'orders', label: '주문', icon: 'orders' },
+        ]}
+        value="home"
+        onValueChange={() => {}}
+      />
+    );
+    const tree = JSON.stringify(screen.toJSON());
+    const orange = new RegExp(
+      `${t.colors.primary}|"payload":${String(processColor(t.colors.primary))}`,
+      'g'
+    );
+    expect(tree.match(orange)).toHaveLength(1);
+    expect(flat(screen.getByTestId('tab-count')).backgroundColor).toBe(
+      t.colors.primary
+    );
   });
 
   it('floats above the bottom edge as a rounded translucent bar', async () => {

@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
-  Image,
   StyleSheet,
   View,
   type LayoutChangeEvent,
@@ -8,14 +7,20 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
+import Svg, { G, Path } from 'react-native-svg';
+import {
+  CutBadge,
+  CutMask,
+  useBadgeCut,
+  type BadgeCut,
+} from '../../internal/cut-badge';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
-import { TAB_ICONS } from '../../internal/tab-icon-pairs';
+import { TAB_ICONS, TAB_ICON_VIEW } from '../../internal/tab-icon-pairs';
 import { useSlide } from '../../internal/use-slide';
 import { useTheme } from '../../theme/theme-provider';
 import type { Theme } from '../../types';
 import { makeStyles } from '../../utils/styles';
-import { CountBadge } from '../count-badge/count-badge';
 import { Text } from '../text/text';
 
 export type FloatingTabIcon = keyof typeof TAB_ICONS;
@@ -83,20 +88,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   icon: { width: t.iconSize.lg, height: t.iconSize.lg },
-  dot: {
-    position: 'absolute',
-    top: 0,
-    right: -t.space[1],
-    width: t.space[1] + t.space[1] / 2,
-    height: t.space[1] + t.space[1] / 2,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.primary,
-  },
-  count: {
-    position: 'absolute',
-    top: -t.space[2],
-    left: t.iconSize.lg / 2,
-  },
 }));
 
 function PlainSurface({ style, children }: FloatingTabGlassProps) {
@@ -114,6 +105,40 @@ function badgeLabel(badge: string | number | undefined) {
   return badge || null;
 }
 
+function TabGlyph({
+  icon,
+  selected,
+  size,
+  cut,
+}: {
+  icon: FloatingTabIcon;
+  selected: boolean;
+  size: number;
+  cut?: BadgeCut;
+}) {
+  const t = useTheme();
+  const shape = (
+    <Path
+      testID={selected ? 'tab-icon-fill' : 'tab-icon-line'}
+      d={TAB_ICONS[icon][selected ? 'fill' : 'line']}
+      fill={selected ? t.colors.secondaryForeground : t.icon.muted}
+      transform={`scale(${size / TAB_ICON_VIEW})`}
+    />
+  );
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {cut ? (
+        <>
+          <CutMask cut={cut} extent={size} />
+          <G mask={`url(#${cut.id})`}>{shape}</G>
+        </>
+      ) : (
+        shape
+      )}
+    </Svg>
+  );
+}
+
 function Tab<K extends string>({
   item,
   selected,
@@ -128,6 +153,7 @@ function Tab<K extends string>({
   const t = useTheme();
   const s = useStyles();
   const note = badgeLabel(item.badge);
+  const { shape, cut } = useBadgeCut(item.badge, t.iconSize.lg);
   return (
     <PressableBase
       accessibilityRole="tab"
@@ -140,31 +166,18 @@ function Tab<K extends string>({
       style={s.tab}
     >
       <View style={s.icon}>
-        <Image
-          testID={selected ? 'tab-icon-fill' : 'tab-icon-line'}
-          source={{ uri: TAB_ICONS[item.icon][selected ? 'fill' : 'line'] }}
-          style={[
-            s.icon,
-            {
-              tintColor: selected ? t.colors.primary : t.colors.mutedForeground,
-            },
-          ]}
+        <TabGlyph
+          icon={item.icon}
+          selected={selected}
+          size={t.iconSize.lg}
+          cut={cut}
         />
-        {typeof item.badge === 'number' ? (
-          <CountBadge
-            ring
-            count={item.badge}
-            testID="tab-count"
-            style={s.count}
-          />
-        ) : item.badge ? (
-          <View testID="tab-badge" style={s.dot} />
-        ) : null}
+        <CutBadge shape={shape} testID="tab-count" dotTestID="tab-badge" />
       </View>
       <Text
         testID="tab-label"
         variant="caption"
-        tone={selected ? 'primary' : 'muted'}
+        tone={selected ? 'title' : 'secondary'}
         weight={selected ? 'medium' : 'regular'}
         numberOfLines={1}
       >

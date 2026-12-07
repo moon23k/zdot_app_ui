@@ -4,7 +4,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
-import { HeaderCount, headerBadgeLabel } from './header-count';
+import { HeaderGlyph, headerBadgeLabel } from './header-count';
 import { HeaderMenu } from './nav-header';
 
 export type PageHeaderAction = {
@@ -24,7 +24,6 @@ export type PageHeaderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const DOT = 7;
 const RIGHT_MAX = 2;
 
 const useStyles = makeStyles((t) => ({
@@ -54,17 +53,6 @@ const useStyles = makeStyles((t) => ({
     height: t.minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dot: {
-    position: 'absolute',
-    top: t.space[2] + t.space[1] / 2,
-    right: t.space[2] + t.space[1] / 2,
-    width: DOT,
-    height: DOT,
-    borderRadius: t.radius.full,
-    borderWidth: t.lineWidth.focus,
-    borderColor: t.colors.background,
-    backgroundColor: t.colors.primary,
   },
   button: {
     minWidth: t.minTouchSize,
@@ -126,12 +114,11 @@ export function PageHeaderButton({ action }: { action: PageHeaderAction }) {
       touchHeight={t.minTouchSize}
       style={s.icon}
     >
-      {renderIcon(action.icon, { color: t.icon.strong, size: t.iconSize.lg })}
-      {typeof action.badge === 'number' ? (
-        <HeaderCount count={action.badge} box={t.minTouchSize} />
-      ) : action.badge ? (
-        <View style={s.dot} />
-      ) : null}
+      <HeaderGlyph
+        icon={action.icon}
+        color={t.icon.strong}
+        badge={action.badge}
+      />
     </PressableBase>
   );
 }
