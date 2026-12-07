@@ -6,7 +6,7 @@ import { DueText, type DueInput } from '../../components/due-text/due-text';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { FlushRowContext } from '../../internal/flush-row';
-import { CheckGlyph, SparklesGlyph, StoreGlyph } from '../../internal/glyphs';
+import { SparklesGlyph, StoreGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -80,7 +80,6 @@ const useStyles = makeStyles((t) => ({
   body: { flex: 1, minWidth: 0, gap: t.space[1] / 2 },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   grow: { flex: 1, minWidth: 0 },
-  end: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   dot: {
     width: DOT,
     height: DOT,
@@ -309,12 +308,9 @@ function AlertRowView({
     .filter(Boolean)
     .join(', ');
   const end = finished ? (
-    <View style={s.end}>
-      <CheckGlyph color={t.icon.muted} size={t.iconSize.sm} />
-      <Text variant="label" tone="muted" numberOfLines={1}>
-        {done}
-      </Text>
-    </View>
+    <Text variant="label" tone="muted" numberOfLines={1}>
+      {done}
+    </Text>
   ) : due ? (
     <DueText due={due} now={now} />
   ) : time ? (
@@ -345,12 +341,12 @@ function AlertRowView({
           </Text>
           {end}
         </View>
-        {meta || (unread && !finished) ? (
+        {meta || (unread && !finished && !due) ? (
           <View style={s.line}>
             <Text variant="label" tone="muted" numberOfLines={1} style={s.grow}>
               {meta ?? ''}
             </Text>
-            {unread && !finished ? (
+            {unread && !finished && !due ? (
               <View testID="alert-row-unread" style={s.dot} />
             ) : null}
           </View>

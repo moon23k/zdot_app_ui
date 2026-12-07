@@ -40,11 +40,11 @@ describe('dueInfo', () => {
       urgent: false,
     });
     expect(dueInfo(at(-40), NOW)).toMatchObject({
-      text: '기한 지남 40분',
+      text: '40분 경과',
       urgent: true,
       overdue: true,
     });
-    expect(dueInfo(at(-(26 * 60)), NOW).text).toBe('기한 지남 1일');
+    expect(dueInfo(at(-(26 * 60)), NOW).text).toBe('1일 경과');
     expect(dueInfo(at(47 * 60 + 59), NOW).text).toBe('47시간 59분 남음');
     expect(dueInfo(new Date(2026, 11, 8, 18, 0), NOW).text).toBe(
       '12월 8일까지'
@@ -197,7 +197,7 @@ describe('AlertRow', () => {
       />
     );
     expect(screen.getByText('처리됨 · 12:04')).toBeTruthy();
-    expect(screen.queryByText('기한 지남 40분')).toBeNull();
+    expect(screen.queryByText('40분 경과')).toBeNull();
     expect(screen.queryByText('발송')).toBeNull();
     expect(screen.queryByTestId('alert-row-draft')).toBeNull();
     expect(screen.queryByTestId('alert-row-unread')).toBeNull();

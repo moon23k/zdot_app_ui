@@ -42,6 +42,7 @@ const DAY = 24;
 const URGENT = 2 * HOUR;
 const FAR = 48 * HOUR;
 const DIGITS = /(\d+)/;
+const SPAN = /(\d+(?:일|시간|분))/;
 
 export function msOf(value: DueInput) {
   return value instanceof Date
@@ -49,6 +50,12 @@ export function msOf(value: DueInput) {
     : typeof value === 'number'
       ? value
       : new Date(value).getTime();
+}
+
+function pastText(minutes: number) {
+  if (minutes < HOUR) return `${minutes}분`;
+  const hours = Math.floor(minutes / HOUR);
+  return hours >= DAY ? `${Math.floor(hours / DAY)}일` : `${hours}시간`;
 }
 
 function spanText(minutes: number, days: boolean) {
@@ -64,7 +71,7 @@ export function dueInfo(due: DueInput, now: DueInput = Date.now()): DueState {
   if (diff < 0) {
     const minutes = Math.max(1, Math.floor(-diff / MINUTE));
     return {
-      text: `기한 지남 ${spanText(minutes, true)}`,
+      text: `${pastText(minutes)} 경과`,
       overdue: true,
       urgent: true,
       minutes: -minutes,
@@ -139,8 +146,8 @@ export function DueText({
   if (size === 'lg') {
     return (
       <Text variant="body" tone={tone} weight={weight} style={style}>
-        {info.text.split(DIGITS).map((part, i) =>
-          DIGITS.test(part) ? (
+        {info.text.split(info.overdue ? SPAN : DIGITS).map((part, i) =>
+          (info.overdue ? SPAN : DIGITS).test(part) ? (
             <Text key={i} variant="display" tone={tone} weight="medium">
               {part}
             </Text>
