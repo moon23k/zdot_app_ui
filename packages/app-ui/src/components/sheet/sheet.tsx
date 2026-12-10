@@ -44,6 +44,7 @@ export type SheetProps = {
   ai?: boolean;
   end?: ReactNode;
   action?: SheetHeadAction;
+  ground?: ReactNode;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -91,6 +92,7 @@ export function Sheet({
   ai,
   end,
   action,
+  ground,
   children,
   style,
 }: SheetProps) {
@@ -185,6 +187,7 @@ export function Sheet({
                 style,
               ]}
             >
+              {ground}
               <View style={s.grip} {...grip.panHandlers}>
                 {head ? (
                   <View style={s.compact}>

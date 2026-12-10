@@ -31,6 +31,9 @@ export const semantic = {
     focusRing: 'rgba(197, 66, 17, 0.14)',
     scrim: 'rgba(0, 0, 0, 0.4)',
     warmBackground: '#faf6f1',
+    desk: '#f2f0ec',
+    deskDot: '#d5cfc7',
+    deskSheet: '#faf9f6',
     skeleton: 'rgba(52, 56, 62, 0.12)',
     glass: 'rgba(255, 255, 255, 0.86)',
     glassTint: 'rgba(255, 255, 255, 0.62)',
@@ -80,6 +83,9 @@ export const semantic = {
     focusRing: 'rgba(246, 178, 152, 0.22)',
     scrim: 'rgba(0, 0, 0, 0.4)',
     warmBackground: '#171717',
+    desk: '#171717',
+    deskDot: '#262626',
+    deskSheet: '#171717',
     skeleton: 'rgba(250, 250, 250, 0.12)',
     glass: 'rgba(23, 23, 23, 0.86)',
     glassTint: 'rgba(23, 23, 23, 0.62)',
@@ -219,6 +225,9 @@ export const shadow = {
   lift: '0px 1px 2px rgba(17, 24, 39, 0.06), 0px 8px 20px rgba(17, 24, 39, 0.1)',
   liftSm:
     '0px 1px 2px rgba(17, 24, 39, 0.08), 0px 4px 10px rgba(17, 24, 39, 0.1)',
+  float:
+    '0px 2px 5px -2px rgba(60, 48, 38, 0.12), 0px 10px 22px -10px rgba(60, 48, 38, 0.32)',
+  tint: '0px 18px 36px -16px rgba(60, 48, 38, 0.55)',
 } as const;
 
 export const motion = {

@@ -47,3 +47,4 @@ export * from './photo-pick-grid';
 export * from './archive-grid';
 export * from './done-sheet';
 export * from './photo-viewer';
+export * from './logo-desk';

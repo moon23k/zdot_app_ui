@@ -58,6 +58,8 @@ export type ThemeTokens = {
     panel: string;
     lift: string;
     liftSm: string;
+    float: string;
+    tint: string;
   };
   motion: {
     duration: Record<

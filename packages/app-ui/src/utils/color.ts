@@ -64,3 +64,21 @@ export function mixHex(from: string, to: string, share: number): string {
     )
     .join('')}`;
 }
+
+export function tintShadow(
+  shadow: string,
+  color: string | null | undefined
+): string {
+  if (!color) {
+    return shadow;
+  }
+  try {
+    const [r, g, b] = toRgb(color);
+    return shadow.replace(
+      /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)/g,
+      (_, alpha: string) => `rgba(${r}, ${g}, ${b}, ${alpha})`
+    );
+  } catch {
+    return shadow;
+  }
+}
