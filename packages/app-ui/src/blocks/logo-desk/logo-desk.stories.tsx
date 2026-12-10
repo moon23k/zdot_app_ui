@@ -211,6 +211,8 @@ function Keep() {
             tint={palette[0]}
             legal="만든 로고의 소유권은 사장님께 있어요"
             label="로고"
+            saved={1}
+            savedLabel="사진 1장 저장"
           />
         </DeskScreen>
       </View>

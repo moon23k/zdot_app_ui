@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  DownloadGlyph,
   MenuGlyph,
   ReturnGlyph,
   SparklesGlyph,
@@ -26,12 +27,6 @@ const APPROX: IconNode = [
   ['path', { d: 'M5 9a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0' }],
 ];
 
-const DOWNLOAD: IconNode = [
-  ['path', { d: 'M12 15V3' }],
-  ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
-  ['path', { d: 'm7 10 5 5 5-5' }],
-];
-
 const BAG: IconNode = [
   ['path', { d: 'M16 10a4 4 0 0 1-8 0' }],
   ['path', { d: 'M3.103 6.034h17.794' }],
@@ -55,7 +50,6 @@ const X_LINE: IconNode = [
 const MaximizeGlyph = vectorGlyph(MAXIMIZE);
 const RotateGlyph = vectorGlyph(ROTATE_CW);
 const ApproxGlyph = vectorGlyph(APPROX);
-const DownloadGlyph = vectorGlyph(DOWNLOAD);
 const BagGlyph = vectorGlyph(BAG);
 const BackLineGlyph = vectorGlyph(CHEVRON_LEFT);
 const CheckLineGlyph = vectorGlyph(CHECK_LINE);

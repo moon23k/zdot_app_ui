@@ -55,6 +55,7 @@ import {
   FOLDER,
   FOLDER_PLUS,
   FOLDER_INPUT,
+  DOWNLOAD,
   TRUCK,
   TYPE,
   USERS,
@@ -343,6 +344,7 @@ export const TrashGlyph = vectorGlyph(TRASH);
 export const FolderGlyph = vectorGlyph(FOLDER);
 export const FolderPlusGlyph = vectorGlyph(FOLDER_PLUS);
 export const FolderInputGlyph = vectorGlyph(FOLDER_INPUT);
+export const DownloadGlyph = vectorGlyph(DOWNLOAD);
 export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
 export const ImagesGlyph = vectorGlyph(IMAGES);

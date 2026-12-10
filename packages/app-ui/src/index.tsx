@@ -69,6 +69,7 @@ export {
   FolderGlyph,
   FolderPlusGlyph,
   FolderInputGlyph,
+  DownloadGlyph,
   DeleteGlyph,
   WandGlyph,
   ImagesGlyph,
