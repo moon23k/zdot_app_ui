@@ -12,6 +12,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Text } from '../../components/text/text';
+import { renderIcon, type IconSlot } from '../../internal/icon';
+import { PressableBase } from '../../internal/pressable-base';
 import { timing } from '../../internal/motion';
 import { TextActionButton } from '../../internal/text-action';
 import { useTheme } from '../../theme/theme-provider';
@@ -21,6 +23,7 @@ export type SelectionBarAction = {
   label: string;
   onPress: () => void;
   tone?: 'default' | 'danger';
+  icon?: IconSlot;
 };
 
 export type SelectionBarProps = {
@@ -55,6 +58,14 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   info: { flex: 1, gap: t.space[1] },
+  tools: { paddingHorizontal: 0, gap: 0 },
+  tool: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.space[1],
+    minHeight: t.controlSize.lg,
+  },
   count: { fontVariant: ['tabular-nums'] },
 }));
 
@@ -115,6 +126,9 @@ export function SelectionBar({
     transform: [{ translateY: BUMP * bump.value }],
   }));
 
+  const iconic = buttons.length > 0 && buttons.every((action) => action.icon);
+  const off = disabled || count === 0;
+
   const measure = (event: LayoutChangeEvent) =>
     setHeight(event.nativeEvent.layout.height);
 
@@ -128,35 +142,75 @@ export function SelectionBar({
       <Animated.View
         accessibilityRole="toolbar"
         onLayout={measure}
-        style={[s.root, style, slide]}
+        style={[s.root, iconic && s.tools, style, slide]}
       >
-        <View style={s.info} accessibilityLiveRegion="polite">
-          <Animated.View style={roll}>
-            <Text weight="medium" style={s.count} numberOfLines={1}>
-              {shown}개 선택됨
-            </Text>
-          </Animated.View>
-          {full ? (
-            <Text variant="caption" tone="muted" numberOfLines={2}>
-              최대 {max}개
-            </Text>
-          ) : null}
-        </View>
-        <TextActionButton
-          tone="secondary"
-          action={{ label: clearLabel, onPress: onClear }}
-        />
-        {buttons.map((action) => (
-          <TextActionButton
-            key={action.label}
-            tone={action.tone === 'danger' ? 'danger' : 'primary'}
-            action={{
-              label: action.label,
-              onPress: action.onPress,
-              disabled: disabled || count === 0,
-            }}
-          />
-        ))}
+        {iconic ? (
+          buttons.map((action) => {
+            const color = off
+              ? t.icon.disabled
+              : action.tone === 'danger'
+                ? t.icon.danger
+                : t.icon.strong;
+            return (
+              <PressableBase
+                key={action.label}
+                onPress={action.onPress}
+                disabled={off}
+                disabledStyle={{}}
+                feedback="small"
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                accessibilityState={{ disabled: off }}
+                style={s.tool}
+              >
+                {renderIcon(action.icon!, { color, size: t.iconSize.md })}
+                <Text
+                  variant="caption"
+                  tone={
+                    off
+                      ? 'disabled'
+                      : action.tone === 'danger'
+                        ? 'danger'
+                        : 'title'
+                  }
+                  numberOfLines={1}
+                >
+                  {action.label}
+                </Text>
+              </PressableBase>
+            );
+          })
+        ) : (
+          <>
+            <View style={s.info} accessibilityLiveRegion="polite">
+              <Animated.View style={roll}>
+                <Text weight="medium" style={s.count} numberOfLines={1}>
+                  {shown}개 선택됨
+                </Text>
+              </Animated.View>
+              {full ? (
+                <Text variant="caption" tone="muted" numberOfLines={2}>
+                  최대 {max}개
+                </Text>
+              ) : null}
+            </View>
+            <TextActionButton
+              tone="secondary"
+              action={{ label: clearLabel, onPress: onClear }}
+            />
+            {buttons.map((action) => (
+              <TextActionButton
+                key={action.label}
+                tone={action.tone === 'danger' ? 'danger' : 'primary'}
+                action={{
+                  label: action.label,
+                  onPress: action.onPress,
+                  disabled: disabled || count === 0,
+                }}
+              />
+            ))}
+          </>
+        )}
       </Animated.View>
     </Animated.View>
   );

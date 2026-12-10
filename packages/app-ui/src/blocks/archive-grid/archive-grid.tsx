@@ -1,13 +1,6 @@
-import { useState } from 'react';
-import {
-  View,
-  type LayoutChangeEvent,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton } from '../../components/skeleton/skeleton';
-import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
 import { SparklesGlyph, WandGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
@@ -21,6 +14,7 @@ export type ArchiveGridMark = 'generate' | 'edit';
 export type ArchiveGridItem = {
   key: string;
   uri: string | null;
+  ratio?: number | null;
   mark?: ArchiveGridMark;
   logo?: boolean;
   locked?: boolean;
@@ -28,8 +22,6 @@ export type ArchiveGridItem = {
 };
 
 export type ArchiveGridProps = {
-  title: string;
-  count: string;
   items: readonly ArchiveGridItem[];
   onPress: (key: string) => void;
   onLongPress?: (key: string) => void;
@@ -44,26 +36,41 @@ export type ArchiveGridLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const COLUMNS = 3;
-const GAP = 3;
+const COLUMNS = 2;
 const RING = 24;
 const SHADE = 0.45;
-const LOADING = 9;
-const LOGO_INSET = 0.2;
+const LOADING = [1.33, 0.75, 1, 0.8, 1.25, 0.67];
+const LOGO = '60%';
+const TALLEST = 0.6;
+const WIDEST = 1.6;
 
 const useStyles = makeStyles((t) => ({
-  head: {
-    minHeight: t.controlSize.sm,
+  grid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: t.layout.screenX,
-    paddingTop: t.space[4],
-    paddingBottom: t.space[2],
+    gap: t.space[2],
+    paddingHorizontal: t.space[3],
+    paddingTop: t.space[2],
+    paddingBottom: t.space[3],
   },
-  count: { fontVariant: ['tabular-nums'] },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  cell: { overflow: 'hidden', backgroundColor: t.colors.muted },
+  column: { flex: 1, gap: t.space[2] },
+  cell: {
+    width: '100%',
+    overflow: 'hidden',
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.muted,
+  },
+  on: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: t.radius.lg,
+    borderWidth: t.lineWidth.selected,
+    borderColor: t.colors.primary,
+  },
+  fill: { width: '100%', height: '100%' },
+  logoMark: { width: LOGO, height: LOGO },
   logo: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -98,35 +105,50 @@ function isLoading(
   return 'loading' in props && props.loading === true;
 }
 
+function shapeOf(item: ArchiveGridItem): number {
+  if (item.logo || !item.ratio) return 1;
+  return Math.min(WIDEST, Math.max(TALLEST, item.ratio));
+}
+
+export function stackColumns<T>(
+  items: readonly T[],
+  shape: (item: T) => number
+): T[][] {
+  const columns: T[][] = Array.from({ length: COLUMNS }, () => []);
+  const depth = Array.from({ length: COLUMNS }, () => 0);
+  for (const item of items) {
+    const low = depth.indexOf(Math.min(...depth));
+    columns[low]!.push(item);
+    depth[low]! += 1 / shape(item);
+  }
+  return columns;
+}
+
 export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
   const t = useTheme();
   const s = useStyles();
-  const [width, setWidth] = useState(0);
-  const side = width > 0 ? (width - GAP * (COLUMNS - 1)) / COLUMNS : 0;
-  const cell = { width: side, height: side };
-  const measure = (e: LayoutChangeEvent) =>
-    setWidth(e.nativeEvent.layout.width);
 
   if (isLoading(props)) {
+    const shapes = LOADING.slice(0, props.count ?? LOADING.length);
     return (
-      <View style={props.style}>
-        <View style={s.head}>
-          <Skeleton width={t.space[16]} height={t.space[4]} />
-        </View>
-        <View style={s.grid} onLayout={measure}>
-          {side > 0
-            ? Array.from({ length: props.count ?? LOADING }, (_, i) => (
-                <Skeleton key={i} width={side} height={side} radius={0} />
-              ))
-            : null}
-        </View>
+      <View style={[s.grid, props.style]}>
+        {stackColumns(shapes, (r) => r).map((column, c) => (
+          <View key={c} style={s.column}>
+            {column.map((r, i) => (
+              <Skeleton
+                key={i}
+                width="100%"
+                aspectRatio={r}
+                radius={t.radius.lg}
+              />
+            ))}
+          </View>
+        ))}
       </View>
     );
   }
 
   const {
-    title,
-    count,
     items,
     onPress,
     onLongPress,
@@ -134,85 +156,70 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
     selected = [],
     style,
   } = props;
-  const logoSide = side * (1 - LOGO_INSET * 2);
+
+  const tile = (item: ArchiveGridItem) => {
+    const on = selected.includes(item.key);
+    const blocked = selecting && !!item.locked;
+    const box = { aspectRatio: shapeOf(item) };
+    return (
+      <PressableBase
+        key={item.key}
+        onPress={() => {
+          if (selecting) haptic('select');
+          onPress(item.key);
+        }}
+        onLongPress={
+          onLongPress && !item.locked ? () => onLongPress(item.key) : undefined
+        }
+        feedback="small"
+        disabled={blocked}
+        disabledStyle={s.locked}
+        onDisabledPress={() => haptic('error')}
+        accessibilityRole={selecting ? 'checkbox' : 'button'}
+        accessibilityState={
+          selecting ? { checked: on, disabled: blocked } : undefined
+        }
+        accessibilityLabel={
+          item.label ?? (item.logo ? '로고' : item.mark ? 'AI 이미지' : '사진')
+        }
+        style={[s.cell, box, item.logo && s.logo]}
+      >
+        {item.uri ? (
+          <Photo
+            source={{ uri: item.uri }}
+            seed={item.key}
+            radius={0}
+            resizeMode={item.logo ? 'contain' : 'cover'}
+            aspectRatio={item.logo ? 1 : shapeOf(item)}
+            style={item.logo ? s.logoMark : s.fill}
+          />
+        ) : null}
+        {item.mark ? (
+          <View pointerEvents="none" style={s.mark}>
+            {item.mark === 'edit' ? (
+              <WandGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
+            ) : (
+              <SparklesGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
+            )}
+          </View>
+        ) : null}
+        {selecting && on ? <View pointerEvents="none" style={s.on} /> : null}
+        {selecting && !item.locked ? (
+          <View pointerEvents="none" style={s.pick}>
+            {on ? <CheckDisc size={RING} /> : <View style={s.ring} />}
+          </View>
+        ) : null}
+      </PressableBase>
+    );
+  };
 
   return (
-    <View style={style}>
-      <View style={s.head}>
-        <Text variant="body" tone="title">
-          {title}
-        </Text>
-        <Text variant="label" tone="muted" style={s.count}>
-          {count}
-        </Text>
-      </View>
-      <View testID="archive-grid" style={s.grid} onLayout={measure}>
-        {side > 0
-          ? items.map((item) => {
-              const on = selected.includes(item.key);
-              const blocked = selecting && !!item.locked;
-              return (
-                <PressableBase
-                  key={item.key}
-                  onPress={() => {
-                    if (selecting) haptic('select');
-                    onPress(item.key);
-                  }}
-                  onLongPress={
-                    onLongPress && !item.locked
-                      ? () => onLongPress(item.key)
-                      : undefined
-                  }
-                  feedback="small"
-                  disabled={blocked}
-                  disabledStyle={s.locked}
-                  onDisabledPress={() => haptic('error')}
-                  accessibilityRole={selecting ? 'checkbox' : 'button'}
-                  accessibilityState={
-                    selecting ? { checked: on, disabled: blocked } : undefined
-                  }
-                  accessibilityLabel={
-                    item.label ??
-                    (item.logo ? '로고' : item.mark ? 'AI 이미지' : '사진')
-                  }
-                  style={[s.cell, cell, item.logo && s.logo]}
-                >
-                  {item.uri ? (
-                    <Photo
-                      source={{ uri: item.uri }}
-                      seed={item.key}
-                      radius={0}
-                      resizeMode={item.logo ? 'contain' : 'cover'}
-                      style={
-                        item.logo ? { width: logoSide, height: logoSide } : cell
-                      }
-                    />
-                  ) : null}
-                  {item.mark ? (
-                    <View pointerEvents="none" style={s.mark}>
-                      {item.mark === 'edit' ? (
-                        <WandGlyph
-                          color={t.icon.onAccent}
-                          size={t.iconSize.sm}
-                        />
-                      ) : (
-                        <SparklesGlyph
-                          color={t.icon.onAccent}
-                          size={t.iconSize.sm}
-                        />
-                      )}
-                    </View>
-                  ) : null}
-                  {selecting && !item.locked ? (
-                    <View pointerEvents="none" style={s.pick}>
-                      {on ? <CheckDisc size={RING} /> : <View style={s.ring} />}
-                    </View>
-                  ) : null}
-                </PressableBase>
-              );
-            })
-          : null}
-      </View>
+    <View testID="archive-grid" style={[s.grid, style]}>
+      {stackColumns(items, shapeOf).map((column, c) => (
+        <View key={c} style={s.column}>
+          {column.map(tile)}
+        </View>
+      ))}
     </View>
   );
 }

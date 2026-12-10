@@ -52,6 +52,9 @@ import {
   SUN,
   TEXT_SIZE,
   TRASH,
+  FOLDER,
+  FOLDER_PLUS,
+  FOLDER_INPUT,
   TRUCK,
   TYPE,
   USERS,
@@ -337,6 +340,9 @@ export const AddProductGlyph = vectorGlyph(ADD_PRODUCT);
 export const OpenGlyph = vectorGlyph(OPEN);
 export const EyeOffGlyph = vectorGlyph(EYE_OFF);
 export const TrashGlyph = vectorGlyph(TRASH);
+export const FolderGlyph = vectorGlyph(FOLDER);
+export const FolderPlusGlyph = vectorGlyph(FOLDER_PLUS);
+export const FolderInputGlyph = vectorGlyph(FOLDER_INPUT);
 export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
 export const ImagesGlyph = vectorGlyph(IMAGES);
