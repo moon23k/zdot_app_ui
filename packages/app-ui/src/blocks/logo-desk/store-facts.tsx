@@ -1,4 +1,11 @@
-import { Image, Text, View, type ImageSourcePropType } from 'react-native';
+import { useState } from 'react';
+import {
+  Image,
+  Text,
+  View,
+  type ImageSourcePropType,
+  type TextLayoutEvent,
+} from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DeskGlyph } from './desk-icons';
@@ -22,6 +29,8 @@ const FRAMES = {
 };
 
 const ART_SCALE = 1.7;
+const FIT_STEP = 0.85;
+const FIT_MIN = 0.4;
 
 const useStyles = makeStyles((t) => ({
   stage: { alignSelf: 'center' },
@@ -29,9 +38,9 @@ const useStyles = makeStyles((t) => ({
     fontFamily: t.fontFamily,
     fontWeight: t.weight.regular,
     color: t.colors.point,
-    fontSize: t.typography.hero.fontSize * ART_SCALE,
-    lineHeight: t.typography.hero.lineHeight * ART_SCALE,
     paddingHorizontal: t.space[5],
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   sample: {
     fontFamily: t.fontFamily,
@@ -54,6 +63,17 @@ export function StoreFacts({
   const s = useStyles();
   const u = useUnit();
   const main = palette[0] ?? null;
+  const [fit, setFit] = useState({ name, scale: 1 });
+  const scale = fit.name === name ? fit.scale : 1;
+  const onFit = (e: TextLayoutEvent) => {
+    if (e.nativeEvent.lines.length > 1 && scale > FIT_MIN) {
+      setFit({ name, scale: scale * FIT_STEP });
+    }
+  };
+  const size = {
+    fontSize: t.typography.hero.fontSize * ART_SCALE * scale,
+    lineHeight: t.typography.hero.lineHeight * ART_SCALE * scale,
+  };
   return (
     <View
       style={[s.stage, { width: STAGE.width * u, height: STAGE.height * u }]}
@@ -65,9 +85,8 @@ export function StoreFacts({
       >
         <Text
           maxFontSizeMultiplier={1}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={[s.name, fontFamily ? { fontFamily } : null]}
+          onTextLayout={onFit}
+          style={[s.name, size, fontFamily ? { fontFamily } : null]}
         >
           {name}
         </Text>
