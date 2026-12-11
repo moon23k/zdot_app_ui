@@ -41,10 +41,9 @@ function luma(hex: string): number {
 }
 
 function edges(mark?: string | null): [number, number] {
-  if (!mark) return [INK_LUMA, GROUND_LUMA];
-  const from = luma(mark);
-  const to = from > LIGHT_MARK ? 0 : 1;
-  return [from + (to - from) * EDGE, to - (to - from) * EDGE];
+  const from = mark ? luma(mark) : 1;
+  if (from > LIGHT_MARK) return [INK_LUMA, GROUND_LUMA];
+  return [from + (1 - from) * EDGE, 1 - (1 - from) * EDGE];
 }
 
 export function lumaMatrix(mark?: string | null): number[] {

@@ -33,8 +33,8 @@ describe('recolorMatrix', () => {
     ]);
     expect(tint(hex('E3D21C'), '#E3D21C')).toEqual([0x1a, 0x54, 0x75]);
     expect(tint([1, 1, 1], '#E3D21C')).toEqual([0xe5, 0xef, 0xf5]);
-    expect(tint(hex('F4F4F4'), '#F4F4F4')).toEqual([0x1a, 0x54, 0x75]);
-    expect(tint([0, 0, 0], '#F4F4F4')).toEqual([0xe5, 0xef, 0xf5]);
+    expect(tint(hex('FBF0DD'), '#FBF0DD')).toEqual([0xe5, 0xef, 0xf5]);
+    expect(tint(hex('E14E15'), '#FBF0DD')).toEqual([0x1a, 0x54, 0x75]);
     expect(recolorMatrix('#1A5475', '#E5EFF5').slice(15)).toEqual([
       0, 0, 0, 1, 0,
     ]);
