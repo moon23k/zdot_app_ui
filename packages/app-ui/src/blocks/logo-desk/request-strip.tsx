@@ -3,6 +3,7 @@ import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DeskGlyph } from './desk-icons';
+import { TintedLogo, type Recolor } from './tinted-logo';
 
 export type RequestKind = 'create' | 'again' | 'swap' | 'similar';
 export type RequestValue = 'form' | 'style' | 'color';
@@ -14,6 +15,7 @@ export type RequestStripProps = {
   colors: readonly string[];
   fontFamily?: string;
   base?: string;
+  recolor?: Recolor & { uri: string; tint?: string | null };
   changed?: RequestValue | null;
   size?: 'md' | 'lg';
   wrap?: boolean;
@@ -75,6 +77,7 @@ export function RequestStrip({
   colors,
   fontFamily,
   base,
+  recolor,
   changed,
   size = 'md',
   wrap = false,
@@ -134,7 +137,22 @@ export function RequestStrip({
           ))}
         </Group>
       ) : null}
-      {colors.length ? (
+      {recolor ? (
+        <Group on={changed === 'color'}>
+          <TintedLogo
+            uri={recolor.uri}
+            mark={recolor.tint}
+            ink={recolor.ink}
+            ground={recolor.ground}
+            style={{
+              width: side * 1.6,
+              height: side,
+              borderRadius: t.radius.md,
+              overflow: 'hidden',
+            }}
+          />
+        </Group>
+      ) : colors.length ? (
         <Group on={changed === 'color'}>
           {colors.slice(0, 4).map((color, i) => (
             <View
