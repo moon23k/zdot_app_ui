@@ -69,7 +69,40 @@ const MOVE_RIGHT: IconNode = [
   ['path', { d: 'M2 12H22' }],
 ];
 
+const SHUFFLE: IconNode = [
+  ['path', { d: 'm18 14 4 4-4 4' }],
+  ['path', { d: 'm18 2 4 4-4 4' }],
+  [
+    'path',
+    { d: 'M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22' },
+  ],
+  ['path', { d: 'M2 6h1.972a4 4 0 0 1 3.258 1.7l.686 1.11' }],
+  ['path', { d: 'M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45' }],
+];
+
+const MINIMIZE: IconNode = [
+  ['path', { d: 'm14 10 7-7' }],
+  ['path', { d: 'M20 10h-6V4' }],
+  ['path', { d: 'm3 21 7-7' }],
+  ['path', { d: 'M4 14h6v6' }],
+];
+
+const SLIDERS: IconNode = [
+  ['path', { d: 'M10 5H3' }],
+  ['path', { d: 'M12 19H3' }],
+  ['path', { d: 'M14 3v4' }],
+  ['path', { d: 'M16 17v4' }],
+  ['path', { d: 'M21 12h-9' }],
+  ['path', { d: 'M21 19h-5' }],
+  ['path', { d: 'M21 5h-7' }],
+  ['path', { d: 'M8 10v4' }],
+  ['path', { d: 'M8 12H3' }],
+];
+
 const MaximizeGlyph = vectorGlyph(MAXIMIZE);
+const ShuffleGlyph = vectorGlyph(SHUFFLE);
+const MinimizeGlyph = vectorGlyph(MINIMIZE);
+const SlidersGlyph = vectorGlyph(SLIDERS);
 const PinGlyph = vectorGlyph(PIN);
 const MinusLineGlyph = vectorGlyph(MINUS);
 const PlusLineGlyph = vectorGlyph(PLUS);
@@ -98,7 +131,10 @@ export type DeskIcon =
   | 'pin'
   | 'minus'
   | 'plus'
-  | 'arrow';
+  | 'arrow'
+  | 'shuffle'
+  | 'shrink'
+  | 'sliders';
 
 const GLYPHS: Record<DeskIcon, (props: IconRenderProps) => ReactNode> = {
   close: CloseLineGlyph,
@@ -118,6 +154,9 @@ const GLYPHS: Record<DeskIcon, (props: IconRenderProps) => ReactNode> = {
   minus: MinusLineGlyph,
   plus: PlusLineGlyph,
   arrow: MoveRightGlyph,
+  shuffle: ShuffleGlyph,
+  shrink: MinimizeGlyph,
+  sliders: SlidersGlyph,
 };
 
 export function DeskGlyph({
