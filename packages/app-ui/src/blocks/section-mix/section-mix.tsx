@@ -273,7 +273,7 @@ function MoreTile({ more }: { more: MixMore }) {
           <ActivityIndicator color={t.colors.primary} />
         ) : (
           <DeskGlyph
-            icon="again"
+            icon="plus"
             color={more.disabled ? t.icon.disabled : t.icon.strong}
             size={t.iconSize.md}
           />
@@ -538,9 +538,10 @@ function Overview({
                   accessibilityRole="button"
                   accessibilityLabel={`${row.title} ${i + 1}`}
                   accessibilityState={{ selected: chosen }}
-                  disabled={chosen}
                   feedback="small"
-                  onPress={() => onPick(row.key, i)}
+                  onPress={() => {
+                    if (!chosen) onPick(row.key, i);
+                  }}
                   style={{
                     position: 'absolute',
                     left: x,
