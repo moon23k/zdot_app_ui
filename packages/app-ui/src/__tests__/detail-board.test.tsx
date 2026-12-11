@@ -55,6 +55,35 @@ describe('ChoiceRail', () => {
     expect(screen.getByText('첫 안')).toBeTruthy();
   });
 
+  it('puts the check in the bottom corner when asked so a title stays readable', async () => {
+    await render(
+      <ChoiceRail
+        markAt="bottom"
+        width={80}
+        height={80}
+        items={[{ key: 'a', label: '브랜드', selected: true, children: null }]}
+      />
+    );
+    const styles: Record<string, unknown>[] = [];
+    const walk = (node: unknown): void => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) return node.forEach(walk);
+      const host = node as { props?: { style?: unknown }; children?: unknown };
+      const flat = [host.props?.style].flat(3).filter(Boolean);
+      styles.push(Object.assign({}, ...(flat as object[])));
+      walk(host.children);
+    };
+    walk(screen.toJSON());
+    const disc = styles.find(
+      (style) =>
+        style.position === 'absolute' &&
+        style.left === undefined &&
+        !!style.right
+    );
+    expect(disc).toMatchObject({ bottom: expect.any(Number) });
+    expect(disc?.top).toBeUndefined();
+  });
+
   it('toggles as checkboxes and keeps a disabled tile from pressing', async () => {
     const press = jest.fn();
     await render(

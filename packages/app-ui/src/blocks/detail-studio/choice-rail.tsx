@@ -26,6 +26,7 @@ export type ChoiceRailProps = {
   width: number;
   height: number;
   mark?: 'pick' | 'toggle';
+  markAt?: 'top' | 'bottom';
   style?: StyleProp<ViewStyle>;
 };
 
@@ -51,6 +52,7 @@ const useStyles = makeStyles((t) => ({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   off: { opacity: t.opacity.disabled },
   mark: { position: 'absolute', top: t.space[2], right: t.space[2] },
+  markBottom: { position: 'absolute', bottom: t.space[2], right: t.space[2] },
   more: {
     position: 'absolute',
     right: t.space[2],
@@ -83,6 +85,7 @@ export function ChoiceRail({
   width,
   height,
   mark = 'pick',
+  markAt = 'top',
   style,
 }: ChoiceRailProps) {
   const t = useTheme();
@@ -125,7 +128,11 @@ export function ChoiceRail({
               </View>
             ) : null}
             {item.selected ? (
-              <CheckDisc size={MARK} ring={MARK_RING} style={s.mark} />
+              <CheckDisc
+                size={MARK}
+                ring={MARK_RING}
+                style={markAt === 'bottom' ? s.markBottom : s.mark}
+              />
             ) : null}
             {item.more ? (
               <PressableBase
