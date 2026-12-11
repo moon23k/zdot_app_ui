@@ -69,6 +69,7 @@ export {
   FolderGlyph,
   FolderPlusGlyph,
   FolderInputGlyph,
+  RestoreGlyph,
   DownloadGlyph,
   DeleteGlyph,
   WandGlyph,
@@ -124,6 +125,7 @@ export * from './components/status-steps';
 export * from './components/slider';
 export * from './components/stepper';
 export * from './components/progress-circle';
+export * from './components/storage-meter';
 export * from './components/result-mark';
 export * from './components/page-header';
 export * from './blocks/setup-guide';
