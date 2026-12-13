@@ -566,3 +566,17 @@ describe('ListSection stack', () => {
     expect(section).toMatchObject({ paddingBottom: gap });
   });
 });
+
+describe('Sheet back', () => {
+  it('shows a back button in the head and calls it', async () => {
+    const onBack = jest.fn();
+    await render(
+      <Sheet open onOpenChange={() => {}} title="기본 사진" onBack={onBack}>
+        <Text>안</Text>
+      </Sheet>
+    );
+    await fireEvent.press(screen.getByLabelText('뒤로'));
+    expect(onBack).toHaveBeenCalled();
+    expect(screen.getByText('기본 사진')).toBeTruthy();
+  });
+});

@@ -44,6 +44,7 @@ export type SheetProps = {
   ai?: boolean;
   end?: ReactNode;
   action?: SheetHeadAction;
+  onBack?: () => void;
   ground?: ReactNode;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -92,13 +93,14 @@ export function Sheet({
   ai,
   end,
   action,
+  onBack,
   ground,
   children,
   style,
 }: SheetProps) {
   const t = useTheme();
   const s = useStyles();
-  const head = (compact && !!title) || !!action;
+  const head = (compact && !!title) || !!action || !!onBack;
   const { height } = useWindowDimensions();
   const { mounted, progress, shown } = useOverlayTransition(open);
   useRowEdge(null);
@@ -196,6 +198,7 @@ export function Sheet({
                       ai={ai}
                       end={end}
                       action={action}
+                      onBack={onBack}
                       closeLabel={closeLabel}
                       onClose={() => onOpenChange(false)}
                     />

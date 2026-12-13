@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
-import { CloseGlyph, SparklesGlyph } from './glyphs';
+import { ChevronGlyph, CloseGlyph, SparklesGlyph } from './glyphs';
 import { renderIcon, type IconSlot } from './icon';
 import { PressableBase } from './pressable-base';
 
@@ -21,6 +21,8 @@ export type SheetHeadProps = {
   action?: SheetHeadAction;
   closeLabel?: string;
   closeButton?: boolean;
+  onBack?: () => void;
+  backLabel?: string;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -39,6 +41,8 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.space[5],
     paddingRight: t.space[2],
   },
+  backed: { paddingLeft: t.space[1], gap: 0 },
+  flip: { transform: [{ scaleX: -1 }] },
   title: { flexShrink: 1 },
   end: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
   close: {
@@ -58,13 +62,24 @@ export function SheetHead({
   action,
   closeLabel = '닫기',
   closeButton = true,
+  onBack,
+  backLabel = '뒤로',
 }: SheetHeadProps) {
   const t = useTheme();
   const s = useStyles();
   return (
     <View>
       <View style={s.handle} />
-      <View style={s.head}>
+      <View style={[s.head, onBack && s.backed]}>
+        {onBack ? (
+          <PressableBase
+            onPress={onBack}
+            accessibilityLabel={backLabel}
+            style={[s.close, s.flip]}
+          >
+            <ChevronGlyph color={t.icon.strong} size={t.iconSize.md} />
+          </PressableBase>
+        ) : null}
         {ai ? (
           <SparklesGlyph color={t.icon.default} size={t.iconSize.md} />
         ) : null}

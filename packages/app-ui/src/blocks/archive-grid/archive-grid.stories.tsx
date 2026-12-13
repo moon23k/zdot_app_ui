@@ -10,7 +10,11 @@ import {
 import { makeStyles } from '../../utils/styles';
 import { SelectionBar } from '../selection-bar/selection-bar';
 import { ArchiveFolders, type ArchiveFolder } from './archive-folders';
-import { ArchiveGrid, type ArchiveGridItem } from './archive-grid';
+import {
+  ArchiveGrid,
+  type ArchiveGridItem,
+  type ArchiveGridLead,
+} from './archive-grid';
 
 const useStyles = makeStyles((t) => ({
   root: { width: 390, backgroundColor: t.colors.surface },
@@ -50,7 +54,15 @@ const folders: ArchiveFolder[] = [
   { key: 'fall', name: '가을 메뉴', count: '0장', covers: [] },
 ];
 
-function Demo({ selecting }: { selecting?: boolean }) {
+function Demo({
+  selecting,
+  ordered,
+  lead,
+}: {
+  selecting?: boolean;
+  ordered?: boolean;
+  lead?: ArchiveGridLead;
+}) {
   const s = useStyles();
   const [selected, setSelected] = useState<string[]>(['u1', 'e1']);
   const toggle = (key: string) =>
@@ -64,6 +76,8 @@ function Demo({ selecting }: { selecting?: boolean }) {
         onPress={selecting ? toggle : () => {}}
         selecting={selecting}
         selected={selected}
+        ordered={ordered}
+        lead={lead}
       />
       {selecting ? (
         <SelectionBar
@@ -94,6 +108,14 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 
 export const Selecting: StoryObj<typeof meta> = { args: { selecting: true } };
+
+export const Picking: StoryObj<typeof meta> = {
+  args: {
+    selecting: true,
+    ordered: true,
+    lead: { label: '사진첩', onPress: () => {} },
+  },
+};
 
 function FoldersDemo() {
   const s = useStyles();

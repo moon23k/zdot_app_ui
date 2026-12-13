@@ -2,6 +2,7 @@ export {
   ArchiveGrid,
   stackColumns,
   type ArchiveGridItem,
+  type ArchiveGridLead,
   type ArchiveGridLoadingProps,
   type ArchiveGridMark,
   type ArchiveGridProps,

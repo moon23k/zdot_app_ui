@@ -1,8 +1,9 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton } from '../../components/skeleton/skeleton';
+import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
-import { SparklesGlyph, WandGlyph } from '../../internal/glyphs';
+import { ImageGlyph, SparklesGlyph, WandGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -21,12 +22,20 @@ export type ArchiveGridItem = {
   label?: string;
 };
 
+export type ArchiveGridLead = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+};
+
 export type ArchiveGridProps = {
   items: readonly ArchiveGridItem[];
   onPress: (key: string) => void;
   onLongPress?: (key: string) => void;
   selecting?: boolean;
   selected?: readonly string[];
+  ordered?: boolean;
+  lead?: ArchiveGridLead;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -41,6 +50,8 @@ const RING = 24;
 const SHADE = 0.45;
 const LOADING = [1.33, 0.75, 1, 0.8, 1.25, 0.67];
 const LOGO = '60%';
+const LEAD = 4 / 3;
+const LEAD_KEY = '__lead';
 const TALLEST = 0.6;
 const WIDEST = 1.6;
 
@@ -97,6 +108,23 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.sm,
   },
   locked: { opacity: t.opacity.disabled },
+  order: {
+    width: RING,
+    height: RING,
+    borderRadius: RING / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.colors.primary,
+  },
+  lead: {
+    width: '100%',
+    aspectRatio: LEAD,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.space[1],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.recess,
+  },
 }));
 
 function isLoading(
@@ -154,6 +182,8 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
     onLongPress,
     selecting = false,
     selected = [],
+    ordered = false,
+    lead,
     style,
   } = props;
 
@@ -206,20 +236,57 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
         {selecting && on ? <View pointerEvents="none" style={s.on} /> : null}
         {selecting && !item.locked ? (
           <View pointerEvents="none" style={s.pick}>
-            {on ? <CheckDisc size={RING} /> : <View style={s.ring} />}
+            {on && ordered ? (
+              <View style={s.order}>
+                <Text variant="caption" tone="onPrimary" weight="medium">
+                  {selected.indexOf(item.key) + 1}
+                </Text>
+              </View>
+            ) : on ? (
+              <CheckDisc size={RING} />
+            ) : (
+              <View style={s.ring} />
+            )}
           </View>
         ) : null}
       </PressableBase>
     );
   };
 
+  const leadTile = (entry: ArchiveGridLead) => (
+    <PressableBase
+      key={LEAD_KEY}
+      onPress={entry.onPress}
+      disabled={entry.disabled}
+      disabledStyle={s.locked}
+      feedback="small"
+      accessibilityRole="button"
+      accessibilityLabel={entry.label}
+      style={s.lead}
+    >
+      <ImageGlyph color={t.icon.default} size={t.iconSize.md} />
+      <Text variant="caption" tone="secondary">
+        {entry.label}
+      </Text>
+    </PressableBase>
+  );
+
+  const cells: (ArchiveGridItem | ArchiveGridLead)[] = lead
+    ? [lead, ...items]
+    : [...items];
+  const isLead = (
+    cell: ArchiveGridItem | ArchiveGridLead
+  ): cell is ArchiveGridLead => cell === lead;
+
   return (
     <View testID="archive-grid" style={[s.grid, style]}>
-      {stackColumns(items, shapeOf).map((column, c) => (
-        <View key={c} style={s.column}>
-          {column.map(tile)}
-        </View>
-      ))}
+      {stackColumns(cells, (cell) => (isLead(cell) ? LEAD : shapeOf(cell))).map(
+        (column, c) => (
+          <View key={c} style={s.column}>
+            {column.map((cell) => (isLead(cell) ? leadTile(cell) : tile(cell)))}
+          </View>
+        )
+      )}
     </View>
   );
 }

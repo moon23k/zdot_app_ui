@@ -174,7 +174,7 @@ export function ArchiveFolders(
     );
   }
 
-  const { folders, onPress, onCreate, createLabel = '새 폴더', style } = props;
+  const { folders, onPress, onCreate, createLabel = '새 앨범', style } = props;
   const cells: ReactNode[] = folders.map((folder) => (
     <PressableBase
       key={folder.key}

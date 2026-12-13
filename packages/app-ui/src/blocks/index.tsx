@@ -45,6 +45,7 @@ export * from './desk';
 export * from './ratio-glyph-row';
 export * from './photo-pick-grid';
 export * from './archive-grid';
+export * from './crop-frame';
 export * from './done-sheet';
 export * from './photo-viewer';
 export * from './logo-desk';

@@ -50,6 +50,28 @@ describe('ArchiveGrid', () => {
     await fireEvent.press(screen.getByLabelText('로고'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+  it('numbers picks in order and opens the lead tile', async () => {
+    const onPress = jest.fn();
+    const lead = { label: '사진첩', onPress: jest.fn() };
+    const two = [
+      { key: 'p1', uri: 'https://x/1.jpg', ratio: 1 },
+      { key: 'p2', uri: 'https://x/2.jpg', ratio: 1 },
+    ];
+    await render(
+      <ArchiveGrid
+        items={two}
+        onPress={onPress}
+        selecting
+        ordered
+        selected={['p2', 'p1']}
+        lead={lead}
+      />
+    );
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('사진첩'));
+    expect(lead.onPress).toHaveBeenCalled();
+  });
 });
 
 describe('ArchiveFolders', () => {
@@ -72,7 +94,7 @@ describe('ArchiveFolders', () => {
     );
     await fireEvent(screen.getByTestId('archive-folders'), 'layout', layout);
     await fireEvent.press(screen.getByText('가을 메뉴'));
-    await fireEvent.press(screen.getByLabelText('새 폴더'));
+    await fireEvent.press(screen.getByLabelText('새 앨범'));
     expect(onPress).toHaveBeenCalledWith('fall');
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
