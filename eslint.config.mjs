@@ -138,6 +138,7 @@ const RAW_TEXT = [
   `${SRC}/blocks/logo-desk/store-facts.tsx`,
   `${SRC}/blocks/choice-art/**`,
   `${SRC}/blocks/color-band-list/**`,
+  `${SRC}/blocks/color-deck/color-deck.tsx`,
   `${SRC}/blocks/color-hero/**`,
   `${SRC}/blocks/color-swatch-picker/**`,
   `${SRC}/blocks/color-tune/store-sample.tsx`,

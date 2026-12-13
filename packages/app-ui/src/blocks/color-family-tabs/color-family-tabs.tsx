@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { Text } from '../../components/text/text';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
@@ -25,7 +24,7 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
     minWidth: 0,
     alignItems: 'center',
-    gap: t.space[2],
+    paddingVertical: t.space[2],
   },
   swatch: {
     width: SWATCH,
@@ -71,13 +70,6 @@ export function ColorFamilyTabs<T extends string = string>({
               {selected ? <View pointerEvents="none" style={s.halo} /> : null}
               <View style={[s.swatch, { backgroundColor: item.color }]} />
             </View>
-            <Text
-              variant="caption"
-              tone={selected ? 'default' : 'muted'}
-              numberOfLines={1}
-            >
-              {item.label}
-            </Text>
           </PressableBase>
         );
       })}

@@ -9,6 +9,7 @@ export * from './consent-list';
 export * from './invite-card';
 export * from './color-band-list';
 export * from './color-family-tabs';
+export * from './color-deck';
 export * from './color-hero';
 export * from './color-swatch-picker';
 export * from './palette-block';
