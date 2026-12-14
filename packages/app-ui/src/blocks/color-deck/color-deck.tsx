@@ -32,6 +32,7 @@ export type ColorNoteCard = {
   line: string;
   shade: string;
   tone: string;
+  light?: readonly [string, string];
 };
 
 export type ColorDeckProps = {
@@ -120,6 +121,14 @@ const useStyles = makeStyles((t) => ({
     top: 0,
     borderRadius: t.radius['2xl'],
     boxShadow: t.shadow.rise,
+  },
+  light: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: t.radius['2xl'],
   },
   shade: {
     position: 'absolute',
@@ -290,6 +299,17 @@ function DeckCard({
 
   return (
     <Animated.View style={[s.card, { backgroundColor: item.color }, moved]}>
+      {item.light ? (
+        <View
+          pointerEvents="none"
+          style={[
+            s.light,
+            {
+              experimental_backgroundImage: `linear-gradient(155deg, ${item.light[0]}4d 0%, transparent 45%, transparent 55%, ${item.light[1]}5e 100%)`,
+            },
+          ]}
+        />
+      ) : null}
       <PressableBase
         accessibilityRole="radio"
         accessibilityLabel={`${item.name}, ${item.nameKo}`}

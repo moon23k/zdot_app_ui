@@ -27,7 +27,6 @@ const MARK = 4;
 const HEIGHT = 56;
 const SHOWN = 3;
 const SHRINK = 0.17;
-const FADE = 0.2;
 const DRAG = 4;
 const OVERSHOOT = 0.4;
 
@@ -82,7 +81,7 @@ function DialDot({
     const r = index - pos.value;
     const a = Math.min(Math.abs(r), SHOWN);
     return {
-      opacity: Math.abs(r) > SHOWN + OVERSHOOT ? 0 : 1 - a * FADE,
+      opacity: Math.abs(r) > SHOWN + OVERSHOOT ? 0 : 1,
       transform: [{ translateX: r * GAP }, { scale: 1 - a * SHRINK }],
     };
   });
