@@ -1,10 +1,14 @@
 export {
   ColorDeck,
-  deckHeight,
-  openY,
-  pinnedDepth,
-  stackedY,
-  type ColorCard,
+  deckEnd,
+  deckGeometry,
   type ColorDeckProps,
-  type DeckLayout,
+  type ColorNoteCard,
+  type DeckGeometry,
 } from './color-deck';
+export {
+  ColorDial,
+  type ColorDialItem,
+  type ColorDialProps,
+} from './color-dial';
+export { fitTextStep, type TextStep } from './measure';

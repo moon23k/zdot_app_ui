@@ -215,6 +215,42 @@ export const typography = {
     fontWeight: '400',
     letterSpacing: 0.11,
   },
+  subhead: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '400',
+    letterSpacing: -0.06,
+  },
+  caps: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '400',
+    letterSpacing: 2.88,
+  },
+  poster: {
+    fontSize: 48,
+    lineHeight: 50,
+    fontWeight: '400',
+    letterSpacing: 0.24,
+  },
+  posterMd: {
+    fontSize: 40,
+    lineHeight: 50,
+    fontWeight: '400',
+    letterSpacing: 0.2,
+  },
+  posterSm: {
+    fontSize: 34,
+    lineHeight: 50,
+    fontWeight: '400',
+    letterSpacing: 0.17,
+  },
+  posterXs: {
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: '400',
+    letterSpacing: 0.15,
+  },
 } as const;
 
 export const shadow = {
@@ -228,6 +264,7 @@ export const shadow = {
   float:
     '0px 2px 5px -2px rgba(60, 48, 38, 0.12), 0px 10px 22px -10px rgba(60, 48, 38, 0.32)',
   tint: '0px 18px 36px -16px rgba(60, 48, 38, 0.55)',
+  rise: '0px -6px 14px -9px rgba(30, 20, 12, 0.32), 0px 1px 2px rgba(30, 20, 12, 0.14)',
 } as const;
 
 export const motion = {
