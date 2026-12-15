@@ -173,6 +173,18 @@ describe('ResultPicker', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the result shape on thumbnails', async () => {
+    await render(
+      <ResultPicker
+        ratio={4 / 5}
+        items={[{ key: 'a', uri: 'https://x/a.jpg' }]}
+        value="a"
+        onValueChange={() => {}}
+      />
+    );
+    expect(screen.getByLabelText('결과 1')).toHaveStyle({ aspectRatio: 4 / 5 });
+  });
+
   it('shows one result without a thumbnail row and keeps the retry', async () => {
     const retry = jest.fn();
     await render(

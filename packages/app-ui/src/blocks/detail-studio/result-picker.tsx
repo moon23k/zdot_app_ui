@@ -14,6 +14,7 @@ export type ResultPickerProps = {
   onValueChange: (key: string) => void;
   pending?: boolean;
   count?: number;
+  ratio?: number;
   retry?: {
     label: string;
     onPress: () => void;
@@ -69,6 +70,7 @@ export function ResultPicker({
   onValueChange,
   pending = false,
   count = 4,
+  ratio = 1,
   retry,
 }: ResultPickerProps) {
   const t = useTheme();
@@ -81,6 +83,7 @@ export function ResultPicker({
       }))
     : items;
   const single = count === 1;
+  const thumb = [s.thumb, { aspectRatio: ratio }];
   const off = !!retry && (retry.disabled || retry.loading || pending);
   return (
     <View style={s.root}>
@@ -102,7 +105,7 @@ export function ResultPicker({
         {(single ? [] : slots).map((item, index) => {
           if (pending) {
             return (
-              <View key={item.key} style={s.thumb}>
+              <View key={item.key} style={thumb}>
                 <Skeleton
                   width="100%"
                   height="100%"
@@ -121,7 +124,7 @@ export function ResultPicker({
               accessibilityRole="radio"
               accessibilityLabel={`결과 ${index + 1}`}
               accessibilityState={{ checked: on }}
-              style={s.thumb}
+              style={thumb}
             >
               {item.uri ? (
                 <Image
@@ -142,7 +145,7 @@ export function ResultPicker({
             accessibilityRole="button"
             accessibilityLabel={retry.label}
             accessibilityState={{ disabled: off, busy: !!retry.loading }}
-            style={[s.thumb, s.retry]}
+            style={[...thumb, s.retry]}
           >
             {retry.loading ? (
               <ActivityIndicator size="small" color={t.colors.primary} />
