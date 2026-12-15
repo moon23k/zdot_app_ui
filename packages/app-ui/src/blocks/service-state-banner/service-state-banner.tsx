@@ -21,13 +21,13 @@ function title(state: ServiceState, daysLeft?: number) {
     case 'paymentFailed':
       return '구독 결제에 실패했어요';
     case 'grace':
-      return `${daysLeft ?? 0}일 뒤 사이트가 멈춰요`;
+      return `${daysLeft ?? 0}일 뒤 사이트 정지`;
     case 'suspended':
-      return '사이트가 멈췄어요';
+      return '사이트 정지';
     case 'closed':
-      return '해지된 사이트예요';
+      return '사이트 해지';
     case 'stopped':
-      return '판매가 중지됐어요';
+      return '판매 중지';
   }
 }
 

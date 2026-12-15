@@ -27,12 +27,8 @@ export type GenerationProgressProps = {
 
 type StepState = 'done' | 'active' | 'waiting' | 'pending' | 'failed';
 
-const HEADLINE: Record<GenerationStatus, string> = {
-  queued: '곧 시작해요',
-  running: '만들고 있어요',
-  done: '다 만들었어요',
-  failed: '만들지 못했어요',
-};
+const DONE = '생성 완료';
+const FAILED = '만들지 못했어요';
 
 const STATE_LABEL: Record<StepState, string> = {
   done: '완료',
@@ -93,6 +89,15 @@ export function GenerationProgress({
   const s = useStyles();
   const currentIndex =
     current === null ? -1 : steps.findIndex((step) => step.key === current);
+  const finished = steps.filter(
+    (_, i) => stepState(i, currentIndex, status) === 'done'
+  ).length;
+  const headline =
+    status === 'done'
+      ? DONE
+      : status === 'failed'
+        ? FAILED
+        : `${finished}/${steps.length}`;
   const indicator = (state: StepState) => {
     switch (state) {
       case 'done':
@@ -132,7 +137,7 @@ export function GenerationProgress({
         accessibilityRole="header"
         accessibilityLiveRegion="polite"
       >
-        {HEADLINE[status]}
+        {headline}
       </Text>
       <View style={s.list}>
         {steps.map((step, i) => {

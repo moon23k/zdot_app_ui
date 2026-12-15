@@ -153,9 +153,7 @@ describe('BulkShipList', () => {
       />
     );
     expect(screen.queryByText('송장번호를 확인해 주세요')).toBeNull();
-    expect(
-      screen.getAllByText('같은 송장번호가 다른 주문에도 있어요')
-    ).toHaveLength(2);
+    expect(screen.getAllByText('송장번호 중복')).toHaveLength(2);
     const input = screen.getByLabelText('머그컵 송장번호');
     await fireEvent(input, 'blur');
     expect(screen.getAllByText('송장번호를 확인해 주세요')).toHaveLength(1);
@@ -267,6 +265,7 @@ describe('GenerationProgress', () => {
     expect(screen.getByLabelText('접수, 완료')).toBeTruthy();
     expect(screen.getByLabelText('작성, 만드는 중')).toBeTruthy();
     expect(screen.getByLabelText('검사, 대기')).toBeTruthy();
+    expect(screen.getByText('1/3')).toBeTruthy();
     expect(screen.queryByText('다시 시도')).toBeNull();
   });
 
@@ -295,7 +294,7 @@ describe('limits and states', () => {
     await render(
       <ServiceStateBanner state="stopped" reason="상품 정보 불일치" />
     );
-    expect(screen.getByText('판매가 중지됐어요')).toBeTruthy();
+    expect(screen.getByText('판매 중지')).toBeTruthy();
     expect(screen.getByText('사유')).toBeTruthy();
     expect(screen.getByText('상품 정보 불일치')).toBeTruthy();
   });

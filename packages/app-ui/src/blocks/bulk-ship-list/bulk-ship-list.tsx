@@ -36,7 +36,7 @@ export type TrackingIssue = 'invalid' | 'duplicate';
 
 const TRACKING = /^[0-9]{8,20}$/;
 const INVALID = '송장번호를 확인해 주세요';
-const DUPLICATE = '같은 송장번호가 다른 주문에도 있어요';
+const DUPLICATE = '송장번호 중복';
 const THUMB = 40;
 
 export function trackingDigits(raw: string): string {
