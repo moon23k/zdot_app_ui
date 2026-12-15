@@ -173,6 +173,31 @@ describe('ResultPicker', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a blurred preview while results are coming', async () => {
+    await render(
+      <ResultPicker
+        items={[]}
+        value={null}
+        onValueChange={() => {}}
+        pending
+        placeholder="https://x/preview.jpg"
+      />
+    );
+    const shown: { props: Record<string, any> }[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== 'object') return;
+      const el = node as { props?: Record<string, any>; children?: unknown };
+      if (el.props?.source?.uri === 'https://x/preview.jpg') {
+        shown.push(el as { props: Record<string, any> });
+      }
+      walk(el.children);
+    };
+    walk(screen.toJSON());
+    expect(shown).toHaveLength(5);
+    expect(shown.every((node) => node.props.blurRadius > 0)).toBe(true);
+  });
+
   it('keeps the result shape on thumbnails', async () => {
     await render(
       <ResultPicker

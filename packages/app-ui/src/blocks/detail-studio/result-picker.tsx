@@ -15,6 +15,7 @@ export type ResultPickerProps = {
   pending?: boolean;
   count?: number;
   ratio?: number;
+  placeholder?: string | null;
   retry?: {
     label: string;
     onPress: () => void;
@@ -25,11 +26,21 @@ export type ResultPickerProps = {
 };
 
 const RING = 2;
+const BLUR = 12;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
   view: { flex: 1, backgroundColor: t.colors.recess },
   photo: { width: '100%', height: '100%' },
+  busy: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flexDirection: 'row',
     gap: t.space[2],
@@ -71,6 +82,7 @@ export function ResultPicker({
   pending = false,
   count = 4,
   ratio = 1,
+  placeholder = null,
   retry,
 }: ResultPickerProps) {
   const t = useTheme();
@@ -88,7 +100,19 @@ export function ResultPicker({
   return (
     <View style={s.root}>
       <View style={s.view}>
-        {pending || !shown?.uri ? (
+        {pending && placeholder ? (
+          <>
+            <Image
+              source={{ uri: placeholder }}
+              resizeMode="contain"
+              blurRadius={BLUR}
+              style={s.photo}
+            />
+            <View style={s.busy}>
+              <ActivityIndicator size="large" color={t.colors.primary} />
+            </View>
+          </>
+        ) : pending || !shown?.uri ? (
           <Skeleton width="100%" height="100%" radius={0} sheen={pending} />
         ) : (
           <Image
@@ -106,12 +130,21 @@ export function ResultPicker({
           if (pending) {
             return (
               <View key={item.key} style={thumb}>
-                <Skeleton
-                  width="100%"
-                  height="100%"
-                  radius={t.radius.md}
-                  sheen
-                />
+                {placeholder ? (
+                  <Image
+                    source={{ uri: placeholder }}
+                    resizeMode="cover"
+                    blurRadius={BLUR}
+                    style={s.photo}
+                  />
+                ) : (
+                  <Skeleton
+                    width="100%"
+                    height="100%"
+                    radius={t.radius.md}
+                    sheen
+                  />
+                )}
               </View>
             );
           }
