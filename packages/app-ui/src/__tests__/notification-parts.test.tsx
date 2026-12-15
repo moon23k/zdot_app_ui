@@ -20,7 +20,7 @@ import {
 const flat = (node: { props: { style?: unknown } }) =>
   StyleSheet.flatten(node.props.style as never) ?? {};
 
-const NOW = new Date(2026, 11, 4, 12, 0).getTime();
+const NOW = new Date('2026-12-04T12:00:00+09:00').getTime();
 const at = (minutes: number) => new Date(NOW + minutes * 60_000);
 
 describe('dueInfo', () => {
@@ -46,7 +46,7 @@ describe('dueInfo', () => {
     });
     expect(dueInfo(at(-(26 * 60)), NOW).text).toBe('1일 경과');
     expect(dueInfo(at(47 * 60 + 59), NOW).text).toBe('47시간 59분 남음');
-    expect(dueInfo(new Date(2026, 11, 8, 18, 0), NOW).text).toBe(
+    expect(dueInfo(new Date('2026-12-08T18:00:00+09:00'), NOW).text).toBe(
       '12월 8일까지'
     );
     expect(dueInfo(new Date(NOW + 20_000), NOW).text).toBe('1분 남음');
