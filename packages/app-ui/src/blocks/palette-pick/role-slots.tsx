@@ -29,7 +29,11 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.lineWidth.hairline,
     borderColor: t.colors.line,
   },
-  empty: { borderStyle: 'dashed', borderColor: t.colors.border },
+  empty: {
+    borderStyle: 'dashed',
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.raised,
+  },
   on: {
     borderWidth: t.lineWidth.selected,
     borderColor: t.colors.primary,

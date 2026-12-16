@@ -7,6 +7,7 @@ export {
   type DeskNav,
   type DeskScreenProps,
 } from './desk-screen';
+export { DeskPage, type DeskPageProps } from './desk-page';
 export {
   DotPattern,
   DotSurface,
