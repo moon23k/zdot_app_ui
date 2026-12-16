@@ -84,6 +84,36 @@ describe('PreviewEditTemplate', () => {
     expect(props.saveAction.onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('draws devices as icons and art-only choices without names', async () => {
+    const { view } = setup({
+      choices: [
+        {
+          key: '2',
+          label: '2개',
+          art: ColumnsGlyph,
+          artOnly: true,
+          selected: true,
+          onPress: () => {},
+        },
+        {
+          key: '1:1',
+          label: '1:1',
+          art: ColumnsGlyph,
+          selected: false,
+          onPress: () => {},
+        },
+      ],
+    });
+    await view;
+    expect(screen.queryByText('웹')).toBeNull();
+    expect(screen.queryByText('모바일')).toBeNull();
+    expect(screen.queryByText('2개')).toBeNull();
+    expect(screen.getByLabelText('2개')).toBeTruthy();
+    expect(screen.getByText('1:1')).toBeTruthy();
+    await fireEvent(screen.getByRole('tab', { name: '모바일' }), 'longPress');
+    expect(screen.getByText('모바일')).toBeTruthy();
+  });
+
   it('holds compare only while pressed and marks the button meanwhile', async () => {
     const { props, view } = setup();
     await view;

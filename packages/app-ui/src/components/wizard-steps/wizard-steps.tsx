@@ -7,7 +7,6 @@ import { Text } from '../text/text';
 export type WizardStepsProps = {
   steps: readonly string[];
   current: number;
-  labeled?: boolean;
   onStepPress?: (index: number) => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -15,7 +14,6 @@ export type WizardStepsProps = {
 const RULE = 3;
 
 const useStyles = makeStyles((t) => ({
-  root: { gap: t.space[2] },
   bar: { flexDirection: 'row', gap: t.space[1] },
   segment: {
     flex: 1,
@@ -38,7 +36,6 @@ const useStyles = makeStyles((t) => ({
 export function WizardSteps({
   steps,
   current,
-  labeled = false,
   onStepPress,
   style,
 }: WizardStepsProps) {
@@ -51,60 +48,38 @@ export function WizardSteps({
     accessibilityLabel: `${steps.length}단계 중 ${index + 1}단계, ${steps[index] ?? ''}`,
     accessibilityValue: { min: 1, max: steps.length, now: index + 1 },
   };
-  if (labeled) {
-    const label = (step: string, i: number) => (
-      <Text
-        numberOfLines={1}
-        variant="eyebrow"
-        weight="regular"
-        tone={i === index ? 'primary' : i < index ? 'muted' : 'disabled'}
-      >
-        {step}
-      </Text>
-    );
-    if (onStepPress) {
-      return (
-        <View style={[s.tabs, style]}>
-          {steps.map((step, i) => (
-            <PressableBase
-              key={step}
-              accessibilityRole="button"
-              accessibilityLabel={`${steps.length}단계 중 ${i + 1}단계, ${step}`}
-              accessibilityState={{ selected: i === index }}
-              feedback="none"
-              hitSlop={{ top: t.space[2], bottom: t.space[2] }}
-              onPress={i === index ? undefined : () => onStepPress(i)}
-              style={[s.tab, i <= index && s.tabOn]}
-            >
-              {label(step, i)}
-            </PressableBase>
-          ))}
-        </View>
-      );
-    }
+  if (onStepPress) {
     return (
-      <View style={[s.tabs, style]} {...a11y}>
+      <View style={[s.tabs, style]}>
         {steps.map((step, i) => (
-          <View key={step} style={[s.tab, i <= index && s.tabOn]}>
-            {label(step, i)}
-          </View>
+          <PressableBase
+            key={step}
+            accessibilityRole="button"
+            accessibilityLabel={`${steps.length}단계 중 ${i + 1}단계, ${step}`}
+            accessibilityState={{ selected: i === index }}
+            feedback="none"
+            hitSlop={{ top: t.space[2], bottom: t.space[2] }}
+            onPress={i === index ? undefined : () => onStepPress(i)}
+            style={[s.tab, i <= index && s.tabOn]}
+          >
+            <Text
+              numberOfLines={1}
+              variant="eyebrow"
+              weight="regular"
+              tone={i === index ? 'primary' : i < index ? 'muted' : 'disabled'}
+            >
+              {step}
+            </Text>
+          </PressableBase>
         ))}
       </View>
     );
   }
   return (
-    <View style={[s.root, style]} {...a11y}>
-      <View style={s.bar}>
-        {steps.map((step, i) => (
-          <View key={step} style={[s.segment, i <= index && s.done]} />
-        ))}
-      </View>
-      <Text variant="caption" tone="muted">
-        {index + 1}/{steps.length} ·{' '}
-        <Text variant="caption" tone="title" weight="medium">
-          {steps[index]}
-        </Text>
-      </Text>
+    <View style={[s.bar, style]} {...a11y}>
+      {steps.map((step, i) => (
+        <View key={step} style={[s.segment, i <= index && s.done]} />
+      ))}
     </View>
   );
 }

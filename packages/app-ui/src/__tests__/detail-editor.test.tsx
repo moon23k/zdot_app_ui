@@ -61,9 +61,7 @@ it('canvas never nests a pressable inside another', async () => {
 
 it('pickers report the chosen value', async () => {
   const onFont = jest.fn();
-  await render(
-    <FontPicker value="gothic" onValueChange={onFont} sample="Aa" />
-  );
+  await render(<FontPicker value="gothic" onValueChange={onFont} />);
   await fireEvent.press(screen.getByLabelText('명조'));
   expect(onFont).toHaveBeenCalledWith('serif');
 });

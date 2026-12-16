@@ -137,7 +137,6 @@ describe('AdjustTemplate', () => {
     await render(
       <AdjustTemplate
         preview={<Text>미리보기</Text>}
-        label="온도 -1"
         onCompareChange={onCompare}
         controls={<Text>조정</Text>}
         primaryAction={{ label: '사이트에 반영', onPress }}

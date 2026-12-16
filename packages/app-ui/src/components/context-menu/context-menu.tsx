@@ -8,11 +8,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { IconTip, useIconTip } from '../../internal/icon-tip';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
-import type { Theme } from '../../types';
 import { makeStyles } from '../../utils/styles';
-import { Text } from '../text/text';
 
 export type ContextMenuAnchor = {
   x: number;
@@ -40,7 +39,7 @@ export type ContextMenuProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const CELL = 72;
+const CELL = 56;
 const TAIL = 10;
 
 const useStyles = makeStyles((t) => ({
@@ -53,10 +52,9 @@ const useStyles = makeStyles((t) => ({
   },
   cell: {
     width: CELL,
+    height: CELL,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: t.space[2],
-    paddingVertical: t.space[3],
   },
   split: {
     borderLeftWidth: t.lineWidth.hairline,
@@ -70,15 +68,6 @@ const useStyles = makeStyles((t) => ({
     transform: [{ rotate: '45deg' }],
   },
 }));
-
-export function contextMenuHeight(t: Theme) {
-  return (
-    t.space[3] * 2 +
-    t.iconSize.md +
-    t.space[2] +
-    t.typography.caption.lineHeight
-  );
-}
 
 export function placeContextMenu({
   anchor,
@@ -131,10 +120,11 @@ export function ContextMenu({
 }: ContextMenuProps) {
   const t = useTheme();
   const s = useStyles();
+  const hold = useIconTip();
   const [box, setBox] = useState<{ width: number; height: number } | null>(
     null
   );
-  const height = contextMenuHeight(t);
+  const height = CELL;
   const place = box
     ? placeContextMenu({
         anchor,
@@ -187,19 +177,14 @@ export function ContextMenu({
                 accessibilityLabel={item.label}
                 feedback="small"
                 onPress={() => onSelect(item.key)}
+                onLongPress={() => hold.show(item.key)}
                 style={[s.cell, i > 0 && s.split]}
               >
                 {renderIcon(item.icon, {
                   color: danger ? t.icon.danger : t.icon.strong,
                   size: t.iconSize.md,
                 })}
-                <Text
-                  variant="caption"
-                  tone={danger ? 'danger' : 'secondary'}
-                  numberOfLines={1}
-                >
-                  {item.label}
-                </Text>
+                {hold.tip === item.key ? <IconTip label={item.label} /> : null}
               </PressableBase>
             );
           })}

@@ -369,7 +369,6 @@ describe('studio chrome', () => {
         onColorChange={onColorChange}
         font="gothic"
         onFontChange={onFontChange}
-        sample="가"
       />
     );
     await fireEvent.press(screen.getByLabelText('벽돌색'));

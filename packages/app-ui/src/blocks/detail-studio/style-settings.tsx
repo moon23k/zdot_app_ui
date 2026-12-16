@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { Text } from '../../components/text/text';
 import { makeStyles } from '../../utils/styles';
 import {
   ColorSwatchPicker,
@@ -14,15 +13,11 @@ export type StyleSettingsProps = {
   onColorChange: (color: string) => void;
   font: DetailFont;
   onFontChange: (font: DetailFont) => void;
-  sample: string;
-  colorLabel?: string;
-  fontLabel?: string;
 };
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[5], paddingTop: t.space[1] },
-  group: { gap: t.space[2], paddingHorizontal: t.space[4] },
-  label: { paddingHorizontal: t.space[1] },
+  group: { paddingHorizontal: t.space[4] },
   swatches: { paddingHorizontal: t.space[1] },
 }));
 
@@ -32,22 +27,11 @@ export function StyleSettings({
   onColorChange,
   font,
   onFontChange,
-  sample,
-  colorLabel = '색',
-  fontLabel = '글꼴',
 }: StyleSettingsProps) {
   const s = useStyles();
   return (
     <View style={s.root}>
       <View style={s.group}>
-        <Text
-          variant="caption"
-          tone="muted"
-          accessibilityRole="header"
-          style={s.label}
-        >
-          {colorLabel}
-        </Text>
         <ColorSwatchPicker
           variant="row"
           style={s.swatches}
@@ -57,20 +41,7 @@ export function StyleSettings({
         />
       </View>
       <View style={s.group}>
-        <Text
-          variant="caption"
-          tone="muted"
-          accessibilityRole="header"
-          style={s.label}
-        >
-          {fontLabel}
-        </Text>
-        <FontPicker
-          variant="tiles"
-          value={font}
-          onValueChange={onFontChange}
-          sample={sample}
-        />
+        <FontPicker variant="tiles" value={font} onValueChange={onFontChange} />
       </View>
     </View>
   );

@@ -1,18 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
 import { ToastHost } from '../components/toast/toast';
 import { MobileGlyph, MonitorGlyph } from '../internal/glyphs';
 import { haptic } from '../internal/haptics';
 import { renderIcon, type IconSlot } from '../internal/icon';
-import { useSwitch } from '../internal/motion';
+import { IconTip, useIconTip } from '../internal/icon-tip';
 import { PressableBase } from '../internal/pressable-base';
-import { SteadyText } from '../internal/steady-text';
 import { useSlide } from '../internal/use-slide';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
@@ -24,6 +20,7 @@ export type PreviewEditChoice = {
   key: string;
   label: string;
   art?: IconSlot;
+  artOnly?: boolean;
   selected: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -88,7 +85,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: t.space[1],
-    minWidth: t.space[16],
+    minWidth: t.space[12],
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.full,
   },
@@ -100,15 +97,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.sm,
   },
-  optionLabel: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.eyebrow.fontSize,
-    letterSpacing: t.typography.eyebrow.letterSpacing,
-    lineHeight: t.typography.eyebrow.lineHeight,
-    fontWeight: t.weight.medium,
-    color: t.colors.mutedForeground,
-  },
-  strong: { fontWeight: t.weight.medium },
   compare: {
     height: t.space[8],
     justifyContent: 'center',
@@ -181,24 +169,22 @@ function DeviceOption({
   icon,
   note,
   selected,
+  tip,
   onPress,
+  onHold,
   onLayout,
 }: {
   label: string;
   icon: IconSlot;
   note?: string;
   selected: boolean;
+  tip: boolean;
   onPress: () => void;
+  onHold: () => void;
   onLayout: (event: LayoutChangeEvent) => void;
 }) {
   const t = useTheme();
   const s = useStyles();
-  const on = useSwitch(selected, 'base');
-  const idle = t.colors.mutedForeground;
-  const ink = t.colors.title;
-  const tone = useAnimatedStyle(() => ({
-    color: interpolateColor(on.value, [0, 1], [idle, ink]),
-  }));
   return (
     <PressableBase
       accessibilityRole="tab"
@@ -206,21 +192,14 @@ function DeviceOption({
       accessibilityLabel={note ? `${label} ${note}` : label}
       feedback="none"
       onPress={onPress}
+      onLongPress={onHold}
       onLayout={onLayout}
       style={s.option}
     >
       {renderIcon(icon, {
-        color: selected ? ink : idle,
+        color: selected ? t.colors.title : t.colors.mutedForeground,
         size: t.iconSize.sm,
       })}
-      <SteadyText
-        selected={selected}
-        style={s.optionLabel}
-        strongStyle={s.strong}
-        animatedStyle={tone}
-      >
-        {label}
-      </SteadyText>
       {note ? (
         <Text
           variant="eyebrow"
@@ -230,6 +209,7 @@ function DeviceOption({
           {note}
         </Text>
       ) : null}
+      {tip ? <IconTip label={label} /> : null}
     </PressableBase>
   );
 }
@@ -257,14 +237,16 @@ function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
             size: t.iconSize.lg,
           })
         : null}
-      <Text
-        variant="eyebrow"
-        weight="regular"
-        tone={selected ? 'primary' : 'title'}
-        numberOfLines={1}
-      >
-        {choice.label}
-      </Text>
+      {choice.art && choice.artOnly ? null : (
+        <Text
+          variant="eyebrow"
+          weight="regular"
+          tone={selected ? 'primary' : 'title'}
+          numberOfLines={1}
+        >
+          {choice.label}
+        </Text>
+      )}
     </PressableBase>
   );
 }
@@ -328,6 +310,7 @@ export function PreviewEditTemplate({
   const t = useTheme();
   const s = useStyles();
   const slide = useSlide(device);
+  const deviceTip = useIconTip();
   const [comparing, setComparing] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
   const barBottom = bottomInset + t.space[4];
@@ -364,6 +347,8 @@ export function PreviewEditTemplate({
                 icon={option.icon}
                 note={deviceNotes?.[option.value]}
                 selected={selected}
+                tip={deviceTip.tip === option.value}
+                onHold={() => deviceTip.show(option.value)}
                 onPress={() => {
                   if (selected) return;
                   haptic('select');

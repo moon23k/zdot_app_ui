@@ -183,7 +183,7 @@ describe('ContextMenu', () => {
     });
     expect(below.side).toBe('below');
     expect(below.top).toBe(173);
-    expect(below.left).toBe(195 - 108);
+    expect(below.left).toBe(195 - 84);
     const above = placeContextMenu({
       anchor: { x: 300, y: 500, width: 80, height: 60 },
       count: 4,
@@ -194,7 +194,7 @@ describe('ContextMenu', () => {
     });
     expect(above.side).toBe('above');
     expect(above.top).toBe(500 - 13 - 64);
-    expect(above.left).toBe(390 - 8 - 288);
+    expect(above.left).toBe(390 - 8 - 224);
   });
 
   it('selects an item and dismisses', async () => {
@@ -220,6 +220,26 @@ describe('ContextMenu', () => {
     expect(onSelect).toHaveBeenCalledWith('hide');
     await fireEvent.press(screen.getByLabelText('닫기'));
     expect(onDismiss).toHaveBeenCalled();
+  });
+
+  it('draws icons only and names an item on long press', async () => {
+    await render(
+      <ContextMenu
+        anchor={{ x: 30, y: 100, width: 330, height: 60 }}
+        items={[
+          { key: 'edit', icon: PencilGlyph, label: '글' },
+          { key: 'copy', icon: CopyGlyph, label: '복제' },
+        ]}
+        onSelect={() => {}}
+        onDismiss={() => {}}
+      />
+    );
+    await fireEvent(screen.getByLabelText('닫기').parent!, 'layout', {
+      nativeEvent: { layout: { width: 390, height: 600 } },
+    });
+    expect(screen.queryByText('복제')).toBeNull();
+    await fireEvent(screen.getByLabelText('복제'), 'longPress');
+    expect(screen.getByText('복제')).toBeTruthy();
   });
 });
 

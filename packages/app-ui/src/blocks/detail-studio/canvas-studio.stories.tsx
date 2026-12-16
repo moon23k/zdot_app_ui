@@ -350,7 +350,6 @@ function StyleScreen() {
               onColorChange={setColor}
               font={font}
               onFontChange={setFont}
-              sample="가"
             />
           </StudioSheet>
         }

@@ -9,6 +9,7 @@ export type SampleTile<T extends string> = {
   value: T;
   name: string;
   sample: ReactNode;
+  named?: boolean;
 };
 
 export type SampleTilesProps<T extends string> = {
@@ -61,13 +62,15 @@ export function SampleTiles<T extends string>({
             style={s.tile}
           >
             {item.sample}
-            <Text
-              variant="caption"
-              tone={on ? 'title' : 'muted'}
-              numberOfLines={1}
-            >
-              {item.name}
-            </Text>
+            {item.named ? null : (
+              <Text
+                variant="caption"
+                tone={on ? 'title' : 'muted'}
+                numberOfLines={1}
+              >
+                {item.name}
+              </Text>
+            )}
             {on ? <View pointerEvents="none" style={s.ring} /> : null}
           </PressableBase>
         );

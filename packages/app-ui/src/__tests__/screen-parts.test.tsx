@@ -465,7 +465,6 @@ describe('WizardSteps onStepPress', () => {
       <WizardSteps
         steps={['사진', '정보', '상세페이지', '판매']}
         current={1}
-        labeled
         onStepPress={onStepPress}
       />
     );

@@ -92,7 +92,7 @@ function Demo() {
         <CompareSlider before={photo} after={photo} />
       </Section>
       <Section title="글꼴">
-        <FontPicker value={font} onValueChange={setFont} sample="Aa 한 송이" />
+        <FontPicker value={font} onValueChange={setFont} />
       </Section>
       <Section title="효과">
         <EffectPicker

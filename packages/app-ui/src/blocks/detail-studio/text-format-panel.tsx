@@ -100,7 +100,6 @@ export function TextFormatPanel({
             variant="tiles"
             value={value.font ?? 'gothic'}
             onValueChange={(font) => onChange({ font })}
-            sample={sample}
           />
         );
       case 'size':

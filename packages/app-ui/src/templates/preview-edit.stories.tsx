@@ -11,7 +11,6 @@ import {
   LevelsArt,
   RatioArt,
   SampleArt,
-  SlashArt,
   FooterArt,
   PlacementArt,
   PlacementThumb,
@@ -68,12 +67,12 @@ const ratios = [
 const items: readonly {
   key: Item;
   label: string;
-  text?: string;
+  text: string;
   strike?: boolean;
 }[] = [
   { key: 'discount', label: '할인율', text: '20%' },
   { key: 'regular', label: '정가', text: '10,000', strike: true },
-  { key: 'soldout', label: '품절 표시' },
+  { key: 'soldout', label: '품절 표시', text: '품절' },
 ];
 
 const sorts = [
@@ -146,6 +145,7 @@ function PopupScreen() {
           key: item.key,
           label: item.label,
           art: ({ color }) => <PlacementArt spot={item.key} color={color} />,
+          artOnly: true,
           selected: spot === item.key,
           onPress: () => setSpot(item.key),
         }))
@@ -160,6 +160,7 @@ function PopupScreen() {
             art: ({ color }) => (
               <PlacementArt spot={spot} scale={item.value} color={color} />
             ),
+            artOnly: true,
             selected: scale === item.value,
             onPress: () => setScale(item.value),
           }))
@@ -170,6 +171,7 @@ function PopupScreen() {
               art: ({ color }) => (
                 <PlacementArt spot={spot} dim={on} color={color} />
               ),
+              artOnly: true,
               selected: dim === on,
               onPress: () => setDim(on),
             }))
@@ -199,7 +201,6 @@ function PopupScreen() {
       >
         <ListRow
           title="모양"
-          description="가운데 · 덮개 있음 · 보통"
           leading={<PlacementThumb spot={spot} />}
           chevron
           onPress={() => {}}
@@ -340,6 +341,7 @@ function ShelfScreen({ start, chips }: { start: Tool; chips?: boolean }) {
           key: String(n),
           label: `${n}개`,
           art: ({ color }) => <ColumnsArt count={n} color={color} />,
+          artOnly: true,
           selected: cols[device] === n,
           onPress: () => setCols({ ...cols, [device]: n }),
         }))
@@ -357,16 +359,14 @@ function ShelfScreen({ start, chips }: { start: Tool; chips?: boolean }) {
           ? items.map((item) => ({
               key: item.key,
               label: item.label,
-              art: ({ color }) =>
-                item.text ? (
-                  <SampleArt
-                    text={item.text}
-                    strike={item.strike}
-                    color={color}
-                  />
-                ) : (
-                  <SlashArt color={color} />
-                ),
+              art: ({ color }) => (
+                <SampleArt
+                  text={item.text}
+                  strike={item.strike}
+                  color={color}
+                />
+              ),
+              artOnly: true,
               selected: shown.includes(item.key),
               onPress: () => toggle(item.key),
             }))

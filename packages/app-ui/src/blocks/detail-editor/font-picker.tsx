@@ -1,5 +1,4 @@
 import { Text as RNText, View } from 'react-native';
-import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { SampleTiles, useSampleStyle } from '../../internal/sample-tiles';
 import { useTheme } from '../../theme/theme-provider';
@@ -9,7 +8,6 @@ import { DETAIL_FONT_FAMILY, type DetailFont } from './detail-types';
 export type FontPickerProps = {
   value: DetailFont;
   onValueChange: (font: DetailFont) => void;
-  sample: string;
   variant?: 'list' | 'tiles';
 };
 
@@ -27,21 +25,21 @@ const useStyles = makeStyles((t) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     minHeight: t.controlSize.sm,
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.md,
   },
   on: { backgroundColor: t.colors.recess },
   sample: { flexShrink: 1 },
+  tileName: {
+    fontSize: t.typography.bodyLg.fontSize,
+    lineHeight: t.typography.bodyLg.lineHeight,
+  },
 }));
 
-function FontTiles({
-  value,
-  onValueChange,
-  sample,
-}: Omit<FontPickerProps, 'variant'>) {
+function FontTiles({ value, onValueChange }: Omit<FontPickerProps, 'variant'>) {
   const t = useTheme();
+  const s = useStyles();
   const look = useSampleStyle();
   return (
     <SampleTiles
@@ -50,13 +48,18 @@ function FontTiles({
       items={ORDER.map((font) => ({
         value: font,
         name: NAMES[font],
+        named: true,
         sample: (
           <RNText
             numberOfLines={1}
             maxFontSizeMultiplier={t.maxFontScale}
-            style={[look, { fontFamily: DETAIL_FONT_FAMILY[font].regular }]}
+            style={[
+              look,
+              s.tileName,
+              { fontFamily: DETAIL_FONT_FAMILY[font].regular },
+            ]}
           >
-            {sample}
+            {NAMES[font]}
           </RNText>
         ),
       }))}
@@ -67,15 +70,12 @@ function FontTiles({
 export function FontPicker({
   value,
   onValueChange,
-  sample,
   variant = 'list',
 }: FontPickerProps) {
   const t = useTheme();
   const s = useStyles();
   if (variant === 'tiles') {
-    return (
-      <FontTiles value={value} onValueChange={onValueChange} sample={sample} />
-    );
+    return <FontTiles value={value} onValueChange={onValueChange} />;
   }
   return (
     <View style={s.list} accessibilityRole="radiogroup">
@@ -103,11 +103,8 @@ export function FontPicker({
                 },
               ]}
             >
-              {sample}
-            </RNText>
-            <Text variant="caption" tone="muted">
               {NAMES[font]}
-            </Text>
+            </RNText>
           </PressableBase>
         );
       })}

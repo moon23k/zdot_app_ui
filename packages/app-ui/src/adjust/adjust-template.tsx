@@ -7,7 +7,6 @@ import { makeStyles } from '../utils/styles';
 
 export type AdjustTemplateProps = {
   preview: ReactNode;
-  label?: string;
   compareLabel?: string;
   onCompareChange?: (comparing: boolean) => void;
   controls: ReactNode;
@@ -22,16 +21,6 @@ const useStyles = makeStyles((t) => ({
     minHeight: 0,
     backgroundColor: t.colors.muted,
     overflow: 'hidden',
-  },
-  label: {
-    position: 'absolute',
-    alignSelf: 'center',
-    bottom: t.space[2],
-    paddingHorizontal: t.space[2],
-    paddingVertical: t.space[1],
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.foreground,
-    opacity: 0.72,
   },
   compare: {
     position: 'absolute',
@@ -49,7 +38,6 @@ const useStyles = makeStyles((t) => ({
 
 export function AdjustTemplate({
   preview,
-  label,
   compareLabel = '원본과 비교',
   onCompareChange,
   controls,
@@ -61,13 +49,6 @@ export function AdjustTemplate({
     <View style={s.root}>
       <View style={s.stage}>
         {preview}
-        {label ? (
-          <View style={s.label} pointerEvents="none">
-            <Text variant="caption" tone="onPrimary">
-              {label}
-            </Text>
-          </View>
-        ) : null}
         {onCompareChange ? (
           <PressableBase
             onPress={() => {}}

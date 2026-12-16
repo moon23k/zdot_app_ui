@@ -191,12 +191,12 @@ describe('FormTemplate', () => {
 });
 
 describe('WizardSteps', () => {
-  it('names every step and marks the current one', async () => {
+  it('names every pressable step and marks the current one', async () => {
     await render(
       <WizardSteps
         steps={['사진', '정보', '상세페이지', '판매']}
         current={1}
-        labeled
+        onStepPress={() => {}}
       />
     );
     expect(screen.getByText('사진')).toHaveStyle({
@@ -224,5 +224,14 @@ describe('ListRow', () => {
       color: colors.mutedForeground,
     });
     expect(screen.getByText('미리보기')).toBeTruthy();
+  });
+});
+
+describe('WizardSteps bar', () => {
+  it('draws only the bar without step names', async () => {
+    await render(<WizardSteps steps={['업종', '로고', '정보']} current={1} />);
+    expect(screen.getByLabelText('3단계 중 2단계, 로고')).toBeTruthy();
+    expect(screen.queryByText('로고')).toBeNull();
+    expect(screen.queryByText(/2\/3/)).toBeNull();
   });
 });

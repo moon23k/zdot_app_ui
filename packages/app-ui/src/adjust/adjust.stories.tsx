@@ -71,7 +71,6 @@ function Demo() {
     <Phone>
       <AdjustTemplate
         preview={<Preview color={color} />}
-        label={axis ? `${axis.label} ${values[sel] ?? 0}` : '대표 색'}
         onCompareChange={() => {}}
         primaryAction={{ label: '사이트에 반영', onPress: () => {} }}
         controls={
