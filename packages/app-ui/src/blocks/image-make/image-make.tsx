@@ -269,24 +269,24 @@ export function MakeFrame({
       {box ? (
         <View style={[s.box, box, outline && !pending && s.dashed]}>
           {inner}
+          <PressableBase
+            onPress={onRatioPress}
+            disabled={!onRatioPress}
+            disabledStyle={{}}
+            feedback="small"
+            accessibilityRole="button"
+            accessibilityLabel={`${ratioTitle}, ${ratioLabel}`}
+            style={s.chip}
+          >
+            <Text variant="label" tone="title" weight="medium">
+              {ratioLabel}
+            </Text>
+            <View style={s.down}>
+              <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
+            </View>
+          </PressableBase>
         </View>
       ) : null}
-      <PressableBase
-        onPress={onRatioPress}
-        disabled={!onRatioPress}
-        disabledStyle={{}}
-        feedback="small"
-        accessibilityRole="button"
-        accessibilityLabel={`${ratioTitle}, ${ratioLabel}`}
-        style={s.chip}
-      >
-        <Text variant="label" tone="title" weight="medium">
-          {ratioLabel}
-        </Text>
-        <View style={s.down}>
-          <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
-        </View>
-      </PressableBase>
     </View>
   );
 }
