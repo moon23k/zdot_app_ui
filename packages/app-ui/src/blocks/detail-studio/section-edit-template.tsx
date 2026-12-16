@@ -273,9 +273,13 @@ export function SectionEditTemplate({
   const floatGap = t.space[2];
   const low = floatGap;
   const high = Math.max(low + 1, viewport - dockRoom - floatHeight - floatGap);
-  const anchor = focus
+  const above = focus
     ? pageTop.current + focus.y - floatHeight - floatGap
     : low;
+  const anchor =
+    focus && above - offset.current < low
+      ? pageTop.current + focus.y + focus.height + floatGap
+      : above;
   const floatTop = Animated.subtract(anchor, scrollY).interpolate({
     inputRange: [low, high],
     outputRange: [low, high],
