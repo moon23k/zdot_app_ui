@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
+import { BackdropView, type Backdrop } from '../../internal/backdrop';
 import { ReturnGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
@@ -49,6 +50,7 @@ export type PhotoEditTemplateProps = {
   tabs?: ReactNode;
   footer: ReactNode;
   bottomInset?: number;
+  backdrop?: Backdrop;
 };
 
 const LABELS = { undo: '되돌리기', redo: '다시 하기', compare: '비교' };
@@ -77,6 +79,7 @@ const useStyles = makeStyles((t) => ({
     paddingRight: t.space[2],
   },
   stage: { flex: 1, backgroundColor: t.colors.recess, overflow: 'hidden' },
+  clip: { overflow: 'hidden' },
   tools: {
     paddingTop: t.space[3],
     paddingBottom: t.space[2],
@@ -236,13 +239,20 @@ export function PhotoEditTemplate({
   tabs,
   footer,
   bottomInset = 0,
+  backdrop = 'plain',
 }: PhotoEditTemplateProps) {
   const t = useTheme();
   const s = useStyles();
   return (
     <KeyboardAvoidingView behavior="padding" style={s.root}>
       {bar}
-      <View style={s.stage}>{children}</View>
+      {backdrop === 'desk' ? (
+        <BackdropView backdrop="desk" style={s.clip}>
+          {children}
+        </BackdropView>
+      ) : (
+        <View style={s.stage}>{children}</View>
+      )}
       {tools ? <View style={s.tools}>{tools}</View> : null}
       {tabs}
       <View style={{ paddingBottom: Math.max(bottomInset, t.space[2]) }}>

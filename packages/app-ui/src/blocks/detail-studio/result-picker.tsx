@@ -1,6 +1,7 @@
 import { ActivityIndicator, Image, View } from 'react-native';
 import { CreditBadge } from '../../components/credit/credit';
 import { Skeleton } from '../../components/skeleton/skeleton';
+import { useBackdrop } from '../../internal/backdrop';
 import { FlowBar } from '../../internal/flow-bar';
 import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
@@ -34,6 +35,7 @@ const useStyles = makeStyles((t) => ({
   flow: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   root: { flex: 1, backgroundColor: t.colors.surface },
   view: { flex: 1, backgroundColor: t.colors.recess },
+  clear: { backgroundColor: 'transparent' },
   photo: { width: '100%', height: '100%' },
   busy: {
     position: 'absolute',
@@ -101,9 +103,10 @@ export function ResultPicker({
   const single = count === 1;
   const thumb = [s.thumb, { aspectRatio: ratio }];
   const off = !!retry && (retry.disabled || retry.loading || pending);
+  const desk = useBackdrop() === 'desk';
   return (
-    <View style={s.root}>
-      <View style={s.view}>
+    <View style={[s.root, desk && s.clear]}>
+      <View style={[s.view, desk && s.clear]}>
         {pending && placeholder ? (
           <>
             <Image

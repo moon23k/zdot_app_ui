@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../../internal/backdrop';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -9,11 +14,21 @@ export type DetailStudioTemplateProps = {
   dock?: ReactNode;
   tone?: 'background' | 'surface';
   scroll?: boolean;
+  backdrop?: Backdrop;
+  frame?: number;
 };
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((t) => ({
   root: { flex: 1 },
   body: { flex: 1 },
+  frame: {
+    alignSelf: 'center',
+    marginVertical: t.space[6],
+    overflow: 'hidden',
+    borderRadius: t.radius.md,
+    boxShadow: t.shadow.md,
+  },
+  fill: { flex: 1 },
 }));
 
 export function DetailStudioTemplate({
@@ -22,26 +37,42 @@ export function DetailStudioTemplate({
   dock,
   tone = 'background',
   scroll,
+  backdrop = 'plain',
+  frame,
 }: DetailStudioTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const desk = useBackdropColor(backdrop);
+  const page = frame ? (
+    <View style={[s.frame, { width: frame }, scroll ? null : s.fill]}>
+      {children}
+    </View>
+  ) : (
+    children
+  );
   return (
     <View
       style={[
         s.root,
         {
           backgroundColor:
-            tone === 'surface' ? t.colors.surface : t.colors.background,
+            backdrop === 'desk'
+              ? desk
+              : tone === 'surface'
+                ? t.colors.surface
+                : t.colors.background,
         },
       ]}
     >
-      {bar}
-      {scroll ? (
-        <ScrollView style={s.body}>{children}</ScrollView>
-      ) : (
-        <View style={s.body}>{children}</View>
-      )}
-      {dock}
+      <BackdropScope backdrop={backdrop}>
+        {bar}
+        {scroll ? (
+          <ScrollView style={s.body}>{page}</ScrollView>
+        ) : (
+          <View style={s.body}>{page}</View>
+        )}
+        {dock}
+      </BackdropScope>
     </View>
   );
 }
