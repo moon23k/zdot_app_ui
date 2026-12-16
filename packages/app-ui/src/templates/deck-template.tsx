@@ -13,6 +13,11 @@ import {
 import { Photo } from '../components/photo/photo';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { BottomBar, type TemplateAction } from './parts';
@@ -36,6 +41,7 @@ export type DeckTemplateProps = {
   cards: readonly DeckCard[];
   primaryAction: TemplateAction;
   bottomInset?: number;
+  backdrop?: Backdrop;
 };
 
 const MARK = 28;
@@ -130,9 +136,11 @@ export function DeckTemplate({
   cards,
   primaryAction,
   bottomInset = 0,
+  backdrop = 'plain',
 }: DeckTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const bg = useBackdropColor(backdrop);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const lock = useRef(0);
@@ -223,112 +231,119 @@ export function DeckTemplate({
   };
 
   return (
-    <View style={s.root}>
-      <View style={s.head}>
-        <View
-          style={[
-            s.mark,
-            { backgroundColor: brand.logo ? t.colors.surface : brand.color },
-          ]}
-        >
-          {brand.logo ? (
-            <Photo source={{ uri: brand.logo }} radius={0} style={s.logo} />
-          ) : (
-            <RNText
-              maxFontSizeMultiplier={t.maxFontScale}
-              style={[s.initial, { color: brand.onColor }]}
-            >
-              {brand.name.slice(0, 1)}
-            </RNText>
-          )}
-        </View>
-        <Text variant="bodyLg" weight="medium" numberOfLines={1} style={s.name}>
-          {brand.name}
-        </Text>
-      </View>
-      <View
-        style={s.rail}
-        onLayout={(e: LayoutChangeEvent) => {
-          const { width: w, height: h } = e.nativeEvent.layout;
-          setSize({ width: w, height: h });
-        }}
-      >
-        {page > 0 && height > 0 ? (
-          <ScrollView
-            ref={scroll}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToOffsets={offsets}
-            decelerationRate="fast"
-            scrollEventThrottle={16}
-            onScroll={follow}
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            onPointerLeave={up}
-            contentContainerStyle={{
-              gap,
-              paddingTop: top,
-              paddingBottom: bottom,
-              paddingHorizontal: t.layout.screenX,
-            }}
+    <View style={[s.root, { backgroundColor: bg }]}>
+      <BackdropScope backdrop={backdrop}>
+        <View style={s.head}>
+          <View
             style={[
-              s.pager,
-              { height: size.height },
-              dragging ? snapOff : snapOn,
-              scrollPad,
+              s.mark,
+              { backgroundColor: brand.logo ? t.colors.surface : brand.color },
             ]}
           >
+            {brand.logo ? (
+              <Photo source={{ uri: brand.logo }} radius={0} style={s.logo} />
+            ) : (
+              <RNText
+                maxFontSizeMultiplier={t.maxFontScale}
+                style={[s.initial, { color: brand.onColor }]}
+              >
+                {brand.name.slice(0, 1)}
+              </RNText>
+            )}
+          </View>
+          <Text
+            variant="bodyLg"
+            weight="medium"
+            numberOfLines={1}
+            style={s.name}
+          >
+            {brand.name}
+          </Text>
+        </View>
+        <View
+          style={s.rail}
+          onLayout={(e: LayoutChangeEvent) => {
+            const { width: w, height: h } = e.nativeEvent.layout;
+            setSize({ width: w, height: h });
+          }}
+        >
+          {page > 0 && height > 0 ? (
+            <ScrollView
+              ref={scroll}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              snapToOffsets={offsets}
+              decelerationRate="fast"
+              scrollEventThrottle={16}
+              onScroll={follow}
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={up}
+              onPointerLeave={up}
+              contentContainerStyle={{
+                gap,
+                paddingTop: top,
+                paddingBottom: bottom,
+                paddingHorizontal: t.layout.screenX,
+              }}
+              style={[
+                s.pager,
+                { height: size.height },
+                dragging ? snapOff : snapOn,
+                scrollPad,
+              ]}
+            >
+              {cards.map((card, i) => (
+                <PressableBase
+                  key={card.key}
+                  feedback="none"
+                  accessibilityLabel={card.title}
+                  onPress={() => press(i)}
+                  style={[
+                    s.card,
+                    { width: page, height },
+                    i === cards.length - 1 && i > 0 ? snapEnd : snapStart,
+                  ]}
+                >
+                  <View style={[s.art, art]}>
+                    {card.art(art)}
+                    {card.overlay ? (
+                      <View style={s.overlay}>{card.overlay}</View>
+                    ) : null}
+                  </View>
+                  <View style={s.band}>
+                    <Text
+                      variant="title"
+                      accessibilityRole="header"
+                      numberOfLines={1}
+                    >
+                      {card.title}
+                    </Text>
+                  </View>
+                </PressableBase>
+              ))}
+            </ScrollView>
+          ) : null}
+        </View>
+        {cards.length > 1 ? (
+          <View style={s.dots}>
             {cards.map((card, i) => (
               <PressableBase
                 key={card.key}
                 feedback="none"
-                accessibilityLabel={card.title}
-                onPress={() => press(i)}
-                style={[
-                  s.card,
-                  { width: page, height },
-                  i === cards.length - 1 && i > 0 ? snapEnd : snapStart,
-                ]}
-              >
-                <View style={[s.art, art]}>
-                  {card.art(art)}
-                  {card.overlay ? (
-                    <View style={s.overlay}>{card.overlay}</View>
-                  ) : null}
-                </View>
-                <View style={s.band}>
-                  <Text
-                    variant="title"
-                    accessibilityRole="header"
-                    numberOfLines={1}
-                  >
-                    {card.title}
-                  </Text>
-                </View>
-              </PressableBase>
+                hitSlop={DOT_SLOP}
+                accessibilityRole="button"
+                accessibilityLabel={`${i + 1}`}
+                accessibilityState={{ selected: i === index }}
+                onPress={() => go(i)}
+                style={[s.dot, i === index && s.dotOn]}
+              />
             ))}
-          </ScrollView>
+          </View>
         ) : null}
-      </View>
-      {cards.length > 1 ? (
-        <View style={s.dots}>
-          {cards.map((card, i) => (
-            <PressableBase
-              key={card.key}
-              feedback="none"
-              hitSlop={DOT_SLOP}
-              accessibilityRole="button"
-              accessibilityLabel={`${i + 1}`}
-              accessibilityState={{ selected: i === index }}
-              onPress={() => go(i)}
-              style={[s.dot, i === index && s.dotOn]}
-            />
-          ))}
-        </View>
-      ) : null}
-      <BottomBar primaryAction={primaryAction} bottomInset={bottomInset} />
+        <BottomBar primaryAction={primaryAction} bottomInset={bottomInset} />
+      </BackdropScope>
     </View>
   );
 }

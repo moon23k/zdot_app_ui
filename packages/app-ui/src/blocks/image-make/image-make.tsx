@@ -10,6 +10,7 @@ import { Button } from '../../components/button/button';
 import { CreditCost } from '../../components/credit/credit';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
+import { useBackdrop } from '../../internal/backdrop';
 import { FlowBar } from '../../internal/flow-bar';
 import {
   CheckGlyph,
@@ -76,6 +77,8 @@ export type ResultThumbsProps = {
     disabled?: boolean;
   };
 };
+
+const CLEAR = { backgroundColor: 'transparent' } as const;
 
 const useStyles = makeStyles((t) => ({
   stage: {
@@ -218,6 +221,7 @@ export function MakeFrame({
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
+  const desk = useBackdrop() === 'desk';
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const measure = (e: LayoutChangeEvent) =>
     setRoom({
@@ -265,7 +269,7 @@ export function MakeFrame({
     );
   }
   return (
-    <View style={s.stage} onLayout={measure}>
+    <View style={[s.stage, desk && CLEAR]} onLayout={measure}>
       {box ? (
         <View style={[s.box, box, outline && !pending && s.dashed]}>
           {inner}

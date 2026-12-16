@@ -14,6 +14,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph, CloseGlyph, MoreGlyph } from '../../internal/glyphs';
 import { type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
+import { useBackdrop } from '../../internal/backdrop';
 import { useScreenSurface, type Surface } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -256,6 +257,7 @@ export function NavHeader(props: NavHeaderProps) {
   const t = useTheme();
   const s = useStyles();
   const screen = useScreenSurface();
+  const desk = useBackdrop() === 'desk';
   const {
     options,
     navigation,
@@ -296,7 +298,7 @@ export function NavHeader(props: NavHeaderProps) {
       <View
         testID="nav-header"
         style={[
-          overlay ? s.overlay : surface === 'card' ? s.card : s.plain,
+          overlay || desk ? s.overlay : surface === 'card' ? s.card : s.plain,
           { paddingTop: topInset },
           style,
         ]}

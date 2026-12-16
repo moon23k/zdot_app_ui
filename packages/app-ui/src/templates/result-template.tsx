@@ -10,6 +10,11 @@ import {
 import { NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
@@ -41,6 +46,7 @@ export type ResultTemplateProps = {
   closeLabel?: string;
   bottomInset?: number;
   viewerInsets?: { top: number; bottom: number };
+  backdrop?: Backdrop;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -147,118 +153,124 @@ export function ResultTemplate({
   closeLabel = '닫기',
   bottomInset = 0,
   viewerInsets,
+  backdrop = 'plain',
 }: ResultTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const bg = useBackdropColor(backdrop);
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState(false);
   const page = Math.max(0, width - t.layout.screenX * 2 - t.space[6]);
   const step = page + t.layout.itemGap;
 
   return (
-    <View style={s.root}>
-      {title ? (
-        <Text
-          accessibilityRole="header"
-          variant="screenTitle"
-          style={s.heading}
+    <View style={[s.root, { backgroundColor: bg }]}>
+      <BackdropScope backdrop={backdrop}>
+        {title ? (
+          <Text
+            accessibilityRole="header"
+            variant="screenTitle"
+            style={s.heading}
+          >
+            {title}
+          </Text>
+        ) : null}
+        <View
+          style={s.body}
+          onLayout={(e: LayoutChangeEvent) =>
+            setWidth(e.nativeEvent.layout.width)
+          }
         >
-          {title}
-        </Text>
-      ) : null}
-      <View
-        style={s.body}
-        onLayout={(e: LayoutChangeEvent) =>
-          setWidth(e.nativeEvent.layout.width)
-        }
-      >
-        {progress ? (
-          <View style={s.progress}>{progress}</View>
-        ) : (
-          <>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              snapToInterval={step || undefined}
-              decelerationRate="fast"
-              contentContainerStyle={{
-                gap: t.layout.itemGap,
-                paddingHorizontal: t.layout.screenX,
-              }}
-              onMomentumScrollEnd={(
-                e: NativeSyntheticEvent<NativeScrollEvent>
-              ) =>
-                step &&
-                onIndexChange(Math.round(e.nativeEvent.contentOffset.x / step))
-              }
-              style={s.pager}
-            >
-              {previews.map((preview, i) => (
-                <View key={preview.key} style={[s.page, { width: page }]}>
-                  <PressableBase
-                    feedback="row"
-                    onPress={() => {
-                      onIndexChange(i);
-                      setOpen(true);
-                    }}
-                    accessibilityLabel={`${preview.label} ${openLabel}`}
-                    style={s.card}
-                  >
-                    {preview.render('card')}
-                  </PressableBase>
-                  {captions ? (
-                    <View style={s.caption}>
-                      <Text variant="label" weight="medium">
-                        {preview.label}
-                      </Text>
-                      <Text variant="label" tone="muted">
-                        {openLabel}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              ))}
-            </ScrollView>
-            {previews.length > 1 ? (
-              <PageDots
-                keys={previews.map((preview) => preview.key)}
-                index={index}
-                style={s.dots}
-              />
-            ) : null}
-          </>
-        )}
-      </View>
-      {tray ?? null}
-      {notice ? (
-        <View style={s.notice}>
-          <Notice notice={notice} />
+          {progress ? (
+            <View style={s.progress}>{progress}</View>
+          ) : (
+            <>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                snapToInterval={step || undefined}
+                decelerationRate="fast"
+                contentContainerStyle={{
+                  gap: t.layout.itemGap,
+                  paddingHorizontal: t.layout.screenX,
+                }}
+                onMomentumScrollEnd={(
+                  e: NativeSyntheticEvent<NativeScrollEvent>
+                ) =>
+                  step &&
+                  onIndexChange(
+                    Math.round(e.nativeEvent.contentOffset.x / step)
+                  )
+                }
+                style={s.pager}
+              >
+                {previews.map((preview, i) => (
+                  <View key={preview.key} style={[s.page, { width: page }]}>
+                    <PressableBase
+                      feedback="row"
+                      onPress={() => {
+                        onIndexChange(i);
+                        setOpen(true);
+                      }}
+                      accessibilityLabel={`${preview.label} ${openLabel}`}
+                      style={s.card}
+                    >
+                      {preview.render('card')}
+                    </PressableBase>
+                    {captions ? (
+                      <View style={s.caption}>
+                        <Text variant="label" weight="medium">
+                          {preview.label}
+                        </Text>
+                        <Text variant="label" tone="muted">
+                          {openLabel}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ))}
+              </ScrollView>
+              {previews.length > 1 ? (
+                <PageDots
+                  keys={previews.map((preview) => preview.key)}
+                  index={index}
+                  style={s.dots}
+                />
+              ) : null}
+            </>
+          )}
         </View>
-      ) : null}
-      {primaryAction ? (
-        <BottomBar
-          primaryAction={primaryAction}
-          secondaryAction={secondaryAction}
-          bottomInset={bottomInset}
-        />
-      ) : null}
-      <Modal
-        visible={open}
-        animationType="slide"
-        statusBarTranslucent
-        navigationBarTranslucent
-        onRequestClose={() => setOpen(false)}
-      >
-        <Viewer
-          previews={previews}
-          index={index}
-          onIndexChange={onIndexChange}
-          onClose={() => setOpen(false)}
-          primaryAction={primaryAction}
-          closeLabel={closeLabel}
-          insets={viewerInsets ?? { top: 0, bottom: bottomInset }}
-        />
-      </Modal>
+        {tray ?? null}
+        {notice ? (
+          <View style={s.notice}>
+            <Notice notice={notice} />
+          </View>
+        ) : null}
+        {primaryAction ? (
+          <BottomBar
+            primaryAction={primaryAction}
+            secondaryAction={secondaryAction}
+            bottomInset={bottomInset}
+          />
+        ) : null}
+        <Modal
+          visible={open}
+          animationType="slide"
+          statusBarTranslucent
+          navigationBarTranslucent
+          onRequestClose={() => setOpen(false)}
+        >
+          <Viewer
+            previews={previews}
+            index={index}
+            onIndexChange={onIndexChange}
+            onClose={() => setOpen(false)}
+            primaryAction={primaryAction}
+            closeLabel={closeLabel}
+            insets={viewerInsets ?? { top: 0, bottom: bottomInset }}
+          />
+        </Modal>
+      </BackdropScope>
     </View>
   );
 }

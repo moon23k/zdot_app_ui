@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Text } from 'react-native';
 import { Phone } from '../__stories__/phone';
+import { BackdropView } from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { SystemTemplate } from './system-template';
 
@@ -27,8 +28,27 @@ function Update() {
   );
 }
 
+function Making() {
+  return (
+    <Phone>
+      <BackdropView backdrop="desk">
+        <SystemTemplate
+          backdrop="desk"
+          icon={DownloadIcon}
+          title={'사이트를\n만들고 있어요'}
+        />
+      </BackdropView>
+    </Phone>
+  );
+}
+
 function Demo() {
-  return <Update />;
+  return (
+    <>
+      <Update />
+      <Making />
+    </>
+  );
 }
 
 const meta = { title: 'Templates/9 시스템', component: Demo } satisfies Meta<

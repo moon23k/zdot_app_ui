@@ -12,6 +12,11 @@ import {
   ScrollView,
   View,
 } from 'react-native';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../../internal/backdrop';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import {
@@ -32,6 +37,7 @@ export type SectionEditTemplateProps = {
   float?: ReactNode;
   frame?: number;
   scrollLocked?: boolean;
+  backdrop?: Backdrop;
 };
 
 const useStyles = makeStyles((t) => ({
@@ -140,9 +146,12 @@ export function SectionEditTemplate({
   float,
   frame,
   scrollLocked,
+  backdrop = 'plain',
 }: SectionEditTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const bg = useBackdropColor(backdrop);
+  const desk = backdrop === 'desk';
   const keyboard = useKeyboardShown();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -276,72 +285,76 @@ export function SectionEditTemplate({
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      style={[s.root, frame ? s.recess : null]}
+      style={[s.root, frame ? s.recess : null, desk && { backgroundColor: bg }]}
     >
-      {bar}
-      <View style={s.body}>
-        <ScrollView
-          ref={scroller}
-          style={s.scroll}
-          scrollEnabled={!scrollLocked}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            paddingBottom:
-              sheetHeight + dockRoom + (docked || showDock ? 0 : bottomInset),
-          }}
-          scrollEventThrottle={16}
-          onScroll={(e) => {
-            offset.current = e.nativeEvent.contentOffset.y;
-            scrollY.setValue(offset.current);
-          }}
-          onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
-          onContentSizeChange={(_w, h) => setContent(h)}
-        >
-          <DetailPartsContext.Provider value={listen}>
-            <DetailFocusContext.Provider value={report}>
-              <View
-                onLayout={(e) => {
-                  pageTop.current = e.nativeEvent.layout.y;
-                  setPageHeight(e.nativeEvent.layout.height);
-                }}
-                style={frame ? [s.frame, { width: frame }] : undefined}
-              >
-                {children}
-              </View>
-            </DetailFocusContext.Provider>
-          </DetailPartsContext.Provider>
-        </ScrollView>
-        {float && focus ? (
-          <Animated.View
-            pointerEvents="box-none"
-            onLayout={(e) => setFloatHeight(e.nativeEvent.layout.height)}
-            style={[s.float, { transform: [{ translateY: floatTop }] }]}
+      <BackdropScope backdrop={backdrop}>
+        {bar}
+        <View style={s.body}>
+          <ScrollView
+            ref={scroller}
+            style={s.scroll}
+            scrollEnabled={!scrollLocked}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{
+              paddingBottom:
+                sheetHeight + dockRoom + (docked || showDock ? 0 : bottomInset),
+            }}
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              offset.current = e.nativeEvent.contentOffset.y;
+              scrollY.setValue(offset.current);
+            }}
+            onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+            onContentSizeChange={(_w, h) => setContent(h)}
           >
-            {float}
-          </Animated.View>
-        ) : null}
-        {showDock ? (
-          <View
-            pointerEvents="box-none"
-            onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
-            style={s.dock}
-          >
-            {dock}
+            <DetailPartsContext.Provider value={listen}>
+              <DetailFocusContext.Provider value={report}>
+                <View
+                  onLayout={(e) => {
+                    pageTop.current = e.nativeEvent.layout.y;
+                    setPageHeight(e.nativeEvent.layout.height);
+                  }}
+                  style={frame ? [s.frame, { width: frame }] : undefined}
+                >
+                  {children}
+                </View>
+              </DetailFocusContext.Provider>
+            </DetailPartsContext.Provider>
+          </ScrollView>
+          {float && focus ? (
+            <Animated.View
+              pointerEvents="box-none"
+              onLayout={(e) => setFloatHeight(e.nativeEvent.layout.height)}
+              style={[s.float, { transform: [{ translateY: floatTop }] }]}
+            >
+              {float}
+            </Animated.View>
+          ) : null}
+          {showDock ? (
+            <View
+              pointerEvents="box-none"
+              onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
+              style={s.dock}
+            >
+              {dock}
+            </View>
+          ) : null}
+        </View>
+        {accessory ? (
+          <View style={[s.accessory, { paddingBottom: below }]}>
+            {accessory}
           </View>
         ) : null}
-      </View>
-      {accessory ? (
-        <View style={[s.accessory, { paddingBottom: below }]}>{accessory}</View>
-      ) : null}
-      {panel}
-      <View pointerEvents="box-none" style={s.sheet}>
-        <View
-          pointerEvents="box-none"
-          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
-        >
-          {sheet}
+        {panel}
+        <View pointerEvents="box-none" style={s.sheet}>
+          <View
+            pointerEvents="box-none"
+            onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
+          >
+            {sheet}
+          </View>
         </View>
-      </View>
+      </BackdropScope>
     </KeyboardAvoidingView>
   );
 }

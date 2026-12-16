@@ -10,6 +10,11 @@ import { renderIcon, type IconSlot } from '../internal/icon';
 import { IconTip, useIconTip } from '../internal/icon-tip';
 import { PressableBase } from '../internal/pressable-base';
 import { useSlide } from '../internal/use-slide';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import type { TemplateAction } from './parts';
@@ -51,6 +56,7 @@ export type PreviewEditTemplateProps = {
   onToolChange: (key: string) => void;
   topInset?: number;
   bottomInset?: number;
+  backdrop?: Backdrop;
 };
 
 const DEVICES: readonly {
@@ -306,9 +312,11 @@ export function PreviewEditTemplate({
   onToolChange,
   topInset = 0,
   bottomInset = 0,
+  backdrop = 'plain',
 }: PreviewEditTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const bg = useBackdropColor(backdrop);
   const slide = useSlide(device);
   const deviceTip = useIconTip();
   const [comparing, setComparing] = useState(false);
@@ -319,96 +327,98 @@ export function PreviewEditTemplate({
     onCompareChange?.(next);
   };
   return (
-    <View style={s.root}>
-      <NavHeader
-        title={title}
-        leading={onBack ? 'back' : 'none'}
-        leadingLabel={backLabel}
-        onLeadingPress={onBack}
-        topInset={topInset}
-        surface="card"
-        right={
-          <HeaderAction
-            label={saveAction.label}
-            disabled={saveAction.disabled || saveAction.loading}
-            onPress={saveAction.onPress}
-          />
-        }
-      />
-      <View style={s.row}>
-        <View accessibilityRole="tablist" style={s.segment}>
-          <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
-          {DEVICES.map((option) => {
-            const selected = option.value === device;
-            return (
-              <DeviceOption
-                key={option.value}
-                label={option.label}
-                icon={option.icon}
-                note={deviceNotes?.[option.value]}
-                selected={selected}
-                tip={deviceTip.tip === option.value}
-                onHold={() => deviceTip.show(option.value)}
-                onPress={() => {
-                  if (selected) return;
-                  haptic('select');
-                  onDeviceChange(option.value);
-                }}
-                onLayout={slide.measure(option.value)}
-              />
-            );
-          })}
-        </View>
-        {onCompareChange ? (
-          <PressableBase
-            onPress={() => {}}
-            onPressIn={() => hold(true)}
-            onPressOut={() => hold(false)}
-            accessibilityRole="button"
-            accessibilityLabel={compareLabel}
-            accessibilityState={{ selected: comparing }}
-            feedback="small"
-            style={[s.compare, comparing && s.compareOn]}
-          >
-            <Text
-              variant="caption"
-              weight="medium"
-              tone={comparing ? 'title' : 'default'}
-            >
-              {compareLabel}
-            </Text>
-          </PressableBase>
-        ) : null}
-      </View>
-      <View style={s.card}>
-        <View style={s.stage}>{children}</View>
-      </View>
-      <View
-        onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
-        style={[s.bar, { marginBottom: barBottom }]}
-      >
-        {tray ??
-          (choices?.length ? (
-            <View style={s.choices}>
-              {choices.map((choice) => (
-                <ChoiceTile key={choice.key} choice={choice} />
-              ))}
-            </View>
-          ) : null)}
-        <View accessibilityRole="tablist" style={s.tabs}>
-          {tools.map((item) => (
-            <ToolTab
-              key={item.key}
-              tool={item}
-              selected={item.key === tool}
-              onPress={() => {
-                if (item.key !== tool) onToolChange(item.key);
-              }}
+    <View style={[s.root, { backgroundColor: bg }]}>
+      <BackdropScope backdrop={backdrop}>
+        <NavHeader
+          title={title}
+          leading={onBack ? 'back' : 'none'}
+          leadingLabel={backLabel}
+          onLeadingPress={onBack}
+          topInset={topInset}
+          surface="card"
+          right={
+            <HeaderAction
+              label={saveAction.label}
+              disabled={saveAction.disabled || saveAction.loading}
+              onPress={saveAction.onPress}
             />
-          ))}
+          }
+        />
+        <View style={s.row}>
+          <View accessibilityRole="tablist" style={s.segment}>
+            <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
+            {DEVICES.map((option) => {
+              const selected = option.value === device;
+              return (
+                <DeviceOption
+                  key={option.value}
+                  label={option.label}
+                  icon={option.icon}
+                  note={deviceNotes?.[option.value]}
+                  selected={selected}
+                  tip={deviceTip.tip === option.value}
+                  onHold={() => deviceTip.show(option.value)}
+                  onPress={() => {
+                    if (selected) return;
+                    haptic('select');
+                    onDeviceChange(option.value);
+                  }}
+                  onLayout={slide.measure(option.value)}
+                />
+              );
+            })}
+          </View>
+          {onCompareChange ? (
+            <PressableBase
+              onPress={() => {}}
+              onPressIn={() => hold(true)}
+              onPressOut={() => hold(false)}
+              accessibilityRole="button"
+              accessibilityLabel={compareLabel}
+              accessibilityState={{ selected: comparing }}
+              feedback="small"
+              style={[s.compare, comparing && s.compareOn]}
+            >
+              <Text
+                variant="caption"
+                weight="medium"
+                tone={comparing ? 'title' : 'default'}
+              >
+                {compareLabel}
+              </Text>
+            </PressableBase>
+          ) : null}
         </View>
-      </View>
-      <ToastHost bottom={barBottom + barHeight + t.space[3]} />
+        <View style={s.card}>
+          <View style={s.stage}>{children}</View>
+        </View>
+        <View
+          onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
+          style={[s.bar, { marginBottom: barBottom }]}
+        >
+          {tray ??
+            (choices?.length ? (
+              <View style={s.choices}>
+                {choices.map((choice) => (
+                  <ChoiceTile key={choice.key} choice={choice} />
+                ))}
+              </View>
+            ) : null)}
+          <View accessibilityRole="tablist" style={s.tabs}>
+            {tools.map((item) => (
+              <ToolTab
+                key={item.key}
+                tool={item}
+                selected={item.key === tool}
+                onPress={() => {
+                  if (item.key !== tool) onToolChange(item.key);
+                }}
+              />
+            ))}
+          </View>
+        </View>
+        <ToastHost bottom={barBottom + barHeight + t.space[3]} />
+      </BackdropScope>
     </View>
   );
 }

@@ -9,6 +9,7 @@ import {
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
+import { useBackdrop, useBackdropColor } from '../../internal/backdrop';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { useTheme } from '../../theme/theme-provider';
@@ -216,7 +217,8 @@ export function StepScreen({
   const below = dock ? dockBottom : footerBottom;
   const veil = below + control + t.space[16];
   const solid = Math.round(((veil - below - control / 2) / veil) * 100);
-  const bg = t.colors.background;
+  const desk = useBackdrop() === 'desk';
+  const bg = useBackdropColor();
   const content = (
     <>
       {top}
@@ -229,7 +231,7 @@ export function StepScreen({
     </>
   );
   return (
-    <KeyboardAvoidingView behavior="padding" style={s.root}>
+    <KeyboardAvoidingView behavior="padding" style={[s.root, desk && s.clear]}>
       {onBack || total ? (
         <View style={s.header}>
           {onBack ? (
@@ -282,7 +284,7 @@ export function StepScreen({
           pointerEvents={floatingAction ? 'box-none' : 'auto'}
           style={[
             s.footer,
-            fill && s.clear,
+            (fill || desk) && s.clear,
             floatingAction && s.floating,
             docked && s.wide,
             dock && s.docked,
@@ -306,7 +308,13 @@ export function StepScreen({
             <Dock chosen={dock} action={primaryAction} />
           ) : primaryAction ? (
             <View
-              style={docked ? s.plain : floatingAction ? s.backing : undefined}
+              style={
+                docked
+                  ? [s.plain, { backgroundColor: bg }]
+                  : floatingAction
+                    ? [s.backing, { backgroundColor: bg }]
+                    : undefined
+              }
             >
               <Button
                 size="lg"

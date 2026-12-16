@@ -11,6 +11,11 @@ import { useSwitch } from '../internal/motion';
 import { PressableBase } from '../internal/pressable-base';
 import { SteadyText } from '../internal/steady-text';
 import { useSlide } from '../internal/use-slide';
+import {
+  BackdropScope,
+  useBackdropColor,
+  type Backdrop,
+} from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { tokens } from '../theme/tokens';
 import { makeStyles } from '../utils/styles';
@@ -41,6 +46,7 @@ export type DesignPickTemplateProps<T extends string> = {
   backLabel?: string;
   topInset?: number;
   bottomInset?: number;
+  backdrop?: Backdrop;
 };
 
 const BAR_BORDER = 1;
@@ -216,54 +222,58 @@ export function DesignPickTemplate<T extends string>({
   backLabel = '뒤로',
   topInset = 0,
   bottomInset = 0,
+  backdrop = 'plain',
 }: DesignPickTemplateProps<T>) {
   const t = useTheme();
   const s = useStyles();
+  const bg = useBackdropColor(backdrop);
   const slide = useSlide(value);
   return (
-    <View style={[s.root, { paddingTop: topInset }]}>
-      <View style={s.top}>
-        {onBack ? (
-          <View style={s.back}>
-            <HeaderIconButton
-              icon={ChevronGlyph}
-              label={backLabel}
-              onPress={onBack}
-              mirror
-            />
-          </View>
-        ) : null}
-        <View accessibilityRole="tablist" style={s.segment}>
-          <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
-          {options.map((option) => {
-            const selected = option.value === value;
-            return (
-              <Option
-                key={option.value}
-                label={option.label}
-                selected={selected}
-                tight={options.length > ROOMY}
-                onPress={() => {
-                  if (selected) return;
-                  haptic('select');
-                  onValueChange(option.value);
-                }}
-                onLayout={slide.measure(option.value)}
+    <View style={[s.root, { paddingTop: topInset, backgroundColor: bg }]}>
+      <BackdropScope backdrop={backdrop}>
+        <View style={s.top}>
+          {onBack ? (
+            <View style={s.back}>
+              <HeaderIconButton
+                icon={ChevronGlyph}
+                label={backLabel}
+                onPress={onBack}
+                mirror
               />
-            );
-          })}
+            </View>
+          ) : null}
+          <View accessibilityRole="tablist" style={s.segment}>
+            <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
+            {options.map((option) => {
+              const selected = option.value === value;
+              return (
+                <Option
+                  key={option.value}
+                  label={option.label}
+                  selected={selected}
+                  tight={options.length > ROOMY}
+                  onPress={() => {
+                    if (selected) return;
+                    haptic('select');
+                    onValueChange(option.value);
+                  }}
+                  onLayout={slide.measure(option.value)}
+                />
+              );
+            })}
+          </View>
         </View>
-      </View>
-      <View style={s.stage}>{preview}</View>
-      <View style={[s.bar, { bottom: bottomInset + t.space[2] }]}>
-        {tray ? <View style={s.tray}>{tray}</View> : null}
-        <View style={s.row}>
-          {tools?.map((tool) => (
-            <Tool key={tool.key} tool={tool} />
-          ))}
-          <ActionButton action={primaryAction} style={s.go} />
+        <View style={s.stage}>{preview}</View>
+        <View style={[s.bar, { bottom: bottomInset + t.space[2] }]}>
+          {tray ? <View style={s.tray}>{tray}</View> : null}
+          <View style={s.row}>
+            {tools?.map((tool) => (
+              <Tool key={tool.key} tool={tool} />
+            ))}
+            <ActionButton action={primaryAction} style={s.go} />
+          </View>
         </View>
-      </View>
+      </BackdropScope>
     </View>
   );
 }
