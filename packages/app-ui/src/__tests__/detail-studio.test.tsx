@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { BackHandler, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import {
   DetailCanvas,
   DetailStudioTemplate,
@@ -409,6 +409,26 @@ it('rewrite tray marks each request tool with its cost', async () => {
   expect(screen.queryByLabelText('직접 고치기')).toBeNull();
   await fireEvent.press(screen.getByLabelText('더 자세히'));
   expect(onPick).toHaveBeenCalledWith('long');
+});
+
+it('format panel keeps the plain weight grammar', async () => {
+  const props = {
+    value: {},
+    onChange: jest.fn(),
+    onTabChange: jest.fn(),
+  };
+  const view = await render(<TextFormatPanel {...props} tab="size" />);
+  expect(
+    ['보통', '굵게', '아주 굵게'].map(
+      (label) =>
+        StyleSheet.flatten(screen.getByText(label).props.style).fontWeight
+    )
+  ).toEqual(['400', '600', '700']);
+  expect(screen.getAllByLabelText('글자 크기')).toHaveLength(1);
+  expect(screen.queryByLabelText('굵기')).toBeNull();
+  await view.rerender(<TextFormatPanel {...props} tab="spacing" />);
+  expect(screen.getByLabelText('줄 간격')).toBeTruthy();
+  expect(screen.getByLabelText('자간')).toBeTruthy();
 });
 
 it('format panel hides the tabs for a single tab', async () => {
