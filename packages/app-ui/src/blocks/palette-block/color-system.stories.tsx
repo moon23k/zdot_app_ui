@@ -7,7 +7,6 @@ import { Group } from '../../templates/group';
 import { DetailTemplate } from '../../templates/scroll-templates';
 import { ColorBandList } from '../color-band-list/color-band-list';
 import { ColorFamilyTabs } from '../color-family-tabs/color-family-tabs';
-import { ColorHero } from '../color-hero/color-hero';
 import { StepScreen } from '../step-screen/step-screen';
 import { ToneStrip } from '../tone-strip/tone-strip';
 import { ColorDots, PaletteBlock } from './palette-block';
@@ -126,14 +125,6 @@ function Detail() {
       <DetailTemplate
         primaryAction={{ label: '이 컬러로 팔레트 보기', onPress: () => {} }}
       >
-        <ColorHero
-          color="#9D6038"
-          code="YR 57"
-          name="ANTIQUE AMBER"
-          line="A moderate brown."
-          keywords="Warm, mid, ambery"
-          onBack={() => {}}
-        />
         <ListSection title="톤 단계" inset>
           <ToneStrip colors={tones} />
         </ListSection>
