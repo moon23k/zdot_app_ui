@@ -38,6 +38,12 @@ function Demo() {
     <View style={s.root}>
       <RatioGlyphRow items={RATIOS} value={ratio} onValueChange={setRatio} />
       <RatioGlyphRow items={SHAPES} value={shape} onValueChange={setShape} />
+      <RatioGlyphRow
+        fit
+        items={RATIOS.slice(0, 5)}
+        value={ratio}
+        onValueChange={setRatio}
+      />
     </View>
   );
 }

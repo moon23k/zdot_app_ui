@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -44,7 +44,7 @@ export function PhotoStageTemplate({
   const s = useStyles();
   const bottom = Math.max(bottomInset, t.space[4]);
   return (
-    <View style={s.root}>
+    <KeyboardAvoidingView behavior="padding" style={s.root}>
       {bar}
       <View style={s.stage}>{children}</View>
       {panel || footer ? (
@@ -56,6 +56,6 @@ export function PhotoStageTemplate({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

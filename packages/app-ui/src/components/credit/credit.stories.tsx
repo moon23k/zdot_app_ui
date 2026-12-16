@@ -36,9 +36,11 @@ function Demo() {
           <CreditMark />
           <CreditMark tone="off" />
           <CreditCost value={50} />
+          <CreditCost value={50} tone="danger" />
           <CreditChip value={50} />
           <CreditBadge value={50} />
           <CreditPill balance={2400} />
+          <CreditPill balance={3200} onPress={() => {}} />
         </View>
       </Section>
       <Section title="주 버튼 · 잔액 막대">

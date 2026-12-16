@@ -26,6 +26,7 @@ import {
   GLOBE,
   HEART,
   IMAGES,
+  IMAGE_PLUS,
   LAYOUT,
   LINK,
   MENU,
@@ -351,6 +352,7 @@ export const DownloadGlyph = vectorGlyph(DOWNLOAD);
 export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
 export const ImagesGlyph = vectorGlyph(IMAGES);
+export const ImagePlusGlyph = vectorGlyph(IMAGE_PLUS);
 export const LayoutGlyph = vectorGlyph(LAYOUT);
 export const AlignLeftGlyph = vectorGlyph(ALIGN_LEFT);
 export const AlignRightGlyph = vectorGlyph(ALIGN_RIGHT);

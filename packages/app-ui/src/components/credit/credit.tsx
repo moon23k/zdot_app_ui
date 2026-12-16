@@ -5,12 +5,13 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 import { Text, type TextTone } from '../text/text';
 
-export type CreditMarkTone = 'coin' | 'onPrimary' | 'off';
+export type CreditMarkTone = 'coin' | 'onPrimary' | 'off' | 'danger';
 
 export type CreditMarkProps = {
   size?: number;
@@ -20,7 +21,7 @@ export type CreditMarkProps = {
 
 export type CreditCostProps = {
   value: number;
-  tone?: 'muted' | 'inverse' | 'disabled';
+  tone?: 'muted' | 'inverse' | 'disabled' | 'danger';
 };
 
 export type CreditChipProps = {
@@ -38,6 +39,7 @@ export type CreditBadgeProps = {
 export type CreditPillProps = {
   balance: number;
   accessibilityLabel?: string;
+  onPress?: () => void;
 };
 
 export type CreditMeterProps = {
@@ -176,11 +178,17 @@ export function CreditMark({ size, tone = 'coin', color }: CreditMarkProps) {
             ring: t.colors.disabledForeground,
             mark: t.colors.surface,
           }
-        : {
-            fill: t.colors.primaryEdge,
-            ring: t.colors.primary,
-            mark: t.colors.primaryForeground,
-          };
+        : tone === 'danger'
+          ? {
+              fill: 'transparent',
+              ring: t.colors.danger,
+              mark: t.colors.danger,
+            }
+          : {
+              fill: t.colors.primaryEdge,
+              ring: t.colors.primary,
+              mark: t.colors.primaryForeground,
+            };
   return (
     <View
       style={[
@@ -214,9 +222,17 @@ export function CreditCost({ value, tone = 'muted' }: CreditCostProps) {
       ? 'onPrimary'
       : tone === 'disabled'
         ? 'disabled'
-        : 'title';
-  const mark =
-    tone === 'inverse' ? 'onPrimary' : tone === 'disabled' ? 'off' : 'coin';
+        : tone === 'danger'
+          ? 'danger'
+          : 'title';
+  const mark: CreditMarkTone =
+    tone === 'inverse'
+      ? 'onPrimary'
+      : tone === 'disabled'
+        ? 'off'
+        : tone === 'danger'
+          ? 'danger'
+          : 'coin';
   return (
     <View style={s.cost}>
       <CreditMark tone={mark} />
@@ -287,16 +303,28 @@ export function CreditBadge({ value, disabled, style }: CreditBadgeProps) {
   );
 }
 
-export function CreditPill({ balance, accessibilityLabel }: CreditPillProps) {
+export function CreditPill({
+  balance,
+  accessibilityLabel,
+  onPress,
+}: CreditPillProps) {
   const s = useStyles();
+  const label = accessibilityLabel ?? `크레딧 잔액 ${creditText(balance)}`;
+  if (onPress) {
+    return (
+      <PressableBase
+        onPress={onPress}
+        feedback="small"
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={s.pill}
+      >
+        <CreditCost value={balance} />
+      </PressableBase>
+    );
+  }
   return (
-    <View
-      accessible
-      accessibilityLabel={
-        accessibilityLabel ?? `크레딧 잔액 ${creditText(balance)}`
-      }
-      style={s.pill}
-    >
+    <View accessible accessibilityLabel={label} style={s.pill}>
       <CreditCost value={balance} />
     </View>
   );

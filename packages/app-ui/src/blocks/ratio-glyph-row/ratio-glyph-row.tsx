@@ -19,6 +19,7 @@ export type RatioGlyphRowProps = {
   value: string;
   onValueChange: (key: string) => void;
   originalRatio?: number;
+  fit?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -38,6 +39,16 @@ const useStyles = makeStyles((t) => ({
   cell: {
     width: CELL,
     height: CELL,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.xl,
+  },
+  fitRow: { flexDirection: 'row', gap: t.space[1] },
+  fitItem: { flex: 1, alignItems: 'center', gap: t.space[2] },
+  fitCell: {
+    width: '100%',
+    maxWidth: CELL,
+    aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.xl,
@@ -122,10 +133,50 @@ export function RatioGlyphRow({
   value,
   onValueChange,
   originalRatio = 3 / 2,
+  fit = false,
   style,
 }: RatioGlyphRowProps) {
   const t = useTheme();
   const s = useStyles();
+  const cells = items.map((item) => {
+    const on = item.key === value;
+    return (
+      <PressableBase
+        key={item.key}
+        onPress={() => onValueChange(item.key)}
+        feedback="small"
+        accessibilityRole="radio"
+        accessibilityLabel={item.label}
+        accessibilityState={{ checked: on }}
+        style={fit ? s.fitItem : s.item}
+      >
+        <View style={[fit ? s.fitCell : s.cell, on && s.on]}>
+          <Figure
+            item={item}
+            stroke={on ? t.colors.title : t.colors.faint}
+            width={on ? t.lineWidth.selected : t.iconStroke.md}
+            originalRatio={originalRatio}
+          />
+        </View>
+        <Text
+          variant="label"
+          tone={on ? 'title' : 'muted'}
+          weight={on ? 'strong' : 'regular'}
+          numberOfLines={1}
+          style={s.label}
+        >
+          {item.label}
+        </Text>
+      </PressableBase>
+    );
+  });
+  if (fit) {
+    return (
+      <View accessibilityRole="radiogroup" style={[s.fitRow, style]}>
+        {cells}
+      </View>
+    );
+  }
   return (
     <ScrollView
       horizontal
@@ -134,38 +185,7 @@ export function RatioGlyphRow({
       contentContainerStyle={s.row}
       style={style}
     >
-      {items.map((item) => {
-        const on = item.key === value;
-        return (
-          <PressableBase
-            key={item.key}
-            onPress={() => onValueChange(item.key)}
-            feedback="small"
-            accessibilityRole="radio"
-            accessibilityLabel={item.label}
-            accessibilityState={{ checked: on }}
-            style={s.item}
-          >
-            <View style={[s.cell, on && s.on]}>
-              <Figure
-                item={item}
-                stroke={on ? t.colors.title : t.colors.faint}
-                width={on ? t.lineWidth.selected : t.iconStroke.md}
-                originalRatio={originalRatio}
-              />
-            </View>
-            <Text
-              variant="label"
-              tone={on ? 'title' : 'muted'}
-              weight={on ? 'strong' : 'regular'}
-              numberOfLines={1}
-              style={s.label}
-            >
-              {item.label}
-            </Text>
-          </PressableBase>
-        );
-      })}
+      {cells}
     </ScrollView>
   );
 }

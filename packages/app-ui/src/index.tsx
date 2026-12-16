@@ -74,6 +74,7 @@ export {
   DeleteGlyph,
   WandGlyph,
   ImagesGlyph,
+  ImagePlusGlyph,
   LayoutGlyph,
   AlignLeftGlyph,
   AlignRightGlyph,
