@@ -10,7 +10,6 @@ export {
   LevelsArt,
   RatioArt,
   SampleArt,
-  SlashArt,
   type ButtonArtProps,
   type ChoiceChip,
   type ChoiceChipsProps,
@@ -24,5 +23,4 @@ export {
   type LevelsArtProps,
   type RatioArtProps,
   type SampleArtProps,
-  type SlashArtProps,
 } from './choice-art';

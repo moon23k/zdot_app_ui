@@ -22,7 +22,6 @@ import {
   PreviewEditTemplate,
   RatioArt,
   SampleArt,
-  SlashArt,
   SortGlyph,
   TagGlyph,
   ToastProvider,
@@ -232,7 +231,6 @@ describe('choice art and framed header action', () => {
         <RatioArt width={4} height={5} color="red" />
         <LevelsArt levels={[1, 2, 3]} color="red" />
         <SampleArt text="20%" strike color="red" />
-        <SlashArt color="red" />
         <PlacementArt spot="center" color="red" />
         <PlacementArt spot="corner" scale={1.2} dim color="red" />
         <PlacementArt spot="band" color="red" />

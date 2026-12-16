@@ -13,8 +13,6 @@ export type RatioArtProps = { width: number; height: number; color: string };
 
 export type LevelsArtProps = { levels: readonly number[]; color: string };
 
-export type SlashArtProps = { color: string };
-
 export type PlacementSpot = 'center' | 'corner' | 'band';
 
 export type PlacementArtProps = {
@@ -132,20 +130,6 @@ const useStyles = makeStyles((t) => ({
     height: t.space[1],
     borderRadius: t.space[1],
   },
-  slash: {
-    width: t.space[6],
-    height: t.space[6],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: t.lineWidth.focus,
-    borderRadius: t.space[1] / 2,
-    overflow: 'hidden',
-  },
-  slashLine: {
-    width: t.space[8],
-    height: 1.5,
-    transform: [{ rotate: '-45deg' }],
-  },
   form: {
     width: t.space[12],
     height: t.space[8],
@@ -257,15 +241,6 @@ export function SampleArt({ text, color, strike }: SampleArtProps) {
     >
       {text}
     </RNText>
-  );
-}
-
-export function SlashArt({ color }: SlashArtProps) {
-  const s = useStyles();
-  return (
-    <View style={[s.slash, { borderColor: color }]}>
-      <View style={[s.slashLine, { backgroundColor: color }]} />
-    </View>
   );
 }
 
