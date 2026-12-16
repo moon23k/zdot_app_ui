@@ -7,6 +7,7 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
+  type ImageSourcePropType,
   View,
   type StyleProp,
   type ViewStyle,
@@ -56,9 +57,11 @@ export type ListRowProps = Omit<
   overlineIcon?: IconSlot;
   leading?: IconSlot;
   image?: string | null;
+  imageSource?: ImageSourcePropType;
   images?: readonly string[];
   imageSize?: 'md' | 'lg';
   dimmed?: boolean;
+  match?: string;
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
@@ -598,6 +601,17 @@ function ListRowLoading({
   );
 }
 
+function Matched({ title, match }: { title: string; match: string }) {
+  const at = title.indexOf(match);
+  return (
+    <>
+      {title.slice(0, at)}
+      <Text tone="primary">{match}</Text>
+      {title.slice(at + match.length)}
+    </>
+  );
+}
+
 function ListRowContent({
   title,
   description,
@@ -606,9 +620,11 @@ function ListRowContent({
   overlineIcon,
   leading,
   image,
+  imageSource,
   images,
   imageSize,
   dimmed = false,
+  match,
   trailing,
   chevron,
   value,
@@ -711,9 +727,9 @@ function ListRowContent({
           seed={title}
           dimmed={dimmed}
         />
-      ) : image !== undefined || images ? (
+      ) : imageSource || image !== undefined || images ? (
         <Photo
-          source={{ uri: image ?? images?.[0] ?? '' }}
+          source={imageSource ?? { uri: image ?? images?.[0] ?? '' }}
           radius={t.radius.lg}
           seed={title}
           style={[imageSize === 'lg' ? s.imageLg : s.image, dimmed && s.dimmed]}
@@ -763,7 +779,9 @@ function ListRowContent({
           tone={titleTone}
           weight={strong || titleSize === 'lg' ? 'medium' : undefined}
         >
-          {titleFigures ? (
+          {match && title.includes(match) ? (
+            <Matched title={title} match={match} />
+          ) : titleFigures ? (
             <Figures
               size={titlePx}
               tracking={t.typography[titleVariant].letterSpacing}
