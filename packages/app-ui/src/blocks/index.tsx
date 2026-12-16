@@ -52,3 +52,4 @@ export * from './photo-viewer';
 export * from './logo-desk';
 export * from './section-mix';
 export * from './round-choice-row';
+export * from './pick-flow';
