@@ -7,6 +7,7 @@ export type PhotoStageTemplateProps = {
   bar: ReactNode;
   children: ReactNode;
   panel?: ReactNode;
+  controls?: ReactNode;
   footer?: ReactNode;
   bottomInset?: number;
 };
@@ -20,6 +21,10 @@ const useStyles = makeStyles((t) => ({
     borderTopColor: t.colors.border,
     paddingTop: t.space[1],
   },
+  controls: {
+    paddingHorizontal: t.space[4],
+    paddingTop: t.space[2],
+  },
   footer: {
     gap: t.space[3],
     paddingHorizontal: t.space[4],
@@ -31,6 +36,7 @@ export function PhotoStageTemplate({
   bar,
   children,
   panel,
+  controls,
   footer,
   bottomInset = 0,
 }: PhotoStageTemplateProps) {
@@ -43,6 +49,7 @@ export function PhotoStageTemplate({
       <View style={s.stage}>{children}</View>
       {panel || footer ? (
         <View style={[s.panel, footer ? null : { paddingBottom: bottom }]}>
+          {controls ? <View style={s.controls}>{controls}</View> : null}
           {panel}
           {footer ? (
             <View style={[s.footer, { paddingBottom: bottom }]}>{footer}</View>

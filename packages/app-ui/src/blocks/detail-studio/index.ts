@@ -125,6 +125,12 @@ export {
   type PlanOutlineRow,
 } from './outline-card';
 export {
+  CutoutBrush,
+  type CutoutBrushMode,
+  type CutoutBrushProps,
+  type CutoutStroke,
+} from './cutout-brush';
+export {
   PlacementCanvas,
   canvasFit,
   defaultPlacement,

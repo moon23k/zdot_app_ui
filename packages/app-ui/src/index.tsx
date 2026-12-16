@@ -79,6 +79,7 @@ export {
   AlignRightGlyph,
   CropGlyph,
   EraserGlyph,
+  BrushGlyph,
   BucketGlyph,
   FocusGlyph,
   MonitorGlyph,

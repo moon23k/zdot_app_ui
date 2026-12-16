@@ -47,6 +47,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2],
     borderRadius: t.radius.md,
   },
+  on: { backgroundColor: t.colors.muted },
 }));
 
 export function StudioDock({
@@ -74,7 +75,7 @@ export function StudioDock({
           item.active === undefined ? undefined : { selected: item.active }
         }
         feedback="small"
-        style={s.tool}
+        style={[s.tool, item.active ? s.on : null]}
       >
         {renderIcon(item.icon, { color, size: t.iconSize.lg })}
         <Text variant="caption" tone={tone} numberOfLines={1}>

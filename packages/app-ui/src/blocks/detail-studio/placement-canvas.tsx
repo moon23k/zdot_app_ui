@@ -5,6 +5,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import { Checker } from '../../internal/checker';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
@@ -31,7 +32,6 @@ const STEP = 0.05;
 const SNAP = 6;
 const HANDLE = 14;
 const FRAME = 1.5;
-const CELL = 12;
 const GUIDE = 0.7;
 const CORNERS: readonly Corner[] = [
   { sx: -1, sy: -1 },
@@ -126,12 +126,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.recess,
   },
   canvas: { overflow: 'hidden', backgroundColor: t.colors.surface },
-  cell: {
-    position: 'absolute',
-    width: CELL,
-    height: CELL,
-    backgroundColor: t.colors.muted,
-  },
   product: { position: 'absolute' },
   photo: { width: '100%', height: '100%' },
   frame: {
@@ -163,31 +157,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: withAlpha(t.colors.primary, GUIDE),
   },
 }));
-
-function Checker({ width, height }: Size) {
-  const s = useStyles();
-  const cells = useMemo(() => {
-    const out: { key: string; left: number; top: number }[] = [];
-    const cols = Math.ceil(width / CELL);
-    const rows = Math.ceil(height / CELL);
-    for (let r = 0; r < rows; r += 1) {
-      for (let c = r % 2; c < cols; c += 2) {
-        out.push({ key: `${r}-${c}`, left: c * CELL, top: r * CELL });
-      }
-    }
-    return out;
-  }, [width, height]);
-  return (
-    <View pointerEvents="none" style={{ width, height }}>
-      {cells.map((cell) => (
-        <View
-          key={cell.key}
-          style={[s.cell, { left: cell.left, top: cell.top }]}
-        />
-      ))}
-    </View>
-  );
-}
 
 export function PlacementCanvas({
   uri,

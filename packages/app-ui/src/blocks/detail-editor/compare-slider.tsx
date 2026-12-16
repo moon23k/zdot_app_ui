@@ -7,6 +7,8 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { Text } from '../../components/text/text';
+import { Checker } from '../../internal/checker';
+import { canvasFit } from '../detail-studio/placement-canvas';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
@@ -19,6 +21,8 @@ export type CompareSliderProps = {
   label?: string;
   labels?: { before: string; after: string };
   inset?: number;
+  checker?: boolean;
+  fit?: boolean;
 };
 
 const STEP = 0.1;
@@ -26,6 +30,8 @@ const TAG = 0.9;
 
 const useStyles = makeStyles((t) => ({
   root: { width: '100%', overflow: 'hidden', backgroundColor: t.colors.muted },
+  plain: { backgroundColor: t.colors.surface },
+  area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   clip: {
     position: 'absolute',
@@ -75,11 +81,14 @@ export function CompareSlider({
   label = '원본과 비교',
   labels,
   inset = 0,
+  checker = false,
+  fit = false,
 }: CompareSliderProps) {
   const t = useTheme();
   const s = useStyles();
   const knob = t.space[8] + t.space[1];
   const [width, setWidth] = useState(0);
+  const [area, setArea] = useState({ width: 0, height: 0 });
   const [split, setSplit] = useState(0.5);
   const widthRef = useRef(0);
   const follow = (e: GestureResponderEvent) =>
@@ -102,7 +111,8 @@ export function CompareSlider({
     setWidth(e.nativeEvent.layout.width);
   };
   const x = width * split;
-  return (
+  const box = fit ? canvasFit(area, aspectRatio, 0) : null;
+  const slider = (
     <View
       onLayout={layout}
       accessible
@@ -114,9 +124,12 @@ export function CompareSlider({
         const step = e.nativeEvent.actionName === 'increment' ? STEP : -STEP;
         setSplit((now) => Math.min(1, Math.max(0, now + step)));
       }}
-      style={[s.root, { aspectRatio }]}
+      style={[s.root, checker ? s.plain : null, box ?? { aspectRatio }]}
       {...pan.panHandlers}
     >
+      {checker && width ? (
+        <Checker width={width} height={width / aspectRatio} />
+      ) : null}
       <Image
         source={{ uri: after }}
         resizeMode="cover"
@@ -150,6 +163,22 @@ export function CompareSlider({
           </View>
         </>
       ) : null}
+    </View>
+  );
+  if (!fit) {
+    return slider;
+  }
+  return (
+    <View
+      style={s.area}
+      onLayout={(e) =>
+        setArea({
+          width: e.nativeEvent.layout.width,
+          height: e.nativeEvent.layout.height,
+        })
+      }
+    >
+      {box && box.width ? slider : null}
     </View>
   );
 }

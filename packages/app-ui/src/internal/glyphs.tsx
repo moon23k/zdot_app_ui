@@ -17,6 +17,7 @@ import {
   DELETE,
   DROPLET,
   ERASER,
+  BRUSH,
   EYE,
   EYE_OFF,
   FILE,
@@ -355,6 +356,7 @@ export const AlignLeftGlyph = vectorGlyph(ALIGN_LEFT);
 export const AlignRightGlyph = vectorGlyph(ALIGN_RIGHT);
 export const CropGlyph = vectorGlyph(CROP);
 export const EraserGlyph = vectorGlyph(ERASER);
+export const BrushGlyph = vectorGlyph(BRUSH);
 export const BucketGlyph = vectorGlyph(BUCKET);
 export const FocusGlyph = vectorGlyph(FOCUS);
 

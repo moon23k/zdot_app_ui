@@ -1,6 +1,7 @@
 import { ActivityIndicator, Image, View } from 'react-native';
 import { CreditBadge } from '../../components/credit/credit';
 import { Skeleton } from '../../components/skeleton/skeleton';
+import { FlowBar } from '../../internal/flow-bar';
 import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
@@ -16,6 +17,7 @@ export type ResultPickerProps = {
   count?: number;
   ratio?: number;
   placeholder?: string | null;
+  indicator?: 'spinner' | 'bar';
   retry?: {
     label: string;
     onPress: () => void;
@@ -29,6 +31,7 @@ const RING = 2;
 const BLUR = 12;
 
 const useStyles = makeStyles((t) => ({
+  flow: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   root: { flex: 1, backgroundColor: t.colors.surface },
   view: { flex: 1, backgroundColor: t.colors.recess },
   photo: { width: '100%', height: '100%' },
@@ -83,6 +86,7 @@ export function ResultPicker({
   count = 4,
   ratio = 1,
   placeholder = null,
+  indicator = 'spinner',
   retry,
 }: ResultPickerProps) {
   const t = useTheme();
@@ -108,9 +112,15 @@ export function ResultPicker({
               blurRadius={BLUR}
               style={s.photo}
             />
-            <View style={s.busy}>
-              <ActivityIndicator size="large" color={t.colors.primary} />
-            </View>
+            {indicator === 'bar' ? (
+              <View style={s.flow}>
+                <FlowBar label="만드는 중" />
+              </View>
+            ) : (
+              <View style={s.busy}>
+                <ActivityIndicator size="large" color={t.colors.primary} />
+              </View>
+            )}
           </>
         ) : pending || !shown?.uri ? (
           <Skeleton width="100%" height="100%" radius={0} sheen={pending} />

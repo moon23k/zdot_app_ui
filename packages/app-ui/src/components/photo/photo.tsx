@@ -13,6 +13,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { Checker } from '../../internal/checker';
 import { ImageGlyph } from '../../internal/glyphs';
 import { timing } from '../../internal/motion';
 import { useReducedMotion } from '../../internal/use-reduced-motion';
@@ -25,6 +26,7 @@ export type PhotoProps = Omit<ImageProps, 'source' | 'style'> & {
   radius?: number;
   fallback?: ReactNode;
   seed?: string;
+  checker?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -50,6 +52,7 @@ function PhotoInner({
   radius,
   fallback,
   seed,
+  checker = false,
   style,
   onLoad,
   onError,
@@ -60,11 +63,21 @@ function PhotoInner({
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(
     'loading'
   );
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const shown = useSharedValue(0);
   const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
   const blank = sourceKey(source) === '' || status === 'error';
   return (
     <View
+      onLayout={
+        checker
+          ? (e) =>
+              setSize({
+                width: e.nativeEvent.layout.width,
+                height: e.nativeEvent.layout.height,
+              })
+          : undefined
+      }
       style={[
         styles.frame,
         {
@@ -75,7 +88,9 @@ function PhotoInner({
               ? tileColor(seed)
               : status === 'loading'
                 ? t.colors.skeleton
-                : t.colors.muted,
+                : checker
+                  ? t.colors.surface
+                  : t.colors.muted,
         },
         style,
       ]}
@@ -88,6 +103,9 @@ function PhotoInner({
         </View>
       ) : (
         <Animated.View style={[styles.fill, fade]}>
+          {checker && size.width ? (
+            <Checker width={size.width} height={size.height} />
+          ) : null}
           <Image
             fadeDuration={0}
             {...rest}
