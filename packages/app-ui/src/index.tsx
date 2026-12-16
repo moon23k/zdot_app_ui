@@ -73,6 +73,7 @@ export {
   DownloadGlyph,
   DeleteGlyph,
   WandGlyph,
+  SlidersGlyph,
   ImagesGlyph,
   ImagePlusGlyph,
   LayoutGlyph,

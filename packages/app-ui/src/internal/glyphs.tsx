@@ -64,6 +64,7 @@ import {
   USERS,
   WALLET,
   WAND,
+  SLIDERS,
 } from './lucide-icons';
 import { vectorGlyph } from './vector-glyph';
 import type { IconRenderProps } from './icon';
@@ -351,6 +352,7 @@ export const RestoreGlyph = vectorGlyph(ARCHIVE_RESTORE);
 export const DownloadGlyph = vectorGlyph(DOWNLOAD);
 export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
+export const SlidersGlyph = vectorGlyph(SLIDERS);
 export const ImagesGlyph = vectorGlyph(IMAGES);
 export const ImagePlusGlyph = vectorGlyph(IMAGE_PLUS);
 export const LayoutGlyph = vectorGlyph(LAYOUT);
