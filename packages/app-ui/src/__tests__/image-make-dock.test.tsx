@@ -106,6 +106,11 @@ describe('image make dock', () => {
     expect(button).toHaveTextContent(/만들기.*600/);
   });
 
+  it('keeps the needed cost on the charge button', async () => {
+    await render(<CostAction label="충전하기" cost={700} onPress={() => {}} />);
+    expect(screen.getByRole('button')).toHaveTextContent(/충전하기.*700/);
+  });
+
   it('retries with a cost next to the done button', async () => {
     const again = jest.fn();
     const done = jest.fn();

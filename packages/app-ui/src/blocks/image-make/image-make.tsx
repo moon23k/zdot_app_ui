@@ -72,7 +72,6 @@ export type CostActionProps = {
   label: string;
   onPress: () => void;
   cost?: number | null;
-  short?: boolean;
   disabled?: boolean;
   loading?: boolean;
 };
@@ -526,7 +525,6 @@ export function CostAction({
   label,
   onPress,
   cost,
-  short = false,
   disabled = false,
   loading = false,
 }: CostActionProps) {
@@ -537,7 +535,7 @@ export function CostAction({
       disabled={disabled}
       loading={loading}
       onPress={onPress}
-      cost={short ? null : cost}
+      cost={cost}
     >
       {label}
     </Button>
