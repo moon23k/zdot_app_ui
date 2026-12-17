@@ -1,8 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
-import { semantic } from '../theme/base';
 import {
-  AlertRow,
   BellGlyph,
   CountTabs,
   DueBar,
@@ -11,16 +8,12 @@ import {
   ListRow,
   StoreHeader,
   StoreSheet,
-  ThemeProvider,
   dueInfo,
   dueUntilText,
   reminderTimeText,
 } from '../index';
 import * as studio from '../blocks/detail-studio';
 import * as glyphs from '../internal/glyphs';
-
-const flat = (node: { props: { style?: unknown } }) =>
-  StyleSheet.flatten(node.props.style as never) ?? {};
 
 const NOW = new Date('2026-12-04T13:24:00+09:00').getTime();
 const at = (minutes: number) => new Date(NOW + minutes * 60_000);
@@ -162,39 +155,6 @@ describe('CountTabs dot', () => {
       />
     );
     expect(screen.queryByTestId('count-tabs-dot')).toBeNull();
-  });
-});
-
-describe('AlertRow steps', () => {
-  it('draws done dots and an orange next ring with dates', async () => {
-    await render(
-      <ThemeProvider>
-        <AlertRow
-          title="결제 실패 · 3번째 시도"
-          steps={[
-            { label: '12.2', state: 'done' },
-            { label: '12.3', state: 'done' },
-            { label: '12.4', state: 'done' },
-            { label: '12.5', state: 'next' },
-          ]}
-        />
-      </ThemeProvider>
-    );
-    expect(screen.getAllByTestId('alert-row-step-done')).toHaveLength(3);
-    const next = flat(screen.getByTestId('alert-row-step-next'));
-    expect(next.borderColor).toBe(semantic.light.primaryEdge);
-    expect(flat(screen.getByText('12.5')).color).toBe(semantic.light.primary);
-  });
-
-  it('drops steps on done rows', async () => {
-    await render(
-      <AlertRow
-        title="결제 완료"
-        done="처리됨 · 12:04"
-        steps={[{ label: '12.5', state: 'next' }]}
-      />
-    );
-    expect(screen.queryByTestId('alert-row-steps')).toBeNull();
   });
 });
 

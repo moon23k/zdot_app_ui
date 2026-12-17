@@ -146,87 +146,40 @@ describe('FloatingTabBar numeric badge', () => {
 });
 
 describe('AlertRow', () => {
-  it('shows due text, draft and gray row actions on todo rows', async () => {
+  it('reads as one line of kind, sentence and time, then opens the source', async () => {
     const onPress = jest.fn();
-    const onSend = jest.fn();
     await render(
       <ThemeProvider>
         <AlertRow
-          title="문의 · 이*희"
-          meta="슈톨렌 택배로 받을 수 있나요?"
-          due={at(50)}
-          now={NOW}
-          draft="네, 택배로 보내 드려요."
-          actions={[
-            { label: '수정', onPress: () => {} },
-            { label: '보내기', onPress: onSend },
-            { label: '삭제', onPress: () => {} },
-          ]}
+          title="새 주문"
+          meta="주문번호 20261217-0012, 52,000원"
+          time="3분 전"
+          unread
           onPress={onPress}
         />
       </ThemeProvider>
     );
-    expect(screen.getByText('50분 남음')).toBeTruthy();
-    expect(screen.getByTestId('alert-row-draft')).toBeTruthy();
-    expect(screen.queryByText('삭제')).toBeNull();
-    expect(flat(screen.getByRole('button', { name: '보내기' }))).toMatchObject({
-      height: 32,
-      backgroundColor: semantic.light.tile,
-    });
-    await fireEvent.press(screen.getByRole('button', { name: '보내기' }));
-    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('alert-row-unread')).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(
+      screen.getByText('주문번호 20261217-0012, 52,000원').props.numberOfLines
+    ).toBe(2);
     await fireEvent.press(
       screen.getByRole('button', {
-        name: '문의 · 이*희, 슈톨렌 택배로 받을 수 있나요?',
+        name: '새 주문, 주문번호 20261217-0012, 52,000원, 3분 전, 읽지 않음',
       })
     );
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('mutes done rows and drops actions, draft and unread dot', async () => {
-    await render(
-      <AlertRow
-        title="발송 · 김*진"
-        meta="무화과 깜파뉴 외 1"
-        due={at(-40)}
-        now={NOW}
-        unread
-        done="처리됨 · 12:04"
-        draft="초안"
-        actions={[{ label: '발송', onPress: () => {} }]}
-      />
-    );
-    expect(screen.getByText('처리됨 · 12:04')).toBeTruthy();
-    expect(screen.queryByText('40분 경과')).toBeNull();
-    expect(screen.queryByText('발송')).toBeNull();
-    expect(screen.queryByTestId('alert-row-draft')).toBeNull();
+  it('shows the grouped count and no dot once read', async () => {
+    await render(<AlertRow title="새 리뷰" count={3} time="1시간 전" />);
+    expect(screen.getByLabelText('새 리뷰 3, 1시간 전')).toBeTruthy();
     expect(screen.queryByTestId('alert-row-unread')).toBeNull();
   });
 
-  it('renders grouped count with tail and the unread dot', async () => {
-    await render(
-      <ThemeProvider>
-        <AlertRow
-          title="댓글"
-          count={4}
-          titleTail="12월 골목 대청소 날짜"
-          time="1시간 전"
-          unread
-          logo={null}
-        />
-      </ThemeProvider>
-    );
-    expect(flat(screen.getByText(' 4')).color).toBe(semantic.light.primary);
-    expect(screen.getByTestId('alert-row-unread')).toBeTruthy();
-    expect(
-      screen.getByLabelText(
-        '댓글 4, 12월 골목 대청소 날짜, 1시간 전, 읽지 않음'
-      )
-    ).toBeTruthy();
-  });
-
   it('has a loading variant', async () => {
-    await render(<AlertRow loading actions={2} />);
+    await render(<AlertRow loading />);
     expect(screen.toJSON()).toBeTruthy();
   });
 });
