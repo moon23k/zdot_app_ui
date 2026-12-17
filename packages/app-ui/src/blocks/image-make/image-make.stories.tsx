@@ -10,7 +10,14 @@ import {
 } from '../detail-studio/background-rail';
 import { PhotoStageTemplate } from '../detail-studio/photo-stage-template';
 import { StudioBar } from '../detail-studio/studio-bar';
-import { CostAction, DescribeBar, MakeFrame, ResultThumbs } from './image-make';
+import {
+  CostAction,
+  DescribeBar,
+  MakeFrame,
+  RatioPopover,
+  ResultBar,
+  ResultThumbs,
+} from './image-make';
 
 const SCREEN = 820;
 const PRODUCT = sample(demoPhotoIds.mug, 400, 500).uri;
@@ -34,21 +41,34 @@ const useStyles = makeStyles(() => ({
 
 type Phase = 'setup' | 'making' | 'result';
 
+const RATIOS = [
+  { key: '1:1', label: '1:1', ratio: 1 },
+  { key: '4:5', label: '4:5', ratio: 4 / 5 },
+  { key: '3:4', label: '3:4', ratio: 3 / 4 },
+  { key: '9:16', label: '9:16', ratio: 9 / 16 },
+  { key: '16:9', label: '16:9', ratio: 16 / 9 },
+];
+
 function Demo() {
   const [phase, setPhase] = useState<Phase>('setup');
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(PRODUCT);
   const [text, setText] = useState('');
-  const [style, setStyle] = useState('auto');
+  const [style, setStyle] = useState('scene0');
+  const [ratio, setRatio] = useState('4:5');
+  const [ratioOpen, setRatioOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [pick, setPick] = useState('r0');
   const shown = RESULTS.find((item) => item.key === pick)?.uri ?? null;
+  const value = RATIOS.find((item) => item.key === ratio)?.ratio ?? 0.8;
   const make = () => {
     setPhase('making');
     setTimeout(() => setPhase('result'), 1500);
   };
+  const setup = phase === 'setup';
   return (
     <View style={useStyles().screen}>
       <PhotoStageTemplate
+        backdrop="desk"
         bar={
           <StudioBar
             title="AI 이미지"
@@ -57,64 +77,76 @@ function Demo() {
             end={<CreditPill balance={3200} onPress={() => {}} />}
           />
         }
-        panel={
-          phase === 'setup' && !typing ? (
-            <BackgroundRail
-              items={STYLES}
-              value={style}
-              onValueChange={setStyle}
+        float={
+          setup ? (
+            typing || !photo || ratioOpen ? null : (
+              <BackgroundRail
+                items={STYLES}
+                value={style}
+                onValueChange={setStyle}
+              />
+            )
+          ) : (
+            <ResultThumbs
+              pending={phase === 'making'}
+              items={RESULTS}
+              value={pick}
+              onValueChange={setPick}
             />
-          ) : undefined
+          )
+        }
+        overlay={
+          <RatioPopover
+            open={ratioOpen}
+            items={RATIOS}
+            value={ratio}
+            onValueChange={(key) => {
+              setRatio(key);
+              setRatioOpen(false);
+            }}
+            onClose={() => setRatioOpen(false)}
+          />
         }
         footer={
-          phase === 'setup' ? (
+          setup ? (
             <>
               <DescribeBar
+                variant="row"
                 value={text}
                 onChangeText={setText}
                 placeholder="이미지 설명"
                 onAttach={() => {}}
                 onFocusChange={setTyping}
+                ratio={{
+                  label: ratio,
+                  value,
+                  open: ratioOpen,
+                  onPress: () => setRatioOpen(!ratioOpen),
+                }}
               />
               {typing ? null : (
                 <CostAction label="만들기" cost={600} onPress={make} />
               )}
             </>
+          ) : phase === 'making' ? (
+            <CostAction label="만드는 중" disabled onPress={() => {}} />
           ) : (
-            <>
-              <ResultThumbs
-                pending={phase === 'making'}
-                items={RESULTS}
-                value={pick}
-                onValueChange={setPick}
-                retry={{ label: '다시 만들기', cost: 600, onPress: make }}
-              />
-              {phase === 'making' ? (
-                <CostAction
-                  label="만드는 중"
-                  cost={600}
-                  disabled
-                  onPress={() => {}}
-                />
-              ) : (
-                <CostAction
-                  label="보관함에 저장"
-                  onPress={() => setPhase('setup')}
-                />
-              )}
-            </>
+            <ResultBar
+              again={{ label: '다시 만들기', cost: 600, onPress: make }}
+              primary={{ label: '완료', onPress: () => setPhase('setup') }}
+            />
           )
         }
       >
         <MakeFrame
-          ratio={0.8}
-          ratioLabel="4:5"
-          onRatioPress={() => {}}
+          ratio={value}
+          ratioLabel={ratio}
+          showRatio={false}
           uri={phase === 'result' ? shown : photo}
           pending={phase === 'making'}
-          outline={phase === 'setup'}
+          outline={setup && !photo}
           onAdd={() => setPhoto(PRODUCT)}
-          onPhotoPress={() => setPhoto(null)}
+          onPhotoPress={setup ? () => setPhoto(null) : undefined}
         />
       </PhotoStageTemplate>
     </View>

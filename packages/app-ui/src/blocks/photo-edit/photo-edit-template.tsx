@@ -1,5 +1,9 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import {
+  KeyboardAvoidingView,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
 import { BackdropView, type Backdrop } from '../../internal/backdrop';
@@ -47,6 +51,7 @@ export type PhotoEditTemplateProps = {
   bar: ReactNode;
   children: ReactNode;
   tools?: ReactNode;
+  float?: ReactNode;
   tabs?: ReactNode;
   footer: ReactNode;
   bottomInset?: number;
@@ -80,6 +85,13 @@ const useStyles = makeStyles((t) => ({
   },
   stage: { flex: 1, backgroundColor: t.colors.recess, overflow: 'hidden' },
   clip: { overflow: 'hidden' },
+  room: { flex: 1 },
+  float: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: t.space[2],
+  },
   tools: {
     paddingTop: t.space[3],
     paddingBottom: t.space[2],
@@ -236,6 +248,7 @@ export function PhotoEditTemplate({
   bar,
   children,
   tools,
+  float,
   tabs,
   footer,
   bottomInset = 0,
@@ -243,15 +256,32 @@ export function PhotoEditTemplate({
 }: PhotoEditTemplateProps) {
   const t = useTheme();
   const s = useStyles();
+  const [lift, setLift] = useState(0);
+  const measure = (e: LayoutChangeEvent) =>
+    setLift(e.nativeEvent.layout.height);
+  const body = (
+    <>
+      <View
+        style={[s.room, float ? { paddingBottom: lift + t.space[2] } : null]}
+      >
+        {children}
+      </View>
+      {float ? (
+        <View pointerEvents="box-none" style={s.float} onLayout={measure}>
+          {float}
+        </View>
+      ) : null}
+    </>
+  );
   return (
     <KeyboardAvoidingView behavior="padding" style={s.root}>
       {bar}
       {backdrop === 'desk' ? (
         <BackdropView backdrop="desk" style={s.clip}>
-          {children}
+          {body}
         </BackdropView>
       ) : (
-        <View style={s.stage}>{children}</View>
+        <View style={s.stage}>{body}</View>
       )}
       {tools ? <View style={s.tools}>{tools}</View> : null}
       {tabs}

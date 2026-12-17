@@ -6,6 +6,7 @@ import { Checker } from '../../internal/checker';
 import { FlowBar } from '../../internal/flow-bar';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
+import { PreviewTile } from '../../internal/preview-tile';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -45,6 +46,7 @@ export type CandidateRailProps = {
   items: readonly CandidateItem[];
   value: string | null;
   onValueChange: (key: string) => void;
+  cutout?: string | null;
 };
 
 export type EditPhotoProps = {
@@ -79,30 +81,13 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primaryTint,
   },
   ghost: { opacity: 0 },
-  rail: { gap: t.space[2], paddingHorizontal: t.layout.screenX },
-  railBleed: { marginHorizontal: -t.layout.screenX, flexGrow: 0 },
-  tile: {
-    width: t.space[16],
-    height: t.space[16],
-    borderRadius: t.radius.lg,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.muted,
-  },
-  ring: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderWidth: t.lineWidth.selected,
-    borderColor: t.colors.primaryEdge,
-    borderRadius: t.radius.lg,
+  rail: {
+    gap: t.space[1],
+    paddingHorizontal: t.space[3],
+    paddingVertical: t.space[1],
   },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   photo: { width: '100%', height: '100%' },
-  tileLabel: { textAlign: 'center', paddingHorizontal: t.space[1] },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   flow: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 }));
@@ -187,58 +172,29 @@ export function CandidateRail({
   items,
   value,
   onValueChange,
+  cutout,
 }: CandidateRailProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="radiogroup"
-      style={s.railBleed}
       contentContainerStyle={s.rail}
     >
-      {items.map((item) => {
-        const on = item.key === value;
-        return (
-          <PressableBase
-            key={item.key}
-            onPress={() => onValueChange(item.key)}
-            feedback="small"
-            accessibilityRole="radio"
-            accessibilityLabel={item.label}
-            accessibilityState={{ checked: on }}
-            style={s.tile}
-          >
-            {item.kind === 'text' ? (
-              <Text
-                variant="caption"
-                tone="title"
-                numberOfLines={2}
-                style={s.tileLabel}
-              >
-                {item.label}
-              </Text>
-            ) : (
-              <>
-                {item.checker ? (
-                  <View style={s.fill}>
-                    <Checker width={t.space[16]} height={t.space[16]} />
-                  </View>
-                ) : null}
-                {item.uri ? (
-                  <Image
-                    source={{ uri: item.uri }}
-                    resizeMode={item.checker ? 'contain' : 'cover'}
-                    style={s.photo}
-                  />
-                ) : null}
-              </>
-            )}
-            {on ? <View pointerEvents="none" style={s.ring} /> : null}
-          </PressableBase>
-        );
-      })}
+      {items.map((item) => (
+        <PreviewTile
+          key={item.key}
+          kind={
+            item.kind === 'text' ? 'text' : item.checker ? 'checker' : 'image'
+          }
+          label={item.label}
+          uri={item.kind === 'image' ? item.uri : null}
+          cutout={item.kind === 'image' && !item.checker ? cutout : null}
+          on={item.key === value}
+          onPress={() => onValueChange(item.key)}
+        />
+      ))}
     </ScrollView>
   );
 }

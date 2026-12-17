@@ -19,6 +19,8 @@ import {
   ImagesGlyph,
 } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
+import { PreviewTile } from '../../internal/preview-tile';
+import { RatioGlyphRow } from '../ratio-glyph-row/ratio-glyph-row';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -36,6 +38,15 @@ export type MakeFrameProps = {
   onPhotoPress?: () => void;
   photoLabel?: string;
   pendingLabel?: string;
+  showRatio?: boolean;
+};
+
+export type DescribeRatio = {
+  label: string;
+  value: number;
+  onPress: () => void;
+  open?: boolean;
+  title?: string;
 };
 
 export type DescribeBarProps = {
@@ -51,6 +62,8 @@ export type DescribeBarProps = {
   disabled?: boolean;
   onFocusChange?: (focused: boolean) => void;
   autoFocus?: boolean;
+  variant?: 'pill' | 'row';
+  ratio?: DescribeRatio;
 };
 
 export type CostActionProps = {
@@ -60,6 +73,35 @@ export type CostActionProps = {
   short?: boolean;
   disabled?: boolean;
   loading?: boolean;
+};
+
+export type ResultBarAction = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+};
+
+export type ResultBarProps = {
+  again?: {
+    label: string;
+    onPress: () => void;
+    cost?: number | null;
+    disabled?: boolean;
+  };
+  secondary?: ResultBarAction;
+  primary: ResultBarAction;
+};
+
+export type RatioPopoverItem = { key: string; label: string; ratio: number };
+
+export type RatioPopoverProps = {
+  open: boolean;
+  items: readonly RatioPopoverItem[];
+  value: string;
+  onValueChange: (key: string) => void;
+  onClose: () => void;
+  closeLabel?: string;
 };
 
 export type ResultThumbsItem = { key: string; uri: string | null };
@@ -141,6 +183,61 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.lineWidth.focus,
     borderColor: t.colors.primary,
   },
+  plain: {
+    borderWidth: 0,
+    borderRadius: 0,
+    paddingHorizontal: 0,
+    minHeight: t.controlSize.md,
+  },
+  attach: {
+    width: t.space[10],
+    height: t.space[10],
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.muted,
+  },
+  ratio: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    height: t.space[8],
+    paddingHorizontal: t.space[3],
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.muted,
+  },
+  ratioOn: { backgroundColor: t.colors.primaryTint },
+  shape: {
+    borderWidth: t.lineWidth.focus,
+    borderRadius: t.radius.sm / 2,
+  },
+  blur: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  bar2: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[2],
+  },
+  again: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    height: t.controlSize.lg,
+    paddingHorizontal: t.space[4],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.muted,
+  },
+  scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  pop: {
+    position: 'absolute',
+    left: t.space[4],
+    right: t.space[4],
+    bottom: t.radius['2xl'] + t.space[2],
+    padding: t.space[2],
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface,
+    boxShadow: t.shadow.lift,
+  },
   round: {
     width: t.space[8],
     height: t.space[8],
@@ -171,22 +268,12 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[2],
   },
-  tile: {
-    width: t.space[12],
-    height: t.space[12],
-    overflow: 'hidden',
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.muted,
-  },
-  ring: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderWidth: t.lineWidth.selected,
-    borderColor: t.colors.primary,
-    borderRadius: t.radius.md,
+  thumbs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    paddingHorizontal: t.space[3],
+    paddingVertical: t.space[1],
   },
   retry: {
     flexDirection: 'row',
@@ -218,6 +305,7 @@ export function MakeFrame({
   onPhotoPress,
   photoLabel = '사진 바꾸기',
   pendingLabel = '만드는 중',
+  showRatio = true,
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
@@ -233,7 +321,16 @@ export function MakeFrame({
   if (pending) {
     inner = (
       <>
-        <Skeleton width="100%" height="100%" radius={0} sheen />
+        {uri ? (
+          <Image
+            source={{ uri }}
+            resizeMode="cover"
+            blurRadius={t.space[3]}
+            style={s.blur}
+          />
+        ) : (
+          <Skeleton width="100%" height="100%" radius={0} sheen />
+        )}
         <View style={s.flow}>
           <FlowBar label={pendingLabel} />
         </View>
@@ -273,26 +370,39 @@ export function MakeFrame({
       {box ? (
         <View style={[s.box, box, outline && !pending && s.dashed]}>
           {inner}
-          <PressableBase
-            onPress={onRatioPress}
-            disabled={!onRatioPress}
-            disabledStyle={{}}
-            feedback="small"
-            accessibilityRole="button"
-            accessibilityLabel={`${ratioTitle}, ${ratioLabel}`}
-            style={s.chip}
-          >
-            <Text variant="label" tone="title" weight="medium">
-              {ratioLabel}
-            </Text>
-            <View style={s.down}>
-              <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
-            </View>
-          </PressableBase>
+          {showRatio ? (
+            <PressableBase
+              onPress={onRatioPress}
+              disabled={!onRatioPress}
+              disabledStyle={{}}
+              feedback="small"
+              accessibilityRole="button"
+              accessibilityLabel={`${ratioTitle}, ${ratioLabel}`}
+              style={s.chip}
+            >
+              <Text variant="label" tone="title" weight="medium">
+                {ratioLabel}
+              </Text>
+              <View style={s.down}>
+                <ChevronGlyph color={t.icon.default} size={t.iconSize.sm} />
+              </View>
+            </PressableBase>
+          ) : null}
         </View>
       ) : null}
     </View>
   );
+}
+
+function RatioShape({ ratio, color }: { ratio: number; color: string }) {
+  const t = useTheme();
+  const s = useStyles();
+  const long = t.space[3] + t.space[1] / 2;
+  const size =
+    ratio >= 1
+      ? { width: long, height: long / ratio }
+      : { width: long * ratio, height: long };
+  return <View style={[s.shape, size, { borderColor: color }]} />;
 }
 
 export function DescribeBar({
@@ -308,6 +418,8 @@ export function DescribeBar({
   disabled = false,
   onFocusChange,
   autoFocus,
+  variant = 'pill',
+  ratio,
 }: DescribeBarProps) {
   const t = useTheme();
   const s = useStyles();
@@ -327,8 +439,9 @@ export function DescribeBar({
     );
     return () => hide.remove();
   }, []);
+  const row = variant === 'row';
   return (
-    <View style={[s.bar, focused && s.focused]}>
+    <View style={[s.bar, row ? s.plain : focused && s.focused]}>
       {onAttach ? (
         <PressableBase
           onPress={onAttach}
@@ -336,7 +449,7 @@ export function DescribeBar({
           feedback="small"
           accessibilityRole="button"
           accessibilityLabel={attachLabel}
-          style={[s.round, attachment ? s.thumb : null]}
+          style={row ? s.attach : [s.round, attachment ? s.thumb : null]}
         >
           {attachment ? (
             <Image
@@ -368,6 +481,25 @@ export function DescribeBar({
         maxFontSizeMultiplier={t.maxFontScale}
         style={s.input}
       />
+      {ratio && !focused ? (
+        <PressableBase
+          onPress={ratio.onPress}
+          disabled={disabled}
+          feedback="small"
+          accessibilityRole="button"
+          accessibilityLabel={`${ratio.title ?? '비율'}, ${ratio.label}`}
+          accessibilityState={{ expanded: !!ratio.open }}
+          style={[s.ratio, ratio.open && s.ratioOn]}
+        >
+          <RatioShape
+            ratio={ratio.value}
+            color={ratio.open ? t.colors.primary : t.icon.default}
+          />
+          <Text variant="label" tone={ratio.open ? 'primary' : 'title'}>
+            {ratio.label}
+          </Text>
+        </PressableBase>
+      ) : null}
       {focused ? (
         <PressableBase
           onPress={done}
@@ -391,23 +523,104 @@ export function CostAction({
   disabled = false,
   loading = false,
 }: CostActionProps) {
-  const s = useStyles();
   return (
-    <View style={s.action}>
+    <Button
+      size="lg"
+      steady
+      disabled={disabled}
+      loading={loading}
+      onPress={onPress}
+      cost={short ? null : cost}
+    >
+      {label}
+    </Button>
+  );
+}
+
+export function ResultBar({ again, secondary, primary }: ResultBarProps) {
+  const t = useTheme();
+  const s = useStyles();
+  const off = !!again?.disabled;
+  return (
+    <View style={s.bar2}>
+      {again ? (
+        <PressableBase
+          onPress={again.onPress}
+          disabled={off}
+          feedback="small"
+          accessibilityRole="button"
+          accessibilityLabel={again.label}
+          accessibilityState={{ disabled: off }}
+          style={s.again}
+        >
+          <RetryGlyph
+            color={off ? t.icon.disabled : t.icon.default}
+            size={t.iconSize.md}
+          />
+          {again.cost != null ? (
+            <CreditCost value={again.cost} tone={off ? 'disabled' : 'muted'} />
+          ) : null}
+        </PressableBase>
+      ) : null}
+      {secondary ? (
+        <Button
+          size="lg"
+          variant="secondary"
+          disabled={secondary.disabled}
+          loading={secondary.loading}
+          onPress={secondary.onPress}
+        >
+          {secondary.label}
+        </Button>
+      ) : null}
       <Button
         size="lg"
         steady
-        disabled={disabled}
-        loading={loading}
-        onPress={onPress}
+        disabled={primary.disabled}
+        loading={primary.loading}
+        onPress={primary.onPress}
         style={s.grow}
       >
-        {label}
+        {primary.label}
       </Button>
-      {cost != null ? (
-        <CreditCost value={cost} tone={short ? 'danger' : 'muted'} />
-      ) : null}
     </View>
+  );
+}
+
+export function RatioPopover({
+  open,
+  items,
+  value,
+  onValueChange,
+  onClose,
+  closeLabel = '닫기',
+}: RatioPopoverProps) {
+  const s = useStyles();
+  if (!open) {
+    return null;
+  }
+  return (
+    <>
+      <PressableBase
+        onPress={onClose}
+        feedback="none"
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+        style={s.scrim}
+      />
+      <View style={s.pop}>
+        <RatioGlyphRow
+          fit
+          items={items.map((item) => ({
+            key: item.key,
+            label: item.label,
+            ratio: item.ratio,
+          }))}
+          value={value}
+          onValueChange={onValueChange}
+        />
+      </View>
+    </>
   );
 }
 
@@ -424,36 +637,22 @@ export function ResultThumbs({
   const shown = items.find((item) => item.key === value) ?? items[0];
   const off = !!retry && (retry.disabled || pending);
   return (
-    <View accessibilityRole="radiogroup" style={s.row}>
+    <View accessibilityRole="radiogroup" style={s.thumbs}>
       {pending
         ? Array.from({ length: count }, (_, i) => (
-            <View key={i} style={s.tile}>
-              <Skeleton width="100%" height="100%" radius={t.radius.md} sheen />
-            </View>
+            <PreviewTile key={i} kind="wait" />
           ))
-        : items.map((item, index) => {
-            const on = item.key === shown?.key;
-            return (
-              <PressableBase
-                key={item.key}
-                onPress={() => onValueChange(item.key)}
-                feedback="small"
-                accessibilityRole="radio"
-                accessibilityLabel={`결과 ${index + 1}`}
-                accessibilityState={{ checked: on }}
-                style={s.tile}
-              >
-                {item.uri ? (
-                  <Image
-                    source={{ uri: item.uri }}
-                    resizeMode="cover"
-                    style={s.fill}
-                  />
-                ) : null}
-                {on ? <View pointerEvents="none" style={s.ring} /> : null}
-              </PressableBase>
-            );
-          })}
+        : items.map((item, index) => (
+            <PreviewTile
+              key={item.key}
+              kind="image"
+              uri={item.uri}
+              label={`결과 ${index + 1}`}
+              showLabel={false}
+              on={item.key === shown?.key}
+              onPress={() => onValueChange(item.key)}
+            />
+          ))}
       {retry && !pending ? (
         <PressableBase
           onPress={retry.onPress}
