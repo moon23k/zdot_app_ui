@@ -16,3 +16,8 @@ export {
   type ResultThumbsItem,
   type ResultThumbsProps,
 } from './image-make';
+export {
+  SuggestRail,
+  type SuggestRailItem,
+  type SuggestRailProps,
+} from './suggest-rail';

@@ -6,6 +6,7 @@ import {
   MakeFrame,
   RatioPopover,
   ResultBar,
+  SuggestRail,
 } from '../index';
 
 const tree = () => JSON.stringify(screen.toJSON());
@@ -140,5 +141,33 @@ describe('image make dock', () => {
     });
     expect(screen.queryByLabelText('비율, 4:5')).toBeNull();
     expect(tree()).toMatch(/"blurRadius":[1-9]/);
+  });
+
+  it('fills the popup from a suggestion card', async () => {
+    const pick = jest.fn();
+    await render(
+      <SuggestRail
+        items={[
+          {
+            key: 'new',
+            tag: '새 상품',
+            label: '스톤 머그 새로 나왔어요',
+            uri: 'https://x/m.jpg',
+            onPress: pick,
+          },
+          {
+            key: 'coupon',
+            tag: '쿠폰',
+            label: '베리 타르트 10% 할인',
+            onPress: () => {},
+          },
+        ]}
+      />
+    );
+    await fireEvent.press(
+      screen.getByLabelText('새 상품, 스톤 머그 새로 나왔어요')
+    );
+    expect(pick).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('쿠폰')).toBeTruthy();
   });
 });
