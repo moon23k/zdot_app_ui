@@ -1,10 +1,11 @@
-import { useRef, useState, type ComponentRef } from 'react';
 import {
-  View,
-  useWindowDimensions,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AlertGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
@@ -12,6 +13,8 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { TextActionButton } from '../../internal/text-action';
 import { Text } from '../text/text';
+
+export const EmptyFillBottom = createContext<number | null>(null);
 
 export type EmptyStateVariant =
   'default' | 'search' | 'error' | 'section' | 'inline';
@@ -84,12 +87,14 @@ export function EmptyState({
   const s = useStyles();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [top, setTop] = useState<number | null>(null);
-  const windowHeight = useWindowDimensions().height;
+  const bottom = useContext(EmptyFillBottom);
   const slot = icon ?? AlertGlyph;
-  const fit = () =>
+  const fit = () => {
+    if (bottom === null) return;
     box.current?.measureInWindow((_x, y) => {
-      if (y >= 0 && y < windowHeight) setTop(y);
+      if (y < bottom) setTop(y);
     });
+  };
 
   if (variant === 'section') {
     return (
@@ -164,7 +169,7 @@ export function EmptyState({
       accessibilityLiveRegion={variant === 'default' ? 'none' : 'polite'}
       style={[
         s.screen,
-        top === null ? null : { minHeight: windowHeight - top },
+        top === null || bottom === null ? null : { minHeight: bottom - top },
         style,
       ]}
     >

@@ -1,6 +1,15 @@
-import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import {
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native';
-import { EmptyState } from '../components/empty-state/empty-state';
+import {
+  EmptyFillBottom,
+  EmptyState,
+} from '../components/empty-state/empty-state';
 import { Photo } from '../components/photo/photo';
 import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
@@ -304,6 +313,14 @@ function ScrollTemplate({
   const s = useStyles();
   const plain = surface === 'plain';
   const refreshControl = useRefreshControl(refreshing, onRefresh);
+  const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [fillBottom, setFillBottom] = useState<number | null>(null);
+  const reserve =
+    primaryAction || footer ? 0 : t.layout.sectionGap + bottomInset;
+  const measureViewport = () =>
+    viewport.current?.measureInWindow((_x, y, _w, height) =>
+      setFillBottom(y + height - reserve)
+    );
   return (
     <SurfaceScope surface={surface}>
       <RevealScope>
@@ -312,57 +329,64 @@ function ScrollTemplate({
           style={[s.root, plain && s.plain]}
         >
           {pinned}
-          <ScrollView
-            ref={scrollRef}
-            contentContainerStyle={[
-              s.content,
-              primaryAction || footer
-                ? null
-                : { paddingBottom: t.layout.sectionGap + bottomInset },
-            ]}
-            keyboardShouldPersistTaps="handled"
-            refreshControl={refreshControl}
-          >
-            {hero ? <HeroBlock hero={hero} card={!plain} /> : null}
-            {heading ? (
-              <View style={s.heading}>
-                {heading.image !== undefined ? (
-                  <Photo
-                    source={{ uri: heading.image ?? '' }}
-                    radius={t.radius.md}
-                    style={s.media}
-                  />
-                ) : null}
-                <View style={s.headingText}>
-                  <Text
-                    variant="screenTitle"
-                    tone="point"
-                    accessibilityRole="header"
-                  >
-                    {heading.title}
-                  </Text>
-                  {heading.caption ? (
-                    <Text variant="label" tone="muted">
-                      {heading.caption}
-                    </Text>
+          <EmptyFillBottom.Provider value={fillBottom}>
+            <ScrollView
+              ref={(node) => {
+                viewport.current = node;
+                if (typeof scrollRef === 'function') scrollRef(node);
+                else if (scrollRef) scrollRef.current = node;
+              }}
+              onLayout={measureViewport}
+              contentContainerStyle={[
+                s.content,
+                primaryAction || footer
+                  ? null
+                  : { paddingBottom: t.layout.sectionGap + bottomInset },
+              ]}
+              keyboardShouldPersistTaps="handled"
+              refreshControl={refreshControl}
+            >
+              {hero ? <HeroBlock hero={hero} card={!plain} /> : null}
+              {heading ? (
+                <View style={s.heading}>
+                  {heading.image !== undefined ? (
+                    <Photo
+                      source={{ uri: heading.image ?? '' }}
+                      radius={t.radius.md}
+                      style={s.media}
+                    />
                   ) : null}
+                  <View style={s.headingText}>
+                    <Text
+                      variant="screenTitle"
+                      tone="point"
+                      accessibilityRole="header"
+                    >
+                      {heading.title}
+                    </Text>
+                    {heading.caption ? (
+                      <Text variant="label" tone="muted">
+                        {heading.caption}
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-            ) : null}
-            {top ? <View style={s.top}>{top}</View> : null}
-            {notice ? (
-              <View style={s.notice}>
-                <Notice notice={notice} />
-              </View>
-            ) : null}
-            {plain ? (
-              <SectionRoot pull={!hero && !heading && !top && !notice}>
-                {children}
-              </SectionRoot>
-            ) : (
-              children
-            )}
-          </ScrollView>
+              ) : null}
+              {top ? <View style={s.top}>{top}</View> : null}
+              {notice ? (
+                <View style={s.notice}>
+                  <Notice notice={notice} />
+                </View>
+              ) : null}
+              {plain ? (
+                <SectionRoot pull={!hero && !heading && !top && !notice}>
+                  {children}
+                </SectionRoot>
+              ) : (
+                children
+              )}
+            </ScrollView>
+          </EmptyFillBottom.Provider>
           {footer ? (
             footer
           ) : primaryAction ? (
