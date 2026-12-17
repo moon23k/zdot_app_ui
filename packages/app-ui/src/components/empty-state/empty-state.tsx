@@ -1,5 +1,11 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { AlertGlyph, SearchGlyph } from '../../internal/glyphs';
+import { useRef, useState, type ComponentRef } from 'react';
+import {
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { AlertGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -23,13 +29,12 @@ export type EmptyStateProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ICON = { screen: 40, section: 20, inline: 24 };
-const CIRCLE = 56;
-const INLINE_GAP = 10;
+const ICON = { screen: 40, section: 20 };
 
 const useStyles = makeStyles((t) => ({
   screen: {
     flexGrow: 1,
+    backgroundColor: t.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: t.space[8],
@@ -58,19 +63,8 @@ const useStyles = makeStyles((t) => ({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: INLINE_GAP,
     padding: t.space[6],
   },
-  circle: {
-    width: CIRCLE,
-    height: CIRCLE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.background,
-  },
-  inlineTitle: { textAlign: 'center' },
-  inlineAction: { marginTop: t.space[1] },
   link: {
     minHeight: t.minTouchSize,
     justifyContent: 'center',
@@ -88,19 +82,20 @@ export function EmptyState({
 }: EmptyStateProps) {
   const t = useTheme();
   const s = useStyles();
-  const slot =
-    icon ??
-    (variant === 'search'
-      ? SearchGlyph
-      : variant === 'error'
-        ? AlertGlyph
-        : undefined);
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const [top, setTop] = useState<number | null>(null);
+  const windowHeight = useWindowDimensions().height;
+  const slot = icon ?? AlertGlyph;
+  const fit = () =>
+    box.current?.measureInWindow((_x, y) => {
+      if (y >= 0 && y < windowHeight) setTop(y);
+    });
 
   if (variant === 'section') {
     return (
       <View style={[s.section, style]}>
-        {slot
-          ? renderIcon(slot, {
+        {icon
+          ? renderIcon(icon, {
               color: t.icon.default,
               size: ICON.section,
             })
@@ -123,45 +118,9 @@ export function EmptyState({
     );
   }
 
-  if (variant === 'inline') {
-    return (
-      <View accessibilityLiveRegion="polite" style={[s.inline, style]}>
-        {slot ? (
-          <View style={s.circle}>
-            {renderIcon(slot, {
-              color: t.icon.default,
-              size: ICON.inline,
-            })}
-          </View>
-        ) : null}
-        <Text
-          accessibilityRole="header"
-          variant="bodyLg"
-          tone="title"
-          weight="medium"
-          style={s.inlineTitle}
-        >
-          {title}
-        </Text>
-        {action ? (
-          <TextActionButton action={action} style={s.inlineAction} />
-        ) : null}
-      </View>
-    );
-  }
-
-  return (
-    <View
-      accessibilityRole={variant === 'error' ? 'alert' : undefined}
-      accessibilityLiveRegion={variant === 'default' ? 'none' : 'polite'}
-      style={[s.screen, style]}
-    >
-      {slot
-        ? renderIcon(slot, {
-            color: t.icon.default,
-            size: ICON.screen,
-          })
-        : null}
+  const body = (
+    <>
+      {renderIcon(slot, { color: t.icon.default, size: ICON.screen })}
       <Text
         accessibilityRole="header"
         variant="bodyLg"
@@ -186,6 +145,30 @@ export function EmptyState({
           ))}
         </View>
       ) : null}
+    </>
+  );
+
+  if (variant === 'inline') {
+    return (
+      <View accessibilityLiveRegion="polite" style={[s.inline, style]}>
+        {body}
+      </View>
+    );
+  }
+
+  return (
+    <View
+      ref={box}
+      onLayout={fit}
+      accessibilityRole={variant === 'error' ? 'alert' : undefined}
+      accessibilityLiveRegion={variant === 'default' ? 'none' : 'polite'}
+      style={[
+        s.screen,
+        top === null ? null : { minHeight: windowHeight - top },
+        style,
+      ]}
+    >
+      {body}
     </View>
   );
 }

@@ -308,6 +308,23 @@ describe('EmptyState', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('draws empty and failed screens in one grammar', async () => {
+    const { colors } = defaultThemes.light;
+    for (const variant of ['default', 'error', 'inline'] as const) {
+      await render(<EmptyState variant={variant} title="주문이 없어요" />);
+      const root = screen.toJSON() as unknown as {
+        props: { style: unknown };
+        children: unknown[];
+      };
+      expect(root.children).toHaveLength(2);
+      if (variant !== 'inline') {
+        expect(
+          StyleSheet.flatten(root.props.style as never).backgroundColor
+        ).toBe(colors.surface);
+      }
+    }
+  });
+
   it('renders the section variant action as a link', async () => {
     await render(
       <EmptyState
