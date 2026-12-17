@@ -39,6 +39,8 @@ export type MakeFrameProps = {
   photoLabel?: string;
   pendingLabel?: string;
   showRatio?: boolean;
+  fill?: 'contain' | 'cover';
+  align?: 'center' | 'top';
 };
 
 export type DescribeRatio = {
@@ -141,6 +143,7 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.faint,
   },
   fill: { width: '100%', height: '100%' },
+  top: { justifyContent: 'flex-start' },
   flow: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   chip: {
     position: 'absolute',
@@ -273,7 +276,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[1],
     paddingHorizontal: t.space[3],
-    paddingVertical: t.space[1],
+    paddingTop: t.space[1],
+    paddingBottom: t.space[2] + t.typography.caption.lineHeight,
   },
   retry: {
     flexDirection: 'row',
@@ -306,6 +310,8 @@ export function MakeFrame({
   photoLabel = '사진 바꾸기',
   pendingLabel = '만드는 중',
   showRatio = true,
+  fill = 'contain',
+  align = 'center',
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
@@ -337,9 +343,7 @@ export function MakeFrame({
       </>
     );
   } else if (uri) {
-    const photo = (
-      <Image source={{ uri }} resizeMode="contain" style={s.fill} />
-    );
+    const photo = <Image source={{ uri }} resizeMode={fill} style={s.fill} />;
     inner = onPhotoPress ? (
       <PressableBase
         onPress={onPhotoPress}
@@ -366,7 +370,10 @@ export function MakeFrame({
     );
   }
   return (
-    <View style={[s.stage, desk && CLEAR]} onLayout={measure}>
+    <View
+      style={[s.stage, desk && CLEAR, align === 'top' && s.top]}
+      onLayout={measure}
+    >
       {box ? (
         <View style={[s.box, box, outline && !pending && s.dashed]}>
           {inner}

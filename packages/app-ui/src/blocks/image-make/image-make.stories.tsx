@@ -109,7 +109,7 @@ function Demo() {
           />
         }
         footer={
-          setup ? (
+          phase !== 'result' ? (
             <>
               <DescribeBar
                 variant="row"
@@ -118,6 +118,7 @@ function Demo() {
                 placeholder="이미지 설명"
                 onAttach={() => {}}
                 onFocusChange={setTyping}
+                disabled={!setup}
                 ratio={{
                   label: ratio,
                   value,
@@ -125,12 +126,12 @@ function Demo() {
                   onPress: () => setRatioOpen(!ratioOpen),
                 }}
               />
-              {typing ? null : (
+              {typing ? null : setup ? (
                 <CostAction label="만들기" cost={600} onPress={make} />
+              ) : (
+                <CostAction label="만드는 중" disabled onPress={() => {}} />
               )}
             </>
-          ) : phase === 'making' ? (
-            <CostAction label="만드는 중" disabled onPress={() => {}} />
           ) : (
             <ResultBar
               again={{ label: '다시 만들기', cost: 600, onPress: make }}
@@ -145,6 +146,8 @@ function Demo() {
           showRatio={false}
           uri={phase === 'result' ? shown : photo}
           pending={phase === 'making'}
+          fill={phase === 'result' ? 'cover' : 'contain'}
+          align="top"
           outline={setup && !photo}
           onAdd={() => setPhoto(PRODUCT)}
           onPhotoPress={setup ? () => setPhoto(null) : undefined}

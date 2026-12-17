@@ -170,4 +170,21 @@ describe('image make dock', () => {
     expect(pick).toHaveBeenCalledTimes(1);
     expect(screen.getByText('쿠폰')).toBeTruthy();
   });
+
+  it('fills the frame with a result in the same ratio', async () => {
+    await render(
+      <MakeFrame
+        ratio={0.8}
+        ratioLabel="4:5"
+        showRatio={false}
+        uri="https://x/r.jpg"
+        fill="cover"
+      />
+    );
+    await fireEvent(screen.root!, 'layout', {
+      nativeEvent: { layout: { width: 200, height: 250 } },
+    });
+    expect(tree()).toContain('"resizeMode":"cover"');
+    expect(tree()).not.toContain('"resizeMode":"contain"');
+  });
 });
