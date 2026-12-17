@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Photo } from '../../components/photo/photo';
 import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Text } from '../../components/text/text';
 import { ChevronGlyph } from '../../internal/glyphs';
@@ -10,7 +11,7 @@ export type InviteCardProps = {
   title: string;
   logo?: string | null;
   cover?: string | null;
-  rows?: readonly { label: string; value: string }[];
+  line?: string;
   compact?: boolean;
   description?: string;
   onPress?: () => void;
@@ -18,14 +19,15 @@ export type InviteCardProps = {
 };
 
 const useStyles = makeStyles((t) => ({
-  card: {
-    alignItems: 'center',
-    gap: t.space[3],
-    padding: t.space[5],
-    borderRadius: t.radius.lg,
-    borderWidth: 1,
-    borderColor: t.colors.border,
+  card: { alignItems: 'center' },
+  cover: { alignSelf: 'stretch' },
+  logo: {
+    marginTop: -t.space[10],
+    borderWidth: t.space[1],
+    borderColor: t.colors.surface,
   },
+  name: { marginTop: t.space[4] },
+  line: { marginTop: t.space[1] },
   mark: {
     width: t.space[12] + t.space[2],
     height: t.space[12] + t.space[2],
@@ -34,8 +36,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rows: { alignSelf: 'stretch', gap: t.space[1] },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
   compact: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -63,7 +63,7 @@ export function InviteCard({
   title,
   logo,
   cover,
-  rows = [],
+  line,
   compact,
   description,
   onPress,
@@ -118,32 +118,29 @@ export function InviteCard({
   }
   return (
     <View style={[s.card, style]}>
-      {logo || cover ? (
-        <StoreAvatar
-          shape="tile"
-          size={t.space[12] + t.space[2]}
-          logo={logo}
-          cover={cover}
+      {cover ? (
+        <Photo
+          source={{ uri: cover }}
+          aspectRatio={4 / 3}
+          radius={t.radius.lg}
+          seed={title}
+          style={s.cover}
         />
-      ) : (
+      ) : null}
+      {logo ? (
+        <StoreAvatar size="lg" logo={logo} style={cover ? s.logo : undefined} />
+      ) : cover ? null : (
         <View style={s.mark}>
           <Text variant="title">{initial(title)}</Text>
         </View>
       )}
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" style={s.name}>
         {title}
       </Text>
-      {rows.length ? (
-        <View style={s.rows}>
-          {rows.map((row) => (
-            <View key={row.label} style={s.row}>
-              <Text variant="label" tone="muted">
-                {row.label}
-              </Text>
-              <Text variant="label">{row.value}</Text>
-            </View>
-          ))}
-        </View>
+      {line ? (
+        <Text variant="body" tone="muted" style={s.line}>
+          {line}
+        </Text>
       ) : null}
     </View>
   );
