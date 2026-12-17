@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -14,7 +15,9 @@ import { makeStyles } from '../../utils/styles';
 import { TextActionButton } from '../../internal/text-action';
 import { Text } from '../text/text';
 
-export const EmptyFillBottom = createContext<number | null>(null);
+export type EmptyFillArea = { bottom: number; end: number; slack: number };
+
+export const EmptyFillBottom = createContext<EmptyFillArea | null>(null);
 
 export type EmptyStateVariant =
   'default' | 'search' | 'error' | 'section' | 'inline';
@@ -87,14 +90,16 @@ export function EmptyState({
   const s = useStyles();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [top, setTop] = useState<number | null>(null);
-  const bottom = useContext(EmptyFillBottom);
+  const area = useContext(EmptyFillBottom);
   const slot = icon ?? AlertGlyph;
   const fit = () => {
-    if (bottom === null) return;
-    box.current?.measureInWindow((_x, y) => {
-      if (y < bottom) setTop(y);
+    if (area === null) return;
+    box.current?.measureInWindow((_x, y, _w, height) => {
+      const last = area.end - (y + height) <= area.slack;
+      setTop(last && y < area.bottom ? y : null);
     });
   };
+  useEffect(fit, [area]);
 
   if (variant === 'section') {
     return (
@@ -169,7 +174,7 @@ export function EmptyState({
       accessibilityLiveRegion={variant === 'default' ? 'none' : 'polite'}
       style={[
         s.screen,
-        top === null || bottom === null ? null : { minHeight: bottom - top },
+        top === null || area === null ? null : { minHeight: area.bottom - top },
         style,
       ]}
     >

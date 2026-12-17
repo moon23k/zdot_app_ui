@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Keyboard, StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import {
   Button,
   defaultThemes,
@@ -9,6 +9,7 @@ import {
   Checkbox,
   Dialog,
   EmptyState,
+  FormTemplate,
   FloatingTabBar,
   Switch,
   ToastProvider,
@@ -306,6 +307,70 @@ describe('EmptyState', () => {
     });
     await fireEvent.press(screen.getByText('다시 불러오기'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('fills only the room above the fixed button when it is the last content', async () => {
+    type Measured = (x: number, y: number, w: number, h: number) => void;
+    type Host = {
+      type: unknown;
+      props: Record<string, unknown>;
+      children: readonly (Host | string)[];
+    };
+    const find = (n: Host, hit: (h: Host) => boolean): Host | undefined => {
+      if (hit(n)) return n;
+      for (const c of n.children) {
+        const got = typeof c === 'string' ? undefined : find(c, hit);
+        if (got) return got;
+      }
+      return undefined;
+    };
+    const measure = async (contentEnd: number) => {
+      const spy = jest
+        .spyOn(View.prototype, 'measureInWindow')
+        .mockImplementation(function (
+          this: { props: Record<string, unknown> },
+          ...args: unknown[]
+        ) {
+          const done = args[0] as Measured;
+          if (this.props.keyboardShouldPersistTaps) done(0, 100, 360, 600);
+          else if (this.props.accessibilityRole === 'alert')
+            done(0, 200, 360, 120);
+          else if (!this.props.style && !this.props.children)
+            done(0, contentEnd, 360, 0);
+        });
+      await render(
+        <FormTemplate saveAction={{ label: '저장', onPress: () => {} }}>
+          <EmptyState variant="error" title="요금제를 불러오지 못했어요" />
+        </FormTemplate>
+      );
+      const root = screen.root as unknown as Host;
+      const layout = {
+        nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 1 } },
+      };
+      const scroll = find(root, (h) => h.type === 'RCTScrollView');
+      const end = find(
+        root,
+        (h) =>
+          h.type === 'View' &&
+          typeof h.props.onLayout === 'function' &&
+          !h.props.style &&
+          h.children.length === 0
+      );
+      const box = find(
+        root,
+        (h) => h.props.accessibilityRole === 'alert'
+      ) as Host;
+      for (const h of [scroll, end, box])
+        await fireEvent(h as never, 'layout', layout);
+      spy.mockRestore();
+      return (
+        StyleSheet.flatten(box.props.style as never) as
+          { minHeight?: number } | undefined
+      )?.minHeight;
+    };
+    expect(await measure(320)).toBe(500);
+    expect(200 + 500).toBeLessThanOrEqual(100 + 600);
+    expect(await measure(420)).toBeUndefined();
   });
 
   it('draws empty and failed screens in one grammar', async () => {

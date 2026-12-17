@@ -122,9 +122,11 @@ const GROW = { flexGrow: 1 } as const;
 
 export function SectionRoot({
   pull,
+  tail,
   children,
 }: {
   pull: boolean;
+  tail?: ReactNode;
   children: ReactNode;
 }) {
   const t = useTheme();
@@ -137,6 +139,7 @@ export function SectionRoot({
       ]}
     >
       {nodes}
+      {tail}
     </View>
   );
 }

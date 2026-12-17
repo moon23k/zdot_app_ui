@@ -9,6 +9,7 @@ import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import {
   EmptyFillBottom,
   EmptyState,
+  type EmptyFillArea,
 } from '../components/empty-state/empty-state';
 import { Photo } from '../components/photo/photo';
 import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
@@ -314,12 +315,20 @@ function ScrollTemplate({
   const plain = surface === 'plain';
   const refreshControl = useRefreshControl(refreshing, onRefresh);
   const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [fillBottom, setFillBottom] = useState<number | null>(null);
+  const contentEnd = useRef<ComponentRef<typeof View>>(null);
+  const [fillArea, setFillArea] = useState<EmptyFillArea | null>(null);
   const reserve =
     primaryAction || footer ? 0 : t.layout.sectionGap + bottomInset;
-  const measureViewport = () =>
+  const measureFill = () =>
     viewport.current?.measureInWindow((_x, y, _w, height) =>
-      setFillBottom(y + height - reserve)
+      contentEnd.current?.measureInWindow((_ex, end) =>
+        setFillArea((was) => {
+          const bottom = y + height - reserve;
+          return was?.bottom === bottom && was.end === end
+            ? was
+            : { bottom, end, slack: t.layout.sectionGap };
+        })
+      )
     );
   return (
     <SurfaceScope surface={surface}>
@@ -329,14 +338,14 @@ function ScrollTemplate({
           style={[s.root, plain && s.plain]}
         >
           {pinned}
-          <EmptyFillBottom.Provider value={fillBottom}>
+          <EmptyFillBottom.Provider value={fillArea}>
             <ScrollView
               ref={(node) => {
                 viewport.current = node;
                 if (typeof scrollRef === 'function') scrollRef(node);
                 else if (scrollRef) scrollRef.current = node;
               }}
-              onLayout={measureViewport}
+              onLayout={measureFill}
               contentContainerStyle={[
                 s.content,
                 primaryAction || footer
@@ -379,11 +388,17 @@ function ScrollTemplate({
                 </View>
               ) : null}
               {plain ? (
-                <SectionRoot pull={!hero && !heading && !top && !notice}>
+                <SectionRoot
+                  pull={!hero && !heading && !top && !notice}
+                  tail={<View ref={contentEnd} onLayout={measureFill} />}
+                >
                   {children}
                 </SectionRoot>
               ) : (
-                children
+                <>
+                  {children}
+                  <View ref={contentEnd} onLayout={measureFill} />
+                </>
               )}
             </ScrollView>
           </EmptyFillBottom.Provider>
