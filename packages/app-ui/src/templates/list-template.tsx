@@ -64,7 +64,6 @@ const useStyles = makeStyles((t) => ({
   surface: { backgroundColor: t.colors.surface },
   group: {
     marginHorizontal: t.layout.screenX,
-    paddingHorizontal: t.space[5],
     backgroundColor: t.colors.surface,
   },
   groupFirst: {
