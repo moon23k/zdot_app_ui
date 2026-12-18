@@ -35,6 +35,7 @@ export type PhotoFieldProps<T extends FieldPhoto> = {
 
 const ADD = { id: '__add', uri: '' } as const;
 const COLUMNS = 3;
+const SINGLE_COLUMNS = 5;
 const MOVES = [
   { name: 'decrement', label: '앞으로 이동' },
   { name: 'increment', label: '뒤로 이동' },
@@ -223,7 +224,7 @@ export function PhotoField<T extends FieldPhoto>({
       <FieldLabel label={label} />
       <SortableGrid
         data={data}
-        columns={COLUMNS}
+        columns={many ? COLUMNS : SINGLE_COLUMNS}
         handle
         enabled={sortable}
         keyExtractor={(item) => item.id}

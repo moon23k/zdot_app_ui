@@ -39,6 +39,7 @@ const AVATAR = 36;
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[1] + t.space[1] / 2 },
+  edge: { paddingHorizontal: t.layout.screenX },
   party: { flexDirection: 'row', gap: t.space[2] },
   partyBody: { flex: 1, minWidth: 0 },
   avatar: { width: AVATAR, height: AVATAR },
@@ -93,7 +94,7 @@ function DeskMessageLoading({
 }: DeskMessageLoadingProps) {
   const s = useStyles();
   return (
-    <View style={[s.root, mine ? s.mine : s.theirs, style]}>
+    <View style={[s.root, s.edge, mine ? s.mine : s.theirs, style]}>
       <View style={[s.line, mine && s.lineMine]}>
         <View style={[s.bubble, s.bubbleFull, mine && s.bubbleMine]}>
           <Skeleton text="body" lines={2} />
@@ -124,7 +125,11 @@ function DeskMessageContent({
   const party = avatar && !mine ? avatar : null;
   const content = (
     <View
-      style={[s.root, mine ? s.mine : s.theirs, party ? s.partyBody : style]}
+      style={[
+        s.root,
+        mine ? s.mine : s.theirs,
+        party ? s.partyBody : [s.edge, style],
+      ]}
     >
       {party?.name && !party.hidden ? (
         <Text variant="caption" tone="muted" numberOfLines={1} style={s.name}>
@@ -170,7 +175,7 @@ function DeskMessageContent({
   );
   if (!party) return content;
   return (
-    <View style={[s.party, style]}>
+    <View style={[s.party, s.edge, style]}>
       {party.hidden ? (
         <View style={s.avatar} />
       ) : (
