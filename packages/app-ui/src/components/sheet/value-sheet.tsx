@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button } from '../button/button';
 import { Field } from '../field/field';
 import { Text } from '../text/text';
 import { makeStyles } from '../../utils/styles';
@@ -95,15 +94,13 @@ export function ValueSheet({
           onSubmitEditing={() => {
             if (!blocked && !loading) onSubmit(raw);
           }}
+          submit={{
+            label: submitLabel,
+            onPress: () => onSubmit(raw),
+            disabled: blocked,
+            loading,
+          }}
         />
-        <Button
-          size="lg"
-          disabled={blocked}
-          loading={loading}
-          onPress={() => onSubmit(raw)}
-        >
-          {submitLabel}
-        </Button>
       </View>
     </Sheet>
   );
