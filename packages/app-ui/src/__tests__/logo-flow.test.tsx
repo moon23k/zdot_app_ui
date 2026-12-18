@@ -190,23 +190,31 @@ describe('PromptBar', () => {
     );
     await fireEvent.press(screen.getByLabelText('보내기'));
     expect(onSend).toHaveBeenCalledTimes(1);
-    await fireEvent(screen.getByLabelText('요청'), 'submitEditing');
-    expect(onSend).toHaveBeenCalledTimes(2);
   });
 
-  it('removes the attachment', async () => {
+  it('adds and removes attachments', async () => {
     const onRemove = jest.fn();
+    const onAttach = jest.fn();
     await render(
       <PromptBar
         value=""
         onChangeText={() => {}}
         onSend={() => {}}
-        attachment={{ label: '로고 후보 1', uri: 'https://example.com/a.png' }}
-        onRemoveAttachment={onRemove}
+        onAttach={onAttach}
+        attachments={[
+          {
+            key: 'a',
+            label: '로고 후보 1',
+            uri: 'https://example.com/a.png',
+            onRemove,
+          },
+        ]}
       />
     );
-    await fireEvent.press(screen.getByLabelText('첨부 삭제'));
+    await fireEvent.press(screen.getByLabelText('로고 후보 1 첨부 삭제'));
+    await fireEvent.press(screen.getByLabelText('사진 추가'));
     expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onAttach).toHaveBeenCalledTimes(1);
   });
 
   it('does not send while loading', async () => {

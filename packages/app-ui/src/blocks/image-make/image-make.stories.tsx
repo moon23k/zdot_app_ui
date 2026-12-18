@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { CreditPill } from '../../components/credit/credit';
 import { demoPhotoIds, demoPhotoList, sample } from '../../__stories__/helpers';
 import { makeStyles } from '../../utils/styles';
 import {
@@ -10,14 +9,8 @@ import {
 } from '../detail-studio/background-rail';
 import { PhotoStageTemplate } from '../detail-studio/photo-stage-template';
 import { StudioBar } from '../detail-studio/studio-bar';
-import {
-  CostAction,
-  DescribeBar,
-  MakeFrame,
-  RatioPopover,
-  ResultBar,
-  ResultThumbs,
-} from './image-make';
+import { PromptBar } from '../prompt-bar/prompt-bar';
+import { MakeFrame, RatioPopover, ResultThumbs } from './image-make';
 import { SuggestRail } from './suggest-rail';
 
 const SCREEN = 820;
@@ -75,7 +68,11 @@ function Demo() {
             title="AI 이미지"
             tone="surface"
             onClose={() => setPhase('setup')}
-            end={<CreditPill balance={3200} onPress={() => {}} />}
+            action={
+              phase === 'result'
+                ? { label: '저장', onPress: () => setPhase('setup') }
+                : undefined
+            }
           />
         }
         float={
@@ -109,35 +106,36 @@ function Demo() {
           />
         }
         footer={
-          phase !== 'result' ? (
-            <>
-              <DescribeBar
-                variant="row"
-                value={text}
-                onChangeText={setText}
-                placeholder="이미지 설명"
-                onAttach={() => {}}
-                onFocusChange={setTyping}
-                disabled={!setup}
-                ratio={{
-                  label: ratio,
-                  value,
-                  open: ratioOpen,
-                  onPress: () => setRatioOpen(!ratioOpen),
-                }}
-              />
-              {typing ? null : setup ? (
-                <CostAction label="만들기" cost={600} onPress={make} />
-              ) : (
-                <CostAction label="만드는 중" disabled onPress={() => {}} />
-              )}
-            </>
-          ) : (
-            <ResultBar
-              again={{ label: '다시 만들기', cost: 600, onPress: make }}
-              primary={{ label: '완료', onPress: () => setPhase('setup') }}
-            />
-          )
+          <PromptBar
+            value={text}
+            onChangeText={setText}
+            onSend={make}
+            placeholder="이미지 설명"
+            onAttach={() => {}}
+            attachments={
+              photo
+                ? [
+                    {
+                      key: 'p',
+                      label: '참고 이미지',
+                      uri: PRODUCT,
+                      onRemove: () => setPhoto(null),
+                    },
+                  ]
+                : []
+            }
+            onFocusChange={setTyping}
+            loading={phase === 'making'}
+            ratio={{
+              label: ratio,
+              value,
+              open: ratioOpen,
+              onPress: () => setRatioOpen(!ratioOpen),
+            }}
+            cost={600}
+            again={phase === 'result'}
+            ready={phase === 'result' || !!text.trim()}
+          />
         }
       >
         <MakeFrame
@@ -164,12 +162,6 @@ const meta = {
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
-
-export const Loading: StoryObj<typeof meta> = {
-  render: () => (
-    <CostAction label="만들기" cost={600} loading onPress={() => {}} />
-  ),
-};
 
 export const Suggest: StoryObj<typeof meta> = {
   render: () => (

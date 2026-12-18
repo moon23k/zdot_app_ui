@@ -28,7 +28,8 @@ import {
   RoundTools,
   type CandidateItem,
 } from './edit-parts';
-import { CostAction, ResultThumbs } from '../image-make';
+import { ResultThumbs } from '../image-make';
+import { PromptBar } from '../prompt-bar/prompt-bar';
 import {
   FilmStrip,
   PhotoActionBar,
@@ -166,7 +167,14 @@ function Edit() {
           onValueChange={setPick}
         />
         <View style={s.gap} />
-        <CostAction label="만들기" cost={600} onPress={() => {}} />
+        <PromptBar
+          value=""
+          onChangeText={() => {}}
+          onSend={() => {}}
+          placeholder="장면 설명"
+          cost={600}
+          ready
+        />
         <View style={s.gap} />
         <ResultThumbs
           items={demoPhotoList

@@ -1,11 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import {
   BackgroundRail,
-  CostAction,
-  DescribeBar,
   MakeFrame,
+  PromptBar,
   RatioPopover,
-  ResultBar,
   SuggestRail,
 } from '../index';
 
@@ -63,10 +61,10 @@ describe('image make dock', () => {
     const close = jest.fn();
     await render(
       <>
-        <DescribeBar
-          variant="row"
+        <PromptBar
           value=""
           onChangeText={() => {}}
+          onSend={() => {}}
           placeholder="이미지 설명"
           ratio={{ label: '4:5', value: 0.8, onPress: open }}
         />
@@ -100,35 +98,41 @@ describe('image make dock', () => {
     expect(screen.queryByLabelText('1:1')).toBeNull();
   });
 
-  it('keeps the cost inside the make button', async () => {
-    await render(<CostAction label="만들기" cost={600} onPress={() => {}} />);
-    const button = screen.getByRole('button');
-    expect(button).toHaveTextContent(/만들기.*600/);
-  });
-
-  it('keeps the needed cost on the charge button', async () => {
-    await render(<CostAction label="충전하기" cost={700} onPress={() => {}} />);
-    expect(screen.getByRole('button')).toHaveTextContent(/충전하기.*700/);
-  });
-
-  it('retries with a cost next to the done button', async () => {
+  it('turns send into again and keeps the cost beside it', async () => {
     const again = jest.fn();
-    const done = jest.fn();
-    const edit = jest.fn();
     await render(
-      <ResultBar
-        again={{ label: '다시 만들기', cost: 600, onPress: again }}
-        secondary={{ label: '수정', onPress: edit }}
-        primary={{ label: '게시', onPress: done }}
+      <PromptBar
+        value="겨울 린넨 30% 할인, 크리스마스까지"
+        onChangeText={() => {}}
+        onSend={again}
+        cost={600}
+        again
       />
     );
     await fireEvent.press(screen.getByLabelText('다시 만들기'));
-    await fireEvent.press(screen.getByText('수정'));
-    await fireEvent.press(screen.getByText('게시'));
     expect(again).toHaveBeenCalledTimes(1);
-    expect(edit).toHaveBeenCalledTimes(1);
-    expect(done).toHaveBeenCalledTimes(1);
     expect(screen.getByText('600')).toBeTruthy();
+    expect(screen.queryByLabelText('보내기')).toBeNull();
+  });
+
+  it('presses the text area on the frame', async () => {
+    const edit = jest.fn();
+    await render(
+      <MakeFrame
+        ratio={0.8}
+        ratioLabel="4:5"
+        showRatio={false}
+        uri="https://x/p.jpg"
+        textBox={[0.1, 0.1, 0.8, 0.3]}
+        textSelected
+        onTextPress={edit}
+      />
+    );
+    await fireEvent(screen.root!, 'layout', {
+      nativeEvent: { layout: { width: 200, height: 250 } },
+    });
+    await fireEvent.press(screen.getByLabelText('문구 수정'));
+    expect(edit).toHaveBeenCalledTimes(1);
   });
 
   it('hides the ratio chip on the frame and blurs the source while making', async () => {

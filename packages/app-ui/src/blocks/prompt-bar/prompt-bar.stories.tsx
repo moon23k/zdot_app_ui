@@ -14,10 +14,20 @@ function Demo() {
           onChangeText={setValue}
           onSend={() => {}}
           placeholder="요청"
-          attachment={
-            attached ? { label: '로고 후보 1', ...sample(225) } : null
+          onAttach={() => setAttached(true)}
+          attachments={
+            attached
+              ? [
+                  {
+                    key: 'a',
+                    label: '로고 후보 1',
+                    ...sample(225),
+                    onRemove: () => setAttached(false),
+                  },
+                ]
+              : []
           }
-          onRemoveAttachment={() => setAttached(false)}
+          ratio={{ label: '4:5', value: 0.8, onPress: () => {} }}
           cost={200}
         />
       </Section>
@@ -28,6 +38,15 @@ function Demo() {
           onSend={() => {}}
           placeholder="요청"
           cost={200}
+        />
+      </Section>
+      <Section title="다시 만들기">
+        <PromptBar
+          value="겨울 린넨 전 상품 30% 할인, 크리스마스까지"
+          onChangeText={() => {}}
+          onSend={() => {}}
+          cost={600}
+          again
         />
       </Section>
       <Section title="보내는 중">
