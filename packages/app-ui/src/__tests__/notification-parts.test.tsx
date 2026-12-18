@@ -200,18 +200,27 @@ describe('TodoBlock', () => {
             },
             { key: 'inquiry', label: '오늘 문의 응답', count: 2, onPress },
             { key: 'quote', label: '내일 견적 요청', count: 1 },
+            { key: 'none', label: '오늘 인계 확인', count: 0 },
           ]}
         />
       </ThemeProvider>
     );
-    expect(flat(screen.getByText('3건'))).toMatchObject({
+    expect(flat(screen.getByText('3'))).toMatchObject({
       color: semantic.light.danger,
-      fontWeight: '500',
+      fontWeight: '400',
     });
-    expect(flat(screen.getByText('2건'))).toMatchObject({
+    expect(flat(screen.getByText('2'))).toMatchObject({
       color: semantic.light.title,
       fontWeight: '400',
     });
+    expect(flat(screen.getByText('0')).color).toBe(
+      semantic.light.disabledForeground
+    );
+    const units = screen.getAllByText('건').map(flat);
+    expect(units[1]!.color).toBe(semantic.light.mutedForeground);
+    expect(units[1]!.fontSize).toBeLessThan(
+      flat(screen.getByText('2')).fontSize
+    );
     await fireEvent.press(
       screen.getByRole('button', { name: '발송 기한 초과, 3건' })
     );

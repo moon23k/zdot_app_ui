@@ -77,7 +77,7 @@ describe('StatStrip', () => {
       />
     );
     expect(screen.getByLabelText('사용률 50%')).toBeTruthy();
-    expect(styleOf('50%')).toMatchObject({ fontSize: 20, fontWeight: '500' });
+    expect(styleOf('50%')).toMatchObject({ fontSize: 20, fontWeight: '400' });
   });
 });
 

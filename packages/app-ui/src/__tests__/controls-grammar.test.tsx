@@ -32,7 +32,7 @@ describe('StatStrip summary', () => {
     );
     expect(styleOf('5')).toMatchObject({
       fontSize: t.typography.amount.fontSize,
-      fontWeight: t.weight.medium,
+      fontWeight: t.weight.regular,
       color: t.colors.title,
     });
     expect(styleOf('0')).toMatchObject({ color: t.colors.disabledForeground });

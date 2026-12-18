@@ -42,6 +42,11 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2],
   },
   label: { flex: 1, minWidth: 0 },
+  figure: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: t.space[1] / 2,
+  },
   chevron: { marginLeft: -t.space[1], marginRight: -t.space[1] },
 }));
 
@@ -74,19 +79,29 @@ function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
   const t = useTheme();
   const s = useStyles();
   const count = `${item.count}${unit}`;
+  const tone = item.overdue
+    ? 'danger'
+    : item.count === 0
+      ? 'disabled'
+      : 'title';
   const label = `${item.label}, ${count}`;
   const body = (
     <>
       <Text numberOfLines={1} style={s.label}>
         {item.label}
       </Text>
-      <Text
-        tone={item.overdue ? 'danger' : 'title'}
-        weight={item.overdue ? 'medium' : 'regular'}
-        numberOfLines={1}
-      >
-        {count}
-      </Text>
+      <View style={s.figure}>
+        <Text variant="bodyLg" weight="regular" tone={tone} numberOfLines={1}>
+          {String(item.count)}
+        </Text>
+        <Text
+          variant="caption"
+          weight="regular"
+          tone={tone === 'title' ? 'muted' : tone}
+        >
+          {unit}
+        </Text>
+      </View>
       {item.onPress ? (
         <View style={s.chevron}>
           <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />

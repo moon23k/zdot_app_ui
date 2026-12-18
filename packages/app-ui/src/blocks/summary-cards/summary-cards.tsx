@@ -322,9 +322,11 @@ function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
           ? 'primary'
           : item.emphasis
             ? 'point'
-            : lg
-              ? 'title'
-              : undefined;
+            : item.value === '0'
+              ? 'disabled'
+              : lg
+                ? 'title'
+                : undefined;
         const body = (
           <>
             <TileHead label={item.label} icon={item.icon} />
@@ -332,13 +334,20 @@ function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
               <Text
                 variant={lg ? 'display' : 'bodyLg'}
                 tone={tone}
-                weight={lg ? 'medium' : undefined}
+                weight="regular"
                 numberOfLines={1}
               >
                 <Won>{item.value}</Won>
               </Text>
               {item.unit ? (
-                <Text tone={tone} style={s.unit}>
+                <Text
+                  variant="caption"
+                  weight="regular"
+                  tone={
+                    tone === 'primary' || tone === 'disabled' ? tone : 'muted'
+                  }
+                  style={s.unit}
+                >
                   {item.unit}
                 </Text>
               ) : null}

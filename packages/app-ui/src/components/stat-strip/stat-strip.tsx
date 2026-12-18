@@ -124,7 +124,7 @@ function StatStripView({
         const tone =
           item.tone === 'danger'
             ? 'danger'
-            : summary && item.value === '0'
+            : item.value === '0'
               ? 'disabled'
               : 'title';
         const said = `${item.label} ${item.value}${item.unit ?? ''}`;
@@ -137,12 +137,17 @@ function StatStripView({
                 adjustsFontSizeToFit
                 variant={figure}
                 tone={tone}
-                weight="medium"
+                weight="regular"
               >
                 {item.value}
               </Text>
               {item.unit ? (
-                <Text tone={tone} weight="medium" style={s.unit}>
+                <Text
+                  variant="caption"
+                  weight="regular"
+                  tone={tone === 'title' ? 'muted' : tone}
+                  style={s.unit}
+                >
                   {item.unit}
                 </Text>
               ) : null}
