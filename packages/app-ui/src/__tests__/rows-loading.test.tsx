@@ -5,7 +5,6 @@ import { BundleRow, DeskRow } from '../blocks/desk/desk-row';
 import { DeskMessage } from '../blocks/desk/desk-message';
 import { PinnedRow } from '../blocks/desk/pinned-row';
 import { FeedRow } from '../blocks/feed-row/feed-row';
-import { CountTabs } from '../components/count-tabs/count-tabs';
 import { LedgerRow } from '../components/ledger-row/ledger-row';
 import { ListRow } from '../components/list-row/list-row';
 import { OrderCard } from '../components/order-card/order-card';
@@ -257,26 +256,6 @@ const cases: [string, ReactElement, ReactElement][] = [
       onPress={noop}
     />,
   ],
-  [
-    'CountTabs',
-    <CountTabs
-      value="new"
-      onValueChange={noop}
-      items={[
-        { value: 'new', label: '신규 주문', count: 2 },
-        { value: 'ready', label: '배송 준비', count: 1 },
-      ]}
-    />,
-    <CountTabs
-      loading
-      value="new"
-      onValueChange={noop}
-      items={[
-        { value: 'new', label: '신규 주문' },
-        { value: 'ready', label: '배송 준비' },
-      ]}
-    />,
-  ],
 ];
 
 describe('row loading layout', () => {
@@ -353,33 +332,5 @@ describe('row loading content', () => {
     expect(styleOf(json.children![0] as Node).backgroundColor).toBe(
       t.colors.primaryEdge
     );
-  });
-});
-
-describe('CountTabs loading', () => {
-  const items = [
-    { value: 'new', label: '신규 주문', count: 2 },
-    { value: 'ready', label: '배송 준비', count: 1 },
-    { value: 'claim', label: '클레임', count: 0 },
-  ] as const;
-
-  it('keeps labels real, hides counts, and still switches tabs', async () => {
-    const change = jest.fn();
-    await render(
-      <CountTabs loading value="new" onValueChange={change} items={items} />
-    );
-    expect(screen.queryByText('2')).toBeNull();
-    expect(screen.queryByText('1')).toBeNull();
-    expect(screen.getByText('신규 주문')).toBeTruthy();
-    expect(bars()).toBe(items.length);
-    expect(screen.getByLabelText('배송 준비')).toBeTruthy();
-    fireEvent.press(screen.getByText('배송 준비'));
-    expect(change).toHaveBeenCalledWith('ready');
-  });
-
-  it('shows counts again once loaded', async () => {
-    await render(<CountTabs value="new" onValueChange={noop} items={items} />);
-    expect(screen.getByText('2')).toBeTruthy();
-    expect(bars()).toBe(0);
   });
 });

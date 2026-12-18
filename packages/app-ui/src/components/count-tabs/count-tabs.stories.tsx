@@ -8,15 +8,15 @@ type Stage = 'new' | 'ready' | 'shipping' | 'claim';
 function Demo() {
   const [value, setValue] = useState<Stage>('new');
   return (
-    <Section title="건수 붙는 밑줄 탭 · 0건은 숫자 숨김">
+    <Section title="밑줄 탭 · 글자만">
       <CountTabs
         value={value}
         onValueChange={setValue}
         items={[
-          { value: 'new', label: '신규 주문', count: 2 },
-          { value: 'ready', label: '배송 준비', count: 1 },
-          { value: 'shipping', label: '배송 중', count: 1 },
-          { value: 'claim', label: '클레임', count: 0 },
+          { value: 'new', label: '신규 주문' },
+          { value: 'ready', label: '배송 준비' },
+          { value: 'shipping', label: '배송 중' },
+          { value: 'claim', label: '취소 · 반품 · 교환' },
         ]}
       />
     </Section>
@@ -44,25 +44,6 @@ function DotDemo() {
   );
 }
 
-function LoadingDemo() {
-  const [value, setValue] = useState<Stage>('new');
-  return (
-    <Section title="건수 불러오는 중">
-      <CountTabs
-        loading
-        value={value}
-        onValueChange={setValue}
-        items={[
-          { value: 'new', label: '신규 주문' },
-          { value: 'ready', label: '배송 준비' },
-          { value: 'shipping', label: '배송 중' },
-          { value: 'claim', label: '클레임' },
-        ]}
-      />
-    </Section>
-  );
-}
-
 const meta = {
   title: 'Components/CountTabs',
   component: Demo,
@@ -73,8 +54,4 @@ export const AllVariants: StoryObj<typeof meta> = {};
 
 export const Dot: StoryObj<typeof meta> = {
   render: () => <DotDemo />,
-};
-
-export const Loading: StoryObj<typeof meta> = {
-  render: () => <LoadingDemo />,
 };

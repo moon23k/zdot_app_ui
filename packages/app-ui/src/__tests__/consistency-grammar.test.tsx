@@ -289,7 +289,7 @@ describe('list tabs slot', () => {
         tabs={
           <CountTabs
             items={[
-              { value: 'a', label: '전체', count: 3 },
+              { value: 'a', label: '전체' },
               { value: 'b', label: '완료' },
             ]}
             value="a"
@@ -308,9 +308,6 @@ describe('list tabs slot', () => {
       node = node.parent;
     }
     expect(kinds).not.toContain('RCTScrollView');
-    expect(flat(screen.getByTestId('count-tabs-count')).color).toBe(
-      t.colors.mutedForeground
-    );
   });
 });
 

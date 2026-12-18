@@ -7,7 +7,6 @@ import { InfoBlock } from '../components/info-block/info-block';
 import { ListRow } from '../components/list-row/list-row';
 import { MemberRow } from '../components/member-row/member-row';
 import { NavHeader } from '../components/page-header/nav-header';
-import { CountTabs } from '../components/count-tabs/count-tabs';
 import { StepRing } from '../components/site-card/step-ring';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { defaultThemes } from '../index';
@@ -118,11 +117,6 @@ function bars() {
   );
 }
 
-const tabs = [
-  { value: 'all', label: '전체 리뷰', count: 128 },
-  { value: 'photo', label: '사진 리뷰', count: 42 },
-] as const;
-
 const cases: [string, ReactElement, ReactElement][] = [
   [
     'ListRow fixed title',
@@ -229,11 +223,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     <NavHeader titleLoading leading="back" onLeadingPress={noop} />,
   ],
   [
-    'CountTabs',
-    <CountTabs items={tabs} value="all" onValueChange={noop} />,
-    <CountTabs loading items={tabs} value="all" onValueChange={noop} />,
-  ],
-  [
     'StatStrip',
     <StatStrip
       items={[
@@ -319,7 +308,6 @@ describe('row loading content, second set', () => {
           leading="back"
           onLeadingPress={noop}
         />
-        <CountTabs loading items={tabs} value="all" onValueChange={noop} />
         <StatStrip loading items={['발급', '사용']} />
         <MemberRow loading caption role />
         <BalanceHero loading unit="원 / 월" />
@@ -329,13 +317,11 @@ describe('row loading content, second set', () => {
       '발급 방법',
       '받는 곳',
       '주문 상세',
-      '전체 리뷰',
-      '사진 리뷰',
       '발급',
       '사용',
       '원 / 월',
     ]);
-    expect(bars()).toBe(1 + 2 + 1 + 2 + 2 + 4 + 3);
+    expect(bars()).toBe(1 + 2 + 1 + 2 + 4 + 3);
   });
 
   it('keeps a loading list row pressable with a real chevron', async () => {
@@ -358,17 +344,6 @@ describe('row loading content, second set', () => {
   it('leaves the value bar out when asked', async () => {
     await render(<ListRow title="AI 자동 답변" value={false} loading />);
     expect(bars()).toBe(0);
-  });
-
-  it('keeps tabs switchable while counts load', async () => {
-    const change = jest.fn();
-    await render(
-      <CountTabs loading items={tabs} value="all" onValueChange={change} />
-    );
-    expect(screen.queryByText('128')).toBeNull();
-    expect(screen.getByLabelText('사진 리뷰')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('사진 리뷰'));
-    expect(change).toHaveBeenCalledWith('photo');
   });
 
   it('keeps the back button real in a loading header', async () => {

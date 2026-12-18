@@ -92,7 +92,7 @@ function Screen({
           <CountTabs
             items={[
               { value: 'orders', label: '주문' },
-              { value: 'claims', label: '클레임', count: 2 },
+              { value: 'claims', label: '취소 · 반품 · 교환' },
             ]}
             value={tab}
             onValueChange={setTab}

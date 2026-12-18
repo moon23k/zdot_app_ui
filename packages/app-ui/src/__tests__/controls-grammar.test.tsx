@@ -40,6 +40,23 @@ describe('StatStrip summary', () => {
     expect(cell.alignItems).toBe('center');
     expect(cell.borderLeftWidth).toBeUndefined();
   });
+
+  it('opens the pressed cell only', async () => {
+    const ready = jest.fn();
+    const fresh = jest.fn();
+    await render(
+      <StatStrip
+        variant="summary"
+        items={[
+          { label: '신규 주문', value: '3', onPress: fresh },
+          { label: '배송 준비', value: '2', onPress: ready },
+        ]}
+      />
+    );
+    fireEvent.press(screen.getByRole('button', { name: '배송 준비 2' }));
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(fresh).not.toHaveBeenCalled();
+  });
 });
 
 describe('Bubble quote', () => {

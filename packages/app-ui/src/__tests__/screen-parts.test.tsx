@@ -35,39 +35,21 @@ const light = defaultThemes.light;
 
 describe('CountTabs', () => {
   const items = [
-    { value: 'new', label: '신규 주문', count: 2 },
-    { value: 'claim', label: '클레임', count: 0 },
+    { value: 'new', label: '신규 주문' },
+    { value: 'claim', label: '취소 · 반품 · 교환' },
   ] as const;
 
-  it('hides a zero count and reports only a new tab', async () => {
+  it('shows labels only and reports only a new tab', async () => {
     const onValueChange = jest.fn();
     await render(
       <CountTabs items={items} value="new" onValueChange={onValueChange} />
     );
-    expect(screen.queryByText('0')).toBeNull();
-    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByLabelText('신규 주문')).toBeTruthy();
+    expect(screen.queryByText(/\d/)).toBeNull();
     await fireEvent.press(screen.getByText('신규 주문'));
-    await fireEvent.press(screen.getByText('클레임'));
+    await fireEvent.press(screen.getByText('취소 · 반품 · 교환'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('claim');
-  });
-
-  it('keeps every count plain gray', async () => {
-    await render(
-      <CountTabs
-        items={[
-          { value: 'a', label: '가', count: 3 },
-          { value: 'b', label: '나', count: 4 },
-        ]}
-        value="a"
-        onValueChange={() => {}}
-      />
-    );
-    const on = StyleSheet.flatten(screen.getByText('3').props.style);
-    const off = StyleSheet.flatten(screen.getByText('4').props.style);
-    expect(on.color).toBe(light.colors.mutedForeground);
-    expect(off.color).toBe(light.colors.mutedForeground);
-    expect(on.fontWeight).toBe(off.fontWeight);
   });
 });
 

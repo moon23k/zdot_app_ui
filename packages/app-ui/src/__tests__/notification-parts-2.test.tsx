@@ -129,32 +129,20 @@ describe('ListRow footer', () => {
 });
 
 describe('CountTabs dot', () => {
-  it('shows an unread dot only where no count is shown', async () => {
+  it('shows an unread dot where set', async () => {
     await render(
       <CountTabs
         items={[
           { value: 'all', label: '전체' },
           { value: 'order', label: '주문', dot: true },
-          { value: 'desk', label: '응대', count: 2, dot: true },
+          { value: 'desk', label: '응대', dot: true },
         ]}
         value="all"
         onValueChange={() => {}}
       />
     );
-    expect(screen.getAllByTestId('count-tabs-dot')).toHaveLength(1);
+    expect(screen.getAllByTestId('count-tabs-dot')).toHaveLength(2);
     expect(screen.getByLabelText('주문, 새 알림')).toBeTruthy();
-  });
-
-  it('hides the dot while loading', async () => {
-    await render(
-      <CountTabs
-        loading
-        items={[{ value: 'order', label: '주문', dot: true }]}
-        value="order"
-        onValueChange={() => {}}
-      />
-    );
-    expect(screen.queryByTestId('count-tabs-dot')).toBeNull();
   });
 });
 

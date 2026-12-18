@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
@@ -8,6 +9,7 @@ export type StatStripItem = {
   value: string;
   unit?: string;
   tone?: 'danger';
+  onPress?: () => void;
 };
 
 export type StatStripVariant = 'strip' | 'summary';
@@ -125,13 +127,9 @@ function StatStripView({
             : summary && item.value === '0'
               ? 'disabled'
               : 'title';
-        return (
-          <View
-            key={item.label}
-            accessible
-            accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
-            style={cell(i)}
-          >
+        const said = `${item.label} ${item.value}${item.unit ?? ''}`;
+        const body = (
+          <>
             {start ? <Label>{item.label}</Label> : null}
             <View style={s.figure}>
               <Text
@@ -150,6 +148,27 @@ function StatStripView({
               ) : null}
             </View>
             {start ? null : <Label wrap={summary}>{item.label}</Label>}
+          </>
+        );
+        return item.onPress ? (
+          <PressableBase
+            key={item.label}
+            accessibilityRole="button"
+            accessibilityLabel={said}
+            feedback="row"
+            onPress={item.onPress}
+            style={cell(i)}
+          >
+            {body}
+          </PressableBase>
+        ) : (
+          <View
+            key={item.label}
+            accessible
+            accessibilityLabel={said}
+            style={cell(i)}
+          >
+            {body}
           </View>
         );
       })}
