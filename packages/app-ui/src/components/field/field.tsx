@@ -7,6 +7,7 @@ import {
   type Ref,
 } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   Platform,
   TextInput,
@@ -21,7 +22,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { FieldLabel, OPTIONAL_LABEL } from '../../internal/field-label';
-import { AlertGlyph } from '../../internal/glyphs';
+import { AlertGlyph, CheckGlyph } from '../../internal/glyphs';
 import { PopCheck } from '../../internal/pop-check';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { useShake, useSwitch } from '../../internal/motion';
@@ -32,6 +33,13 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
 import { Text } from '../text/text';
+
+export type FieldSubmit = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+};
 
 export type FieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -44,6 +52,7 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
   trailing?: IconSlot;
   onTrailingPress?: () => void;
   trailingLabel?: string;
+  submit?: FieldSubmit;
   unit?: string;
   valid?: boolean;
   showCount?: boolean;
@@ -118,6 +127,16 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.space[1],
   },
   grow: { flex: 1 },
+  submit: {
+    width: t.buttonSize.sm,
+    height: t.buttonSize.sm,
+    marginRight: -t.space[2],
+    borderRadius: t.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitOn: { backgroundColor: t.colors.primary },
+  submitOff: { backgroundColor: t.colors.disabledSurface },
 }));
 
 const RETRIES = 3;
@@ -139,6 +158,7 @@ export function FieldBase({
   trailing,
   onTrailingPress,
   trailingLabel,
+  submit,
   unit,
   valid,
   showCount = false,
@@ -302,6 +322,37 @@ export function FieldBase({
           />
         ) : trailing ? (
           renderIcon(trailing, icon)
+        ) : null}
+        {submit ? (
+          <PressableBase
+            accessibilityRole="button"
+            accessibilityLabel={submit.label}
+            accessibilityState={{
+              disabled: !!submit.disabled || !!submit.loading,
+              busy: !!submit.loading,
+            }}
+            disabled={!!submit.disabled || !!submit.loading}
+            disabledStyle={{}}
+            feedback="small"
+            onPress={submit.onPress}
+            style={[
+              s.submit,
+              submit.disabled && !submit.loading ? s.submitOff : s.submitOn,
+            ]}
+          >
+            {submit.loading ? (
+              <ActivityIndicator color={t.colors.primaryForeground} />
+            ) : (
+              <CheckGlyph
+                color={
+                  submit.disabled
+                    ? t.colors.disabledForeground
+                    : t.colors.primaryForeground
+                }
+                size={t.iconSize.md}
+              />
+            )}
+          </PressableBase>
         ) : null}
       </Animated.View>
       {error ? (

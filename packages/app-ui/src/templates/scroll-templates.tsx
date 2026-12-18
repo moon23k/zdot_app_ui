@@ -455,6 +455,7 @@ export function DetailTemplate({
 }
 
 export type FormTemplateProps = {
+  surface?: Surface;
   notice?: TemplateNotice;
   saveAction?: TemplateAction;
   secondaryAction?: TemplateAction;
@@ -475,7 +476,7 @@ export type MenuTemplateProps = {
 };
 
 export function MenuTemplate(props: MenuTemplateProps) {
-  return <ScrollTemplate {...props} />;
+  return <ScrollTemplate surface="card" {...props} />;
 }
 
 export type DashboardTemplateProps = {
