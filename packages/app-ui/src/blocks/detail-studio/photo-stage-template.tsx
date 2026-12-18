@@ -116,7 +116,7 @@ export function PhotoStageTemplate({
   const shift = hold
     ? Math.min(
         size.rest - size.now,
-        Math.max(0, (focus ?? 0) + t.space[3] - size.now)
+        Math.max(0, (focus ?? 0) + t.space[3] + t.radius['2xl'] - size.now)
       )
     : 0;
   const room = docked
