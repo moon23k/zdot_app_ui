@@ -123,7 +123,7 @@ const reply = (
     caption="세라믹 머그 · 10:31"
     question="머그컵 용량이 몇 ml인가요?"
     answer="세라믹 머그는 350ml예요"
-    onAction={noop}
+    onPress={noop}
   />
 );
 
@@ -192,12 +192,10 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
       urgent
       summary="원룸 · 10평 이하 · 서울 마포구"
       meta="11.05 요청"
-      actionLabel="견적 보내기"
-      onAction={noop}
       onPress={noop}
     />,
-    <RequestCard loading actionLabel="견적 보내기" />,
-    ['견적 보내기'],
+    <RequestCard loading />,
+    [],
   ],
   [
     'RequestCard closed',
@@ -337,15 +335,15 @@ describe('card loading layout 2', () => {
     expect(shown.texts).toContain('컵은 정말 예뻐요');
   });
 
-  it('AiReplyCard draws two answer lines and keeps the edit action', async () => {
+  it('AiReplyCard draws two answer lines and no text button', async () => {
     const shown = await shape(reply);
     const wait = await shape(<AiReplyCard loading image />);
     expect(wait.boxes).toEqual(repeat(shown.boxes, 4, 2));
-    expect(wait.texts).toEqual(['수정']);
+    expect(wait.texts).toEqual([]);
     const bare = await shape(
       <AiReplyCard caption="10:31" question="용량?" answer="350ml예요" />
     );
-    const waitBare = await shape(<AiReplyCard loading action={false} />);
+    const waitBare = await shape(<AiReplyCard loading />);
     expect(waitBare.boxes).toEqual(repeat(bare.boxes, 3, 2));
     expect(waitBare.texts).toEqual([]);
   });
@@ -371,7 +369,5 @@ describe('card loading layout 2', () => {
     await fireEvent.press(screen.getByText('수정'));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText('공유')).toBeTruthy();
-    await render(<RequestCard loading actionLabel="견적 보내기" />);
-    expect(screen.getByText('견적 보내기')).toBeTruthy();
   });
 });

@@ -12,8 +12,7 @@ export type AiReplyCardProps = {
   answer: string;
   caption?: string;
   image?: string | null;
-  actionLabel?: string;
-  onAction?: () => void;
+  onPress?: () => void;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
@@ -22,8 +21,6 @@ export type AiReplyCardLoadingProps = {
   loading: true;
   caption?: boolean;
   image?: boolean;
-  action?: boolean;
-  actionLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -35,7 +32,7 @@ const useStyles = makeStyles((t) => ({
   root: {
     paddingTop: t.space[4],
     paddingHorizontal: t.space[4],
-    paddingBottom: t.space[2],
+    paddingBottom: t.space[4],
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
@@ -54,12 +51,6 @@ const useStyles = makeStyles((t) => ({
     marginTop: t.space[2],
   },
   answerText: { flex: 1 },
-  foot: { alignItems: 'flex-end' },
-  action: {
-    minHeight: t.minTouchSize,
-    justifyContent: 'center',
-    paddingHorizontal: t.space[1],
-  },
   fit: { maxWidth: '100%' },
 }));
 
@@ -71,8 +62,6 @@ export function AiReplyCard(props: AiReplyCardProps | AiReplyCardLoadingProps) {
 function AiReplyCardLoading({
   caption = true,
   image = false,
-  action = true,
-  actionLabel = '수정',
   style,
 }: AiReplyCardLoadingProps) {
   const t = useTheme();
@@ -94,22 +83,6 @@ function AiReplyCardLoading({
           <Skeleton text="body" lines={ANSWER_LINES} />
         </View>
       </View>
-      {action ? (
-        <View style={s.foot}>
-          <PressableBase
-            accessibilityRole="button"
-            accessibilityLabel={actionLabel}
-            feedback="small"
-            style={s.action}
-          >
-            <Text weight="medium" tone="primary">
-              {actionLabel}
-            </Text>
-          </PressableBase>
-        </View>
-      ) : (
-        <View style={s.head} />
-      )}
     </View>
   );
 }
@@ -119,14 +92,13 @@ function AiReplyCardView({
   answer,
   caption,
   image,
-  actionLabel = '수정',
-  onAction,
+  onPress,
   style,
 }: AiReplyCardProps) {
   const t = useTheme();
   const s = useStyles();
-  return (
-    <View style={[s.root, style]}>
+  const body = (
+    <>
       {caption ? (
         <View style={s.head}>
           {image !== undefined ? (
@@ -156,23 +128,19 @@ function AiReplyCardView({
           {answer}
         </Text>
       </View>
-      {onAction ? (
-        <View style={s.foot}>
-          <PressableBase
-            accessibilityRole="button"
-            accessibilityLabel={actionLabel}
-            feedback="small"
-            onPress={onAction}
-            style={s.action}
-          >
-            <Text weight="medium" tone="primary">
-              {actionLabel}
-            </Text>
-          </PressableBase>
-        </View>
-      ) : (
-        <View style={s.head} />
-      )}
-    </View>
+    </>
+  );
+  return onPress ? (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={question}
+      feedback="row"
+      onPress={onPress}
+      style={[s.root, style]}
+    >
+      {body}
+    </PressableBase>
+  ) : (
+    <View style={[s.root, style]}>{body}</View>
   );
 }

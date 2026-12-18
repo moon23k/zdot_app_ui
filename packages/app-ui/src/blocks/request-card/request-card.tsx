@@ -1,5 +1,4 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { RowAction } from '../../components/button/row-action';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -15,8 +14,6 @@ export type RequestCardProps = {
   summary?: string;
   meta?: string;
   photos?: readonly string[];
-  actionLabel?: string;
-  onAction?: () => void;
   onPress?: () => void;
   loading?: false;
   style?: StyleProp<ViewStyle>;
@@ -28,7 +25,6 @@ export type RequestCardLoadingProps = {
   summary?: boolean;
   meta?: boolean;
   photo?: boolean;
-  actionLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -58,12 +54,6 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   name: { flexShrink: 1 },
   space: { flex: 1 },
-  foot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: t.space[3],
-  },
   fit: { maxWidth: '100%' },
 }));
 
@@ -77,7 +67,6 @@ function RequestCardLoading({
   summary = true,
   meta = true,
   photo = false,
-  actionLabel,
   style,
 }: RequestCardLoadingProps) {
   const t = useTheme();
@@ -94,18 +83,7 @@ function RequestCardLoading({
       {summary ? (
         <SkeletonText variant="label" span="long" style={s.fit} />
       ) : null}
-      {meta || actionLabel ? (
-        <View style={s.foot}>
-          {meta ? (
-            <SkeletonText variant="caption" span="mid" />
-          ) : (
-            <Text variant="caption" tone="muted">
-              {''}
-            </Text>
-          )}
-          {actionLabel ? <RowAction label={actionLabel} /> : null}
-        </View>
-      ) : null}
+      {meta ? <SkeletonText variant="caption" span="mid" /> : null}
     </>
   );
   if (!photo) return <View style={[s.card, style]}>{body}</View>;
@@ -129,8 +107,6 @@ function RequestCardView({
   summary,
   meta,
   photos = [],
-  actionLabel,
-  onAction,
   onPress,
   style,
 }: RequestCardProps) {
@@ -160,15 +136,10 @@ function RequestCardView({
           {summary}
         </Text>
       ) : null}
-      {meta || actionLabel ? (
-        <View style={s.foot}>
-          <Text variant="caption" tone="muted">
-            {meta ?? ''}
-          </Text>
-          {actionLabel && onAction ? (
-            <RowAction label={actionLabel} onPress={onAction} />
-          ) : null}
-        </View>
+      {meta ? (
+        <Text variant="caption" tone="muted">
+          {meta}
+        </Text>
       ) : null}
     </>
   );

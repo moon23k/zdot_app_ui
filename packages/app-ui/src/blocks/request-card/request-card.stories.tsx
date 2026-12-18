@@ -11,8 +11,6 @@ function Demo() {
         urgent
         summary="원룸 · 10평 이하 · 서울 마포구"
         meta="11.05 요청"
-        actionLabel="견적 보내기"
-        onAction={() => {}}
         onPress={() => {}}
       />
       <RequestCard
@@ -24,8 +22,6 @@ function Demo() {
           sample(demoPhotoIds.mug).uri,
           sample(demoPhotoIds.flatlay).uri,
         ]}
-        actionLabel="견적 보내기"
-        onAction={() => {}}
         onPress={() => {}}
       />
     </>
@@ -43,8 +39,8 @@ export const AllVariants: StoryObj<typeof meta> = {};
 export const Loading: StoryObj<typeof meta> = {
   render: () => (
     <>
-      <RequestCard loading actionLabel="견적 보내기" />
-      <RequestCard loading photo actionLabel="견적 보내기" />
+      <RequestCard loading />
+      <RequestCard loading photo />
       <Demo />
     </>
   ),

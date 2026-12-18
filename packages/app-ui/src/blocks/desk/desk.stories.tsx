@@ -273,7 +273,7 @@ function Replies() {
           caption="세라믹 머그 · 10:31"
           question="머그컵 용량이 몇 ml인가요?"
           answer="세라믹 머그는 350ml예요. 전자레인지 · 식기세척기 모두 쓸 수 있어요"
-          onAction={() => {}}
+          onPress={() => {}}
         />
         <AskedLine image="" text="머그컵 용량이 몇 ml인가요?" />
         <FillField value={text} onChangeText={setText} lines={4} editing />

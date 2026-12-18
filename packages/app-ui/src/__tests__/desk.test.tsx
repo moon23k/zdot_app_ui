@@ -261,17 +261,18 @@ describe('desk conversation parts', () => {
     expect(screen.getByText('안녕하세요')).toBeTruthy();
   });
 
-  it('runs the card action', async () => {
+  it('opens from the whole card with no text button', async () => {
     const fix = jest.fn();
     await render(
       <AiReplyCard
         question="용량?"
         answer="350ml예요"
         caption="10:31"
-        onAction={fix}
+        onPress={fix}
       />
     );
-    await fireEvent.press(screen.getByLabelText('수정'));
+    expect(screen.queryByText('수정')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '용량?' }));
     expect(fix).toHaveBeenCalled();
   });
 
