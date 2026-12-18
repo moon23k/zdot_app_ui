@@ -101,13 +101,14 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   down: { transform: [{ rotate: '90deg' }] },
-  text: {
-    position: 'absolute',
-    margin: -t.space[2],
-    padding: t.space[2],
-    borderRadius: t.radius.sm,
-  },
+  text: { position: 'absolute' },
   textOn: {
+    position: 'absolute',
+    top: -t.space[2],
+    right: -t.space[2],
+    bottom: -t.space[2],
+    left: -t.space[2],
+    borderRadius: t.radius.sm,
     borderWidth: t.lineWidth.focus,
     borderColor: t.colors.primary,
   },
@@ -257,9 +258,10 @@ export function MakeFrame({
                   width: `${textBox[2]! * 100}%`,
                   height: `${textBox[3]! * 100}%`,
                 },
-                textSelected && s.textOn,
               ]}
-            />
+            >
+              {textSelected ? <View style={s.textOn} /> : null}
+            </PressableBase>
           ) : null}
           {showRatio ? (
             <PressableBase
