@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { LogoTile } from '../../components/logo-tile/logo-tile';
 import { Photo } from '../../components/photo/photo';
+import { PressableBase } from '../../internal/pressable-base';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { useTheme } from '../../theme/theme-provider';
@@ -15,6 +16,8 @@ export type DeskMessageProps = {
   aiLabel?: string;
   photos?: readonly string[];
   avatar?: DeskMessageAvatar;
+  onPress?: () => void;
+  pressLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -117,6 +120,8 @@ function DeskMessageContent({
   aiLabel = 'AI가 보냄',
   photos = [],
   avatar,
+  onPress,
+  pressLabel,
   style,
 }: DeskMessageProps) {
   const t = useTheme();
@@ -138,9 +143,21 @@ function DeskMessageContent({
       ) : null}
       {body ? (
         <View style={[s.line, mine && s.lineMine]}>
-          <View style={[s.bubble, s.lineBubble, mine && s.bubbleMine]}>
-            <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
-          </View>
+          {onPress ? (
+            <PressableBase
+              accessibilityRole="button"
+              accessibilityLabel={pressLabel ?? body}
+              feedback="small"
+              onPress={onPress}
+              style={[s.bubble, s.lineBubble, mine && s.bubbleMine]}
+            >
+              <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
+            </PressableBase>
+          ) : (
+            <View style={[s.bubble, s.lineBubble, mine && s.bubbleMine]}>
+              <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
+            </View>
+          )}
           {meta && !photos.length ? (
             <View style={s.meta}>
               {ai ? <AiMark size={MARK} /> : null}
