@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import { Image, View, type LayoutChangeEvent } from 'react-native';
 import { CreditCost } from '../../components/credit/credit';
 import { Skeleton } from '../../components/skeleton/skeleton';
@@ -11,6 +17,7 @@ import { PreviewTile } from '../../internal/preview-tile';
 import { RatioGlyphRow } from '../ratio-glyph-row/ratio-glyph-row';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
+import { StageFocusContext } from '../detail-studio/photo-stage-template';
 import { makeStyles } from '../../utils/styles';
 
 export type MakeFrameProps = {
@@ -183,6 +190,16 @@ export function MakeFrame({
   const t = useTheme();
   const s = useStyles();
   const desk = useBackdrop() === 'desk';
+  const focus = useContext(StageFocusContext);
+  const mark = useRef<ComponentRef<typeof View>>(null);
+  const report = () => {
+    const stage = focus?.stage.current;
+    if (!stage || !mark.current) return;
+    mark.current.measureLayout(stage, (_x, y, _w, h) => focus.report(y + h));
+  };
+  useEffect(() => {
+    if (!textSelected) focus?.report(null);
+  }, [textSelected, focus]);
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const measure = (e: LayoutChangeEvent) =>
     setRoom({
@@ -260,7 +277,9 @@ export function MakeFrame({
                 },
               ]}
             >
-              {textSelected ? <View style={s.textOn} /> : null}
+              {textSelected ? (
+                <View ref={mark} style={s.textOn} onLayout={report} />
+              ) : null}
             </PressableBase>
           ) : null}
           {showRatio ? (

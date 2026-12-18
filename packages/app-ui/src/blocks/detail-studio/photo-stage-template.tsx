@@ -1,5 +1,14 @@
-import { useState, type ReactNode } from 'react';
 import {
+  createContext,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import {
+  Keyboard,
   KeyboardAvoidingView,
   View,
   type LayoutChangeEvent,
@@ -26,9 +35,17 @@ export type PhotoStageTemplateProps = {
 
 const CLEAR = { backgroundColor: 'transparent' } as const;
 
+export type StageFocus = {
+  stage: RefObject<ComponentRef<typeof View> | null>;
+  report: (bottom: number | null) => void;
+};
+
+export const StageFocusContext = createContext<StageFocus | null>(null);
+
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
-  stage: { flex: 1, backgroundColor: t.colors.recess },
+  stage: { flex: 1, overflow: 'hidden', backgroundColor: t.colors.recess },
+  fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   panel: {
     backgroundColor: t.colors.surface,
     borderTopWidth: 1,
@@ -81,6 +98,27 @@ export function PhotoStageTemplate({
   const docked = float !== undefined;
   const measure = (e: LayoutChangeEvent) =>
     setLift(e.nativeEvent.layout.height);
+  const [size, setSize] = useState({ now: 0, rest: 0 });
+  const [focus, setFocus] = useState<number | null>(null);
+  const inner = useRef<ComponentRef<typeof View>>(null);
+  const scope = useMemo<StageFocus>(
+    () => ({ stage: inner, report: setFocus }),
+    []
+  );
+  const fit = (e: LayoutChangeEvent) => {
+    const now = e.nativeEvent.layout.height;
+    setSize((was) => ({
+      now,
+      rest: Keyboard.isVisible() && was.rest ? was.rest : now,
+    }));
+  };
+  const hold = size.rest > 0 && size.now < size.rest;
+  const shift = hold
+    ? Math.min(
+        size.rest - size.now,
+        Math.max(0, (focus ?? 0) + t.space[3] - size.now)
+      )
+    : 0;
   const room = docked
     ? {
         paddingTop: t.space[4],
@@ -95,18 +133,33 @@ export function PhotoStageTemplate({
     >
       <BackdropScope backdrop={backdrop}>
         {bar}
-        <View style={[s.stage, desk && CLEAR]}>
-          <View style={[s.overlay, room]}>{children}</View>
-          {float ? (
-            <View pointerEvents="box-none" style={s.float} onLayout={measure}>
-              {float}
-            </View>
-          ) : null}
-          {overlay ? (
-            <View pointerEvents="box-none" style={s.overlay}>
-              {overlay}
-            </View>
-          ) : null}
+        <View style={[s.stage, desk && CLEAR]} onLayout={fit}>
+          <View
+            ref={inner}
+            pointerEvents="box-none"
+            style={[
+              s.fill,
+              hold && {
+                bottom: undefined,
+                height: size.rest,
+                transform: [{ translateY: -shift }],
+              },
+            ]}
+          >
+            <StageFocusContext.Provider value={scope}>
+              <View style={[s.overlay, room]}>{children}</View>
+            </StageFocusContext.Provider>
+            {float ? (
+              <View pointerEvents="box-none" style={s.float} onLayout={measure}>
+                {float}
+              </View>
+            ) : null}
+            {overlay ? (
+              <View pointerEvents="box-none" style={s.overlay}>
+                {overlay}
+              </View>
+            ) : null}
+          </View>
         </View>
         {panel || footer ? (
           <View
