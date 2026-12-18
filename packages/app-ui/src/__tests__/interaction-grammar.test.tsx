@@ -212,7 +212,7 @@ describe('ValueSheet', () => {
     expect(screen.getByText('원')).toBeTruthy();
     await fireEvent.changeText(input, '45,0a00');
     expect(screen.getByLabelText('기본 배송비').props.value).toBe('45,000');
-    await fireEvent.press(screen.getByText('저장'));
+    await fireEvent.press(screen.getByLabelText('저장'));
     expect(onSubmit).toHaveBeenCalledWith('45000');
   });
 
@@ -227,7 +227,7 @@ describe('ValueSheet', () => {
         onSubmit={onSubmit}
       />
     );
-    await fireEvent.press(screen.getByText('저장'));
+    await fireEvent.press(screen.getByLabelText('저장'));
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

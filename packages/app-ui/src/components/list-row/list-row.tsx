@@ -42,6 +42,7 @@ export type ListRowIconAction = {
   label: string;
   onPress?: () => void;
   onPressAt?: (anchor: SectionAnchor) => void;
+  plain?: boolean;
 };
 
 export type ListRowKind = 'default' | 'danger' | 'info' | 'total';
@@ -65,7 +66,7 @@ export type ListRowProps = Omit<
   trailing?: IconSlot;
   chevron?: boolean;
   value?: string;
-  valueTone?: 'default' | 'muted' | 'ink' | 'danger';
+  valueTone?: 'default' | 'muted' | 'ink' | 'warning' | 'danger';
   loading?: boolean;
   pending?: boolean;
   meta?: string;
@@ -176,7 +177,14 @@ const useStyles = makeStyles((t) => ({
   },
   dimmed: { opacity: t.opacity.disabled },
   body: { flex: 1 },
-  trailing: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  trailing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[2],
+    flexShrink: 1,
+    maxWidth: '62%',
+  },
+  value: { flexShrink: 1 },
   locked: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   mark: {
     width: MARK,
@@ -269,15 +277,17 @@ function valueToneOf(
 ): TextTone {
   return tone === 'danger'
     ? 'danger'
-    : tone === 'muted'
-      ? 'muted'
-      : tone === 'ink' || kind === 'total'
-        ? 'title'
-        : strong
-          ? 'point'
-          : arrow && kind !== 'info'
-            ? 'muted'
-            : 'foreground';
+    : tone === 'warning'
+      ? 'warning'
+      : tone === 'muted'
+        ? 'muted'
+        : tone === 'ink' || kind === 'total'
+          ? 'title'
+          : strong
+            ? 'point'
+            : arrow && kind !== 'info'
+              ? 'muted'
+              : 'foreground';
 }
 
 function heightOf(lines: number) {
@@ -368,6 +378,28 @@ function AnchoredIconAction({
   );
 }
 
+function PlainIconAction({
+  item,
+  disabled,
+}: {
+  item: ListRowIconAction;
+  disabled?: boolean;
+}) {
+  const t = useTheme();
+  return (
+    <PressableBase
+      accessibilityRole="button"
+      accessibilityLabel={item.label}
+      hitSlop={(t.minTouchSize - t.iconSize.sm) / 2}
+      feedback="small"
+      onPress={item.onPress}
+      disabled={disabled}
+    >
+      {renderIcon(item.icon, { color: t.icon.muted, size: t.iconSize.sm })}
+    </PressableBase>
+  );
+}
+
 function IconActions({
   actions,
   disabled,
@@ -384,6 +416,8 @@ function IconActions({
             item={item}
             disabled={disabled}
           />
+        ) : item.plain ? (
+          <PlainIconAction key={item.label} item={item} disabled={disabled} />
         ) : (
           <IconButton
             key={item.label}
@@ -835,6 +869,8 @@ function ListRowContent({
             <Text
               variant={valueVariant}
               tone={valueInk}
+              numberOfLines={1}
+              style={s.value}
               weight={
                 strong || valueTone === 'ink' || tone === 'total'
                   ? 'medium'

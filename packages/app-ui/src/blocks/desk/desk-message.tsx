@@ -50,7 +50,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3] + t.space[1] / 2,
     paddingVertical: t.space[2] + t.space[1] / 2,
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.tile,
   },
   bubbleMine: { backgroundColor: t.colors.primaryEdge },
   bubbleFull: { width: '76%' },
@@ -61,7 +61,7 @@ const useStyles = makeStyles((t) => ({
     maxWidth: '76%',
     padding: t.space[1],
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.tile,
   },
   photo: { width: PHOTO },
   meta: {
@@ -71,6 +71,9 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[1],
   },
   time: { letterSpacing: 0 },
+  line: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[1] },
+  lineMine: { flexDirection: 'row-reverse' },
+  lineBubble: { flexShrink: 1, maxWidth: '76%' },
   day: {
     letterSpacing: 0,
     textAlign: 'center',
@@ -91,14 +94,16 @@ function DeskMessageLoading({
   const s = useStyles();
   return (
     <View style={[s.root, mine ? s.mine : s.theirs, style]}>
-      <View style={[s.bubble, s.bubbleFull, mine && s.bubbleMine]}>
-        <Skeleton text="body" lines={2} />
-      </View>
-      {time ? (
-        <View style={s.meta}>
-          <SkeletonText variant="caption" span="mid" />
+      <View style={[s.line, mine && s.lineMine]}>
+        <View style={[s.bubble, s.bubbleFull, mine && s.bubbleMine]}>
+          <Skeleton text="body" lines={2} />
         </View>
-      ) : null}
+        {time ? (
+          <View style={s.meta}>
+            <SkeletonText variant="caption" span="mid" />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -127,8 +132,18 @@ function DeskMessageContent({
         </Text>
       ) : null}
       {body ? (
-        <View style={[s.bubble, mine && s.bubbleMine]}>
-          <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
+        <View style={[s.line, mine && s.lineMine]}>
+          <View style={[s.bubble, s.lineBubble, mine && s.bubbleMine]}>
+            <Text tone={mine ? 'onPrimary' : 'default'}>{body}</Text>
+          </View>
+          {meta && !photos.length ? (
+            <View style={s.meta}>
+              {ai ? <AiMark size={MARK} /> : null}
+              <Text variant="caption" tone="muted" style={s.time}>
+                {meta}
+              </Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
       {photos.length ? (
@@ -143,7 +158,7 @@ function DeskMessageContent({
           ))}
         </View>
       ) : null}
-      {meta ? (
+      {meta && (!body || photos.length) ? (
         <View style={s.meta}>
           {ai ? <AiMark size={MARK} /> : null}
           <Text variant="caption" tone="muted" style={s.time}>

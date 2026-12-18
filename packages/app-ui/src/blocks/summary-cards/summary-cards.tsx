@@ -46,6 +46,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
   },
+  tileThird: { flexBasis: 0, minWidth: 0 },
   band: { flexDirection: 'row', gap: t.space[1] },
   month: { flex: 1, alignItems: 'center', gap: t.space[1] },
   cell: { alignSelf: 'stretch', height: 28, borderRadius: t.radius.sm },
@@ -303,7 +304,10 @@ function ValueTilesLoading({ items, size = 'md' }: ValueTilesLoadingProps) {
   return (
     <View style={s.tiles}>
       {items.map((item) => (
-        <View key={item.key} style={[s.tile, lg && s.tileLg]}>
+        <View
+          key={item.key}
+          style={[s.tile, items.length === 3 && s.tileThird, lg && s.tileLg]}
+        >
           <TileHead label={item.label} icon={item.icon} />
           <SkeletonText variant={lg ? 'display' : 'bodyLg'} span="short" />
         </View>
@@ -361,12 +365,15 @@ function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
             accessibilityLabel={`${item.label} ${item.value}${item.unit ?? ''}`}
             onPress={item.onPress}
             feedback="row"
-            style={[s.tile, lg && s.tileLg]}
+            style={[s.tile, items.length === 3 && s.tileThird, lg && s.tileLg]}
           >
             {body}
           </PressableBase>
         ) : (
-          <View key={item.key} style={[s.tile, lg && s.tileLg]}>
+          <View
+            key={item.key}
+            style={[s.tile, items.length === 3 && s.tileThird, lg && s.tileLg]}
+          >
             {body}
           </View>
         );

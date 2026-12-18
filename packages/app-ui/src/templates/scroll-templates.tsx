@@ -77,6 +77,7 @@ const HERO_MEDIA = 56;
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   plain: { backgroundColor: t.colors.surface },
+  footnote: { textAlign: 'center', paddingTop: t.layout.sectionGap },
   content: { flexGrow: 1, paddingBottom: t.layout.sectionGap },
   top: {
     flexDirection: 'row',
@@ -469,14 +470,29 @@ export function FormTemplate({ saveAction, ...rest }: FormTemplateProps) {
 }
 
 export type MenuTemplateProps = {
+  footnote?: string;
   refreshing?: boolean;
   onRefresh?: () => void;
   bottomInset?: number;
   children: ReactNode;
 };
 
-export function MenuTemplate(props: MenuTemplateProps) {
-  return <ScrollTemplate surface="card" {...props} />;
+export function MenuTemplate({
+  footnote,
+  children,
+  ...rest
+}: MenuTemplateProps) {
+  const s = useStyles();
+  return (
+    <ScrollTemplate surface="card" {...rest}>
+      {children}
+      {footnote ? (
+        <Text variant="caption" tone="muted" style={s.footnote}>
+          {footnote}
+        </Text>
+      ) : null}
+    </ScrollTemplate>
+  );
 }
 
 export type DashboardTemplateProps = {

@@ -329,7 +329,8 @@ describe('row loading content', () => {
     await render(<DeskMessage loading mine time />);
     const json = screen.toJSON() as Node;
     expect(styleOf(json).alignItems).toBe('flex-end');
-    expect(styleOf(json.children![0] as Node).backgroundColor).toBe(
+    const line = json.children![0] as Node;
+    expect(styleOf(line.children![0] as Node).backgroundColor).toBe(
       t.colors.primaryEdge
     );
   });
