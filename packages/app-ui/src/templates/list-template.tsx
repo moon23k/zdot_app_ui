@@ -56,12 +56,28 @@ export type ListTemplateProps<T> = {
     onPress: () => void;
   };
   bottomInset?: number;
-  fill?: 'background' | 'surface';
+  fill?: 'background' | 'surface' | 'card';
 };
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   surface: { backgroundColor: t.colors.surface },
+  group: {
+    marginHorizontal: t.layout.screenX,
+    paddingHorizontal: t.space[5],
+    backgroundColor: t.colors.surface,
+  },
+  groupFirst: {
+    marginTop: t.layout.groupGap,
+    paddingTop: t.space[2],
+    borderTopLeftRadius: t.radius.xl,
+    borderTopRightRadius: t.radius.xl,
+  },
+  groupLast: {
+    paddingBottom: t.space[2],
+    borderBottomLeftRadius: t.radius.xl,
+    borderBottomRightRadius: t.radius.xl,
+  },
   filters: {
     gap: t.layout.groupGap,
     paddingTop: t.space[2],
@@ -138,6 +154,7 @@ export function ListTemplate<T>({
   const s = useStyles();
   const head = filters ? <View style={s.filters}>{filters}</View> : null;
   const plain = fill === 'surface';
+  const grouped = fill === 'card' && columns === 1;
   const refreshControl = useRefreshControl(refreshing, onRefresh);
 
   const loading = status === 'loading';
@@ -155,7 +172,17 @@ export function ListTemplate<T>({
   const cell: ListRenderItem<T> = (info) => (
     <Animated.View
       entering={fading ? revealIn(t) : undefined}
-      style={columns > 1 ? s.cell : undefined}
+      style={
+        grouped
+          ? [
+              s.group,
+              info.index === 0 && s.groupFirst,
+              info.index === rows.length - 1 && s.groupLast,
+            ]
+          : columns > 1
+            ? s.cell
+            : undefined
+      }
     >
       {plain && info.index === 0 && !head && !pinned ? (
         <SectionRoot pull>{renderItem(info)}</SectionRoot>
