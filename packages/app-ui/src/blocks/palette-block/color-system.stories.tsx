@@ -9,7 +9,7 @@ import { ColorBandList } from '../color-band-list/color-band-list';
 import { ColorFamilyTabs } from '../color-family-tabs/color-family-tabs';
 import { StepScreen } from '../step-screen/step-screen';
 import { ToneStrip } from '../tone-strip/tone-strip';
-import { ColorDots, PaletteBlock } from './palette-block';
+import { ColorDots, PaletteBlock, PaletteCard } from './palette-block';
 
 const families = [
   { value: 'red', label: '빨강', color: '#B64C2F' },
@@ -125,6 +125,12 @@ function Detail() {
       <DetailTemplate
         primaryAction={{ label: '이 컬러로 팔레트 보기', onPress: () => {} }}
       >
+        <ListSection inset>
+          <PaletteCard
+            name="서교 베이커리"
+            colors={['#F7EFE6', '#8A4B2A', '#F2E2D8', '#2B1A12']}
+          />
+        </ListSection>
         <ListSection title="톤 단계" inset>
           <ToneStrip colors={tones} />
         </ListSection>
