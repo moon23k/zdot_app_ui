@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { makeStyles } from '../utils/styles';
+import { ColorCodeLine } from './color-code-line';
 import { MotionTiles, type MotionTileEffect } from './motion-tiles';
+import { PhotoReel, type PhotoReelItem } from './photo-reel';
+import { RingRuler } from './ring-ruler';
 import { SpectrumPlane } from './spectrum-plane';
 import { SwatchStrip } from './swatch-strip';
 
@@ -24,8 +27,24 @@ function Demo() {
   const [bg, setBg] = useState('c2');
   const [effect, setEffect] = useState<MotionTileEffect>('push');
   const [tone, setTone] = useState({ h: 24, l: 25 });
+  const [hex, setHex] = useState('#4e3222');
+  const [reel, setReel] = useState<PhotoReelItem[]>([
+    { key: 'a', uri: PHOTO, label: '1번 사진' },
+    { key: 'b', uri: BACK, label: '2번 사진' },
+  ]);
+  const [axis, setAxis] = useState('blur');
+  const [level, setLevel] = useState({ blur: 46, light: 50 });
   return (
     <View style={s.root}>
+      <PhotoReel
+        items={reel}
+        selected="a"
+        onSelect={() => undefined}
+        onMove={setReel}
+        onRemove={(key) => setReel(reel.filter((item) => item.key !== key))}
+        onAdd={() => undefined}
+        addLabel="사진 추가"
+      />
       <SwatchStrip
         selected={bg}
         onPress={setBg}
@@ -49,6 +68,22 @@ function Demo() {
         lightness={tone.l}
         onChange={(h, l) => setTone({ h, l })}
         label="색 스펙트럼"
+      />
+      <ColorCodeLine
+        color={hex}
+        onChange={setHex}
+        label="색 스펙트럼"
+        codeLabel="색 코드"
+      />
+      <RingRuler
+        items={[
+          { key: 'blur', label: '흐림 효과', shown: String(level.blur) },
+          { key: 'light', label: '밝기', shown: String(level.light - 50) },
+        ]}
+        selected={axis}
+        onSelect={setAxis}
+        value={axis === 'blur' ? level.blur : level.light}
+        onChange={(v) => setLevel({ ...level, [axis]: v })}
       />
       <MotionTiles
         selected={effect}
