@@ -1,5 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
@@ -324,13 +328,17 @@ export function PreviewEditTemplate({
   const deviceTip = useIconTip();
   const [comparing, setComparing] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
+  const bare = tray === null && !tools.length && !choices?.length;
   const barBottom = bottomInset + t.space[4];
   const hold = (next: boolean) => {
     setComparing(next);
     onCompareChange?.(next);
   };
   return (
-    <View style={[s.root, { backgroundColor: bg }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[s.root, { backgroundColor: bg }]}
+    >
       <BackdropScope backdrop={backdrop}>
         <NavHeader
           title={title}
@@ -396,39 +404,41 @@ export function PreviewEditTemplate({
         <View style={s.card}>
           <View style={s.stage}>{children}</View>
         </View>
-        <View
-          onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
-          style={[
-            s.bar,
-            !tools.length && s.barBare,
-            { marginBottom: barBottom },
-          ]}
-        >
-          {tray ??
-            (choices?.length ? (
-              <View style={s.choices}>
-                {choices.map((choice) => (
-                  <ChoiceTile key={choice.key} choice={choice} />
+        {bare ? null : (
+          <View
+            onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
+            style={[
+              s.bar,
+              !tools.length && s.barBare,
+              { marginBottom: barBottom },
+            ]}
+          >
+            {tray ??
+              (choices?.length ? (
+                <View style={s.choices}>
+                  {choices.map((choice) => (
+                    <ChoiceTile key={choice.key} choice={choice} />
+                  ))}
+                </View>
+              ) : null)}
+            {tools.length ? (
+              <View accessibilityRole="tablist" style={s.tabs}>
+                {tools.map((item) => (
+                  <ToolTab
+                    key={item.key}
+                    tool={item}
+                    selected={item.key === tool}
+                    onPress={() => {
+                      if (item.key !== tool) onToolChange(item.key);
+                    }}
+                  />
                 ))}
               </View>
-            ) : null)}
-          {tools.length ? (
-            <View accessibilityRole="tablist" style={s.tabs}>
-              {tools.map((item) => (
-                <ToolTab
-                  key={item.key}
-                  tool={item}
-                  selected={item.key === tool}
-                  onPress={() => {
-                    if (item.key !== tool) onToolChange(item.key);
-                  }}
-                />
-              ))}
-            </View>
-          ) : null}
-        </View>
-        <ToastHost bottom={barBottom + barHeight + t.space[3]} />
+            ) : null}
+          </View>
+        )}
+        <ToastHost bottom={barBottom + (bare ? 0 : barHeight) + t.space[3]} />
       </BackdropScope>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

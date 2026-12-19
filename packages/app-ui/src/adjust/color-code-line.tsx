@@ -24,7 +24,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   plane: { flex: 1 },
-  code: { width: t.space[16] + t.space[12] },
+  code: { width: t.space[16] * 2 },
 }));
 
 export function ColorCodeLine({

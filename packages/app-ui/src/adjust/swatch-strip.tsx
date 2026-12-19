@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import {
   Image,
   ScrollView,
@@ -121,11 +121,30 @@ export function SwatchStrip({
 }: SwatchStripProps) {
   const s = useStyles();
   const t = useTheme();
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const width = useRef(0);
+  const spots = useRef(new Map<string, { x: number; w: number }>());
+  const reveal = (key: string | null | undefined, animated: boolean) => {
+    const spot = key ? spots.current.get(key) : undefined;
+    if (!spot || !width.current) return;
+    scroller.current?.scrollTo({
+      x: Math.max(0, spot.x + spot.w / 2 - width.current / 2),
+      animated,
+    });
+  };
+  useEffect(() => {
+    reveal(selected, true);
+  }, [selected]);
   return (
     <ScrollView
+      ref={scroller}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={s.row}
+      onLayout={(e) => {
+        width.current = e.nativeEvent.layout.width;
+        reveal(selected, false);
+      }}
       style={style}
     >
       {items.map((item) => {
@@ -137,6 +156,11 @@ export function SwatchStrip({
             accessibilityLabel={item.label}
             accessibilityState={{ selected: on }}
             onPress={() => onPress(item.key)}
+            onLayout={(e) => {
+              const { x, width: w } = e.nativeEvent.layout;
+              spots.current.set(item.key, { x, w });
+              if (on) reveal(item.key, false);
+            }}
             style={[s.cell, on && s.on]}
           >
             <View

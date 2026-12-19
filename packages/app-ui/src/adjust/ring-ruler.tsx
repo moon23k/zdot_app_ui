@@ -86,6 +86,7 @@ export function RingRuler({
         value={value}
         onChange={onChange}
         accessibilityLabel={current?.label ?? ''}
+        figure={false}
         style={s.ruler}
       />
     </View>

@@ -24,6 +24,7 @@ export type AxisRulerProps = {
   value: number;
   onChange: (value: number) => void;
   accessibilityLabel: string;
+  figure?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -52,6 +53,7 @@ const steps = AXIS_MAX - AXIS_MIN;
 
 const useStyles = makeStyles((t) => ({
   root: { height: t.typography.display.lineHeight + t.space[2] + STAGE },
+  bare: { height: STAGE },
   figure: {
     position: 'absolute',
     top: 0,
@@ -82,6 +84,7 @@ export function AxisRuler({
   value: raw,
   onChange,
   accessibilityLabel,
+  figure = true,
   style,
 }: AxisRulerProps) {
   const t = useTheme();
@@ -237,10 +240,10 @@ export function AxisRuler({
 
   return (
     <View
-      style={[s.root, style]}
+      style={[figure ? s.root : s.bare, style]}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
     >
-      {span > 0 ? (
+      {figure && span > 0 ? (
         <Text
           variant="display"
           weight="regular"
