@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Sortable from 'react-native-sortables';
 import { useTheme } from '../theme/theme-provider';
@@ -17,7 +17,10 @@ export type SortableGridProps<T> = {
   enabled?: boolean;
   itemLabel?: (item: T) => string;
   moveLabels?: [string, string];
+  onDropOut?: (item: T, index: number) => void;
 };
+
+const OUT = 56;
 
 export function SortableGrid<T>({
   data,
@@ -30,8 +33,13 @@ export function SortableGrid<T>({
   enabled = true,
   itemLabel,
   moveLabels = ['앞으로 이동', '뒤로 이동'],
+  onDropOut,
 }: SortableGridProps<T>) {
   const t = useTheme();
+  const lift = useRef<{ from: number | null; to: number }>({
+    from: null,
+    to: 0,
+  });
   const spacing = gap ?? t.space[2];
 
   const move = (from: number, to: number) => {
@@ -50,7 +58,28 @@ export function SortableGrid<T>({
       sortEnabled={enabled}
       activeItemScale={1.03}
       inactiveItemOpacity={1}
+      onDragMove={
+        onDropOut
+          ? ({ touchData }) => {
+              const at = lift.current;
+              if (at.from === null) at.from = touchData.absoluteY;
+              at.to = touchData.absoluteY;
+            }
+          : undefined
+      }
       onDragEnd={({ data: next, fromIndex, toIndex }) => {
+        const { from, to } = lift.current;
+        lift.current = { from: null, to: 0 };
+        const item = data[fromIndex];
+        if (
+          onDropOut &&
+          item !== undefined &&
+          from !== null &&
+          from - to > OUT
+        ) {
+          onDropOut(item, fromIndex);
+          return;
+        }
         if (fromIndex !== toIndex)
           onDataChange(next, { from: fromIndex, to: toIndex });
       }}

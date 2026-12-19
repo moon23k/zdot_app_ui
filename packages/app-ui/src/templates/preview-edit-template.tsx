@@ -48,6 +48,7 @@ export type PreviewEditTemplateProps = {
   deviceNotes?: Partial<Record<PreviewDevice, string>>;
   compareLabel?: string;
   onCompareChange?: (comparing: boolean) => void;
+  actions?: ReactNode;
   children: ReactNode;
   choices?: readonly PreviewEditChoice[];
   tray?: ReactNode;
@@ -304,6 +305,7 @@ export function PreviewEditTemplate({
   deviceNotes,
   compareLabel = '원본과 비교',
   onCompareChange,
+  actions,
   children,
   choices,
   tray,
@@ -388,6 +390,7 @@ export function PreviewEditTemplate({
               </Text>
             </PressableBase>
           ) : null}
+          {actions}
         </View>
         <View style={s.card}>
           <View style={s.stage}>{children}</View>

@@ -45,3 +45,20 @@ export {
   DialRuler,
   type DialRulerProps,
 } from './dial-ruler';
+export {
+  MotionTiles,
+  type MotionTileEffect,
+  type MotionTileItem,
+  type MotionTilesProps,
+} from './motion-tiles';
+export {
+  SPECTRUM_SATURATION,
+  SpectrumPlane,
+  spectrumHex,
+  type SpectrumPlaneProps,
+} from './spectrum-plane';
+export {
+  SwatchStrip,
+  type SwatchStripItem,
+  type SwatchStripProps,
+} from './swatch-strip';
