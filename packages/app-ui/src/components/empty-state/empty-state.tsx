@@ -40,7 +40,6 @@ const ICON = { screen: 40, section: 20 };
 const useStyles = makeStyles((t) => ({
   screen: {
     flexGrow: 1,
-    backgroundColor: t.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: t.space[8],

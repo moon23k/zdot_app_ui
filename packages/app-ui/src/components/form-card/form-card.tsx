@@ -1,4 +1,5 @@
 import {
+  isValidElement,
   useCallback,
   useContext,
   useRef,
@@ -22,6 +23,7 @@ import {
 import {
   BleedContext,
   SectionContext,
+  StackGapContext,
   SurfaceContext,
   flatten,
   useSectionMark,
@@ -92,6 +94,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   footed: { overflow: 'hidden' },
+  spaced: { marginTop: t.layout.groupGap },
   sunken: { backgroundColor: t.colors.background },
   flat: { backgroundColor: t.colors.surface },
   band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
@@ -262,6 +265,20 @@ export function FormCard({
     const slot = key ? slots[key] : undefined;
     return slot?.rows === 1 ? slot.inset : null;
   };
+  const hidden = (key: string) => {
+    const slot = slots[key];
+    return !!slot && slot.skips > 0 && slot.rows === 0;
+  };
+  const rowish = (item: { key: string; node: ReactNode }) =>
+    (slots[item.key]?.rows ?? 0) > 0 ||
+    (isValidElement(item.node) &&
+      (item.node.type === InlineField || item.node.type === FormRow));
+  const spaced = new Set<number>();
+  items.reduce<{ key: string; node: ReactNode } | null>((prev, item, index) => {
+    if (hidden(item.key)) return prev;
+    if (prev && (!rowish(prev) || !rowish(item))) spaced.add(index);
+    return item;
+  }, null);
   const top = edgeOf(shown[0]?.key);
   const bottom = edgeOf(shown[shown.length - 1]?.key);
   const head = !!(title || aside || count !== undefined);
@@ -290,13 +307,22 @@ export function FormCard({
       <SurfaceContext.Provider value="card">
         <SectionContext.Provider value={null}>
           <BleedContext.Provider value={0}>
-            <FlushRowContext.Provider value>
-              {items.map((item) => (
-                <RowEdgeContext.Provider key={item.key} value={mark(item.key)}>
-                  {item.node}
-                </RowEdgeContext.Provider>
-              ))}
-            </FlushRowContext.Provider>
+            <StackGapContext.Provider value={0}>
+              <FlushRowContext.Provider value>
+                {items.map((item, index) => (
+                  <RowEdgeContext.Provider
+                    key={item.key}
+                    value={mark(item.key)}
+                  >
+                    {spaced.has(index) ? (
+                      <View style={s.spaced}>{item.node}</View>
+                    ) : (
+                      item.node
+                    )}
+                  </RowEdgeContext.Provider>
+                ))}
+              </FlushRowContext.Provider>
+            </StackGapContext.Provider>
           </BleedContext.Provider>
         </SectionContext.Provider>
       </SurfaceContext.Provider>

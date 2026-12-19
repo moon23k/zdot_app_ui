@@ -12,6 +12,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useTheme } from '../theme/theme-provider';
 import type { ThemeTokens } from '../types';
 import { curve } from './motion';
+import { StackGapContext } from './surface';
 import { useReducedMotion } from './use-reduced-motion';
 
 export type LoadPhase = 'wait' | 'skeleton' | 'content';
@@ -180,7 +181,8 @@ export function Settle({
   style?: StyleProp<ViewStyle>;
 }) {
   const gate = useLoadGate(loading);
-  const style = fill ? [styles.fill, given] : given;
+  const gap = useContext(StackGapContext);
+  const style = [fill ? styles.fill : null, gap ? { gap } : null, given];
   return gate.phase === 'content' ? (
     <RevealSlot key="content" gate={gate} style={style}>
       {children}

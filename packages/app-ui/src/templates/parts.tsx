@@ -14,6 +14,8 @@ import { SectionHead } from '../internal/section-head';
 import {
   BleedContext,
   SectionContext,
+  StackGapContext,
+  useScreenSurface,
   useSectionMark,
   useSectionSlots,
   useSurface,
@@ -322,6 +324,8 @@ export function ListSection({
   const s = useStyles();
   const bleed = useContext(BleedContext);
   const plain = useSurface() === 'plain';
+  const screen = useScreenSurface();
+  const stacking = stack ?? (!!inset && !plain && screen === 'card');
   const titled = !!title || !!card;
   const band = useSectionMark(titled);
   const { stacked, nodes } = useSectionSlots(titled ? null : children);
@@ -362,15 +366,23 @@ export function ListSection({
       {edge}
       {head}
       <BleedContext.Provider value={inset ? bleed + t.layout.screenX : bleed}>
-        {inset || stack ? (
-          <View
-            style={[inset && s.inset, stack && s.stack, stacked && s.stacked]}
-          >
-            {body}
-          </View>
-        ) : (
-          body
-        )}
+        <StackGapContext.Provider
+          value={stacking && !stacked ? t.layout.groupGap : 0}
+        >
+          {inset || stacking ? (
+            <View
+              style={[
+                inset && s.inset,
+                stacking && s.stack,
+                stacked && s.stacked,
+              ]}
+            >
+              {body}
+            </View>
+          ) : (
+            body
+          )}
+        </StackGapContext.Provider>
       </BleedContext.Provider>
     </View>
   );

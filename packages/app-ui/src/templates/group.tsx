@@ -3,11 +3,12 @@ import { View } from 'react-native';
 import { RowEdgeContext } from '../internal/flush-row';
 import { AlertGlyph } from '../internal/glyphs';
 import { SectionHead } from '../internal/section-head';
-import { useSectionSlots } from '../internal/surface';
+import { StackGapContext, useSectionSlots } from '../internal/surface';
 import { Settle } from '../internal/settle';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
 import type { LoadStatus } from '../theme/contract';
+import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 
 export type GroupProps = {
@@ -35,10 +36,13 @@ export function Group({
   onRetry,
   children,
 }: GroupProps) {
+  const t = useTheme();
   const s = useStyles();
   const { stacked, nodes } = useSectionSlots(children);
   const body = (
-    <RowEdgeContext.Provider value={null}>{nodes}</RowEdgeContext.Provider>
+    <StackGapContext.Provider value={stacked ? 0 : t.layout.groupGap}>
+      <RowEdgeContext.Provider value={null}>{nodes}</RowEdgeContext.Provider>
+    </StackGapContext.Provider>
   );
   return (
     <View

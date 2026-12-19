@@ -29,6 +29,8 @@ export function useScreenSurface(): Surface | null {
 
 export const BleedContext = createContext(0);
 
+export const StackGapContext = createContext(0);
+
 export const SectionContext = createContext<SectionMark | null>(null);
 
 export const ROOT_SECTION: SectionMark = () => () => {};
