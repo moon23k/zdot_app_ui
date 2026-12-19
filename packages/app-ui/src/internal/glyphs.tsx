@@ -66,7 +66,7 @@ import {
   WAND,
   SLIDERS,
 } from './lucide-icons';
-import { vectorGlyph } from './vector-glyph';
+import { vectorGlyph, type IconNode } from './vector-glyph';
 import type { IconRenderProps } from './icon';
 import { useTheme } from '../theme/theme-provider';
 import { strokeOf } from './stroke';
@@ -768,3 +768,39 @@ export function ButtonGlyph({ color, size }: IconRenderProps) {
     </View>
   );
 }
+
+const PLAY: IconNode = [
+  [
+    'path',
+    {
+      d: 'M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z',
+    },
+  ],
+];
+const REDO: IconNode = [
+  ['path', { d: 'm15 14 5-5-5-5' }],
+  ['path', { d: 'M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13' }],
+];
+const UNDO: IconNode = [
+  ['path', { d: 'M9 14 4 9l5-5' }],
+  ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11' }],
+];
+export const PlayGlyph = vectorGlyph(PLAY);
+export const RedoArrowGlyph = vectorGlyph(REDO);
+export const UndoArrowGlyph = vectorGlyph(UNDO);
+
+const ARROW_RIGHT: IconNode = [
+  ['path', { d: 'M5 12h14' }],
+  ['path', { d: 'm12 5 7 7-7 7' }],
+];
+const ARROW_DOWN_RIGHT: IconNode = [
+  ['path', { d: 'm7 7 10 10' }],
+  ['path', { d: 'M17 7v10H7' }],
+];
+const RADIAL: IconNode = [
+  ['circle', { cx: '12', cy: '12', r: '3' }],
+  ['path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3' }],
+];
+export const ArrowRightGlyph = vectorGlyph(ARROW_RIGHT);
+export const ArrowDownRightGlyph = vectorGlyph(ARROW_DOWN_RIGHT);
+export const RadialGlyph = vectorGlyph(RADIAL);

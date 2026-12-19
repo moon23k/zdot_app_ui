@@ -62,3 +62,14 @@ export {
   type SwatchStripItem,
   type SwatchStripProps,
 } from './swatch-strip';
+export {
+  PhotoReel,
+  type PhotoReelItem,
+  type PhotoReelProps,
+} from './photo-reel';
+export { ColorCodeLine, type ColorCodeLineProps } from './color-code-line';
+export {
+  RingRuler,
+  type RingRulerItem,
+  type RingRulerProps,
+} from './ring-ruler';

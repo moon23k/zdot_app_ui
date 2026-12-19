@@ -136,6 +136,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.md,
   },
+  barBare: { paddingBottom: t.space[3] },
   choices: {
     height: t.space[16] + t.space[5],
     flexDirection: 'row',
@@ -397,7 +398,11 @@ export function PreviewEditTemplate({
         </View>
         <View
           onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
-          style={[s.bar, { marginBottom: barBottom }]}
+          style={[
+            s.bar,
+            !tools.length && s.barBare,
+            { marginBottom: barBottom },
+          ]}
         >
           {tray ??
             (choices?.length ? (
@@ -407,18 +412,20 @@ export function PreviewEditTemplate({
                 ))}
               </View>
             ) : null)}
-          <View accessibilityRole="tablist" style={s.tabs}>
-            {tools.map((item) => (
-              <ToolTab
-                key={item.key}
-                tool={item}
-                selected={item.key === tool}
-                onPress={() => {
-                  if (item.key !== tool) onToolChange(item.key);
-                }}
-              />
-            ))}
-          </View>
+          {tools.length ? (
+            <View accessibilityRole="tablist" style={s.tabs}>
+              {tools.map((item) => (
+                <ToolTab
+                  key={item.key}
+                  tool={item}
+                  selected={item.key === tool}
+                  onPress={() => {
+                    if (item.key !== tool) onToolChange(item.key);
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
         <ToastHost bottom={barBottom + barHeight + t.space[3]} />
       </BackdropScope>
