@@ -19,6 +19,8 @@ export { ListTemplate } from './list-template';
 export type { ListTemplateProps, ListTemplateStatus } from './list-template';
 export { DeckTemplate } from './deck-template';
 export type { DeckBrand, DeckCard, DeckTemplateProps } from './deck-template';
+export { KitTemplate } from './kit-template';
+export type { KitPage, KitTabKey, KitTemplateProps } from './kit-template';
 export { ResultTemplate } from './result-template';
 export type { ResultPreview, ResultTemplateProps } from './result-template';
 export { SystemTemplate } from './system-template';

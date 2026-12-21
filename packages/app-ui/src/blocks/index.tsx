@@ -1,6 +1,7 @@
 export * from './art-frame';
 export * from './choice-art';
 export * from './brand-palette-art';
+export * from './brand-kit';
 export * from './mockup-strip';
 export * from './token-sample';
 export * from './bulk-ship-list';

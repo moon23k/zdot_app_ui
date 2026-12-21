@@ -61,6 +61,7 @@ export type ThemeTokens = {
     float: string;
     tint: string;
     rise: string;
+    kit: string;
   };
   motion: {
     duration: Record<

@@ -11,6 +11,7 @@ import {
   StepScreen,
   SystemTemplate,
   DeckTemplate,
+  KitTemplate,
 } from '../index';
 
 const rows = [
@@ -301,6 +302,38 @@ describe('DeckTemplate', () => {
     expect(screen.queryByText('다음')).toBeNull();
     await fireEvent.press(screen.getByLabelText('2'));
     expect(screen.getByLabelText('2').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByText('디자인 고르기'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('KitTemplate', () => {
+  const pages = (['color', 'logo', 'font'] as const).map((key, i) => ({
+    key,
+    label: ['컬러', '로고', '폰트'][i]!,
+    render: () => <Text>{`${key} 본문`}</Text>,
+  }));
+
+  it('selects a tab on press and keeps the action', async () => {
+    const onPress = jest.fn();
+    await render(
+      <KitTemplate
+        pages={pages}
+        tint="#294C74"
+        primaryAction={{ label: '디자인 고르기', onPress }}
+      />
+    );
+    expect(
+      screen.getByLabelText('컬러').props.accessibilityState
+    ).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByLabelText('폰트'));
+    expect(
+      screen.getByLabelText('폰트').props.accessibilityState
+    ).toMatchObject({
       selected: true,
     });
     await fireEvent.press(screen.getByText('디자인 고르기'));

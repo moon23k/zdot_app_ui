@@ -38,6 +38,9 @@ export const semantic = {
     glass: 'rgba(255, 255, 255, 0.86)',
     glassTint: 'rgba(255, 255, 255, 0.62)',
     glassSelect: 'rgba(52, 56, 62, 0.11)',
+    kitBand: '#efebe5',
+    kitPin: 'rgba(255, 255, 255, 0.55)',
+    kitGrain: 'rgba(115, 97, 77, 0.16)',
     danger: '#b91c1c',
     dangerForeground: '#ffffff',
     success: '#15803d',
@@ -90,6 +93,9 @@ export const semantic = {
     glass: 'rgba(23, 23, 23, 0.86)',
     glassTint: 'rgba(23, 23, 23, 0.62)',
     glassSelect: 'rgba(250, 250, 250, 0.1)',
+    kitBand: '#171717',
+    kitPin: 'rgba(255, 255, 255, 0.04)',
+    kitGrain: 'rgba(0, 0, 0, 0.2)',
     danger: '#f87171',
     dangerForeground: '#0a0a0a',
     success: '#4ade80',
@@ -264,6 +270,7 @@ export const shadow = {
   float:
     '0px 2px 5px -2px rgba(60, 48, 38, 0.12), 0px 10px 22px -10px rgba(60, 48, 38, 0.32)',
   tint: '0px 18px 36px -16px rgba(60, 48, 38, 0.55)',
+  kit: '0px 1px 1px rgba(22, 13, 7, 0.08), 0px 4px 10px rgba(22, 13, 7, 0.08), inset 0px 1px 0px rgba(255, 255, 255, 0.85), inset 0px -1px 0px rgba(22, 13, 7, 0.05)',
   rise: '0px -6px 14px -9px rgba(30, 20, 12, 0.32), 0px 1px 2px rgba(30, 20, 12, 0.14)',
 } as const;
 
