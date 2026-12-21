@@ -373,20 +373,37 @@ describe('EmptyState', () => {
     expect(await measure(420)).toBeUndefined();
   });
 
-  it('draws empty and failed screens in one grammar', async () => {
+  it('draws empty and failed screens in one grammar, warning glyph only on failure', async () => {
     for (const variant of ['default', 'error', 'inline'] as const) {
       await render(<EmptyState variant={variant} title="주문이 없어요" />);
       const root = screen.toJSON() as unknown as {
         props: { style: unknown };
         children: unknown[];
       };
-      expect(root.children).toHaveLength(2);
+      expect(root.children).toHaveLength(variant === 'error' ? 2 : 1);
       if (variant !== 'inline') {
         expect(
           StyleSheet.flatten(root.props.style as never).backgroundColor
         ).toBeUndefined();
       }
     }
+  });
+
+  it('draws the screen action as the filled primary button', async () => {
+    const { colors } = defaultThemes.light;
+    await render(
+      <EmptyState
+        title="자주 묻는 질문이 없어요"
+        action={{ label: '질문 추가', onPress: () => {} }}
+      />
+    );
+    const button = screen.getByRole('button', { name: '질문 추가' });
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
+      colors.primary
+    );
+    expect(screen.getByText('질문 추가')).toHaveStyle({
+      color: colors.primaryForeground,
+    });
   });
 
   it('renders the section variant action as a link', async () => {

@@ -17,7 +17,7 @@ import { Text } from '../components/text/text';
 import { Won, isFigureText } from '../components/text/figures';
 import { CopyGlyph, StoreGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
-import { useRefreshControl } from '../internal/refresh';
+import { useTemplateRefresh } from '../internal/refresh';
 import {
   RevealScope,
   RevealSlot,
@@ -324,7 +324,7 @@ function ScrollTemplate({
   const t = useTheme();
   const s = useStyles();
   const plain = surface === 'plain';
-  const refreshControl = useRefreshControl(refreshing, onRefresh);
+  const refresh = useTemplateRefresh(refreshing, onRefresh);
   const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
   const contentEnd = useRef<ComponentRef<typeof View>>(null);
   const [fillArea, setFillArea] = useState<EmptyFillArea | null>(null);
@@ -341,7 +341,7 @@ function ScrollTemplate({
         })
       )
     );
-  return (
+  return refresh.scope(
     <SurfaceScope surface={surface}>
       <RevealScope>
         <KeyboardAvoidingView
@@ -365,7 +365,7 @@ function ScrollTemplate({
                   : { paddingBottom: t.layout.sectionGap + bottomInset },
               ]}
               keyboardShouldPersistTaps="handled"
-              refreshControl={refreshControl}
+              refreshControl={refresh.control}
             >
               {header ? (
                 <>

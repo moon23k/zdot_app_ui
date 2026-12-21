@@ -12,6 +12,7 @@ export {
 export type { IconRenderProps, IconSlot } from './internal/icon';
 export { renderIcon } from './internal/icon';
 export { setHaptics, type HapticKind } from './internal/haptics';
+export { useRefreshSource, type RefreshSource } from './internal/refresh';
 export {
   BackdropView,
   type Backdrop,

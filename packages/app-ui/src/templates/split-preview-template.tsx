@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { useTemplateRefresh } from '../internal/refresh';
 import { makeStyles } from '../utils/styles';
 import { BottomBar, type TemplateAction } from './parts';
 
@@ -7,6 +8,8 @@ export type SplitPreviewTemplateProps = {
   preview: ReactNode;
   saveAction?: TemplateAction;
   bottomInset?: number;
+  refreshing?: boolean;
+  onRefresh?: () => void;
   children: ReactNode;
 };
 
@@ -31,16 +34,20 @@ export function SplitPreviewTemplate({
   preview,
   saveAction,
   bottomInset = 0,
+  refreshing = false,
+  onRefresh,
   children,
 }: SplitPreviewTemplateProps) {
   const s = useStyles();
-  return (
+  const refresh = useTemplateRefresh(refreshing, onRefresh);
+  return refresh.scope(
     <KeyboardAvoidingView behavior="padding" style={s.root}>
       <View style={s.stage}>{preview}</View>
       <ScrollView
         style={s.panel}
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
+        refreshControl={refresh.control}
       >
         {children}
       </ScrollView>

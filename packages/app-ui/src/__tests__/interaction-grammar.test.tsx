@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text as RNText } from 'react-native';
 import {
   Bubble,
@@ -17,6 +17,9 @@ import {
   SwipeAction,
   SWIPE_ACTION_WIDTH,
   ValueSheet,
+  EmptyState,
+  FormTemplate,
+  useRefreshSource,
 } from '../index';
 
 const t = defaultThemes.light;
@@ -86,6 +89,41 @@ describe('pull to refresh', () => {
       </MenuTemplate>
     );
     expect(refresher()).toBeUndefined();
+  });
+});
+
+function Source({ onPull }: { onPull: () => Promise<unknown> }) {
+  useRefreshSource(onPull);
+  return <RNText>내용</RNText>;
+}
+
+describe('pull to refresh by default', () => {
+  it('pulls server values registered inside a scroll template, even on an error state', async () => {
+    const onPull = jest.fn(() => Promise.resolve());
+    await render(
+      <FormTemplate>
+        <Source onPull={onPull} />
+        <EmptyState variant="error" title="불러오지 못했어요" />
+      </FormTemplate>
+    );
+    await act(async () => refresher()!.props.onRefresh());
+    expect(onPull).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps pull on an empty list', async () => {
+    const onRefresh = jest.fn();
+    await render(
+      <ListTemplate
+        data={[] as string[]}
+        keyExtractor={(item) => item}
+        renderItem={({ item }) => <RNText>{item}</RNText>}
+        empty={{ title: '주문이 없어요' }}
+        onRefresh={onRefresh}
+      />
+    );
+    refresher()!.props.onRefresh();
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('주문이 없어요')).toBeTruthy();
   });
 });
 

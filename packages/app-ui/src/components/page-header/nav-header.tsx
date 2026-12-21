@@ -35,6 +35,7 @@ export type NavHeaderOptions = {
   title?: string;
   headerTitle?: unknown;
   headerBackVisible?: boolean;
+  presentation?: string;
   headerRight?: (props: {
     tintColor?: string;
     canGoBack?: boolean;
@@ -246,6 +247,24 @@ export function headerRight(right: ReactNode): ReactNode {
   );
 }
 
+const MODAL = new Set([
+  'modal',
+  'transparentModal',
+  'containedModal',
+  'containedTransparentModal',
+  'fullScreenModal',
+  'formSheet',
+  'pageSheet',
+]);
+
+export function navLeading(
+  presentation: string | undefined,
+  canGoBack: boolean
+): NavHeaderLeading {
+  if (!canGoBack) return 'none';
+  return presentation && MODAL.has(presentation) ? 'close' : 'back';
+}
+
 function titleOf(props: NavHeaderProps): string {
   if (props.title !== undefined) return props.title;
   const { options, route } = props;
@@ -270,7 +289,10 @@ export function NavHeader(props: NavHeaderProps) {
   const strong = overlay ? t.colors.surface : t.icon.strong;
   const leading: NavHeaderLeading =
     props.leading ??
-    (options?.headerBackVisible === false ? 'none' : back ? 'back' : 'none');
+    navLeading(
+      options?.presentation,
+      !!back && options?.headerBackVisible !== false
+    );
   const goBack = props.onLeadingPress ?? navigation?.goBack;
   const right = headerRight(
     props.right ??
@@ -287,7 +309,7 @@ export function NavHeader(props: NavHeaderProps) {
       numberOfLines={1}
       variant="bodyLg"
       tone="title"
-      weight="medium"
+      weight="regular"
       style={s.title}
     >
       {title}

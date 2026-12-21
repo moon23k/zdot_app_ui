@@ -52,6 +52,38 @@ describe('NavHeader', () => {
   });
 });
 
+describe('NavHeader grammar', () => {
+  it('draws the title at weight 400', async () => {
+    await render(<NavHeader title="배송" />);
+    expect(screen.getByRole('header', { name: '배송' })).toHaveStyle({
+      fontWeight: '400',
+    });
+  });
+
+  it('uses back for pushed screens and close only for modals', async () => {
+    const pushed = jest.fn();
+    const modal = jest.fn();
+    await render(
+      <>
+        <NavHeader
+          navigation={{ goBack: pushed }}
+          options={{ title: '질문 추가' }}
+          back={{ title: '자주 묻는 질문' }}
+        />
+        <NavHeader
+          navigation={{ goBack: modal }}
+          options={{ title: '초대', presentation: 'modal' }}
+          back={{ title: '홈' }}
+        />
+      </>
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '뒤로' }));
+    await fireEvent.press(screen.getByRole('button', { name: '닫기' }));
+    expect(pushed).toHaveBeenCalledTimes(1);
+    expect(modal).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('HeaderAction', () => {
   it('colors the active action and ignores presses while disabled', async () => {
     const onSave = jest.fn();

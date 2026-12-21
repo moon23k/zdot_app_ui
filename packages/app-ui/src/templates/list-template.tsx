@@ -19,7 +19,7 @@ import { Text } from '../components/text/text';
 import { PlusGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
-import { useRefreshControl } from '../internal/refresh';
+import { useTemplateRefresh } from '../internal/refresh';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
@@ -158,7 +158,7 @@ export function ListTemplate<T>({
   ) : null;
   const plain = fill === 'surface';
   const grouped = fill === 'card' && columns === 1;
-  const refreshControl = useRefreshControl(refreshing, onRefresh);
+  const refresh = useTemplateRefresh(refreshing, onRefresh);
 
   const loading = status === 'loading';
   const failed = status === 'error' && !!error;
@@ -204,7 +204,7 @@ export function ListTemplate<T>({
     </Animated.View>
   );
 
-  return (
+  return refresh.scope(
     <SurfaceScope surface={plain ? 'plain' : 'card'}>
       <View style={[s.root, plain && s.surface]}>
         {header}
@@ -279,7 +279,7 @@ export function ListTemplate<T>({
                 }
               : null,
           ]}
-          refreshControl={refreshControl}
+          refreshControl={refresh.control}
           onEndReached={onEndReached}
         />
         {floatingAction ? (

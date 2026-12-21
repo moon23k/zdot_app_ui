@@ -10,6 +10,7 @@ export {
   HeaderIcon,
   HeaderMenu,
   NavHeader,
+  navLeading,
   type HeaderActionProps,
   type HeaderIconProps,
   type HeaderMenuProps,

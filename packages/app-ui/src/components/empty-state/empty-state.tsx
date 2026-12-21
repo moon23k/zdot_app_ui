@@ -13,6 +13,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { TextActionButton } from '../../internal/text-action';
+import { Button } from '../button/button';
 import { Text } from '../text/text';
 
 export type EmptyFillArea = { bottom: number; end: number; slack: number };
@@ -47,6 +48,7 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[8] + t.space[12] * 2,
   },
   title: { marginTop: t.space[4], textAlign: 'center' },
+  bare: { textAlign: 'center' },
   button: {
     marginTop: t.space[5],
   },
@@ -90,7 +92,7 @@ export function EmptyState({
   const box = useRef<ComponentRef<typeof View>>(null);
   const [top, setTop] = useState<number | null>(null);
   const area = useContext(EmptyFillBottom);
-  const slot = icon ?? AlertGlyph;
+  const slot = icon ?? (variant === 'error' ? AlertGlyph : null);
   const fit = () => {
     if (area === null) return;
     box.current?.measureInWindow((_x, y, _w, height) => {
@@ -129,17 +131,31 @@ export function EmptyState({
 
   const body = (
     <>
-      {renderIcon(slot, { color: t.icon.default, size: ICON.screen })}
+      {slot
+        ? renderIcon(slot, { color: t.icon.default, size: ICON.screen })
+        : null}
       <Text
         accessibilityRole="header"
         variant="bodyLg"
         tone="title"
         weight="medium"
-        style={s.title}
+        style={slot ? s.title : s.bare}
       >
         {title}
       </Text>
-      {action ? <TextActionButton action={action} style={s.button} /> : null}
+      {action && variant === 'inline' ? (
+        <TextActionButton action={action} style={s.button} />
+      ) : action ? (
+        <Button
+          variant="primary"
+          size="md"
+          accessibilityLabel={action.label}
+          onPress={action.onPress}
+          style={s.button}
+        >
+          {action.label}
+        </Button>
+      ) : null}
       {actions?.length ? (
         <View style={s.actions}>
           {actions.map((item) => (
