@@ -258,7 +258,8 @@ export function MakeFrame({
       width: e.nativeEvent.layout.width,
       height: e.nativeEvent.layout.height,
     });
-  const box = fit(room, ratio);
+  const full = !!cells && cells.length > 0 && room.width > 0 && room.height > 0;
+  const box = full ? room : fit(room, ratio);
   let inner = null;
   if (cells && cells.length > 0 && box) {
     const half = cells.length > 1;

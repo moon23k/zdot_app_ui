@@ -125,7 +125,8 @@ export function PhotoStageTemplate({
     ? {
         paddingTop: bleed ? 0 : t.space[4],
         paddingHorizontal: bleed ? 0 : t.space[8],
-        paddingBottom: (float ? lift : 0) + t.radius['2xl'] + t.space[3],
+        paddingBottom:
+          (float ? lift : 0) + (bleed ? 0 : t.radius['2xl'] + t.space[3]),
       }
     : null;
   return (
