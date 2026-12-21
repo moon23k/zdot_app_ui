@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { demoPhotoIds, demoPhotoList, sample } from '../../__stories__/helpers';
 import { makeStyles } from '../../utils/styles';
@@ -10,7 +10,8 @@ import {
 import { PhotoStageTemplate } from '../detail-studio/photo-stage-template';
 import { StudioBar } from '../detail-studio/studio-bar';
 import { PromptBar } from '../prompt-bar/prompt-bar';
-import { MakeFrame, RatioPopover, ResultThumbs } from './image-make';
+import { FileGlyph, ImageGlyph, LayoutGlyph } from '../../internal/glyphs';
+import { MakeFrame, MakeViewer, RatioPopover } from './image-make';
 import { SuggestRail } from './suggest-rail';
 
 const SCREEN = 820;
@@ -43,6 +44,8 @@ const RATIOS = [
   { key: '16:9', label: '16:9', ratio: 16 / 9 },
 ];
 
+const LANDS = [0.5, 0.65, 0.85, 1];
+
 function Demo() {
   const [phase, setPhase] = useState<Phase>('setup');
   const [photo, setPhoto] = useState<string | null>(PRODUCT);
@@ -51,47 +54,58 @@ function Demo() {
   const [ratio, setRatio] = useState('4:5');
   const [ratioOpen, setRatioOpen] = useState(false);
   const [typing, setTyping] = useState(false);
-  const [pick, setPick] = useState('r0');
-  const shown = RESULTS.find((item) => item.key === pick)?.uri ?? null;
+  const [elapsed, setElapsed] = useState(0);
   const value = RATIOS.find((item) => item.key === ratio)?.ratio ?? 0.8;
+  useEffect(() => {
+    if (phase !== 'making') return;
+    const timer = setInterval(
+      () =>
+        setElapsed((now) => {
+          const next = Math.min(1, now + 0.05);
+          if (next >= 1) setPhase('result');
+          return next;
+        }),
+      150
+    );
+    return () => clearInterval(timer);
+  }, [phase]);
   const make = () => {
+    setElapsed(0);
     setPhase('making');
-    setTimeout(() => setPhase('result'), 1500);
   };
   const setup = phase === 'setup';
+  const cells = setup
+    ? null
+    : RESULTS.map((item, index) => {
+        const land = LANDS[index] ?? 1;
+        const done = phase === 'result' || elapsed >= land;
+        return {
+          key: item.key,
+          label: `${index + 1}번 이미지`,
+          uri: done ? item.uri : null,
+          progress: done ? null : Math.min(0.95, elapsed / land),
+          onPress: () => {},
+        };
+      });
   return (
     <View style={useStyles().screen}>
       <PhotoStageTemplate
-        backdrop="desk"
+        bleed
         bar={
           <StudioBar
             title="AI 이미지"
             tone="surface"
             onClose={() => setPhase('setup')}
-            action={
-              phase === 'result'
-                ? { label: '저장', onPress: () => setPhase('setup') }
-                : undefined
-            }
           />
         }
         float={
-          setup ? (
-            typing || !photo || ratioOpen ? null : (
-              <BackgroundRail
-                items={STYLES}
-                value={style}
-                onValueChange={setStyle}
-              />
-            )
-          ) : (
-            <ResultThumbs
-              pending={phase === 'making'}
-              items={RESULTS}
-              value={pick}
-              onValueChange={setPick}
+          setup && !typing && photo && !ratioOpen ? (
+            <BackgroundRail
+              items={STYLES}
+              value={style}
+              onValueChange={setStyle}
             />
-          )
+          ) : null
         }
         overlay={
           <RatioPopover
@@ -132,9 +146,9 @@ function Demo() {
               open: ratioOpen,
               onPress: () => setRatioOpen(!ratioOpen),
             }}
+            count={{ label: '4장', onPress: () => {} }}
             cost={600}
-            again={phase === 'result'}
-            ready={phase === 'result' || !!text.trim()}
+            ready={!!text.trim()}
           />
         }
       >
@@ -142,15 +156,46 @@ function Demo() {
           ratio={value}
           ratioLabel={ratio}
           showRatio={false}
-          uri={phase === 'result' ? shown : photo}
-          pending={phase === 'making'}
-          fill={phase === 'result' ? 'cover' : 'contain'}
-          align="top"
+          uri={photo}
+          source={photo}
+          cells={cells}
+          notice={phase === 'result' ? '보관함에 저장됨' : null}
+          fill="cover"
           outline={setup && !photo}
           onAdd={() => setPhoto(PRODUCT)}
           onPhotoPress={setup ? () => setPhoto(null) : undefined}
         />
       </PhotoStageTemplate>
+    </View>
+  );
+}
+
+function ViewerDemo() {
+  const [index, setIndex] = useState(1);
+  return (
+    <View style={useStyles().screen}>
+      <StudioBar title="AI 이미지" tone="surface" onClose={() => {}} />
+      <MakeViewer
+        items={RESULTS}
+        index={index}
+        onIndexChange={setIndex}
+        ratio={0.8}
+        actions={[
+          {
+            key: 'main',
+            icon: ImageGlyph,
+            label: '대표 사진',
+            onPress: () => {},
+          },
+          {
+            key: 'detail',
+            icon: FileGlyph,
+            label: '상세페이지',
+            onPress: () => {},
+          },
+          { key: 'popup', icon: LayoutGlyph, label: '팝업', onPress: () => {} },
+        ]}
+      />
     </View>
   );
 }
@@ -162,6 +207,10 @@ const meta = {
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
+
+export const Viewer: StoryObj<typeof meta> = {
+  render: () => <ViewerDemo />,
+};
 
 export const Suggest: StoryObj<typeof meta> = {
   render: () => (

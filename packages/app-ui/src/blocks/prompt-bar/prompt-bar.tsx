@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ComponentRef,
+  type ReactNode,
   type Ref,
 } from 'react';
 import {
@@ -15,10 +16,15 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { CreditCost } from '../../components/credit/credit';
+import { creditText } from '../../components/credit/credit';
 import { Photo } from '../../components/photo/photo';
 import { Text } from '../../components/text/text';
-import { CloseGlyph, PlusGlyph } from '../../internal/glyphs';
+import {
+  CaretDownGlyph,
+  CloseGlyph,
+  GridGlyph,
+  PlusGlyph,
+} from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
@@ -42,6 +48,13 @@ export type PromptBarRatio = {
   title?: string;
 };
 
+export type PromptBarCount = {
+  label: string;
+  onPress: () => void;
+  open?: boolean;
+  title?: string;
+};
+
 export type PromptBarHandle = { focus: () => void; blur: () => void };
 
 export type PromptBarProps = {
@@ -56,6 +69,7 @@ export type PromptBarProps = {
   attachLabel?: string;
   removeLabel?: string;
   ratio?: PromptBarRatio;
+  count?: PromptBarCount;
   cost?: number | null;
   again?: boolean;
   ready?: boolean;
@@ -123,16 +137,24 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.sm,
   },
-  ratio: {
+  pills: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[2],
+    paddingBottom: t.space[2],
+  },
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
-    height: t.space[10],
+    height: t.buttonSize.sm,
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.muted,
+    borderWidth: t.lineWidth.hairline,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surface,
   },
-  ratioOn: { backgroundColor: t.colors.primaryTint },
+  pillOn: { borderColor: t.colors.primary },
   shape: {
     borderWidth: t.lineWidth.focus,
     borderRadius: t.radius.sm / 2,
@@ -160,6 +182,45 @@ function RatioShape({ ratio, color }: { ratio: number; color: string }) {
   return <View style={[s.shape, size, { borderColor: color }]} />;
 }
 
+function Pill({
+  label,
+  title,
+  icon,
+  open,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  title: string;
+  icon: ReactNode;
+  open?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <PressableBase
+      onPress={onPress}
+      disabled={disabled}
+      feedback="small"
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${label}`}
+      accessibilityState={{ expanded: !!open }}
+      style={[s.pill, open && s.pillOn]}
+    >
+      {icon}
+      <Text variant="eyebrow" tone={open ? 'primary' : 'title'}>
+        {label}
+      </Text>
+      <CaretDownGlyph
+        color={open ? t.colors.primary : t.icon.muted}
+        size={t.iconSize.sm}
+      />
+    </PressableBase>
+  );
+}
+
 export function PromptBar({
   value,
   onChangeText,
@@ -172,6 +233,7 @@ export function PromptBar({
   attachLabel = '사진 추가',
   removeLabel = '첨부 삭제',
   ratio,
+  count,
   cost,
   again = false,
   ready,
@@ -214,6 +276,46 @@ export function PromptBar({
   const glyph = off ? t.colors.disabledForeground : t.colors.primaryForeground;
   return (
     <View style={[s.root, { paddingBottom: t.space[2] + bottomInset }, style]}>
+      {ratio || count || cost ? (
+        <View style={s.pills}>
+          {ratio ? (
+            <Pill
+              label={ratio.label}
+              title={ratio.title ?? '비율'}
+              open={ratio.open}
+              disabled={disabled}
+              onPress={ratio.onPress}
+              icon={
+                <RatioShape
+                  ratio={ratio.value}
+                  color={ratio.open ? t.colors.primary : t.icon.default}
+                />
+              }
+            />
+          ) : null}
+          {count ? (
+            <Pill
+              label={count.label}
+              title={count.title ?? '장수'}
+              open={count.open}
+              disabled={disabled}
+              onPress={count.onPress}
+              icon={
+                <GridGlyph
+                  color={count.open ? t.colors.primary : t.icon.default}
+                  size={t.iconSize.sm}
+                />
+              }
+            />
+          ) : null}
+          <View style={s.grow} />
+          {cost && !off ? (
+            <Text variant="eyebrow" tone="muted">
+              {`${creditText(cost)} 크레딧`}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       <View style={[s.card, focused && s.focused]}>
         <View>
           <TextInput
@@ -294,29 +396,7 @@ export function PromptBar({
               ) : null}
             </View>
           ))}
-          {ratio ? (
-            <PressableBase
-              onPress={ratio.onPress}
-              disabled={disabled}
-              feedback="small"
-              accessibilityRole="button"
-              accessibilityLabel={`${ratio.title ?? '비율'}, ${ratio.label}`}
-              accessibilityState={{ expanded: !!ratio.open }}
-              style={[s.ratio, ratio.open && s.ratioOn]}
-            >
-              <RatioShape
-                ratio={ratio.value}
-                color={ratio.open ? t.colors.primary : t.icon.default}
-              />
-              <Text variant="label" tone={ratio.open ? 'primary' : 'title'}>
-                {ratio.label}
-              </Text>
-            </PressableBase>
-          ) : null}
           <View style={s.grow} />
-          {cost ? (
-            <CreditCost value={cost} tone={off ? 'disabled' : 'muted'} />
-          ) : null}
           <PressableBase
             accessibilityRole="button"
             accessibilityLabel={sendLabel ?? (again ? '다시 만들기' : '보내기')}

@@ -5,13 +5,19 @@ import {
   useState,
   type ComponentRef,
 } from 'react';
-import { Image, View, type LayoutChangeEvent } from 'react-native';
+import { FlatList, Image, View, type LayoutChangeEvent } from 'react-native';
 import { CreditCost } from '../../components/credit/credit';
+import { ProgressRing } from '../../components/progress-circle/progress-ring';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { useBackdrop } from '../../internal/backdrop';
 import { FlowBar } from '../../internal/flow-bar';
-import { ChevronGlyph, ImagePlusGlyph } from '../../internal/glyphs';
+import {
+  CheckGlyph,
+  ChevronGlyph,
+  ImagePlusGlyph,
+} from '../../internal/glyphs';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { PreviewTile } from '../../internal/preview-tile';
 import { RatioGlyphRow } from '../ratio-glyph-row/ratio-glyph-row';
@@ -40,6 +46,17 @@ export type MakeFrameProps = {
   textSelected?: boolean;
   onTextPress?: () => void;
   textLabel?: string;
+  cells?: readonly MakeCell[] | null;
+  source?: string | null;
+  notice?: string | null;
+};
+
+export type MakeCell = {
+  key: string;
+  uri?: string | null;
+  progress?: number | null;
+  onPress?: () => void;
+  label?: string;
 };
 
 export type RatioPopoverItem = { key: string; label: string; ratio: number };
@@ -70,6 +87,8 @@ export type ResultThumbsProps = {
 };
 
 const CLEAR = { backgroundColor: 'transparent' } as const;
+
+const BLUR = { from: 14, to: 4 } as const;
 
 const useStyles = makeStyles((t) => ({
   stage: {
@@ -149,6 +168,36 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.space[1],
     paddingBottom: t.space[2] + t.typography.caption.lineHeight,
   },
+  grid: {
+    width: '100%',
+    height: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: t.lineWidth.selected,
+  },
+  cell: { overflow: 'hidden', backgroundColor: t.colors.recess },
+  ring: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notice: {
+    position: 'absolute',
+    top: t.space[3],
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+    height: t.space[8],
+    paddingLeft: t.space[3],
+    paddingRight: t.space[4],
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.veil,
+  },
   retry: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -186,6 +235,9 @@ export function MakeFrame({
   textSelected = false,
   onTextPress,
   textLabel = '문구 수정',
+  cells,
+  source,
+  notice,
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
@@ -208,7 +260,25 @@ export function MakeFrame({
     });
   const box = fit(room, ratio);
   let inner = null;
-  if (pending) {
+  if (cells && cells.length > 0 && box) {
+    const half = cells.length > 1;
+    const gap = t.lineWidth.selected;
+    const w = half ? (box.width - gap) / 2 : box.width;
+    const h = half ? (box.height - gap) / 2 : box.height;
+    inner = (
+      <View style={s.grid}>
+        {cells.map((cell) => (
+          <MakeCellView
+            key={cell.key}
+            cell={cell}
+            source={source ?? uri ?? null}
+            width={w}
+            height={h}
+          />
+        ))}
+      </View>
+    );
+  } else if (pending) {
     inner = (
       <>
         {uri ? (
@@ -255,12 +325,25 @@ export function MakeFrame({
   }
   return (
     <View
+      testID="make-frame"
       style={[s.stage, desk && CLEAR, align === 'top' && s.top]}
       onLayout={measure}
     >
       {box ? (
-        <View style={[s.box, box, outline && !pending && s.dashed]}>
+        <View style={[s.box, box, outline && !pending && !cells && s.dashed]}>
           {inner}
+          {notice ? (
+            <View
+              style={s.notice}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
+              <CheckGlyph color={t.colors.background} size={t.iconSize.sm} />
+              <Text variant="eyebrow" weight="regular" tone="inverse">
+                {notice}
+              </Text>
+            </View>
+          ) : null}
           {textBox && onTextPress && uri && !pending ? (
             <PressableBase
               onPress={onTextPress}
@@ -302,6 +385,179 @@ export function MakeFrame({
           ) : null}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function MakeCellView({
+  cell,
+  source,
+  width,
+  height,
+}: {
+  cell: MakeCell;
+  source: string | null;
+  width: number;
+  height: number;
+}) {
+  const s = useStyles();
+  const done = !!cell.uri;
+  const p = cell.progress ?? 0;
+  const face = done ? (
+    <Image source={{ uri: cell.uri! }} resizeMode="cover" style={s.fill} />
+  ) : (
+    <>
+      {source ? (
+        <Image
+          source={{ uri: source }}
+          resizeMode="cover"
+          blurRadius={Math.round(BLUR.from - (BLUR.from - BLUR.to) * p)}
+          style={s.fill}
+        />
+      ) : (
+        <Skeleton width="100%" height="100%" radius={0} sheen />
+      )}
+      <View style={s.ring}>
+        <ProgressRing value={p} accessibilityLabel={cell.label} />
+      </View>
+    </>
+  );
+  return (
+    <View style={[s.cell, { width, height }]}>
+      {done && cell.onPress ? (
+        <PressableBase
+          onPress={cell.onPress}
+          accessibilityRole="button"
+          accessibilityLabel={cell.label}
+          style={s.fill}
+        >
+          {face}
+        </PressableBase>
+      ) : (
+        face
+      )}
+    </View>
+  );
+}
+
+export type MakeViewerAction = {
+  key: string;
+  icon: IconSlot;
+  label: string;
+  onPress: () => void;
+};
+
+export type MakeViewerProps = {
+  items: readonly { key: string; uri: string }[];
+  index: number;
+  onIndexChange: (index: number) => void;
+  ratio: number;
+  actions: readonly MakeViewerAction[];
+};
+
+const useViewerStyles = makeStyles((t) => ({
+  root: { flex: 1, backgroundColor: t.colors.surface },
+  page: { flex: 1, justifyContent: 'center' },
+  rail: { flexGrow: 0 },
+  dots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: t.space[2],
+    paddingVertical: t.space[3],
+  },
+  dot: {
+    width: t.space[2] - t.lineWidth.selected,
+    height: t.space[2] - t.lineWidth.selected,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.line,
+  },
+  dotOn: { backgroundColor: t.colors.title },
+  tiles: {
+    flexDirection: 'row',
+    gap: t.space[2],
+    paddingHorizontal: t.space[3],
+  },
+  tile: {
+    flex: 1,
+    height: t.space[16],
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.space[1],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.tile,
+  },
+}));
+
+export function MakeViewer({
+  items,
+  index,
+  onIndexChange,
+  ratio,
+  actions,
+}: MakeViewerProps) {
+  const t = useTheme();
+  const s = useViewerStyles();
+  const [width, setWidth] = useState(0);
+  return (
+    <View style={s.root}>
+      <View
+        style={s.page}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      >
+        {width > 0 ? (
+          <FlatList
+            data={items}
+            initialScrollIndex={index}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => item.key}
+            getItemLayout={(_d, i) => ({
+              length: width,
+              offset: width * i,
+              index: i,
+            })}
+            onMomentumScrollEnd={(e) =>
+              onIndexChange(Math.round(e.nativeEvent.contentOffset.x / width))
+            }
+            renderItem={({ item }) => (
+              <Image
+                source={{ uri: item.uri }}
+                resizeMode="cover"
+                style={{ width, height: width / ratio }}
+              />
+            )}
+            style={s.rail}
+          />
+        ) : null}
+      </View>
+      {items.length > 1 ? (
+        <View style={s.dots}>
+          {items.map((item, n) => (
+            <View key={item.key} style={[s.dot, n === index && s.dotOn]} />
+          ))}
+        </View>
+      ) : null}
+      <View style={s.tiles}>
+        {actions.map((action) => (
+          <PressableBase
+            key={action.key}
+            onPress={action.onPress}
+            feedback="small"
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+            style={s.tile}
+          >
+            {renderIcon(action.icon, {
+              color: t.icon.default,
+              size: t.iconSize.lg,
+            })}
+            <Text variant="caption" tone="title">
+              {action.label}
+            </Text>
+          </PressableBase>
+        ))}
+      </View>
     </View>
   );
 }

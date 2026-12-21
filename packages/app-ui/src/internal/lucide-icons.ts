@@ -458,6 +458,15 @@ export const LAYOUT: IconNode = [
   ['rect', { width: '7', height: '7', x: '14', y: '14', rx: '1' }],
 ];
 
+export const LAYOUT_GRID: IconNode = [
+  ['rect', { width: '7', height: '7', x: '3', y: '3', rx: '1' }],
+  ['rect', { width: '7', height: '7', x: '14', y: '3', rx: '1' }],
+  ['rect', { width: '7', height: '7', x: '14', y: '14', rx: '1' }],
+  ['rect', { width: '7', height: '7', x: '3', y: '14', rx: '1' }],
+];
+
+export const CHEVRON_DOWN: IconNode = [['path', { d: 'm6 9 6 6 6-6' }]];
+
 export const ALIGN_LEFT: IconNode = [
   ['path', { d: 'M21 5H3' }],
   ['path', { d: 'M15 12H3' }],

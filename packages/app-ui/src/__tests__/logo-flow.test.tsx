@@ -83,7 +83,7 @@ describe('ActionBar', () => {
 });
 
 describe('PromptBar', () => {
-  it('sends only with text and shows the cost', async () => {
+  it('sends only with text and shows the cost once text is in', async () => {
     const onSend = jest.fn();
     const { rerender } = await render(
       <PromptBar
@@ -94,7 +94,7 @@ describe('PromptBar', () => {
         cost={200}
       />
     );
-    expect(screen.getByText('200')).toBeTruthy();
+    expect(screen.queryByText('200 크레딧')).toBeNull();
     await fireEvent.press(screen.getByLabelText('보내기'));
     expect(onSend).not.toHaveBeenCalled();
     await rerender(
@@ -106,6 +106,7 @@ describe('PromptBar', () => {
         cost={200}
       />
     );
+    expect(screen.getByText('200 크레딧')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('보내기'));
     expect(onSend).toHaveBeenCalledTimes(1);
   });

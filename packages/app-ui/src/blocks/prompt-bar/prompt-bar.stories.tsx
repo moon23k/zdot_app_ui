@@ -28,7 +28,8 @@ function Demo() {
               : []
           }
           ratio={{ label: '4:5', value: 0.8, onPress: () => {} }}
-          cost={200}
+          count={{ label: '4장', onPress: () => {} }}
+          cost={600}
         />
       </Section>
       <Section title="빈 입력">

@@ -1,5 +1,9 @@
 export {
   MakeFrame,
+  MakeViewer,
+  type MakeCell,
+  type MakeViewerAction,
+  type MakeViewerProps,
   RatioPopover,
   ResultThumbs,
   type RatioPopoverItem,

@@ -11,6 +11,7 @@ import {
   CARD,
   CHART,
   CHECKLIST,
+  CHEVRON_DOWN,
   CLOCK,
   COPY,
   CROP,
@@ -28,6 +29,7 @@ import {
   IMAGES,
   IMAGE_PLUS,
   LAYOUT,
+  LAYOUT_GRID,
   LINK,
   MENU,
   MESSAGE,
@@ -314,6 +316,8 @@ export const HeartGlyph = vectorGlyph(HEART);
 export const HeartFillGlyph = vectorGlyph(HEART, true);
 export const MoreGlyph = vectorGlyph(MORE);
 export const ImageGlyph = vectorGlyph(PICTURE);
+export const GridGlyph = vectorGlyph(LAYOUT_GRID);
+export const CaretDownGlyph = vectorGlyph(CHEVRON_DOWN);
 export const GlobeGlyph = vectorGlyph(GLOBE);
 export const PaletteGlyph = vectorGlyph(PALETTE);
 export const ChartGlyph = vectorGlyph(CHART);

@@ -31,6 +31,7 @@ export type PhotoStageTemplateProps = {
   footer?: ReactNode;
   bottomInset?: number;
   backdrop?: Backdrop;
+  bleed?: boolean;
 };
 
 const CLEAR = { backgroundColor: 'transparent' } as const;
@@ -88,6 +89,7 @@ export function PhotoStageTemplate({
   footer,
   bottomInset = 0,
   backdrop = 'plain',
+  bleed = false,
 }: PhotoStageTemplateProps) {
   const t = useTheme();
   const s = useStyles();
@@ -121,8 +123,8 @@ export function PhotoStageTemplate({
     : 0;
   const room = docked
     ? {
-        paddingTop: t.space[4],
-        paddingHorizontal: t.space[8],
+        paddingTop: bleed ? 0 : t.space[4],
+        paddingHorizontal: bleed ? 0 : t.space[8],
         paddingBottom: (float ? lift : 0) + t.radius['2xl'] + t.space[3],
       }
     : null;
