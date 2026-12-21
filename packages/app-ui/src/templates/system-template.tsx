@@ -14,7 +14,7 @@ import { BottomBar, type TemplateAction } from './parts';
 export type SystemTemplateProps = {
   icon?: IconSlot;
   asset?: ReactNode;
-  title: string;
+  title?: string;
   note?: string;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
@@ -70,13 +70,15 @@ export function SystemTemplate({
                 size: t.controlSize.lg,
               })
             : null}
-          <Text
-            variant="screenTitle"
-            accessibilityRole="header"
-            style={s.title}
-          >
-            {title}
-          </Text>
+          {title ? (
+            <Text
+              variant="screenTitle"
+              accessibilityRole="header"
+              style={s.title}
+            >
+              {title}
+            </Text>
+          ) : null}
         </View>
         {note ? (
           <Text

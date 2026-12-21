@@ -53,11 +53,20 @@ const useStyles = makeStyles((t) => ({
   factValue: { flex: 1 },
 }));
 
-function Cell({ uri, style }: { uri?: string; style?: StyleProp<ViewStyle> }) {
+function Cell({
+  uri,
+  aspectRatio,
+  style,
+}: {
+  uri?: string;
+  aspectRatio?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
   const t = useTheme();
   return (
     <Photo
       source={{ uri: uri ?? '' }}
+      aspectRatio={aspectRatio}
       radius={t.radius.md}
       fallback={<ImageGlyph color={t.icon.default} size={t.iconSize.md} />}
       style={style}
@@ -83,7 +92,28 @@ export function PhotoMosaic({
         setWidth(event.nativeEvent.layout.width)
       }
     >
-      {width > 0 ? (
+      {width > 0 && images.length < 3 ? (
+        <PressableBase
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          onPress={onPress}
+          feedback="small"
+          style={s.mosaic}
+        >
+          {(images.length ? images : ['']).map((uri, i) => {
+            const w = images.length === 2 ? (width - gap) / 2 : width;
+            return (
+              <Cell
+                key={i}
+                uri={uri || undefined}
+                aspectRatio={w / big}
+                style={{ width: w }}
+              />
+            );
+          })}
+        </PressableBase>
+      ) : null}
+      {width > 0 && images.length >= 3 ? (
         <PressableBase
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}

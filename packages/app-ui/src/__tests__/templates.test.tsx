@@ -11,6 +11,7 @@ import {
   StepScreen,
   SystemTemplate,
   KitTemplate,
+  PhotoMosaic,
 } from '../index';
 
 const rows = [
@@ -213,6 +214,30 @@ describe('SystemTemplate', () => {
     expect(screen.getByRole('header')).toBeTruthy();
     await fireEvent.press(screen.getByText('업데이트'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves out the header when there is no title', async () => {
+    await render(<SystemTemplate asset={<Text>진행</Text>} />);
+    expect(screen.queryByRole('header')).toBeNull();
+  });
+});
+
+describe('PhotoMosaic', () => {
+  const layout = { nativeEvent: { layout: { width: 300, height: 0 } } };
+  const cells = async (images: string[]) => {
+    const view = await render(<PhotoMosaic images={images} />);
+    await fireEvent(screen.root!, 'layout', layout);
+    const n =
+      JSON.stringify(screen.toJSON()).split('"aspectRatio":').length - 1;
+    await view.unmount();
+    return n;
+  };
+
+  it('shows only as many cells as there are photos up to three', async () => {
+    expect(await cells([])).toBe(1);
+    expect(await cells(['p1'])).toBe(1);
+    expect(await cells(['p1', 'p2'])).toBe(2);
+    expect(await cells(['p1', 'p2', 'p3', 'p4'])).toBe(3);
   });
 });
 
