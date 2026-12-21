@@ -44,16 +44,14 @@ export function useLeadInset(inset: number, on: boolean) {
 }
 
 export function LeadRoot({ children }: { children: ReactNode }) {
-  const [insets, setInsets] = useState<number[]>([]);
+  const [insets, setInsets] = useState<{ id: number; inset: number }[]>([]);
+  const next = useRef(0);
   const mark = useCallback<LeadMark>((inset) => {
-    setInsets((all) => [...all, inset]);
-    return () =>
-      setInsets((all) => {
-        const at = all.indexOf(inset);
-        return at < 0 ? all : [...all.slice(0, at), ...all.slice(at + 1)];
-      });
+    const id = next.current++;
+    setInsets((all) => [...all, { id, inset }]);
+    return () => setInsets((all) => all.filter((item) => item.id !== id));
   }, []);
-  const pull = insets.length ? Math.max(...insets) : 0;
+  const pull = insets[0]?.inset ?? 0;
   return (
     <View style={pull ? { marginTop: -pull } : null}>
       {flatten(children).map((item, i) => (
