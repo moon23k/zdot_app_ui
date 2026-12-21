@@ -25,6 +25,24 @@ describe('ArchiveGrid', () => {
     { key: 'l1', uri: 'https://x/l.png', logo: true, locked: true },
   ];
 
+  it('shows a making tile with a ring and keeps it closed', async () => {
+    const onPress = jest.fn();
+    await render(
+      <ArchiveGrid
+        items={[
+          { key: 'job', uri: null, label: 'AI 이미지 1/4', progress: 0.4 },
+        ]}
+        onPress={onPress}
+      />
+    );
+    await fireEvent(screen.getByTestId('archive-grid'), 'layout', layout);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'AI 이미지 1/4' })
+    );
+    expect(onPress).not.toHaveBeenCalled();
+    expect(screen.getByRole('progressbar')).toBeTruthy();
+  });
+
   it('opens a photo and blocks locked logos while selecting', async () => {
     const onPress = jest.fn();
     const { rerender } = await render(

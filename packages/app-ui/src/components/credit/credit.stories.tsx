@@ -15,6 +15,7 @@ import {
   CreditMeter,
   CreditPill,
 } from './credit';
+import { ChargeRow } from './charge-row';
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
@@ -61,10 +62,7 @@ function Demo() {
       </Section>
       <Section title="잔액 부족">
         <View style={s.card}>
-          <CreditMeter balance={300} cost={400} />
-          <Button size="lg" onPress={() => {}}>
-            충전
-          </Button>
+          <ChargeRow amount="30,000원" card="신한 1234" onPress={() => {}} />
         </View>
       </Section>
       <Section title="아이콘 버튼 · 보조 버튼">

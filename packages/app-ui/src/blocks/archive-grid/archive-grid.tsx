@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { ProgressRing } from '../../components/progress-circle/progress-ring';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
@@ -21,6 +22,7 @@ export type ArchiveGridItem = {
   logo?: boolean;
   locked?: boolean;
   label?: string;
+  progress?: number | null;
 };
 
 export type ArchiveGridLead = {
@@ -82,6 +84,16 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primary,
   },
   fill: { width: '100%', height: '100%' },
+  making: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.colors.veil,
+  },
   logoMark: { width: LOGO, height: LOGO },
   logo: {
     alignItems: 'center',
@@ -192,6 +204,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
   const tile = (item: ArchiveGridItem) => {
     const on = selected.includes(item.key);
     const blocked = selecting && !!item.locked;
+    const making = item.progress !== undefined;
     const box = { aspectRatio: shapeOf(item) };
     return (
       <PressableBase
@@ -204,9 +217,9 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
           onLongPress && !item.locked ? () => onLongPress(item.key) : undefined
         }
         feedback="small"
-        disabled={blocked}
-        disabledStyle={s.locked}
-        onDisabledPress={() => haptic('error')}
+        disabled={blocked || making}
+        disabledStyle={blocked ? s.locked : undefined}
+        onDisabledPress={blocked ? () => haptic('error') : undefined}
         accessibilityRole={selecting ? 'checkbox' : 'button'}
         accessibilityState={
           selecting ? { checked: on, disabled: blocked } : undefined
@@ -225,8 +238,18 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
             aspectRatio={item.logo ? 1 : shapeOf(item)}
             style={item.logo ? s.logoMark : s.fill}
           />
+        ) : making ? (
+          <Skeleton width="100%" height="100%" radius={0} sheen />
         ) : null}
-        {item.mark ? (
+        {making ? (
+          <View pointerEvents="none" style={s.making}>
+            <ProgressRing
+              value={item.progress ?? 0}
+              accessibilityLabel={item.label}
+            />
+          </View>
+        ) : null}
+        {item.mark && !making ? (
           <View pointerEvents="none" style={s.mark}>
             {item.mark === 'edit' ? (
               <WandGlyph color={t.icon.onAccent} size={t.iconSize.sm} />
@@ -236,7 +259,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
           </View>
         ) : null}
         {selecting && on ? <View pointerEvents="none" style={s.on} /> : null}
-        {selecting && !item.locked ? (
+        {selecting && !item.locked && !making ? (
           <View pointerEvents="none" style={s.pick}>
             {on && ordered ? (
               <View style={s.order}>
