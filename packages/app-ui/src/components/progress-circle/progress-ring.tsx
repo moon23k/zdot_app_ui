@@ -33,6 +33,12 @@ export function ProgressRing({
         <Circle
           cx={size / 2}
           cy={size / 2}
+          r={r - stroke / 2}
+          fill={t.colors.veil}
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
           r={r}
           stroke={t.colors.ringTrack}
           strokeWidth={stroke}
