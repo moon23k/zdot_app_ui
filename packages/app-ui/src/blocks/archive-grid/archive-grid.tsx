@@ -256,6 +256,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
           <View pointerEvents="none" style={s.making}>
             <ProgressRing
               value={item.progress ?? 0}
+              size="lg"
               accessibilityLabel={item.label}
             />
           </View>

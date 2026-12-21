@@ -418,7 +418,7 @@ function MakeCellView({
       )}
       {done && shown ? null : (
         <View style={s.ring}>
-          <ProgressRing value={p} accessibilityLabel={cell.label} />
+          <ProgressRing value={p} size="lg" accessibilityLabel={cell.label} />
         </View>
       )}
       {done ? (

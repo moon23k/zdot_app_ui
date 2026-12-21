@@ -5,18 +5,20 @@ import { Text } from '../text/text';
 
 export type ProgressRingProps = {
   value: number;
+  size?: 'md' | 'lg';
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
 export function ProgressRing({
   value,
+  size: scale = 'md',
   accessibilityLabel,
   style,
 }: ProgressRingProps) {
   const t = useTheme();
-  const size = t.space[12];
-  const stroke = t.space[1];
+  const size = scale === 'lg' ? t.space[16] : t.space[12];
+  const stroke = size / 12;
   const r = (size - stroke) / 2;
   const round = 2 * Math.PI * r;
   const done = Math.min(1, Math.max(0, value));
@@ -56,7 +58,11 @@ export function ProgressRing({
           fill="none"
         />
       </Svg>
-      <Text variant="eyebrow" weight="regular" tone="inverse">
+      <Text
+        variant={scale === 'lg' ? 'bodyLg' : 'eyebrow'}
+        weight="regular"
+        tone="inverse"
+      >
         {`${percent}%`}
       </Text>
     </View>
