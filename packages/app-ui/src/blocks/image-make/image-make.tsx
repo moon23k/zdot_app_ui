@@ -453,6 +453,7 @@ export type MakeViewerProps = {
   onIndexChange: (index: number) => void;
   ratio: number;
   actions: readonly MakeViewerAction[];
+  bottomInset?: number;
 };
 
 const useViewerStyles = makeStyles((t) => ({
@@ -494,12 +495,13 @@ export function MakeViewer({
   onIndexChange,
   ratio,
   actions,
+  bottomInset = 0,
 }: MakeViewerProps) {
   const t = useTheme();
   const s = useViewerStyles();
   const [width, setWidth] = useState(0);
   return (
-    <View style={s.root}>
+    <View style={[s.root, { paddingBottom: bottomInset + t.space[3] }]}>
       <View
         style={s.page}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
