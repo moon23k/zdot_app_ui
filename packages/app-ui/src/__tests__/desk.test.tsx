@@ -85,7 +85,7 @@ describe('DeskRow', () => {
       />
     );
     expect(screen.getByText('D-2')).toBeTruthy();
-    expect(screen.getByText('AI 초안 ')).toBeTruthy();
+    expect(screen.getByText('AI 초안 반품 접수해 드릴게요')).toBeTruthy();
     const row = screen.getByLabelText(
       '단골 손님, D-2, 반품 요청, 별 4개, AI 초안 반품 접수해 드릴게요'
     );

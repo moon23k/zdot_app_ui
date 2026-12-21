@@ -1,6 +1,1 @@
-export {
-  StorageMeter,
-  type StorageMeterProps,
-  type StorageMeterSegment,
-  type StorageMeterTone,
-} from './storage-meter';
+export { StorageMeter, type StorageMeterProps } from './storage-meter';

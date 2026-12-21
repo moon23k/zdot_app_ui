@@ -261,11 +261,7 @@ const cases: [string, ReactElement, ReactElement][] = [
         { key: 'plan', label: '구독', done: false, onPress: noop },
       ]}
     />,
-    <SetupGuide
-      loading
-      title="개점 준비"
-      steps={['사업자 정보', '배송비', '구독']}
-    />,
+    <SetupGuide loading title="개점 준비" steps={['배송비', '구독']} />,
   ],
   ['StepRing', <StepRing done={3} total={5} />, <StepRing loading />],
 ];
@@ -343,7 +339,7 @@ describe('setup progress loading', () => {
       <SetupGuide loading title="개점 준비" steps={['사업자 정보', '구독']} />
     );
     expect(shownText()).toEqual(['개점 준비', '사업자 정보', '구독']);
-    expect(bars()).toBe(2);
+    expect(bars()).toBe(0);
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 

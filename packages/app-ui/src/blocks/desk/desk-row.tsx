@@ -281,12 +281,7 @@ function DeskRowContent({
                 tone="muted"
                 style={s.preview}
               >
-                {draft ? (
-                  <Text variant="label" tone="primary" weight="medium">
-                    {`${draftLabel} `}
-                  </Text>
-                ) : null}
-                {preview}
+                {draft ? `${draftLabel} ${preview}` : preview}
               </Text>
             ) : null}
           </View>
