@@ -402,12 +402,11 @@ function MakeCellView({
 }) {
   const s = useStyles();
   const done = !!cell.uri;
-  const p = cell.progress ?? 0;
-  const face = done ? (
-    <Image source={{ uri: cell.uri! }} resizeMode="cover" style={s.fill} />
-  ) : (
+  const [shown, setShown] = useState(false);
+  const p = done ? 1 : (cell.progress ?? 0);
+  const face = (
     <>
-      {source ? (
+      {done && shown ? null : source ? (
         <Image
           source={{ uri: source }}
           resizeMode="cover"
@@ -417,9 +416,20 @@ function MakeCellView({
       ) : (
         <Skeleton width="100%" height="100%" radius={0} sheen />
       )}
-      <View style={s.ring}>
-        <ProgressRing value={p} accessibilityLabel={cell.label} />
-      </View>
+      {done && shown ? null : (
+        <View style={s.ring}>
+          <ProgressRing value={p} accessibilityLabel={cell.label} />
+        </View>
+      )}
+      {done ? (
+        <Image
+          source={{ uri: cell.uri! }}
+          resizeMode="cover"
+          onLoad={() => setShown(true)}
+          testID={`make-shot-${cell.key}`}
+          style={s.ring}
+        />
+      ) : null}
     </>
   );
   return (

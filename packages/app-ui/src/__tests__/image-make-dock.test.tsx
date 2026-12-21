@@ -157,6 +157,8 @@ describe('image make dock', () => {
       nativeEvent: { layout: { width: 400, height: 500 } },
     });
     expect(screen.getByText('72%')).toBeTruthy();
+    expect(screen.getAllByRole('progressbar')).toHaveLength(4);
+    await fireEvent(screen.getByTestId('make-shot-a'), 'load');
     expect(screen.getAllByRole('progressbar')).toHaveLength(3);
     expect(screen.getByText('보관함에 저장됨')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('1번'));
