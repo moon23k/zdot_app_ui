@@ -151,9 +151,10 @@ describe('PhotoSlots', () => {
     expect(screen.getByText('2 / 2')).toBeTruthy();
   });
 
-  it('turns the cover into the add cell when empty', async () => {
+  it('keeps one camera tile with the count when empty', async () => {
     const onAdd = jest.fn();
     await render(<PhotoSlots photos={[]} onAdd={onAdd} />);
+    expect(screen.getByText('0 / 10')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('사진 추가'));
     expect(onAdd).toHaveBeenCalledTimes(1);
   });

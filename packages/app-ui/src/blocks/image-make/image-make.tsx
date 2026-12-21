@@ -49,6 +49,7 @@ export type MakeFrameProps = {
   cells?: readonly MakeCell[] | null;
   source?: string | null;
   notice?: string | null;
+  span?: boolean;
 };
 
 export type MakeCell = {
@@ -238,6 +239,7 @@ export function MakeFrame({
   cells,
   source,
   notice,
+  span = false,
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
@@ -258,7 +260,10 @@ export function MakeFrame({
       width: e.nativeEvent.layout.width,
       height: e.nativeEvent.layout.height,
     });
-  const full = !!cells && cells.length > 0 && room.width > 0 && room.height > 0;
+  const full =
+    (span || (!!cells && cells.length > 0)) &&
+    room.width > 0 &&
+    room.height > 0;
   const box = full ? room : fit(room, ratio);
   let inner = null;
   if (cells && cells.length > 0 && box) {

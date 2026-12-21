@@ -13,7 +13,7 @@ import {
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
-export type StatusStepsVariant = 'dot' | 'icon';
+export type StatusStepsVariant = 'dot' | 'icon' | 'segment';
 
 export type StatusStepsLabels = 'below' | 'beside';
 
@@ -218,6 +218,15 @@ const useStyles = makeStyles((t) => ({
     height: ICON_MARK + ICON_RING * 2,
     borderRadius: (ICON_MARK + ICON_RING * 2) / 2,
     backgroundColor: t.colors.primaryContainer,
+  },
+  segment: { gap: t.space[2], paddingVertical: t.space[2] },
+  segmentRow: { flexDirection: 'row', gap: t.space[1] },
+  segmentCell: {
+    flex: 1,
+    height: t.space[1],
+    borderRadius: t.radius.full,
+    overflow: 'hidden',
+    backgroundColor: t.colors.recess,
   },
   iconMark: {
     width: ICON_MARK,
@@ -444,6 +453,19 @@ function BarSteps({
   );
 }
 
+function SegmentCells({ count, filled }: { count: number; filled: number }) {
+  const s = useStyles();
+  return (
+    <View style={s.segmentRow}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={s.segmentCell}>
+          <Fill on={i < filled} axis="x" />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function StatusSteps(props: StatusStepsProps | StatusStepsLoadingProps) {
   if (props.loading) return <StatusStepsLoading {...props} />;
   return <StatusStepsView {...props} />;
@@ -460,6 +482,14 @@ function StatusStepsLoading({
 }: StatusStepsLoadingProps) {
   const s = useStyles();
   const last = steps.length - 1;
+  if (variant === 'segment') {
+    return (
+      <View style={[s.segment, style]}>
+        <SkeletonText span="short" />
+        <SegmentCells count={steps.length} filled={0} />
+      </View>
+    );
+  }
   if (
     variant === 'icon' &&
     orientation === 'horizontal' &&
@@ -539,6 +569,16 @@ function StatusStepsView({
     accessibilityLabel: `${steps.length}단계 중 ${index + 1}단계, ${steps[index] ?? ''}`,
     accessibilityValue: { min: 1, max: steps.length, now: index + 1 },
   };
+  if (variant === 'segment') {
+    return (
+      <View style={[s.segment, style]} {...a11y}>
+        <Text tone="title" weight="regular" numberOfLines={1}>
+          {steps[index]}
+        </Text>
+        <SegmentCells count={steps.length} filled={index + 1} />
+      </View>
+    );
+  }
   if (
     variant === 'icon' &&
     orientation === 'horizontal' &&

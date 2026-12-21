@@ -29,7 +29,7 @@ function Card({ children }: { children: ReactNode }) {
 function Demo() {
   return (
     <Column>
-      <Section title="대표 크게 + 작은 칸 + 추가 + 3 / 10">
+      <Section title="카메라 칸 3 / 10 + 사진 줄">
         <Card>
           <PhotoSlots
             photos={pics.slice(0, 3)}
@@ -54,7 +54,7 @@ function Demo() {
           <PhotoSlots photos={[]} onAdd={noop} />
         </Card>
       </Section>
-      <Section title="7장 · 다음 줄">
+      <Section title="7장 · 옆으로 넘김">
         <Card>
           <PhotoSlots photos={pics} onAdd={noop} onPressPhoto={noop} />
         </Card>

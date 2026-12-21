@@ -212,6 +212,21 @@ describe('StatusSteps icon', () => {
   });
 });
 
+describe('StatusSteps segment', () => {
+  it('shows only the current step name over the segments', async () => {
+    await render(
+      <StatusSteps
+        variant="segment"
+        steps={['요청', '수거중', '수거완료', '완료']}
+        current={1}
+      />
+    );
+    expect(screen.getByLabelText('4단계 중 2단계, 수거중')).toBeTruthy();
+    expect(screen.getByText('수거중')).toBeTruthy();
+    expect(screen.queryByText('수거완료')).toBeNull();
+  });
+});
+
 describe('PhotoViewer', () => {
   it('shows the counter, info and closes', async () => {
     const onClose = jest.fn();

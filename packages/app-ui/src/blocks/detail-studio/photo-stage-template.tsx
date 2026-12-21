@@ -32,6 +32,8 @@ export type PhotoStageTemplateProps = {
   bottomInset?: number;
   backdrop?: Backdrop;
   bleed?: boolean;
+  behind?: ReactNode;
+  dim?: boolean;
 };
 
 const CLEAR = { backgroundColor: 'transparent' } as const;
@@ -68,6 +70,7 @@ const useStyles = makeStyles((t) => ({
     bottom: t.radius['2xl'] + t.space[2],
   },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  dim: { backgroundColor: t.colors.scrim },
   controls: {
     paddingHorizontal: t.space[4],
     paddingTop: t.space[2],
@@ -90,6 +93,8 @@ export function PhotoStageTemplate({
   bottomInset = 0,
   backdrop = 'plain',
   bleed = false,
+  behind,
+  dim = false,
 }: PhotoStageTemplateProps) {
   const t = useTheme();
   const s = useStyles();
@@ -149,6 +154,14 @@ export function PhotoStageTemplate({
               },
             ]}
           >
+            {behind ? (
+              <View pointerEvents="none" style={s.overlay}>
+                {behind}
+              </View>
+            ) : null}
+            {dim ? (
+              <View pointerEvents="none" style={[s.overlay, s.dim]} />
+            ) : null}
             <StageFocusContext.Provider value={scope}>
               <View style={[s.overlay, room]}>{children}</View>
             </StageFocusContext.Provider>

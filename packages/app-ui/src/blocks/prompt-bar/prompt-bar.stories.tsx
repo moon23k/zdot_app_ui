@@ -29,6 +29,7 @@ function Demo() {
           }
           ratio={{ label: '4:5', value: 0.8, onPress: () => {} }}
           count={{ label: '4장', onPress: () => {} }}
+          look={{ label: '자동', onPress: () => {} }}
           cost={600}
         />
       </Section>

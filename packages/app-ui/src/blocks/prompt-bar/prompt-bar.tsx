@@ -24,6 +24,7 @@ import {
   CloseGlyph,
   GridGlyph,
   PlusGlyph,
+  WandGlyph,
 } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
@@ -70,6 +71,7 @@ export type PromptBarProps = {
   removeLabel?: string;
   ratio?: PromptBarRatio;
   count?: PromptBarCount;
+  look?: PromptBarCount;
   cost?: number | null;
   again?: boolean;
   ready?: boolean;
@@ -234,6 +236,7 @@ export function PromptBar({
   removeLabel = '첨부 삭제',
   ratio,
   count,
+  look,
   cost,
   again = false,
   ready,
@@ -276,7 +279,7 @@ export function PromptBar({
   const glyph = off ? t.colors.disabledForeground : t.colors.primaryForeground;
   return (
     <View style={[s.root, { paddingBottom: t.space[2] + bottomInset }, style]}>
-      {ratio || count || cost ? (
+      {ratio || count || look || cost ? (
         <View style={s.pills}>
           {ratio ? (
             <Pill
@@ -303,6 +306,21 @@ export function PromptBar({
               icon={
                 <GridGlyph
                   color={count.open ? t.colors.primary : t.icon.default}
+                  size={t.iconSize.sm}
+                />
+              }
+            />
+          ) : null}
+          {look ? (
+            <Pill
+              label={look.label}
+              title={look.title ?? '스타일'}
+              open={look.open}
+              disabled={disabled}
+              onPress={look.onPress}
+              icon={
+                <WandGlyph
+                  color={look.open ? t.colors.primary : t.icon.default}
                   size={t.iconSize.sm}
                 />
               }

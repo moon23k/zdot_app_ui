@@ -92,6 +92,16 @@ export const Icon: StoryObj<typeof meta> = {
   ),
 };
 
+export const Segment: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="반품 진행 · 칸 막대">
+      <StatusSteps variant="segment" steps={RETURN_STEPS} current={1} />
+      <StatusSteps variant="segment" steps={RETURN_STEPS} current={3} done />
+      <StatusSteps loading variant="segment" steps={RETURN_STEPS} />
+    </Section>
+  ),
+};
+
 export const IconBeside: StoryObj<typeof meta> = {
   render: () => (
     <Section title="사업자 심사 · 아이콘 · 글자 옆">

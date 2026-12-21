@@ -55,7 +55,15 @@ const useStyles = makeStyles((t) => ({
   },
   dim: { backgroundColor: `${t.colors.background}B3` },
   light: { gap: t.space[1], backgroundColor: `${t.colors.background}D9` },
-  rep: { paddingTop: t.space[1] },
+  rep: {
+    position: 'absolute',
+    left: t.space[1],
+    bottom: t.space[1],
+    paddingHorizontal: t.space[2],
+    paddingVertical: t.space[1],
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.scrim,
+  },
   remove: {
     position: 'absolute',
     top: 0,
@@ -110,12 +118,13 @@ export function PhotoField<T extends FieldPhoto>({
     onPhotosChange(moveItem(photos, from, to));
   };
 
-  const repLine = (on: boolean) =>
-    many ? (
-      <Text variant="caption" tone="muted" style={s.rep}>
-        {on ? '대표' : ' '}
+  const repBadge = (
+    <View pointerEvents="none" style={s.rep}>
+      <Text variant="caption" weight="medium" tone="inverse">
+        대표
       </Text>
-    ) : null;
+    </View>
+  );
 
   const addTile = (
     <View>
@@ -137,7 +146,6 @@ export function PhotoField<T extends FieldPhoto>({
           ) : null}
         </PressableBase>
       </SortableHandle>
-      {repLine(false)}
     </View>
   );
 
@@ -154,6 +162,7 @@ export function PhotoField<T extends FieldPhoto>({
     const body = (
       <>
         <Photo source={{ uri: item.uri }} radius={t.radius.md} />
+        {cover && !item.status ? repBadge : null}
         {item.status === 'uploading' ? (
           <View style={[s.fill, s.dim]}>
             <ActivityIndicator color={t.colors.foreground} />
@@ -214,7 +223,6 @@ export function PhotoField<T extends FieldPhoto>({
             </PressableBase>
           ) : null}
         </View>
-        {repLine(cover && !item.status)}
       </View>
     );
   };
