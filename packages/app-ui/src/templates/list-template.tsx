@@ -21,7 +21,7 @@ import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
 import { useRefreshControl } from '../internal/refresh';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
-import { SectionRoot, SurfaceScope } from '../internal/surface';
+import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
 import { touch } from '../theme/base';
 import type { LoadStatus } from '../theme/contract';
@@ -67,11 +67,13 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   groupFirst: {
-    marginTop: t.layout.groupGap,
     paddingTop: t.space[2],
     borderTopLeftRadius: t.radius.xl,
     borderTopRightRadius: t.radius.xl,
   },
+  groupBelow: { marginTop: t.layout.groupGap },
+  belowTop: { paddingTop: t.space[2] },
+  lead: { paddingTop: t.layout.screenTop },
   groupLast: {
     paddingBottom: t.space[2],
     borderBottomLeftRadius: t.radius.xl,
@@ -79,13 +81,11 @@ const useStyles = makeStyles((t) => ({
   },
   filters: {
     gap: t.layout.groupGap,
-    paddingTop: t.space[2],
     paddingBottom: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
   loading: {
     gap: t.space[4],
-    paddingTop: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
   grow: { flexGrow: 1 },
@@ -151,7 +151,11 @@ export function ListTemplate<T>({
 }: ListTemplateProps<T>) {
   const t = useTheme();
   const s = useStyles();
-  const head = filters ? <View style={s.filters}>{filters}</View> : null;
+  const below = !!tabs || !!header;
+  const lead = !below && columns === 1;
+  const head = filters ? (
+    <View style={[s.filters, below && s.belowTop]}>{filters}</View>
+  ) : null;
   const plain = fill === 'surface';
   const grouped = fill === 'card' && columns === 1;
   const refreshControl = useRefreshControl(refreshing, onRefresh);
@@ -176,6 +180,7 @@ export function ListTemplate<T>({
           ? [
               s.group,
               info.index === 0 && s.groupFirst,
+              info.index === 0 && below && s.groupBelow,
               info.index === rows.length - 1 && s.groupLast,
             ]
           : columns > 1
@@ -183,7 +188,15 @@ export function ListTemplate<T>({
             : undefined
       }
     >
-      {plain && info.index === 0 && !head && !pinned ? (
+      {info.index === 0 && lead && !head && !pinned ? (
+        <LeadRoot>
+          {plain ? (
+            <SectionRoot pull>{renderItem(info)}</SectionRoot>
+          ) : (
+            renderItem(info)
+          )}
+        </LeadRoot>
+      ) : plain && info.index === 0 && !head && !pinned ? (
         <SectionRoot pull>{renderItem(info)}</SectionRoot>
       ) : (
         renderItem(info)
@@ -225,11 +238,23 @@ export function ListTemplate<T>({
           ListEmptyComponent={
             waiting && !failed ? (
               <SkeletonSlot gate={gate}>
-                <SkeletonRows
-                  viewport={viewport}
-                  columns={columns}
-                  renderSkeleton={renderSkeleton}
-                />
+                {lead ? (
+                  <LeadRoot>
+                    <SkeletonRows
+                      below={below}
+                      viewport={viewport}
+                      columns={columns}
+                      renderSkeleton={renderSkeleton}
+                    />
+                  </LeadRoot>
+                ) : (
+                  <SkeletonRows
+                    below={below}
+                    viewport={viewport}
+                    columns={columns}
+                    renderSkeleton={renderSkeleton}
+                  />
+                )}
               </SkeletonSlot>
             ) : failed && error ? (
               <EmptyState
@@ -243,6 +268,7 @@ export function ListTemplate<T>({
           }
           contentContainerStyle={[
             rows.length === 0 ? s.grow : null,
+            below ? null : s.lead,
             selectionBar ? null : { paddingBottom: bottomInset },
             floatingAction
               ? {
@@ -307,10 +333,12 @@ export function ListTemplate<T>({
 }
 
 function SkeletonRows({
+  below,
   viewport,
   columns,
   renderSkeleton,
 }: {
+  below: boolean;
   viewport: number;
   columns: number;
   renderSkeleton?: (index: number) => ReactNode;
@@ -343,7 +371,7 @@ function SkeletonRows({
       <Skeleton height={t.listRow.oneLine} />
     );
   return (
-    <View style={bars ? s.loading : null}>
+    <View style={bars ? [s.loading, below && s.belowTop] : null}>
       {Array.from({ length: count }, (_, r) => (
         <View key={r} onLayout={r === 0 ? measure : undefined}>
           {line(r)}

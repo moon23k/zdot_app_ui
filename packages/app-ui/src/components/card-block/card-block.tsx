@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { StackGapContext, useSectionSlots } from '../../internal/surface';
+import {
+  LeadContext,
+  StackGapContext,
+  useLeadInset,
+  useSectionSlots,
+} from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -22,9 +27,12 @@ export function CardBlock({ children, style }: CardBlockProps) {
   const t = useTheme();
   const s = useStyles();
   const { stacked, nodes } = useSectionSlots(children);
+  useLeadInset(t.space[4], !stacked);
   return (
     <StackGapContext.Provider value={stacked ? 0 : t.space[3]}>
-      <View style={[s.root, style, stacked && s.stacked]}>{nodes}</View>
+      <LeadContext.Provider value={null}>
+        <View style={[s.root, style, stacked && s.stacked]}>{nodes}</View>
+      </LeadContext.Provider>
     </StackGapContext.Provider>
   );
 }

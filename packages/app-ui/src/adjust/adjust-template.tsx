@@ -22,10 +22,15 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
     overflow: 'hidden',
   },
+  head: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingTop: t.layout.screenTop,
+    paddingHorizontal: t.layout.groupGap,
+    paddingBottom: t.space[2],
+  },
+  bare: { height: t.layout.screenTop },
   compare: {
-    position: 'absolute',
-    top: t.space[2],
-    right: t.space[3],
     paddingHorizontal: t.space[3],
     paddingVertical: t.space[1],
     borderRadius: t.radius.full,
@@ -47,9 +52,8 @@ export function AdjustTemplate({
   const s = useStyles();
   return (
     <View style={s.root}>
-      <View style={s.stage}>
-        {preview}
-        {onCompareChange ? (
+      {onCompareChange ? (
+        <View style={s.head}>
           <PressableBase
             onPress={() => {}}
             onPressIn={() => onCompareChange(true)}
@@ -60,8 +64,11 @@ export function AdjustTemplate({
           >
             <Text variant="caption">{compareLabel}</Text>
           </PressableBase>
-        ) : null}
-      </View>
+        </View>
+      ) : (
+        <View style={s.bare} />
+      )}
+      <View style={s.stage}>{preview}</View>
       <View style={s.controls}>{controls}</View>
       <BottomBar primaryAction={primaryAction} bottomInset={bottomInset} />
     </View>

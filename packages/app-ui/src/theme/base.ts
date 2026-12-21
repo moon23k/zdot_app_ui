@@ -345,7 +345,7 @@ export const touch = {
 
 export const layout = {
   screenX: 20,
-  screenTop: 24,
+  screenTop: 20,
   titleGap: 24,
   sectionGap: 32,
   groupGap: 12,

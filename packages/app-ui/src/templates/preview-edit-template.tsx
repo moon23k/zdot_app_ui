@@ -81,6 +81,7 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingTop: t.layout.screenTop,
     paddingHorizontal: t.layout.groupGap,
     paddingBottom: t.space[2],
   },

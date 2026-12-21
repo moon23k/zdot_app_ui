@@ -14,7 +14,7 @@ const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   stage: {
     height: '30%',
-    marginTop: t.layout.itemGap,
+    marginTop: t.layout.screenTop,
     marginHorizontal: t.layout.groupGap,
     overflow: 'hidden',
     borderRadius: t.radius.lg,

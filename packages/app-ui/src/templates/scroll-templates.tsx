@@ -25,7 +25,12 @@ import {
   SkeletonSlot,
   useLoadGate,
 } from '../internal/settle';
-import { SectionRoot, SurfaceScope, type Surface } from '../internal/surface';
+import {
+  LeadRoot,
+  SectionRoot,
+  SurfaceScope,
+  type Surface,
+} from '../internal/surface';
 import type { LoadStatus } from '../theme/contract';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
@@ -54,6 +59,7 @@ export type TemplateHero = {
 };
 
 type ScrollTemplateProps = {
+  header?: ReactNode;
   hero?: TemplateHero;
   top?: ReactNode;
   heading?: { title: string; caption?: string; image?: string | null };
@@ -78,33 +84,35 @@ const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   plain: { backgroundColor: t.colors.surface },
   footnote: { textAlign: 'center', paddingTop: t.layout.sectionGap },
-  content: { flexGrow: 1, paddingBottom: t.layout.sectionGap },
+  content: {
+    flexGrow: 1,
+    paddingTop: t.layout.screenTop,
+    paddingBottom: t.layout.sectionGap,
+  },
   top: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: t.layout.itemGap,
-    paddingTop: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
-  notice: { paddingVertical: t.layout.groupGap },
+  topAfter: { paddingTop: t.space[2] },
+  notice: { paddingBottom: t.layout.groupGap },
+  noticeAfter: { paddingTop: t.layout.groupGap },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[3],
-    paddingTop: t.space[4],
     paddingBottom: t.space[2],
     paddingHorizontal: t.layout.screenX,
   },
   headingText: { flex: 1, gap: t.space[1] },
   hero: {
-    paddingTop: t.space[1],
     paddingBottom: t.space[6],
     paddingHorizontal: t.layout.screenX,
     gap: t.space[1],
     backgroundColor: t.colors.surface,
   },
   heroCard: {
-    marginTop: t.space[2],
     marginHorizontal: t.layout.screenX,
     paddingTop: t.space[5],
     paddingBottom: t.space[5],
@@ -153,6 +161,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1] + t.space[1] / 2,
   },
   heroBody: { marginTop: t.space[4] },
+  headerGap: { height: t.layout.screenTop },
   media: { width: MEDIA },
   pad: { paddingHorizontal: t.layout.screenX },
 }));
@@ -295,6 +304,7 @@ function HeroBlock({ hero, card }: { hero: TemplateHero; card: boolean }) {
 }
 
 function ScrollTemplate({
+  header,
   hero,
   top,
   heading,
@@ -349,6 +359,7 @@ function ScrollTemplate({
               onLayout={measureFill}
               contentContainerStyle={[
                 s.content,
+                header ? { paddingTop: 0 } : null,
                 primaryAction || footer
                   ? null
                   : { paddingBottom: t.layout.sectionGap + bottomInset },
@@ -356,6 +367,12 @@ function ScrollTemplate({
               keyboardShouldPersistTaps="handled"
               refreshControl={refreshControl}
             >
+              {header ? (
+                <>
+                  {header}
+                  <View style={s.headerGap} />
+                </>
+              ) : null}
               {hero ? <HeroBlock hero={hero} card={!plain} /> : null}
               {heading ? (
                 <View style={s.heading}>
@@ -382,22 +399,44 @@ function ScrollTemplate({
                   </View>
                 </View>
               ) : null}
-              {top ? <View style={s.top}>{top}</View> : null}
+              {top ? (
+                <View style={[s.top, !!(hero || heading) && s.topAfter]}>
+                  {top}
+                </View>
+              ) : null}
               {notice ? (
-                <View style={s.notice}>
+                <View
+                  style={[
+                    s.notice,
+                    !!(hero || heading || top) && s.noticeAfter,
+                  ]}
+                >
                   <Notice notice={notice} />
                 </View>
               ) : null}
-              {plain ? (
+              {plain && (hero || heading || top || notice) ? (
                 <SectionRoot
-                  pull={!hero && !heading && !top && !notice}
+                  pull={false}
                   tail={<View ref={contentEnd} onLayout={measureFill} />}
                 >
                   {children}
                 </SectionRoot>
+              ) : plain ? (
+                <LeadRoot>
+                  <SectionRoot
+                    pull
+                    tail={<View ref={contentEnd} onLayout={measureFill} />}
+                  >
+                    {children}
+                  </SectionRoot>
+                </LeadRoot>
               ) : (
                 <>
-                  {children}
+                  {hero || heading || top || notice ? (
+                    children
+                  ) : (
+                    <LeadRoot>{children}</LeadRoot>
+                  )}
                   <View ref={contentEnd} onLayout={measureFill} />
                 </>
               )}
@@ -496,6 +535,7 @@ export function MenuTemplate({
 }
 
 export type DashboardTemplateProps = {
+  header?: ReactNode;
   banner?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -508,6 +548,7 @@ export type DashboardTemplateProps = {
 };
 
 export function DashboardTemplate({
+  header,
   banner,
   status,
   skeleton,
@@ -518,7 +559,7 @@ export function DashboardTemplate({
 }: DashboardTemplateProps) {
   const s = useStyles();
   return (
-    <ScrollTemplate surface="card" {...rest}>
+    <ScrollTemplate surface="card" header={header} {...rest}>
       {banner}
       {status === undefined ? (
         children

@@ -52,7 +52,7 @@ const useStyles = makeStyles((t) => ({
   },
   body: {
     flexGrow: 1,
-    paddingTop: t.space[2],
+    paddingTop: t.layout.screenTop,
     paddingBottom: t.space[6],
     gap: t.space[6],
   },

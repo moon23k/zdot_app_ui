@@ -31,6 +31,40 @@ export const BleedContext = createContext(0);
 
 export const StackGapContext = createContext(0);
 
+export type LeadMark = (inset: number) => () => void;
+
+export const LeadContext = createContext<LeadMark | null>(null);
+
+export function useLeadInset(inset: number, on: boolean) {
+  const mark = useContext(LeadContext);
+  useLayoutEffect(
+    () => (on && mark ? mark(inset) : undefined),
+    [on, mark, inset]
+  );
+}
+
+export function LeadRoot({ children }: { children: ReactNode }) {
+  const [insets, setInsets] = useState<number[]>([]);
+  const mark = useCallback<LeadMark>((inset) => {
+    setInsets((all) => [...all, inset]);
+    return () =>
+      setInsets((all) => {
+        const at = all.indexOf(inset);
+        return at < 0 ? all : [...all.slice(0, at), ...all.slice(at + 1)];
+      });
+  }, []);
+  const pull = insets.length ? Math.max(...insets) : 0;
+  return (
+    <View style={pull ? { marginTop: -pull } : null}>
+      {flatten(children).map((item, i) => (
+        <LeadContext.Provider key={item.key} value={i === 0 ? mark : null}>
+          {item.node}
+        </LeadContext.Provider>
+      ))}
+    </View>
+  );
+}
+
 export const SectionContext = createContext<SectionMark | null>(null);
 
 export const ROOT_SECTION: SectionMark = () => () => {};
@@ -112,15 +146,23 @@ export function useSectionSlots(children: ReactNode) {
   const nodes =
     parent === null
       ? children
-      : items.map((item) => (
+      : items.map((item, i) => (
           <SectionContext.Provider key={item.key} value={mark(item.key)}>
-            {item.node}
+            {i === 0 ? (
+              item.node
+            ) : (
+              <LeadContext.Provider value={null}>
+                {item.node}
+              </LeadContext.Provider>
+            )}
           </SectionContext.Provider>
         ));
   return { stacked, lead, nodes };
 }
 
 const GROW = { flexGrow: 1 } as const;
+
+const CLIP = { flexGrow: 1, overflow: 'hidden' } as const;
 
 export function SectionRoot({
   pull,
@@ -133,15 +175,13 @@ export function SectionRoot({
 }) {
   const t = useTheme();
   const { stacked, lead, nodes } = useSectionSlots(children);
+  const pulled = pull && stacked && lead;
   return (
-    <View
-      style={[
-        GROW,
-        pull && stacked && lead ? { marginTop: -t.layout.groupGap } : null,
-      ]}
-    >
-      {nodes}
-      {tail}
+    <View style={pulled ? CLIP : GROW}>
+      <View style={[GROW, pulled ? { marginTop: -t.layout.groupGap } : null]}>
+        {nodes}
+        {tail}
+      </View>
     </View>
   );
 }

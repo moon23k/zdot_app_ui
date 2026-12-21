@@ -1,4 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useLeadInset } from '../../internal/surface';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
@@ -72,6 +74,8 @@ const useStyles = makeStyles((t) => ({
 }));
 
 export function BalanceHero(props: BalanceHeroProps | BalanceHeroLoadingProps) {
+  const t = useTheme();
+  useLeadInset(t.space[2], true);
   if (props.loading) return <BalanceHeroLoading {...props} />;
   return <BalanceHeroView {...props} />;
 }

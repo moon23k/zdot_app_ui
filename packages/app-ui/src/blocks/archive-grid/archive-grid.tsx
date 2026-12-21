@@ -6,6 +6,7 @@ import { CheckDisc } from '../../internal/check-disc';
 import { ImageGlyph, SparklesGlyph, WandGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
+import { useLeadInset } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
@@ -155,6 +156,7 @@ export function stackColumns<T>(
 export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
   const t = useTheme();
   const s = useStyles();
+  useLeadInset(t.space[2], true);
 
   if (isLoading(props)) {
     const shapes = LOADING.slice(0, props.count ?? LOADING.length);

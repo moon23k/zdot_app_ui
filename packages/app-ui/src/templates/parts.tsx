@@ -14,7 +14,9 @@ import { SectionHead } from '../internal/section-head';
 import {
   BleedContext,
   SectionContext,
+  LeadContext,
   StackGapContext,
+  useLeadInset,
   useScreenSurface,
   useSectionMark,
   useSectionSlots,
@@ -329,6 +331,10 @@ export function ListSection({
   const titled = !!title || !!card;
   const band = useSectionMark(titled);
   const { stacked, nodes } = useSectionSlots(titled ? null : children);
+  useLeadInset(
+    plain ? t.space[5] : card ? t.space[2] : t.space[4],
+    plain ? !!title : !!card || !!title
+  );
   const head = title ? (
     <SectionHead
       title={title}
@@ -342,18 +348,20 @@ export function ListSection({
   ) : null;
   if (card) {
     return (
-      <View
-        style={[
-          plain ? s.flatCard : s.card,
-          plain && { marginHorizontal: -bleed },
-        ]}
-      >
-        {edge}
-        {head}
-        <SectionContext.Provider value={null}>
-          {children}
-        </SectionContext.Provider>
-      </View>
+      <LeadContext.Provider value={null}>
+        <View
+          style={[
+            plain ? s.flatCard : s.card,
+            plain && { marginHorizontal: -bleed },
+          ]}
+        >
+          {edge}
+          {head}
+          <SectionContext.Provider value={null}>
+            {children}
+          </SectionContext.Provider>
+        </View>
+      </LeadContext.Provider>
     );
   }
   const body = titled ? (
@@ -362,28 +370,30 @@ export function ListSection({
     nodes
   );
   return (
-    <View style={[s.section, stack && s.stackSection]}>
-      {edge}
-      {head}
-      <BleedContext.Provider value={inset ? bleed + t.layout.screenX : bleed}>
-        <StackGapContext.Provider
-          value={stacking && !stacked ? t.layout.groupGap : 0}
-        >
-          {inset || stacking ? (
-            <View
-              style={[
-                inset && s.inset,
-                stacking && s.stack,
-                stacked && s.stacked,
-              ]}
-            >
-              {body}
-            </View>
-          ) : (
-            body
-          )}
-        </StackGapContext.Provider>
-      </BleedContext.Provider>
-    </View>
+    <LeadContext.Provider value={null}>
+      <View style={[s.section, stack && s.stackSection]}>
+        {edge}
+        {head}
+        <BleedContext.Provider value={inset ? bleed + t.layout.screenX : bleed}>
+          <StackGapContext.Provider
+            value={stacking && !stacked ? t.layout.groupGap : 0}
+          >
+            {inset || stacking ? (
+              <View
+                style={[
+                  inset && s.inset,
+                  stacking && s.stack,
+                  stacked && s.stacked,
+                ]}
+              >
+                {body}
+              </View>
+            ) : (
+              body
+            )}
+          </StackGapContext.Provider>
+        </BleedContext.Provider>
+      </View>
+    </LeadContext.Provider>
   );
 }
