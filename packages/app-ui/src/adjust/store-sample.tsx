@@ -1,7 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
-  Animated,
-  Easing,
   Image,
   Platform,
   StyleSheet,
@@ -12,11 +10,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { useReducedMotion } from '../internal/use-reduced-motion';
 import { weight } from '../theme/base';
 
-export type StoreSampleScene =
-  'color' | 'motion' | 'shape' | 'style' | 'power' | 'whole';
+export type StoreSampleScene = 'space' | 'mood' | 'depth';
 
 export type StoreSampleLook = {
   surface: string;
@@ -38,6 +34,7 @@ export type StoreSampleLook = {
   weight: 500 | 600 | 700;
   area: 0 | 1 | 2;
   serif: boolean;
+  depth: number;
 };
 
 export type StoreSampleCopy = {
@@ -66,9 +63,12 @@ export type StoreSampleProps = {
 const BASE = 390;
 const PAD = 20;
 const BAR = 56;
-const SMALL = 280;
-const TURN = 3000;
-const SLIDE = 600;
+const LABEL = 8;
+const EDGE = 0.14;
+const EDGE_END = 0.7;
+const BLUR = 26;
+const DROP = 0.28;
+const THUMB = 84;
 
 const styles = StyleSheet.create({
   root: { overflow: 'hidden' },
@@ -79,23 +79,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  lead: {
-    flex: 1,
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingRight: 0,
-  },
   fill: { flex: 1 },
   strong: { fontWeight: weight.strong },
   bold: { fontWeight: weight.strong },
-  dots: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  faded: { opacity: 0.35 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   clip: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   inset: { width: '76%', height: '76%' },
 });
@@ -150,63 +137,9 @@ function Shot({
   );
 }
 
-function Rail({
-  photos,
-  side,
-  gap,
-  pad,
-  radius,
-  tone,
-  play,
-  cutout,
-}: {
-  photos: readonly ImageSourcePropType[];
-  side: number;
-  gap: number;
-  pad: number;
-  radius: number;
-  tone: string;
-  play: boolean;
-  cutout: boolean;
-}) {
-  const reduced = useReducedMotion();
-  const x = useRef(new Animated.Value(0)).current;
-  const running = play && !reduced;
-  useEffect(() => {
-    if (!running) {
-      x.setValue(0);
-      return undefined;
-    }
-    let at = 0;
-    const timer = setInterval(() => {
-      at = (at + 1) % 3;
-      Animated.timing(x, {
-        toValue: -at * (side + gap),
-        duration: SLIDE,
-        easing: Easing.inOut(Easing.cubic),
-        useNativeDriver: Platform.OS !== 'web',
-      }).start();
-    }, TURN);
-    return () => clearInterval(timer);
-  }, [running, side, gap, x]);
-  return (
-    <Animated.View
-      style={[
-        styles.row,
-        { gap, paddingLeft: pad, transform: [{ translateX: x }] },
-      ]}
-    >
-      {photos.map((photo, i) => (
-        <Shot
-          key={i}
-          source={photo}
-          box={{ width: side, height: side, borderRadius: radius }}
-          tone={tone}
-          cutout={cutout}
-        />
-      ))}
-    </Animated.View>
-  );
+function alpha(hex: string, a: number) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 }
 
 export function StoreSample({
@@ -224,10 +157,10 @@ export function StoreSample({
   const k = width / BASE;
   const px = (n: number) => n * k;
   const tall = height / k;
-  const small = tall < SMALL;
   const inner = BASE - PAD * 2;
   const cell = (inner - look.gutter) / 2;
   const family = look.serif ? serifFamily : fontFamily;
+  const hint = alpha(look.muted, 0.16);
   const round = (h: number) =>
     look.button === 'pill'
       ? h / 2
@@ -251,15 +184,18 @@ export function StoreSample({
       cutout={cutout}
     />
   );
-  const pair = (first: number, h: number) => (
+  const line = (w: number, key?: number) => (
     <View
-      style={[styles.row, { gap: px(look.gutter), paddingHorizontal: px(PAD) }]}
-    >
-      {photo(first, cell, h)}
-      {photo(first + 1, cell, h)}
-    </View>
+      key={key}
+      style={{
+        width: px(w),
+        height: px(LABEL),
+        borderRadius: px(LABEL / 2),
+        backgroundColor: hint,
+      }}
+    />
   );
-  const button = (label: string, h: number, size: number, flip = false) => (
+  const button = (label: string, h: number, size: number) => (
     <View
       style={[
         styles.center,
@@ -267,7 +203,7 @@ export function StoreSample({
           height: px(h),
           paddingHorizontal: px(22),
           borderRadius: px(round(h)),
-          backgroundColor: flip ? look.onAccent : look.accent,
+          backgroundColor: look.accent,
         },
       ]}
     >
@@ -275,11 +211,7 @@ export function StoreSample({
         allowFontScaling={false}
         style={[
           styles.strong,
-          {
-            fontFamily,
-            fontSize: px(size),
-            color: flip ? look.accent : look.onAccent,
-          },
+          { fontFamily, fontSize: px(size), color: look.onAccent },
         ]}
       >
         {label}
@@ -297,138 +229,34 @@ export function StoreSample({
       <Glyph d={BAG} size={px(22)} color={look.text} />
     </View>
   );
-  const strong = look.area === 2;
-  const heroHeight =
-    scene === 'whole'
-      ? 252
-      : Math.min(300, Math.max(130, tall - (small ? 44 : 58)));
-  const heroBlock = (
-    <View
-      style={[
-        styles.row,
-        {
-          height: px(heroHeight),
-          backgroundColor: strong ? look.accent : look.surfaceAlt,
-        },
-      ]}
-    >
-      <View
-        style={[
-          styles.lead,
-          {
-            paddingVertical: px(small ? 14 : 20),
-            paddingLeft: px(small ? 14 : 20),
-          },
-        ]}
-      >
-        <RNText
-          allowFontScaling={false}
-          style={[
-            title(Math.round((small ? 12.6 : 16) * Math.pow(look.scale, 3.6))),
-            strong && { color: look.onAccent },
-          ]}
-        >
-          {copy.hero}
-        </RNText>
-        {button(copy.more, small ? 36 : 48, 15, strong)}
-      </View>
-      <Shot
-        source={photos[2 % Math.max(1, photos.length)]}
-        box={{ width: px(178), height: '100%' }}
-        tone={strong ? look.accent : look.surfaceAlt}
-        cutout={cutout}
-      />
-    </View>
-  );
-  const band = (
-    <View
-      style={[
-        styles.center,
-        {
-          height: px(48),
-          backgroundColor: look.area === 0 ? look.surface : look.accent,
-        },
-      ]}
-    >
-      <RNText
-        allowFontScaling={false}
-        style={[
-          styles.strong,
-          {
-            fontFamily,
-            fontSize: px(15),
-            color: look.area === 0 ? look.muted : look.onAccent,
-          },
-        ]}
-      >
-        {copy.notice}
-      </RNText>
-    </View>
-  );
-  const sectionTitle = (
-    <RNText
-      allowFontScaling={false}
-      style={[
-        title(Math.round(16 * Math.pow(look.scale, 2))),
-        { paddingHorizontal: px(PAD), paddingBottom: px(14) },
-      ]}
-    >
-      {copy.section}
-    </RNText>
-  );
 
   let body: ReactNode;
-  if (scene === 'color') {
-    const h = Math.max(70, (tall - BAR - look.gutter - PAD) / 2);
+  if (scene === 'space') {
+    const count = Math.max(2, Math.ceil((tall - BAR) / (cell + 30)) * 2);
     body = (
       <>
         {bar}
-        <View style={{ gap: px(look.gutter) }}>
-          {pair(0, h)}
-          {pair(2, h)}
+        <View
+          style={[
+            styles.wrap,
+            {
+              paddingHorizontal: px(PAD),
+              columnGap: px(look.gutter),
+              rowGap: px(look.gutter),
+            },
+          ]}
+        >
+          {Array.from({ length: count }, (_, i) => (
+            <View key={i} style={{ width: px(cell), gap: px(6) }}>
+              {photo(i, cell, cell)}
+              {line(cell * 0.7)}
+              {line(cell * 0.4)}
+            </View>
+          ))}
         </View>
       </>
     );
-  } else if (scene === 'motion') {
-    const side = Math.max(64, Math.min(230, tall * 0.42));
-    body = (
-      <View style={{ paddingTop: px(PAD), gap: px(look.sectionGap) }}>
-        <View>
-          <Rail
-            photos={[0, 1, 3, 2].map(
-              (i) => photos[i % Math.max(1, photos.length)]!
-            )}
-            side={px(side)}
-            gap={px(look.gutter)}
-            pad={px(PAD)}
-            radius={px(look.radiusLg)}
-            tone={look.surfaceAlt}
-            play={look.autoplay}
-            cutout={cutout}
-          />
-          {look.autoplay ? (
-            <View style={[styles.dots, { bottom: -px(PAD), gap: px(6) }]}>
-              {[0, 1, 2].map((i) => (
-                <View
-                  key={i}
-                  style={[
-                    {
-                      width: px(i ? 6 : 18),
-                      height: px(6),
-                      borderRadius: px(3),
-                      backgroundColor: i ? look.muted : look.accent,
-                    },
-                    i > 0 && styles.faded,
-                  ]}
-                />
-              ))}
-            </View>
-          ) : null}
-        </View>
-        {pair(2, cell)}
-      </View>
-    );
-  } else if (scene === 'shape') {
+  } else if (scene === 'mood') {
     const h = Math.max(70, tall - PAD * 3 - 56);
     body = (
       <View style={{ padding: px(PAD), gap: px(PAD) }}>
@@ -460,51 +288,39 @@ export function StoreSample({
         </View>
       </View>
     );
-  } else if (scene === 'style') {
-    const w = Math.min(260, Math.max(90, (tall - 110) / 1.25));
-    body = (
-      <View style={{ paddingTop: px(22) }}>
-        <RNText
-          allowFontScaling={false}
-          numberOfLines={1}
-          style={[title(small ? 26 : 30), { paddingHorizontal: px(PAD) }]}
-        >
-          {copy.headline}
-        </RNText>
-        <View
-          style={[
-            styles.row,
-            {
-              gap: px(look.gutter),
-              paddingLeft: px(PAD),
-              paddingTop: px(16),
-            },
-          ]}
-        >
-          {[1, 0, 3].map((i) =>
-            photo(i, w, w / look.photoRatio, Math.min(look.radiusLg, w / 4))
-          )}
-        </View>
-      </View>
-    );
-  } else if (scene === 'power') {
-    body = (
-      <>
-        {heroBlock}
-        {band}
-        <View style={{ paddingTop: px(22) }}>{sectionTitle}</View>
-        {pair(0, cell)}
-      </>
-    );
   } else {
+    const d = Math.min(1, Math.max(0, look.depth));
+    const edge = Math.max(0, EDGE * (1 - d / EDGE_END));
+    const blur = px(d * BLUR);
+    const rows = Math.max(1, Math.ceil((tall - BAR) / (THUMB + 38)));
+    const card: ViewStyle = {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: px(14),
+      padding: px(12),
+      borderRadius: px(look.radiusMd),
+      backgroundColor: look.surface,
+      boxShadow: [
+        edge > 0 ? `0px 0px 0px ${px(1)}px ${alpha(look.text, edge)}` : '',
+        `0px ${blur / 3}px ${blur}px ${alpha(look.text, d * DROP)}`,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    };
     body = (
       <>
         {bar}
-        {heroBlock}
-        {band}
-        <View style={{ paddingTop: px(look.sectionGap) }}>
-          {sectionTitle}
-          {pair(1, cell / look.photoRatio)}
+        <View style={{ paddingHorizontal: px(PAD), gap: px(14) }}>
+          {Array.from({ length: rows }, (_, i) => (
+            <View key={i} style={card}>
+              {photo(i, THUMB, THUMB, look.radiusSm)}
+              <View style={[styles.fill, { gap: px(8) }]}>
+                {line(150)}
+                {line(96)}
+                {line(64)}
+              </View>
+            </View>
+          ))}
         </View>
       </>
     );
@@ -512,7 +328,14 @@ export function StoreSample({
   return (
     <View
       pointerEvents="none"
-      style={[styles.root, { width, height, backgroundColor: look.surface }]}
+      style={[
+        styles.root,
+        {
+          width,
+          height,
+          backgroundColor: scene === 'depth' ? look.surfaceAlt : look.surface,
+        },
+      ]}
     >
       {body}
     </View>

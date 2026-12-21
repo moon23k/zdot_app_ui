@@ -201,14 +201,14 @@ describe('AxisTabs', () => {
     await render(
       <AxisTabs
         items={[
-          { key: 'a', label: '색감' },
-          { key: 'b', label: '모양', changed: true },
+          { key: 'a', label: '공간감', glyph: 'space' },
+          { key: 'b', label: '분위기', glyph: 'mood' },
         ]}
         selected="a"
         onSelect={onSelect}
       />
     );
-    await fireEvent.press(screen.getByText('모양'));
+    await fireEvent.press(screen.getByText('분위기'));
     expect(onSelect).toHaveBeenCalledWith('b');
   });
 });
@@ -244,27 +244,26 @@ describe('AxisRuler', () => {
 });
 
 describe('AxisAdjust', () => {
-  it('changes the title with the axis and reports the value', async () => {
+  it('moves the ruler with the tool row and reports the value', async () => {
     const onChange = jest.fn();
     await render(
       <AxisAdjust
         items={[
-          { key: 'a', label: '색감', title: '바탕색은 어떤 느낌이 좋으세요?' },
-          {
-            key: 'b',
-            label: '밀도',
-            title: '화면을 얼마나 빽빽하게 채울까요?',
-          },
+          { key: 'a', label: '공간감', glyph: 'space' },
+          { key: 'b', label: '분위기', glyph: 'mood' },
         ]}
         levels={{ b: 63 }}
         onChange={onChange}
         renderPreview={() => null}
       />
     );
-    expect(screen.getByText('바탕색은 어떤 느낌이 좋으세요?')).toBeTruthy();
-    await fireEvent.press(screen.getByText('밀도'));
-    expect(screen.getByText('화면을 얼마나 빽빽하게 채울까요?')).toBeTruthy();
-    await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+    expect(screen.getByRole('adjustable').props.accessibilityLabel).toBe(
+      '공간감'
+    );
+    await fireEvent.press(screen.getByText('분위기'));
+    const ruler = screen.getByRole('adjustable');
+    expect(ruler.props.accessibilityLabel).toBe('분위기');
+    await fireEvent(ruler, 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },
     });
     expect(onChange).toHaveBeenCalledWith('b', 64);

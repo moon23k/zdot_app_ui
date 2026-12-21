@@ -10,18 +10,17 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Text } from '../components/text/text';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { AXIS_MID, AxisRuler } from './axis-ruler';
-import { AxisTabs } from './axis-tabs';
+import { AxisTabs, type AxisGlyph } from './axis-tabs';
 
 export type AxisLevels = Readonly<Record<string, number>>;
 
 export type AxisAdjustItem = {
   key: string;
   label: string;
-  title: string;
+  glyph?: AxisGlyph;
 };
 
 export type AxisAdjustProps = {
@@ -29,11 +28,10 @@ export type AxisAdjustProps = {
   levels: AxisLevels;
   onChange: (key: string, value: number) => void;
   renderPreview: (
-    key: string | null,
+    key: string,
     levels: AxisLevels,
     size: { width: number; height: number }
   ) => ReactNode;
-  wholeLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -42,10 +40,6 @@ const LOCK = 700;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, marginHorizontal: -t.layout.screenX },
-  title: {
-    paddingHorizontal: t.layout.screenX,
-    paddingBottom: t.space[4],
-  },
   rail: { flex: 1, minHeight: 0 },
   pager: { flexGrow: 0 },
   card: {
@@ -55,7 +49,7 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.liftSm,
   },
   ruler: { marginTop: t.space[6] - t.space[1] },
-  tabs: { marginTop: t.space[6], marginBottom: t.space[2] },
+  tabs: { marginTop: t.space[3], marginBottom: t.space[2] },
 }));
 
 const snap = (
@@ -73,7 +67,6 @@ export function AxisAdjust({
   levels,
   onChange,
   renderPreview,
-  wholeLabel = '전체',
   style,
 }: AxisAdjustProps) {
   const t = useTheme();
@@ -82,14 +75,12 @@ export function AxisAdjust({
   const lock = useRef(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [selected, setSelected] = useState(items[0]?.key ?? '');
-  const [whole, setWhole] = useState(false);
   const [plain, setPlain] = useState(false);
   const item = items.find((i) => i.key === selected) ?? items[0];
   if (!item) return null;
   const gap = t.space[3];
   const card = Math.max(0, size.width - t.layout.screenX - gap - PEEK - 8);
   const step = card + gap;
-  const pages: readonly (string | null)[] = [...items.map((i) => i.key), null];
   const neutral = Object.fromEntries(
     items.map((i) => [i.key, AXIS_MID])
   ) as AxisLevels;
@@ -97,7 +88,6 @@ export function AxisAdjust({
   const select = (key: string) => {
     const index = items.findIndex((i) => i.key === key);
     setSelected(key);
-    setWhole(false);
     lock.current = Date.now() + LOCK;
     scroll.current?.scrollTo({ x: index * step, animated: true });
   };
@@ -107,29 +97,14 @@ export function AxisAdjust({
     const last =
       contentOffset.x + layoutMeasurement.width >= contentSize.width - 4;
     const index = last
-      ? pages.length - 1
-      : Math.min(pages.length - 1, Math.round(contentOffset.x / step));
-    const key = pages[index];
-    if (key === null) {
-      setWhole(true);
-    } else if (key !== undefined) {
-      setWhole(false);
-      setSelected(key);
-    }
+      ? items.length - 1
+      : Math.min(items.length - 1, Math.round(contentOffset.x / step));
+    const key = items[index]?.key;
+    if (key !== undefined) setSelected(key);
   };
 
   return (
     <View style={[s.root, style]}>
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        variant="amount"
-        tone="title"
-        weight="regular"
-        style={s.title}
-      >
-        {item.title}
-      </Text>
       <View
         style={s.rail}
         onLayout={(e: LayoutChangeEvent) => {
@@ -152,14 +127,12 @@ export function AxisAdjust({
             }}
             style={[s.pager, { height: size.height }, snap]}
           >
-            {pages.map((key) => (
+            {items.map(({ key, label }) => (
               <Pressable
-                key={key ?? 'whole'}
+                key={key}
                 onLongPress={() => setPlain(true)}
                 onPressOut={() => setPlain(false)}
-                accessibilityLabel={
-                  items.find((i) => i.key === key)?.label ?? wholeLabel
-                }
+                accessibilityLabel={label}
                 style={[
                   s.card,
                   { width: card, height: size.height - t.space[1] },
@@ -182,12 +155,8 @@ export function AxisAdjust({
         style={s.ruler}
       />
       <AxisTabs
-        items={items.map((i) => ({
-          key: i.key,
-          label: i.label,
-          changed: (levels[i.key] ?? AXIS_MID) !== AXIS_MID,
-        }))}
-        selected={whole ? null : item.key}
+        items={items}
+        selected={item.key}
         onSelect={select}
         style={s.tabs}
       />

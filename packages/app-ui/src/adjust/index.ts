@@ -12,7 +12,12 @@ export {
   AxisRuler,
   type AxisRulerProps,
 } from './axis-ruler';
-export { AxisTabs, type AxisTab, type AxisTabsProps } from './axis-tabs';
+export {
+  AxisTabs,
+  type AxisGlyph,
+  type AxisTab,
+  type AxisTabsProps,
+} from './axis-tabs';
 export {
   ColorAdjustNote,
   type ColorAdjustNoteProps,

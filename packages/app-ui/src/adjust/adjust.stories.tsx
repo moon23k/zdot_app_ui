@@ -183,13 +183,11 @@ export const Ruler: StoryObj = {
   render: () => <RulerDemo />,
 };
 
-const scenes: Record<string, StoreSampleScene> = {
-  temperature: 'color',
-  energy: 'motion',
-  softness: 'shape',
-  era: 'style',
-  intensity: 'power',
-};
+const tune = [
+  { key: 'space', label: '공간감', glyph: 'space' },
+  { key: 'mood', label: '분위기', glyph: 'mood' },
+  { key: 'depth', label: '깊이감', glyph: 'depth' },
+] as const;
 
 const lookOf = (l: Readonly<Record<string, number>>): StoreSampleLook => {
   const v = (key: string) => l[key] ?? AXIS_MID;
@@ -208,11 +206,11 @@ const lookOf = (l: Readonly<Record<string, number>>): StoreSampleLook => {
     muted: '#6b6b6b',
     accent: '#334155',
     onAccent: '#ffffff',
-    radiusSm: num('softness', [2, 4, 11]),
-    radiusMd: num('softness', [4, 8, 22]),
-    radiusLg: num('softness', [7, 14, 38]),
-    button: at('softness', ['square', 'rounded', 'pill'] as const),
-    gutter: num('energy', [22, 16, 12]),
+    radiusSm: num('mood', [2, 4, 11]),
+    radiusMd: num('mood', [4, 8, 22]),
+    radiusLg: num('mood', [7, 14, 38]),
+    button: at('mood', ['square', 'rounded', 'pill'] as const),
+    gutter: num('space', [12, 16, 22]),
     sectionGap: num('energy', [88, 64, 48]),
     autoplay: at('energy', [false, false, true]),
     photoRatio: num('era', [4 / 5, 1, 16 / 9]),
@@ -221,6 +219,7 @@ const lookOf = (l: Readonly<Record<string, number>>): StoreSampleLook => {
     weight: at('intensity', [500, 600, 700] as const),
     area: at('intensity', [0, 1, 2] as const),
     serif: at('era', [true, false, false]),
+    depth: v('depth') / AXIS_MAX,
   };
 };
 
@@ -246,16 +245,12 @@ function AxisAdjustDemo() {
         primaryAction={{ label: '다음', onPress: () => {} }}
       >
         <AxisAdjust
-          items={axes.map((a) => ({
-            key: a.key,
-            label: a.label,
-            title: `${a.label}은 어떤 느낌이 좋으세요?`,
-          }))}
+          items={tune}
           levels={value}
           onChange={(key, level) => setValue({ ...value, [key]: level })}
           renderPreview={(key, levels_, size) => (
             <StoreSample
-              scene={key ? scenes[key]! : 'whole'}
+              scene={key as StoreSampleScene}
               look={lookOf(levels_)}
               photos={[]}
               hero={{ uri: '' }}
@@ -274,11 +269,5 @@ export const Adjust: StoryObj = {
 };
 
 export const Tabs: StoryObj = {
-  render: () => (
-    <AxisTabs
-      items={axes.map((a) => ({ key: a.key, label: a.label }))}
-      selected="softness"
-      onSelect={() => {}}
-    />
-  ),
+  render: () => <AxisTabs items={tune} selected="mood" onSelect={() => {}} />,
 };
