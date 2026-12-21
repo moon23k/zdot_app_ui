@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { SetupGuide } from '../blocks/setup-guide/setup-guide';
 import { BalanceHero } from '../components/balance-hero/balance-hero';
-import { InfoBlock } from '../components/info-block/info-block';
 import { ListRow } from '../components/list-row/list-row';
 import { MemberRow } from '../components/member-row/member-row';
 import { NavHeader } from '../components/page-header/nav-header';
@@ -186,23 +185,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     />,
   ],
   [
-    'InfoBlock',
-    <InfoBlock
-      label="받는 곳"
-      value="서울 강남구 테헤란로 152"
-      caption="06236 · 단골 손님"
-    />,
-    <InfoBlock loading label="받는 곳" caption />,
-  ],
-  [
-    'InfoBlock lines',
-    <InfoBlock
-      label="배송 메모"
-      value={'문 앞에 놓아 주세요\n벨은 누르지 마세요'}
-    />,
-    <InfoBlock loading label="배송 메모" lines={2} />,
-  ],
-  [
     'NavHeader subtitle',
     <NavHeader
       title="주문 상세"
@@ -301,7 +283,6 @@ describe('row loading content, second set', () => {
     await render(
       <>
         <ListRow title="발급 방법" loading />
-        <InfoBlock loading label="받는 곳" caption />
         <NavHeader
           title="주문 상세"
           subtitleLoading
@@ -315,13 +296,12 @@ describe('row loading content, second set', () => {
     );
     expect(shownText()).toEqual([
       '발급 방법',
-      '받는 곳',
       '주문 상세',
       '발급',
       '사용',
       '원 / 월',
     ]);
-    expect(bars()).toBe(1 + 2 + 1 + 2 + 4 + 3);
+    expect(bars()).toBe(1 + 1 + 2 + 4 + 3);
   });
 
   it('keeps a loading list row pressable with a real chevron', async () => {

@@ -6,7 +6,6 @@ import {
   ChipGroup,
   claimStatusLabel,
   Field,
-  GenerationProgress,
   orderStatusLabel,
   orderStatusText,
   SelectionBar,
@@ -248,44 +247,6 @@ describe('SelectionBar', () => {
       screen.getByText('배송 준비', { includeHiddenElements: true })
     );
     expect(onAction).not.toHaveBeenCalled();
-  });
-});
-
-describe('GenerationProgress', () => {
-  const steps = [
-    { key: 'a', label: '접수' },
-    { key: 'b', label: '작성' },
-    { key: 'c', label: '검사' },
-  ];
-
-  it('marks steps around the current one', async () => {
-    await render(
-      <GenerationProgress steps={steps} current="b" status="running" />
-    );
-    expect(screen.getByLabelText('접수, 완료')).toBeTruthy();
-    expect(screen.getByLabelText('작성, 만드는 중')).toBeTruthy();
-    expect(screen.getByLabelText('검사, 대기')).toBeTruthy();
-    expect(screen.getByText('1/3')).toBeTruthy();
-    expect(screen.queryByText('다시 시도')).toBeNull();
-  });
-
-  it('shows error and retry when failed', async () => {
-    const onRetry = jest.fn();
-    await render(
-      <GenerationProgress
-        steps={steps}
-        current="c"
-        status="failed"
-        errorText="검사에서 멈췄어요"
-        onRetry={onRetry}
-        creditNote="크레딧은 차감되지 않아요"
-      />
-    );
-    expect(screen.getByLabelText('검사, 실패')).toBeTruthy();
-    expect(screen.getByText('검사에서 멈췄어요')).toBeTruthy();
-    expect(screen.getByText('크레딧은 차감되지 않아요')).toBeTruthy();
-    await fireEvent.press(screen.getByText('다시 시도'));
-    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
 

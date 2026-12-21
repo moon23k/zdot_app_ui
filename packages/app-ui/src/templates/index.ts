@@ -17,8 +17,6 @@ export type { NoticeConsent, NoticeTemplateProps } from './notice-template';
 export type { CalendarTemplateProps } from './calendar-template';
 export { ListTemplate } from './list-template';
 export type { ListTemplateProps, ListTemplateStatus } from './list-template';
-export { DeckTemplate } from './deck-template';
-export type { DeckBrand, DeckCard, DeckTemplateProps } from './deck-template';
 export { KitTemplate } from './kit-template';
 export type { KitPage, KitTabKey, KitTemplateProps } from './kit-template';
 export { ResultTemplate } from './result-template';
@@ -35,13 +33,6 @@ export type {
   TemplateAction,
   TemplateNotice,
 } from './parts';
-export { SelectionTemplate } from './selection-template';
-export type { SelectionTemplateProps } from './selection-template';
-export { PreviewTemplate } from './preview-template';
-export type {
-  PreviewTemplateAction,
-  PreviewTemplateProps,
-} from './preview-template';
 export { SplitPreviewTemplate } from './split-preview-template';
 export type { SplitPreviewTemplateProps } from './split-preview-template';
 export { DesignPickTemplate, designPickBarSpace } from './design-pick-template';
@@ -62,5 +53,3 @@ export type {
   PreviewEditTemplateProps,
   PreviewEditTool,
 } from './preview-edit-template';
-export { StartTemplate } from './start-template';
-export type { StartItem, StartTemplateProps } from './start-template';

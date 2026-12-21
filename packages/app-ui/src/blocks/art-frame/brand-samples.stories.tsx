@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { StyleSheet, View } from 'react-native';
-import { ArtFrame } from '../art-frame/art-frame';
+import { ArtFrame } from './art-frame';
 import { MockupStrip } from '../mockup-strip/mockup-strip';
 import { TokenSample } from '../token-sample/token-sample';
 

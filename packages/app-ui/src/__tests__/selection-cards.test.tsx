@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import {
   ChipGroup,
   SearchField,
-  TileGrid,
   SheetOptions,
   SummaryHeader,
   defaultThemes,
@@ -75,37 +74,6 @@ describe('single choice reads as a checked radio', () => {
     expect(
       screen.getByRole('radio', { name: '금액순' }).props.accessibilityState
     ).toMatchObject({ checked: true });
-  });
-});
-
-describe('TileGrid', () => {
-  const tiles = [
-    { value: 'bakery', label: '베이커리', caption: '디저트' },
-    { value: 'flower', label: '플라워 숍', caption: '플랜트' },
-    { value: 'perfume', label: '니치 퍼퓸 숍', caption: '뷰티' },
-  ] as const;
-
-  it('reads each tile as a radio named by its label only', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <TileGrid items={tiles} value="bakery" onValueChange={onValueChange} />
-    );
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
-    const chosen = screen.getByRole('radio', { name: '베이커리' });
-    expect(chosen.props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByText('디저트')).toBeTruthy();
-    await fireEvent.press(chosen);
-    expect(onValueChange).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('radio', { name: '니치 퍼퓸 숍' }));
-    expect(onValueChange).toHaveBeenCalledWith('perfume');
-  });
-
-  it('keeps every tile name at 500 and marks the chosen one by surface', async () => {
-    await render(
-      <TileGrid items={tiles} value="flower" onValueChange={() => {}} />
-    );
-    expect(screen.getByText('플라워 숍')).toHaveStyle({ fontWeight: '500' });
-    expect(screen.getByText('베이커리')).toHaveStyle({ fontWeight: '500' });
   });
 });
 

@@ -15,7 +15,6 @@ import {
   WalletGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
-import { Divider } from '../divider/divider';
 import { DueBar, DueText } from '../due-text/due-text';
 import { FormCard } from '../form-card/form-card';
 import { Switch } from '../switch/switch';
@@ -150,7 +149,6 @@ function Demo() {
           description="상호, 연락처, 영업시간"
           onPress={() => {}}
         />
-        <Divider inset={16} />
         <ListRow
           title="배송 정책"
           onPress={() => {}}
@@ -169,7 +167,6 @@ function Demo() {
             />
           }
         />
-        <Divider inset={16} />
         <ListRow
           title={`${demoProducts.shirt} 외 1건`}
           description="김민지 · 11월 3일"

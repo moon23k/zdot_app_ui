@@ -9,7 +9,6 @@ import {
   FillField,
   NavHeader,
   PageHeader,
-  StartTemplate,
   BundleRow,
   ClaimCard,
   DeskRow,
@@ -310,22 +309,6 @@ describe('desk conversation parts', () => {
     );
     await fireEvent.changeText(screen.getByLabelText('답글 초안'), '고마워요');
     expect(change).toHaveBeenCalledWith('고마워요');
-  });
-
-  it('starts from the intro screen', async () => {
-    const start = jest.fn();
-    await render(
-      <StartTemplate
-        title="AI 응대"
-        items={[{ key: 'a', icon: null, label: '바로 답변해요' }]}
-        primaryLabel="시작하기"
-        onPrimary={start}
-        secondaryLabel="나중에"
-        onSecondary={() => {}}
-      />
-    );
-    await fireEvent.press(screen.getByText('시작하기'));
-    expect(start).toHaveBeenCalled();
   });
 
   it('shows the header caption and subtitle', async () => {

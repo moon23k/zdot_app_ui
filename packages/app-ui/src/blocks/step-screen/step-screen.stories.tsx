@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { ChipGroup } from '../../components/chip-group/chip-group';
 import { SearchField } from '../../components/search-field/search-field';
-import { TileGrid } from '../../components/tile-grid/tile-grid';
 import { StepScreen } from './step-screen';
 
 const industries = [
@@ -91,8 +90,8 @@ function Floating() {
           value={filter}
           onValueChange={(next) => next && setFilter(next)}
         />
-        <TileGrid<Industry>
-          items={industries.map((i) => ({ ...i, caption: '분류' }))}
+        <ChipGroup<Industry>
+          items={industries}
           value={industry}
           onValueChange={setIndustry}
         />

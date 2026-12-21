@@ -4,7 +4,6 @@ import { Dimensions, StyleSheet, type TextStyle } from 'react-native';
 import {
   AiReplyCard,
   CouponTicket,
-  PhotoGrid,
   RequestCard,
   ReviewCard,
   ReviewDraftCard,
@@ -98,12 +97,6 @@ async function shape(element: ReactElement) {
   return { boxes: boxes(json), texts: texts(json) };
 }
 
-const photos = [
-  { key: 'a', title: '24평 빌라 거주 청소', caption: '송파구 · 24평' },
-  { key: 'b', title: '원룸 이사 청소', caption: '마포구 · 10평' },
-  { key: 'c', title: '사무실 정기 청소', caption: '강남구 · 40평' },
-];
-
 const review = (
   <ReviewDraftCard
     product={{ name: '세라믹 머그' }}
@@ -128,34 +121,6 @@ const reply = (
 );
 
 const cases: [string, ReactElement, ReactElement, string[]][] = [
-  [
-    'PhotoGrid',
-    <PhotoGrid
-      addLabel="사례 추가"
-      items={photos}
-      onAdd={noop}
-      onPress={noop}
-    />,
-    <PhotoGrid loading addLabel="사례 추가" onAdd={noop} />,
-    ['사례 추가'],
-  ],
-  [
-    'PhotoGrid count',
-    <PhotoGrid
-      addLabel="사례 추가"
-      items={photos.slice(0, 1).map(({ key, title }) => ({ key, title }))}
-      onAdd={noop}
-      onPress={noop}
-    />,
-    <PhotoGrid
-      loading
-      count={1}
-      caption={false}
-      addLabel="사례 추가"
-      onAdd={noop}
-    />,
-    ['사례 추가'],
-  ],
   [
     'CouponTicket',
     <CouponTicket
@@ -346,13 +311,6 @@ describe('card loading layout 2', () => {
     const waitBare = await shape(<AiReplyCard loading />);
     expect(waitBare.boxes).toEqual(repeat(bare.boxes, 3, 2));
     expect(waitBare.texts).toEqual([]);
-  });
-
-  it('keeps the fixed add cell pressable while loading', async () => {
-    const onAdd = jest.fn();
-    await render(<PhotoGrid loading addLabel="사례 추가" onAdd={onAdd} />);
-    await fireEvent.press(screen.getByText('사례 추가'));
-    expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
   it('keeps fixed actions real without data handlers', async () => {

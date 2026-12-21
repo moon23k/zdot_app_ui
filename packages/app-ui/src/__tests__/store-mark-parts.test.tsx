@@ -2,8 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import {
   AlimtalkPreview,
   CouponTicket,
-  LogoPin,
-  LogoTile,
   StoreAvatar,
   StoreHeader,
   ThemeProvider,
@@ -32,17 +30,6 @@ describe('StoreAvatar', () => {
     await fireEvent(screen.getByTestId('store-avatar-cover', hidden), 'error');
     expect(screen.queryByTestId('store-avatar-cover', hidden)).toBeNull();
     expect(screen.getByTestId('store-avatar', hidden)).toBeTruthy();
-  });
-
-  it('shows the cover in map pins and the tile when a store has no logo', async () => {
-    await render(
-      <ThemeProvider>
-        <LogoPin cover="https://x/c.jpg" label="서교 칼국수" />
-        <LogoTile cover="https://x/t.jpg" />
-      </ThemeProvider>
-    );
-    expect(screen.getByTestId('store-avatar-cover', hidden)).toBeTruthy();
-    expect(screen.getByLabelText('서교 칼국수')).toBeTruthy();
   });
 
   it('puts the logo before the store name in the header only when there is one', async () => {

@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { Dimensions, StyleSheet, type TextStyle } from 'react-native';
 import {
-  AmountSummary,
   BalanceHero,
   FigureHead,
   GridBars,
@@ -116,11 +115,6 @@ const status = (
 const rows = [
   { label: '결제 완료', value: '12월 1일 09:35' },
   { label: '주문번호', value: '20261201-00032' },
-];
-
-const lines = [
-  { label: '상품 금액', value: '32,000원' },
-  { label: '배송비', value: '3,000원' },
 ];
 
 const steps = ['결제 완료', '발주 확인', '배송 준비', '배송 중', '배송 완료'];
@@ -302,12 +296,6 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
     <ValueRows rows={rows} />,
     <ValueRows loading rows={2} />,
     [],
-  ],
-  [
-    'AmountSummary',
-    <AmountSummary label="결제 금액" value="35,000원" lines={lines} />,
-    <AmountSummary loading label="결제 금액" lines={lines} />,
-    ['상품 금액', '배송비', '결제 금액'],
   ],
   [
     'StatusSteps',

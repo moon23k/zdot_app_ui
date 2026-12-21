@@ -4,7 +4,6 @@ import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { BundleRow, DeskRow } from '../blocks/desk/desk-row';
 import { DeskMessage } from '../blocks/desk/desk-message';
 import { PinnedRow } from '../blocks/desk/pinned-row';
-import { FeedRow } from '../blocks/feed-row/feed-row';
 import { LedgerRow } from '../components/ledger-row/ledger-row';
 import { ListRow } from '../components/list-row/list-row';
 import { OrderCard } from '../components/order-card/order-card';
@@ -204,17 +203,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     <DeskMessage loading mine time />,
   ],
   [
-    'FeedRow',
-    <FeedRow
-      overline="주문 · 12분 전"
-      title="새 주문"
-      body="이도윤 · 58,000원"
-      note={{ text: '내일 18:00까지 응답' }}
-      image="a"
-    />,
-    <FeedRow loading body note />,
-  ],
-  [
     'LedgerRow',
     <LedgerRow
       icon={CardGlyph}
@@ -274,7 +262,6 @@ describe('row loading content', () => {
         <DeskRow loading time preview />
         <PinnedRow loading image caption chevron />
         <DeskMessage loading time />
-        <FeedRow loading body note />
         <LedgerRow loading icon caption />
         <BundleRow loading summary count />
       </>

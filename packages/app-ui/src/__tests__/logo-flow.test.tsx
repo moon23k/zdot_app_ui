@@ -4,8 +4,6 @@ import {
   ActionBar,
   Field,
   IconButton,
-  ImageChoice,
-  ImagePager,
   ImageTileGrid,
   PencilGlyph,
   PromptBar,
@@ -55,61 +53,6 @@ describe('ImageTileGrid', () => {
   });
 });
 
-describe('ImagePager', () => {
-  const pages = [
-    { key: 'a', label: '로고 후보 1', uri: 'https://example.com/a.png' },
-    { key: 'b', label: '로고 후보 2', uri: 'https://example.com/b.png' },
-  ];
-
-  it('shows the primary mark outside the photo and no counter pill', async () => {
-    await render(
-      <ImagePager
-        items={pages}
-        index={0}
-        onIndexChange={() => {}}
-        primaryKey="a"
-      />
-    );
-    expect(screen.queryByText('1/2')).toBeNull();
-    expect(screen.getByText('대표')).toBeTruthy();
-    expect(screen.getByLabelText('로고 후보 1, 대표')).toBeTruthy();
-  });
-
-  it('moves with accessibility actions and opens the current page', async () => {
-    const onIndexChange = jest.fn();
-    const onPress = jest.fn();
-    await render(
-      <ImagePager
-        items={pages}
-        index={0}
-        onIndexChange={onIndexChange}
-        onPress={onPress}
-      />
-    );
-    const pager = screen.getByRole('adjustable');
-    await fireEvent(pager, 'accessibilityAction', {
-      nativeEvent: { actionName: 'decrement' },
-    });
-    expect(onIndexChange).not.toHaveBeenCalled();
-    await fireEvent(pager, 'accessibilityAction', {
-      nativeEvent: { actionName: 'increment' },
-    });
-    expect(onIndexChange).toHaveBeenCalledWith(1);
-    await fireEvent(pager, 'accessibilityAction', {
-      nativeEvent: { actionName: 'activate' },
-    });
-    expect(onPress).toHaveBeenCalledWith('a');
-  });
-
-  it('shows only a skeleton while loading', async () => {
-    await render(
-      <ImagePager items={pages} index={0} onIndexChange={() => {}} loading />
-    );
-    expect(screen.getByLabelText('만드는 중')).toBeTruthy();
-    expect(screen.queryByText('1/2')).toBeNull();
-  });
-});
-
 describe('ActionBar', () => {
   it('runs tools and the main action, skipping disabled tools', async () => {
     const edit = jest.fn();
@@ -136,31 +79,6 @@ describe('ActionBar', () => {
     expect(edit).toHaveBeenCalledTimes(1);
     expect(text).not.toHaveBeenCalled();
     expect(main).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('ImageChoice', () => {
-  it('selects one picture option', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <ImageChoice
-        items={[
-          { value: 'text', label: '텍스트 로고' },
-          { value: 'icon', label: '아이콘 로고' },
-          { value: 'badge', label: '배지 로고' },
-        ]}
-        value="text"
-        onValueChange={onValueChange}
-      />
-    );
-    expect(
-      screen.getByRole('radio', { name: '텍스트 로고' }).props
-        .accessibilityState.checked
-    ).toBe(true);
-    await fireEvent.press(screen.getByText('텍스트 로고'));
-    expect(onValueChange).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByText('배지 로고'));
-    expect(onValueChange).toHaveBeenCalledWith('badge');
   });
 });
 

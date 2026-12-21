@@ -5,10 +5,8 @@ import { Phone } from '../../__stories__/phone';
 import { ListSection } from '../../templates/parts';
 import { Group } from '../../templates/group';
 import { DetailTemplate } from '../../templates/scroll-templates';
-import { ColorBandList } from '../color-band-list/color-band-list';
 import { ColorFamilyTabs } from '../color-family-tabs/color-family-tabs';
 import { StepScreen } from '../step-screen/step-screen';
-import { ToneStrip } from '../tone-strip/tone-strip';
 import { ColorDots, PaletteBlock, PaletteCard } from './palette-block';
 
 const families = [
@@ -21,41 +19,6 @@ const families = [
   { value: 'violet', label: '보라', color: '#815AB8' },
   { value: 'rose', label: '자주', color: '#B04774' },
   { value: 'neutral', label: '검정', color: '#221B19' },
-];
-
-const bands = [
-  {
-    key: '05-C01',
-    color: '#717A59',
-    name: '그레이 모스',
-    caption: 'GREY MOSS',
-  },
-  { key: '05-C02', color: '#627459', name: '그레이 펀', caption: 'GREY FERN' },
-  {
-    key: '05-C03',
-    color: '#5B6646',
-    name: '앤티크 모스',
-    caption: 'ANTIQUE MOSS',
-  },
-  {
-    key: '05-C04',
-    color: '#43533B',
-    name: '옹브레 모스',
-    caption: 'OMBRÉ MOSS',
-  },
-  { key: '05-C12', color: '#697D42', name: '새틴 펀', caption: 'SATIN FERN' },
-  {
-    key: '05-C13',
-    color: '#4F7648',
-    name: '알파인 모스',
-    caption: 'ALPINE MOSS',
-  },
-  {
-    key: '05-C14',
-    color: '#52820E',
-    name: '와일드 그래스',
-    caption: 'WILD GRASS',
-  },
 ];
 
 const palettes = [
@@ -94,11 +57,8 @@ const palettes = [
   },
 ];
 
-const tones = ['#F7E0CC', '#D9A988', '#9D6038', '#7A4421', '#4A2A12'];
-
 function Pick() {
   const [family, setFamily] = useState('green');
-  const [value, setValue] = useState<string | null>('05-C03');
   return (
     <Phone>
       <StepScreen
@@ -106,14 +66,13 @@ function Pick() {
         total={3}
         current={1}
         onBack={() => {}}
-        primaryAction={{ label: '다음', onPress: () => {}, disabled: !value }}
+        primaryAction={{ label: '다음', onPress: () => {} }}
       >
         <ColorFamilyTabs
           items={families}
           value={family}
           onValueChange={setFamily}
         />
-        <ColorBandList items={bands} value={value} onValueChange={setValue} />
       </StepScreen>
     </Phone>
   );
@@ -130,9 +89,6 @@ function Detail() {
             name="서교 베이커리"
             colors={['#F7EFE6', '#8A4B2A', '#F2E2D8', '#2B1A12']}
           />
-        </ListSection>
-        <ListSection title="톤 단계" inset>
-          <ToneStrip colors={tones} />
         </ListSection>
         <ListSection title="어울리는 컬러" card>
           {palettes.map((p) => (

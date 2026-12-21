@@ -10,7 +10,6 @@ import {
   ResultTemplate,
   StepScreen,
   SystemTemplate,
-  DeckTemplate,
   KitTemplate,
 } from '../index';
 
@@ -280,32 +279,6 @@ describe('Group', () => {
     expect(screen.getByRole('header')).toBeTruthy();
     expect(screen.getByText('선택')).toBeTruthy();
     expect(screen.getByText('포근한')).toBeTruthy();
-  });
-});
-
-describe('DeckTemplate', () => {
-  const cards = [
-    { key: 'a', title: '첫 장', art: () => null },
-    { key: 'b', title: '둘째 장', art: () => null },
-  ];
-
-  it('moves with dots and keeps the action on every card', async () => {
-    const onPress = jest.fn();
-    await render(
-      <DeckTemplate
-        brand={{ name: '소담', color: '#717A59', onColor: '#FFFFFF' }}
-        cards={cards}
-        primaryAction={{ label: '디자인 고르기', onPress }}
-      />
-    );
-    expect(screen.getByText('소')).toBeTruthy();
-    expect(screen.queryByText('다음')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('2'));
-    expect(screen.getByLabelText('2').props.accessibilityState).toMatchObject({
-      selected: true,
-    });
-    await fireEvent.press(screen.getByText('디자인 고르기'));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
 
