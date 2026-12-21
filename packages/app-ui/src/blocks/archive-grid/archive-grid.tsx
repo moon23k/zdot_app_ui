@@ -1,4 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { ProgressRing } from '../../components/progress-circle/progress-ring';
 import { Skeleton } from '../../components/skeleton/skeleton';
@@ -53,6 +53,7 @@ const RING = 24;
 const SHADE = 0.45;
 const LOADING = [1.33, 0.75, 1, 0.8, 1.25, 0.67];
 const LOGO = '60%';
+const BLUR = { from: 14, to: 4 } as const;
 const LEAD = 4 / 3;
 const LEAD_KEY = '__lead';
 const TALLEST = 0.6;
@@ -92,8 +93,8 @@ const useStyles = makeStyles((t) => ({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.veil,
   },
+  awake: { opacity: 1 },
   logoMark: { width: LOGO, height: LOGO },
   logo: {
     alignItems: 'center',
@@ -205,6 +206,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
     const on = selected.includes(item.key);
     const blocked = selecting && !!item.locked;
     const making = item.progress !== undefined;
+    const pending = typeof item.progress === 'number';
     const box = { aspectRatio: shapeOf(item) };
     return (
       <PressableBase
@@ -218,7 +220,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
         }
         feedback="small"
         disabled={blocked || making}
-        disabledStyle={blocked ? s.locked : undefined}
+        disabledStyle={blocked ? s.locked : making ? s.awake : undefined}
         onDisabledPress={blocked ? () => haptic('error') : undefined}
         accessibilityRole={selecting ? 'checkbox' : 'button'}
         accessibilityState={
@@ -229,7 +231,16 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
         }
         style={[s.cell, box, item.logo && s.logo]}
       >
-        {item.uri ? (
+        {item.uri && pending ? (
+          <Image
+            source={{ uri: item.uri }}
+            resizeMode="cover"
+            blurRadius={Math.round(
+              BLUR.from - (BLUR.from - BLUR.to) * (item.progress ?? 0)
+            )}
+            style={s.fill}
+          />
+        ) : item.uri ? (
           <Photo
             source={{ uri: item.uri }}
             seed={item.key}
@@ -241,7 +252,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
         ) : making ? (
           <Skeleton width="100%" height="100%" radius={0} sheen />
         ) : null}
-        {making ? (
+        {pending ? (
           <View pointerEvents="none" style={s.making}>
             <ProgressRing
               value={item.progress ?? 0}
