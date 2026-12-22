@@ -82,7 +82,10 @@ const config: StorybookConfig = {
               })
             )),
       ],
-      conditions: ['zdot-app-ui-source', ...(vite.resolve?.conditions ?? [])],
+      conditions: [
+        'malldot-app-ui-source',
+        ...(vite.resolve?.conditions ?? []),
+      ],
     },
   }),
 };

@@ -31,7 +31,7 @@ function Demo() {
       <Section title="요금제 · 상태 + 단위">
         <View style={page}>
           <BalanceHero
-            label="자사닷 구독"
+            label="몰닷 구독"
             status={{ label: '이용 중' }}
             value="9,900"
             unit="원 / 월"
@@ -85,7 +85,7 @@ function LoadingDemo() {
       </Section>
       <Section title="요금제 · 불러오는 중">
         <View style={page}>
-          <BalanceHero loading label="자사닷 구독" status unit="원 / 월" />
+          <BalanceHero loading label="몰닷 구독" status unit="원 / 월" />
         </View>
       </Section>
       <Section title="요금제 이름도 불러오는 중">

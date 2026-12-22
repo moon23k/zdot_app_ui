@@ -259,14 +259,14 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
   [
     'BalanceHero unit',
     <BalanceHero
-      label="자사닷 구독"
+      label="몰닷 구독"
       status={{ label: '이용 중' }}
       value="9,900"
       unit="원 / 월"
       caption="다음 결제 12월 31일"
     />,
-    <BalanceHero loading label="자사닷 구독" status unit="원 / 월" />,
-    ['자사닷 구독', '원 / 월'],
+    <BalanceHero loading label="몰닷 구독" status unit="원 / 월" />,
+    ['몰닷 구독', '원 / 월'],
   ],
   [
     'ValueTiles',

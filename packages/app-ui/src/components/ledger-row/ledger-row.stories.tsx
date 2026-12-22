@@ -78,7 +78,7 @@ function Demo() {
           <ListSection title="2026년 10월">
             <FormCard divided style={card}>
               <LedgerRow
-                title="자사닷 구독"
+                title="몰닷 구독"
                 caption="10월 31일 · 결제 완료"
                 amount="9,900원"
                 onPress={() => {}}

@@ -23,18 +23,18 @@ function Demo() {
             <MemberRow
               name="주문 데모 리빙 대표"
               me="나"
-              caption="f6-orders@demo.zdot"
+              caption="f6-orders@demo.malldot"
               role="대표"
             />
             <MemberRow
               name="김매니저"
-              caption="f15-manager@demo.zdot"
+              caption="f15-manager@demo.malldot"
               role="매니저"
               onRolePress={noop}
             />
             <MemberRow
               name="이직원"
-              caption="f15-staff@demo.zdot"
+              caption="f15-staff@demo.malldot"
               role="직원"
               onRolePress={noop}
             />
@@ -85,7 +85,7 @@ function LoadingDemo() {
           <MemberRow loading caption role />
           <MemberRow
             name="김매니저"
-            caption="f15-manager@demo.zdot"
+            caption="f15-manager@demo.malldot"
             role="매니저"
             onRolePress={noop}
           />

@@ -234,7 +234,7 @@ const cases: [string, ReactElement, ReactElement][] = [
     'MemberRow',
     <MemberRow
       name="김매니저"
-      caption="f15-manager@demo.zdot"
+      caption="f15-manager@demo.malldot"
       role="매니저"
       onRolePress={noop}
     />,
@@ -243,7 +243,7 @@ const cases: [string, ReactElement, ReactElement][] = [
   [
     'BalanceHero without label',
     <BalanceHero
-      label="자사닷 구독"
+      label="몰닷 구독"
       status={{ label: '이용 중' }}
       value="9,900"
       unit="원 / 월"

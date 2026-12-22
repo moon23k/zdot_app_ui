@@ -1,6 +1,6 @@
 # @ezpg/app-ui
 
-ZDOT partner app UI components
+MALLDOT partner app UI components
 
 ## Installation
 

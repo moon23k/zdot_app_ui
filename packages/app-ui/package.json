@@ -1,27 +1,27 @@
 {
   "name": "@ezpg/app-ui",
   "version": "0.24.0",
-  "description": "React Native UI components for ZDOT partner apps",
+  "description": "React Native UI components for MALLDOT partner apps",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
     ".": {
-      "zdot-app-ui-source": "./src/index.tsx",
+      "malldot-app-ui-source": "./src/index.tsx",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
     "./charts": {
-      "zdot-app-ui-source": "./src/charts.tsx",
+      "malldot-app-ui-source": "./src/charts.tsx",
       "types": "./lib/typescript/src/charts.d.ts",
       "default": "./lib/module/charts.js"
     },
     "./adjust": {
-      "zdot-app-ui-source": "./src/adjust.tsx",
+      "malldot-app-ui-source": "./src/adjust.tsx",
       "types": "./lib/typescript/src/adjust.d.ts",
       "default": "./lib/module/adjust.js"
     },
     "./sortable": {
-      "zdot-app-ui-source": "./src/sortable.tsx",
+      "malldot-app-ui-source": "./src/sortable.tsx",
       "types": "./lib/typescript/src/sortable.d.ts",
       "default": "./lib/module/sortable.js"
     },
@@ -48,7 +48,7 @@
     "ui",
     "design-system",
     "components",
-    "zdot"
+    "malldot"
   ],
   "repository": {
     "type": "git",

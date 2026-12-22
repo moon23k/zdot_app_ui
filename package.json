@@ -1,5 +1,5 @@
 {
-  "name": "zdot-app-ui-monorepo",
+  "name": "malldot-app-ui-monorepo",
   "private": true,
   "workspaces": [
     "packages/*",

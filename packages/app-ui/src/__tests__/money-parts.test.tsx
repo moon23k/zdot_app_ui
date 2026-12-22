@@ -28,7 +28,7 @@ describe('BalanceHero', () => {
     const onCharge = jest.fn();
     await render(
       <BalanceHero
-        label="자사닷 구독"
+        label="몰닷 구독"
         status={{ label: '이용 중' }}
         value="9,900"
         unit="원 / 월"
@@ -40,7 +40,7 @@ describe('BalanceHero', () => {
         ]}
       />
     );
-    expect(screen.getByLabelText('자사닷 구독 9,900원 / 월')).toBeTruthy();
+    expect(screen.getByLabelText('몰닷 구독 9,900원 / 월')).toBeTruthy();
     expect(styleOf('9,900')).toMatchObject({ fontSize: 34, fontWeight: '500' });
     expect(styleOf('이용 중')).toMatchObject({ color: colors.mutedForeground });
     expect(screen.queryByText('셋째')).toBeNull();
