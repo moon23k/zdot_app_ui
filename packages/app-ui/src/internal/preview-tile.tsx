@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import { Skeleton } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
@@ -7,6 +7,7 @@ import { makeStyles } from '../utils/styles';
 import { Checker } from './checker';
 import { PlusGlyph, WandGlyph } from './glyphs';
 import { PressableBase } from './pressable-base';
+import { StageDimContext } from './stage-dim';
 
 export type PreviewTileKind =
   'image' | 'auto' | 'checker' | 'text' | 'add' | 'wait';
@@ -80,6 +81,7 @@ export function PreviewTile({
 }: PreviewTileProps) {
   const t = useTheme();
   const s = useStyles();
+  const dim = useContext(StageDimContext);
   const size = usePreviewSize();
   const piece = cutout ? (
     <Image source={{ uri: cutout }} resizeMode="contain" style={s.piece} />
@@ -137,7 +139,7 @@ export function PreviewTile({
     showLabel && label && kind !== 'text' ? (
       <Text
         variant="caption"
-        tone={on ? 'primary' : 'muted'}
+        tone={on ? 'primary' : dim ? 'inverse' : 'muted'}
         numberOfLines={1}
         importantForAccessibility="no"
         style={[s.label, { width: size.width + t.space[3] }]}

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Text } from 'react-native';
 import { Phone } from '../__stories__/phone';
+import { ProgressCircle } from '../components/progress-circle/progress-circle';
 import { BackdropView } from '../internal/backdrop';
 import { useTheme } from '../theme/theme-provider';
 import { SystemTemplate } from './system-template';
@@ -34,8 +35,7 @@ function Making() {
       <BackdropView backdrop="desk">
         <SystemTemplate
           backdrop="desk"
-          icon={DownloadIcon}
-          title={'사이트를\n만들고 있어요'}
+          asset={<ProgressCircle size={40} accessibilityLabel="만드는 중" />}
         />
       </BackdropView>
     </Phone>

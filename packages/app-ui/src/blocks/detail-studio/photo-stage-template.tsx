@@ -19,6 +19,7 @@ import {
   type Backdrop,
 } from '../../internal/backdrop';
 import { useTheme } from '../../theme/theme-provider';
+import { StageDimContext } from '../../internal/stage-dim';
 import { makeStyles } from '../../utils/styles';
 
 export type PhotoStageTemplateProps = {
@@ -167,7 +168,9 @@ export function PhotoStageTemplate({
             </StageFocusContext.Provider>
             {float ? (
               <View pointerEvents="box-none" style={s.float} onLayout={measure}>
-                {float}
+                <StageDimContext.Provider value={dim}>
+                  {float}
+                </StageDimContext.Provider>
               </View>
             ) : null}
             {overlay ? (
