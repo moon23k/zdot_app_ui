@@ -37,8 +37,3 @@ export {
 export { EffectPicker, type EffectPickerProps } from './effect-picker';
 export { FontPicker, type FontPickerProps } from './font-picker';
 export { CompareSlider, type CompareSliderProps } from './compare-slider';
-export {
-  DraftPreview,
-  draftPreviewFit,
-  type DraftPreviewProps,
-} from './draft-preview';

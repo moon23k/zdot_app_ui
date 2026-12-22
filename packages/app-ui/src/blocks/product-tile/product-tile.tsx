@@ -112,8 +112,3 @@ function ProductTileView({
     </PressableBase>
   );
 }
-
-export function ProductTileSpacer() {
-  const s = useStyles();
-  return <View style={s.root} />;
-}

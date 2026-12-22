@@ -1,11 +1,16 @@
-import { View } from 'react-native';
+import { View, type ImageSourcePropType } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
-import type { RoundChoice } from './round-choice-row';
+
+export type RoundChoice<T extends string = string> = {
+  value: T;
+  label: string;
+  source?: ImageSourcePropType;
+};
 
 export type RoundChoiceGridProps<T extends string = string> = {
   items: readonly RoundChoice<T>[];

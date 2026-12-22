@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { ListRow } from '../../components/list-row/list-row';
 import { Phone } from '../../__stories__/phone';
 import { ListSection } from '../../templates/parts';
-import { Group } from '../../templates/group';
 import { DetailTemplate } from '../../templates/scroll-templates';
 import { ColorFamilyTabs } from '../color-family-tabs/color-family-tabs';
 import { StepScreen } from '../step-screen/step-screen';
-import { ColorDots, PaletteBlock, PaletteCard } from './palette-block';
+import { ColorDots, PaletteCard } from './palette-block';
 
 const families = [
   { value: 'red', label: '빨강', color: '#B64C2F' },
@@ -110,39 +109,16 @@ function Detail() {
   );
 }
 
-function Palettes() {
-  const current = palettes.find((p) => p.key === 'tonal') ?? palettes[0]!;
-  return (
-    <Phone>
-      <StepScreen
-        title="팔레트를 골라 주세요"
-        total={3}
-        current={1}
-        onBack={() => {}}
-        primaryAction={{ label: '적용', onPress: () => {} }}
-      >
-        <Group>
-          <PaletteBlock
-            colors={current.colors}
-            height={252}
-            label={current.label}
-          />
-        </Group>
-      </StepScreen>
-    </Phone>
-  );
-}
-
 const meta = {
   title: 'Blocks/Brand/ColorSystem',
-  component: PaletteBlock,
-  args: { colors: palettes[2]!.colors, height: 120 },
-} satisfies Meta<typeof PaletteBlock>;
+  component: PaletteCard,
+  args: {
+    name: '서교 베이커리',
+    colors: ['#F7EFE6', '#8A4B2A', '#F2E2D8', '#2B1A12'],
+  },
+} satisfies Meta<typeof PaletteCard>;
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
 export const ColorPick: StoryObj<typeof meta> = { render: () => <Pick /> };
 export const ColorDetail: StoryObj<typeof meta> = { render: () => <Detail /> };
-export const PalettePick: StoryObj<typeof meta> = {
-  render: () => <Palettes />,
-};

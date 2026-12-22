@@ -22,7 +22,6 @@ import { DeskDay, DeskMessage } from './desk-message';
 import { ClaimCard } from './claim-card';
 import { BundleRow, DeskRow } from './desk-row';
 import { PinnedRow } from './pinned-row';
-import { ReviewDraftCard } from './review-draft-card';
 
 function usePage(fill: 'surface' | 'background') {
   const t = useTheme();
@@ -132,59 +131,6 @@ function Attach() {
             { key: 'b', name: '세라믹 머그', price: '18,000원' },
             { key: 'c', name: '우드 트레이', price: '35,000원' },
           ]}
-        />
-      </View>
-    </Section>
-  );
-}
-
-function Review() {
-  const t = useTheme();
-  const [editing, setEditing] = useState(false);
-  return (
-    <Section title="리뷰 초안 카드">
-      <View style={[usePage('background'), { paddingHorizontal: t.space[4] }]}>
-        <ReviewDraftCard
-          product={{ name: '세라믹 머그' }}
-          author="이도윤"
-          date="오늘"
-          rating={4}
-          body="배송이 하루 늦었어요. 컵은 정말 예뻐요"
-          draft="늦은 배송으로 기다리게 해 죄송해요. 마음에 드셨다니 다행이에요"
-          onDraftPress={() => setEditing(true)}
-          onSkip={() => {}}
-          onSubmit={() => {}}
-        />
-        <ReviewDraftCard
-          product={{
-            name: '린넨 테이블 매트',
-            image: sample(demoPhotoIds.flatlay, 200).uri,
-          }}
-          author="이도윤"
-          date="11월 19일"
-          rating={4}
-          body="마감이 깔끔해요. 배송이 하루 늦었어요."
-          photos={[
-            sample(demoPhotoIds.flatlay).uri,
-            sample(demoPhotoIds.mug).uri,
-            sample(demoPhotoIds.desk).uri,
-            sample(demoPhotoIds.latte).uri,
-          ]}
-          onPhotoPress={() => {}}
-          draft="불편을 드려 정말 죄송해요. 말씀해 주신 부분 꼼꼼히 살펴볼게요."
-          onSkip={() => {}}
-          onSubmit={() => {}}
-        />
-        <ReviewDraftCard
-          product={{ name: '우드 트레이' }}
-          author="정유나"
-          date="어제"
-          rating={2}
-          body="마감이 거칠어서 손에 가시가 걸려요"
-          draft="불편을 드려 죄송해요. 사진과 함께 문의 남겨 주시면 바로 확인할게요"
-          editing={editing}
-          onSkip={() => setEditing(false)}
-          onSubmit={() => {}}
         />
       </View>
     </Section>
@@ -311,11 +257,10 @@ function LoadingLines() {
           <DeskMessage loading mine time />
         </View>
       </Section>
-      <Section title="리뷰 초안 · AI 답변 불러오는 중">
+      <Section title="AI 답변 불러오는 중">
         <View
           style={[usePage('background'), { paddingHorizontal: t.space[4] }]}
         >
-          <ReviewDraftCard loading />
           <AiReplyCard loading image />
         </View>
       </Section>
@@ -336,7 +281,6 @@ export const ClaimCardStory: StoryObj<typeof meta> = {
   render: () => <Claim />,
 };
 export const AttachSheet: StoryObj<typeof meta> = { render: () => <Attach /> };
-export const ReviewDraft: StoryObj<typeof meta> = { render: () => <Review /> };
 export const MessageLines: StoryObj<typeof meta> = {
   render: () => <Messages />,
 };

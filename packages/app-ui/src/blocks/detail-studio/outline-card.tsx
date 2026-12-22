@@ -10,13 +10,6 @@ import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 import { LockGlyph } from '../../internal/glyphs';
 
-export type PlanOutlineRow = { text: string; sub?: string };
-
-export type PlanOutlineProps = {
-  title: string;
-  rows: readonly PlanOutlineRow[];
-};
-
 export type NumberTabsProps = {
   count: number;
   value: number;
@@ -76,8 +69,6 @@ const OUTLINE_TEXT = {
 } as const;
 
 const useStyles = makeStyles((t) => ({
-  plan: { flex: 1, padding: t.space[4], gap: t.space[3] },
-  list: { gap: t.space[2] },
   row: { flexDirection: 'row', gap: t.space[2] },
   num: {
     width: NUMBER,
@@ -143,31 +134,6 @@ const useStyles = makeStyles((t) => ({
   pairLabel: { width: t.space[16] + t.space[4] },
   pairValue: { flex: 1 },
 }));
-
-export function PlanOutline({ title, rows }: PlanOutlineProps) {
-  const s = useStyles();
-  return (
-    <View style={s.plan}>
-      <Text numberOfLines={2} tone="title">
-        {title}
-      </Text>
-      <View style={s.list}>
-        {rows.map((row, index) => (
-          <OutlineStep key={index} index={index}>
-            <Text variant="caption" tone="title" numberOfLines={1}>
-              {row.text}
-            </Text>
-            {row.sub ? (
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {row.sub}
-              </Text>
-            ) : null}
-          </OutlineStep>
-        ))}
-      </View>
-    </View>
-  );
-}
 
 export function NumberTabs({
   count,

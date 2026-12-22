@@ -16,7 +16,6 @@ import {
   typingOffset,
 } from '../blocks/detail-studio/section-edit-template';
 import { fadeLayers } from '../blocks/detail-studio/edge-fade';
-import { draftPreviewFit } from '../blocks/detail-editor/draft-preview';
 import { detailIsTitle } from '../blocks/detail-editor/detail-types';
 import type { DetailPart } from '../blocks/detail-editor/focus-context';
 
@@ -62,27 +61,6 @@ describe('keepWords', () => {
     expect(keepWords('살펴보세요\n가까이')).toBe(
       `살${WJ}펴${WJ}보${WJ}세${WJ}요\n가${WJ}까${WJ}이`
     );
-  });
-});
-
-describe('draftPreviewFit', () => {
-  it('ends at the photo when the next text would be cut', () => {
-    expect(
-      draftPreviewFit([part('image', 0, 200), part('text', 220, 60, 30)], 260)
-    ).toBe(200);
-  });
-
-  it('ends before a cut text and keeps texts that fit', () => {
-    expect(
-      draftPreviewFit(
-        [
-          part('image', 0, 100),
-          part('text', 110, 20, 20),
-          part('text', 140, 60, 20),
-        ],
-        180
-      )
-    ).toBe(140);
   });
 });
 

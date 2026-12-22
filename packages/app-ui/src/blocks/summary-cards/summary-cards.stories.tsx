@@ -7,13 +7,7 @@ import {
   ReceiptGlyph,
   TruckGlyph,
 } from '../../internal/glyphs';
-import {
-  Panel,
-  SummaryHeader,
-  TimeSpanCard,
-  ValueTiles,
-  YearBand,
-} from './summary-cards';
+import { Panel, SummaryHeader, ValueTiles } from './summary-cards';
 
 function Demo() {
   const [units, setUnits] = useState(2);
@@ -32,22 +26,11 @@ function Demo() {
           min={1}
         />
       </SummaryHeader>
-      <TimeSpanCard
-        startLabel="입실"
-        start="16:00"
-        endLabel="퇴실"
-        end="11:00"
-        middle="1~5박"
-      />
       <ValueTiles
         items={[
           { key: 'a', label: '주중', value: '90,000원', emphasis: true },
           { key: 'b', label: '주말', value: '130,000원' },
         ]}
-      />
-      <YearBand
-        label="2026년"
-        months={Array.from({ length: 12 }, (_, i) => i > 9)}
       />
       <Panel>
         <Stepper
@@ -129,14 +112,6 @@ export const Loading: StoryObj<typeof meta> = {
         image={null}
         badge="판매 중"
         people="기준 4인 · 최대 6인"
-      />
-      <TimeSpanCard loading startLabel="입실" endLabel="퇴실" />
-      <TimeSpanCard
-        startLabel="입실"
-        start="16:00"
-        endLabel="퇴실"
-        end="11:00"
-        middle="1~5박"
       />
       <ValueTiles
         loading

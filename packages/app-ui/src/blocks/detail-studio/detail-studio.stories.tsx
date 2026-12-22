@@ -8,11 +8,8 @@ import { SegmentedControl } from '../../components/segmented-control/segmented-c
 import { Sheet } from '../../components/sheet/sheet';
 import { Text } from '../../components/text/text';
 import {
-  BucketGlyph,
   CropGlyph,
-  EraserGlyph,
   EyeGlyph,
-  FocusGlyph,
   ImageGlyph,
   ImagesGlyph,
   LayoutGlyph,
@@ -36,7 +33,6 @@ import { makeStyles } from '../../utils/styles';
 import { ColorSwatchPicker } from '../color-swatch-picker/color-swatch-picker';
 import { DetailCanvas } from '../detail-editor/detail-canvas';
 import type { DetailCanvasFocus } from '../detail-editor/detail-canvas';
-import { AdjustTiles } from './adjust-tiles';
 import { AssetGrid } from './asset-grid';
 import { ConfirmRow } from './confirm-row';
 import { DetailStudioTemplate } from './detail-studio-template';
@@ -447,12 +443,6 @@ const photoTools = [
   { key: 'more', icon: MoreGlyph, label: '더보기', onPress: () => {} },
 ];
 
-const adjustTiles = [
-  { value: 'remove_background', icon: EraserGlyph, label: '배경 지우기' },
-  { value: 'replace_background', icon: BucketGlyph, label: '배경 바꾸기' },
-  { value: 'enhance', icon: FocusGlyph, label: '밝게' },
-] as const;
-
 function PhotoToolsScreen() {
   return (
     <EditScreen
@@ -461,26 +451,6 @@ function PhotoToolsScreen() {
       focus={sceneFocus}
       accessory={<StudioTools items={photoTools} />}
       confirm
-    />
-  );
-}
-
-function AdjustScreen() {
-  return (
-    <EditScreen
-      title={scene.name}
-      doc={scene.doc}
-      focus={sceneFocus}
-      sheet={
-        <StudioSheet
-          open
-          title="보정"
-          onClose={() => {}}
-          end={<CreditPill balance={127} />}
-        >
-          <AdjustTiles items={adjustTiles} cost={1} onPick={() => {}} />
-        </StudioSheet>
-      }
     />
   );
 }
@@ -712,9 +682,6 @@ export const Settings: StoryObj<typeof meta> = {
 };
 export const PhotoTools: StoryObj<typeof meta> = {
   render: () => <PhotoToolsScreen />,
-};
-export const Adjust: StoryObj<typeof meta> = {
-  render: () => <AdjustScreen />,
 };
 export const Compare: StoryObj<typeof meta> = {
   render: () => <CompareScreen />,

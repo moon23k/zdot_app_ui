@@ -12,7 +12,6 @@ import { StudioBar } from '../detail-studio/studio-bar';
 import { PromptBar } from '../prompt-bar/prompt-bar';
 import { FileGlyph, ImageGlyph, LayoutGlyph } from '../../internal/glyphs';
 import { MakeFrame, MakeViewer, RatioPopover } from './image-make';
-import { SuggestRail } from './suggest-rail';
 
 const SCREEN = 820;
 const PRODUCT = sample(demoPhotoIds.mug, 400, 500).uri;
@@ -210,34 +209,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 export const Viewer: StoryObj<typeof meta> = {
   render: () => <ViewerDemo />,
-};
-
-export const Suggest: StoryObj<typeof meta> = {
-  render: () => (
-    <SuggestRail
-      items={[
-        {
-          key: 'new',
-          tag: '새 상품',
-          label: '스톤 머그 새로 나왔어요',
-          uri: PRODUCT,
-          onPress: () => {},
-        },
-        {
-          key: 'coupon',
-          tag: '쿠폰',
-          label: '베리 타르트 10% 할인',
-          uri: RESULTS[1]?.uri,
-          onPress: () => {},
-        },
-        {
-          key: 'restock',
-          tag: '재입고',
-          label: '버터 크루아상 다시 들어왔어요',
-          uri: RESULTS[2]?.uri,
-          onPress: () => {},
-        },
-      ]}
-    />
-  ),
 };

@@ -1,22 +1,15 @@
 import { render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 import {
   BellGlyph,
   CountTabs,
-  DueBar,
-  DueCountdown,
   HeaderIcon,
   ListRow,
   StoreHeader,
   StoreSheet,
-  dueInfo,
-  dueUntilText,
-  reminderTimeText,
 } from '../index';
 import * as studio from '../blocks/detail-studio';
 import * as glyphs from '../internal/glyphs';
-
-const NOW = new Date('2026-12-04T13:24:00+09:00').getTime();
-const at = (minutes: number) => new Date(NOW + minutes * 60_000);
 
 describe('header numeric badge', () => {
   it('shows a count on HeaderIcon and keeps the boolean dot', async () => {
@@ -115,11 +108,11 @@ describe('ListRow footer', () => {
       <ListRow
         title="취소 요청 · 박*우"
         description="버터 소금빵 6입 · 12,000원"
-        footer={<DueBar due={at(108)} from={at(-22 * 60)} now={NOW} />}
+        footer={<Text>3시간 남음</Text>}
       />
     );
     expect(screen.getByTestId('list-row-footer')).toBeTruthy();
-    expect(screen.getByTestId('due-bar-fill')).toBeTruthy();
+    expect(screen.getByText('3시간 남음')).toBeTruthy();
   });
 
   it('keeps the plain row without a footer', async () => {
@@ -143,55 +136,6 @@ describe('CountTabs dot', () => {
     );
     expect(screen.getAllByTestId('count-tabs-dot')).toHaveLength(2);
     expect(screen.getByLabelText('주문, 새 알림')).toBeTruthy();
-  });
-});
-
-describe('DueCountdown', () => {
-  it('shows the countdown, the KST deadline and reminder times', async () => {
-    await render(
-      <DueCountdown
-        due={at(108)}
-        from={at(-22 * 60 - 12)}
-        now={NOW}
-        reminders={[
-          { label: '24시간 전 알림', at: at(-22 * 60 - 12), sent: true },
-          { label: '2시간 전 알림', at: at(-12), sent: true },
-        ]}
-      />
-    );
-    expect(screen.getByText('48')).toBeTruthy();
-    expect(screen.getByText('오늘 15:12까지')).toBeTruthy();
-    expect(screen.getByText('12.3 15:12')).toBeTruthy();
-    expect(screen.getByText('13:12')).toBeTruthy();
-    expect(screen.getAllByTestId('due-reminder')).toHaveLength(2);
-    expect(screen.getByTestId('due-bar-fill')).toBeTruthy();
-  });
-
-  it('has a loading variant', async () => {
-    await render(<DueCountdown loading />);
-    expect(screen.queryByTestId('due-reminder')).toBeNull();
-  });
-});
-
-describe('KST dates', () => {
-  const zone = process.env.TZ;
-  afterEach(() => {
-    process.env.TZ = zone;
-  });
-
-  it('formats far deadlines and day labels in Asia/Seoul on any device', () => {
-    process.env.TZ = 'America/Los_Angeles';
-    const now = Date.UTC(2026, 11, 4, 3, 0);
-    expect(dueInfo(Date.UTC(2026, 11, 8, 16, 0), now).text).toBe(
-      '12월 9일까지'
-    );
-    expect(dueUntilText(Date.UTC(2026, 11, 4, 16, 30), now)).toBe(
-      '내일 01:30까지'
-    );
-    expect(reminderTimeText(Date.UTC(2026, 11, 3, 23, 0), now)).toBe('08:00');
-    expect(reminderTimeText(Date.UTC(2026, 11, 3, 5, 0), now)).toBe(
-      '12.3 14:00'
-    );
   });
 });
 

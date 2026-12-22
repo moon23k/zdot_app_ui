@@ -22,12 +22,6 @@ export type PlacementArtProps = {
   dim?: boolean;
 };
 
-export type PlacementThumbProps = {
-  spot: PlacementSpot;
-  scale?: number;
-  dim?: boolean;
-};
-
 export type FooterArtProps = { text: boolean; color: string };
 
 export type SampleArtProps = { text: string; color: string; strike?: boolean };
@@ -79,15 +73,6 @@ const useStyles = makeStyles((t) => ({
     fontWeight: t.weight.medium,
   },
   strike: { textDecorationLine: 'line-through' },
-  thumb: {
-    width: t.space[10] + t.space[2],
-    height: t.space[12] + t.space[2],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.recess,
-  },
-  thumbPhone: { width: t.space[6], height: t.space[10] },
   pair: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -318,27 +303,6 @@ export function FooterArt({ text, color }: FooterArtProps) {
         <View style={[s.footerText, { backgroundColor: color }]} />
       ) : null}
       <CloseGlyph color={color} size={t.iconSize.sm} />
-    </View>
-  );
-}
-
-export function PlacementThumb({
-  spot,
-  scale = 1,
-  dim = false,
-}: PlacementThumbProps) {
-  const t = useTheme();
-  const s = useStyles();
-  return (
-    <View style={s.thumb}>
-      <Screen
-        phone
-        spot={spot}
-        color={t.colors.faint}
-        scale={scale}
-        dim={dim}
-        style={s.thumbPhone}
-      />
     </View>
   );
 }

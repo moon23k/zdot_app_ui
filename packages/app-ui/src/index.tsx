@@ -61,15 +61,11 @@ export {
   SmsGlyph,
   NoteGlyph,
   SendGlyph,
-  ReceivedGlyph,
   ChecklistGlyph,
-  AddProductGlyph,
   OpenGlyph,
   SparklesGlyph,
   StarGlyph,
   StarFillGlyph,
-  HeartGlyph,
-  HeartFillGlyph,
   MoreGlyph,
   StoreGlyph,
   TruckGlyph,
@@ -83,7 +79,6 @@ export {
   FolderInputGlyph,
   RestoreGlyph,
   DownloadGlyph,
-  DeleteGlyph,
   WandGlyph,
   SlidersGlyph,
   ImagesGlyph,
@@ -94,12 +89,10 @@ export {
   CropGlyph,
   EraserGlyph,
   BrushGlyph,
-  BucketGlyph,
   FocusGlyph,
   MonitorGlyph,
   MobileGlyph,
   ColumnsGlyph,
-  TwoColumnsGlyph,
   TagGlyph,
   SortGlyph,
   PositionGlyph,
@@ -110,7 +103,6 @@ export {
   ButtonGlyph,
   BoxGlyph,
   GearGlyph,
-  MoonGlyph,
 } from './internal/glyphs';
 export { contrastRatio, pickForeground } from './utils/color';
 
@@ -192,7 +184,6 @@ export * from './components/site-card';
 export * from './components/order-photo-card';
 export * from './components/headline';
 export * from './components/item-line';
-export * from './components/order-card';
 export * from './components/preview-row';
 export * from './components/count-tabs';
 export * from './components/sort-menu';
@@ -212,11 +203,9 @@ export * from './components/payment-card-face';
 export * from './components/logo-tile';
 export * from './components/screen-thumb';
 export * from './components/count-badge';
-export * from './components/due-text';
 export * from './components/message-status-line';
 export * from './blocks/alert-row';
 export * from './blocks/todo-block';
-export * from './blocks/due-countdown';
 export * from './components/store-avatar';
 export * from './blocks/alimtalk-preview';
 export * from './blocks/estimate-paper';

@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
 import {
   BottomBar,
   AiMark,
@@ -14,7 +13,6 @@ import {
   DeskRow,
   ImagesGlyph,
   PinnedRow,
-  ReviewDraftCard,
   SegmentedControl,
   defaultThemes,
   SendBar,
@@ -195,51 +193,6 @@ describe('AttachDrawer', () => {
   });
 });
 
-describe('ReviewDraftCard', () => {
-  it('edits the draft, skips and submits', async () => {
-    const edit = jest.fn();
-    const skip = jest.fn();
-    const submit = jest.fn();
-    const { rerender } = await render(
-      <ReviewDraftCard
-        product={{ name: '세라믹 머그' }}
-        author="이도윤"
-        date="오늘"
-        rating={4}
-        body="컵은 예뻐요"
-        draft="감사해요"
-        onDraftPress={edit}
-        onSkip={skip}
-        onSubmit={submit}
-      />
-    );
-    expect(screen.getByLabelText('별 4개')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('답글 초안 감사해요'));
-    await fireEvent.press(screen.getByText('건너뛰기'));
-    await fireEvent.press(screen.getByText('등록'));
-    expect(edit).toHaveBeenCalledTimes(1);
-    expect(skip).toHaveBeenCalledTimes(1);
-    expect(submit).toHaveBeenCalledTimes(1);
-    await rerender(
-      <ReviewDraftCard
-        product={{ name: '세라믹 머그' }}
-        author="이도윤"
-        date="오늘"
-        rating={4}
-        body="컵은 예뻐요"
-        draft="감사해요"
-        editing
-        editor={<Text>고치는 중</Text>}
-        onDraftPress={edit}
-        onSkip={skip}
-        onSubmit={submit}
-      />
-    );
-    expect(screen.getByText('고치는 중')).toBeTruthy();
-    expect(screen.queryByLabelText('답글 초안 감사해요')).toBeNull();
-  });
-});
-
 describe('StatStrip start', () => {
   it('puts the unit after the value', async () => {
     await render(
@@ -288,27 +241,6 @@ describe('desk conversation parts', () => {
     await fireEvent.press(screen.getByText('닫기'));
     expect(save).toHaveBeenCalled();
     expect(close).toHaveBeenCalled();
-  });
-
-  it('edits a review draft in place', async () => {
-    const change = jest.fn();
-    await render(
-      <ReviewDraftCard
-        product={{ name: '머그' }}
-        author="이도윤"
-        date="오늘"
-        rating={4}
-        body="좋아요"
-        draft="감사해요"
-        editing
-        value="감사해요"
-        onChangeText={change}
-        onSkip={() => {}}
-        onSubmit={() => {}}
-      />
-    );
-    await fireEvent.changeText(screen.getByLabelText('답글 초안'), '고마워요');
-    expect(change).toHaveBeenCalledWith('고마워요');
   });
 
   it('shows the header caption and subtitle', async () => {

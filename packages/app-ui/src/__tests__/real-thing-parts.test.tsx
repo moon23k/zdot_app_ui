@@ -5,7 +5,6 @@ import {
   EstimatePaper,
   LedgerRow,
   RequestCard,
-  ReviewDraftCard,
   ThemeProvider,
 } from '../index';
 
@@ -25,39 +24,6 @@ describe('RequestCard photos', () => {
     expect(screen.getByText('+2')).toBeTruthy();
     await wrap(<RequestCard name="최비회원" summary="50개 이상" />);
     expect(screen.queryByTestId('request-card-photo')).toBeNull();
-  });
-});
-
-describe('ReviewDraftCard photos', () => {
-  const base = {
-    product: { name: '린넨 테이블 매트' },
-    author: '이도윤',
-    date: '11월 19일',
-    rating: 4,
-    body: '마감이 깔끔해요',
-    draft: '감사해요',
-    onSkip: () => {},
-    onSubmit: () => {},
-  };
-
-  it('draws up to three photos, folds the rest into +N and opens the pressed one', async () => {
-    const onPhotoPress = jest.fn();
-    await wrap(
-      <ReviewDraftCard
-        {...base}
-        photos={['a', 'b', 'c', 'd', 'e']}
-        onPhotoPress={onPhotoPress}
-      />
-    );
-    expect(screen.getAllByLabelText(/^사진 \d$/)).toHaveLength(3);
-    expect(screen.getByText('+2')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('사진 2'));
-    expect(onPhotoPress).toHaveBeenCalledWith(1);
-  });
-
-  it('has no photo row without photos', async () => {
-    await wrap(<ReviewDraftCard {...base} />);
-    expect(screen.queryByTestId('review-draft-photos')).toBeNull();
   });
 });
 

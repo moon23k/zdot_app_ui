@@ -6,7 +6,6 @@ import { DeskMessage } from '../blocks/desk/desk-message';
 import { PinnedRow } from '../blocks/desk/pinned-row';
 import { LedgerRow } from '../components/ledger-row/ledger-row';
 import { ListRow } from '../components/list-row/list-row';
-import { OrderCard } from '../components/order-card/order-card';
 import { PreviewRow, SwatchStack } from '../components/preview-row/preview-row';
 import { Text } from '../components/text/text';
 import { defaultThemes } from '../index';
@@ -134,31 +133,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     <ListRow loading title="적립금" onPress={noop} />,
   ],
   [
-    'OrderCard',
-    <OrderCard
-      title="한정 수제 화병"
-      caption="단골 손님 · 1개"
-      amount="68,000원"
-      flag="3일 남음"
-      footnote="12월 4일까지 발송"
-      actionLabel="발주 확인"
-      onAction={noop}
-      onPress={noop}
-    />,
-    <OrderCard loading caption amount flag footnote actionLabel="발주 확인" />,
-  ],
-  [
-    'OrderCard picking',
-    <OrderCard
-      title="우드 트레이"
-      caption="단골 손님 · 1개"
-      amount="35,000원"
-      selected={false}
-      onPress={noop}
-    />,
-    <OrderCard loading caption amount picking />,
-  ],
-  [
     'DeskRow',
     <DeskRow
       name="이도윤"
@@ -274,7 +248,6 @@ describe('row loading content', () => {
     await render(
       <>
         <ListRow loading title="적립금" onPress={noop} />
-        <OrderCard loading caption amount footnote actionLabel="발주 확인" />
         <PreviewRow
           loading
           title="매출"
@@ -287,7 +260,6 @@ describe('row loading content', () => {
     );
     expect(shownText()).toEqual([
       '적립금',
-      '발주 확인',
       '매출',
       '최근 30일 순매출',
       '요금제',

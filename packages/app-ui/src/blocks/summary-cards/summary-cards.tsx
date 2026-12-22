@@ -29,7 +29,6 @@ const useStyles = makeStyles((t) => ({
   meta: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   thumb: { width: THUMB },
   side: { flex: 1, gap: t.space[1] },
-  end: { alignItems: 'flex-end' },
   fit: { maxWidth: '100%' },
   tiles: {
     flexDirection: 'row',
@@ -47,9 +46,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   tileThird: { flexBasis: 0, minWidth: 0 },
-  band: { flexDirection: 'row', gap: t.space[1] },
-  month: { flex: 1, alignItems: 'center', gap: t.space[1] },
-  cell: { alignSelf: 'stretch', height: 28, borderRadius: t.radius.sm },
   tileLg: {
     gap: t.space[3],
     paddingHorizontal: t.space[4],
@@ -59,8 +55,6 @@ const useStyles = makeStyles((t) => ({
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   figure: { flexDirection: 'row', alignItems: 'baseline' },
   unit: { marginLeft: t.space[1] / 2 },
-  on: { backgroundColor: t.colors.primary },
-  off: { backgroundColor: t.colors.muted },
 }));
 
 export type PanelProps = {
@@ -379,136 +373,5 @@ function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
         );
       })}
     </View>
-  );
-}
-
-export type TimeSpanCardProps = {
-  startLabel: string;
-  start: string;
-  endLabel: string;
-  end: string;
-  middle: string;
-  onStartPress?: () => void;
-  onEndPress?: () => void;
-  onMiddlePress?: () => void;
-  loading?: false;
-};
-
-export type TimeSpanCardLoadingProps = {
-  loading: true;
-  startLabel: string;
-  endLabel: string;
-};
-
-export function TimeSpanCard(
-  props: TimeSpanCardProps | TimeSpanCardLoadingProps
-) {
-  if (props.loading) return <TimeSpanCardLoading {...props} />;
-  return <TimeSpanCardView {...props} />;
-}
-
-function TimeSpanCardLoading({
-  startLabel,
-  endLabel,
-}: TimeSpanCardLoadingProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <View style={s.row}>
-        <View style={s.side}>
-          <Text variant="label" tone="muted">
-            {startLabel}
-          </Text>
-          <SkeletonText variant="title" span="short" />
-        </View>
-        <SkeletonText variant="label" span="short" />
-        <View style={[s.side, s.end]}>
-          <Text variant="label" tone="muted">
-            {endLabel}
-          </Text>
-          <SkeletonText variant="title" span="short" />
-        </View>
-      </View>
-    </Panel>
-  );
-}
-
-function TimeSpanCardView({
-  startLabel,
-  start,
-  endLabel,
-  end,
-  middle,
-  onStartPress,
-  onEndPress,
-  onMiddlePress,
-}: TimeSpanCardProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <View style={s.row}>
-        <PressableBase
-          accessibilityRole="button"
-          accessibilityLabel={`${startLabel} ${start}`}
-          onPress={onStartPress}
-          style={s.side}
-        >
-          <Text variant="label" tone="muted">
-            {startLabel}
-          </Text>
-          <Text variant="title" weight="medium">
-            {start}
-          </Text>
-        </PressableBase>
-        <PressableBase
-          accessibilityRole="button"
-          accessibilityLabel={middle}
-          onPress={onMiddlePress}
-        >
-          <Text variant="label" tone="muted">
-            {middle}
-          </Text>
-        </PressableBase>
-        <PressableBase
-          accessibilityRole="button"
-          accessibilityLabel={`${endLabel} ${end}`}
-          onPress={onEndPress}
-          style={[s.side, s.end]}
-        >
-          <Text variant="label" tone="muted">
-            {endLabel}
-          </Text>
-          <Text variant="title" weight="medium">
-            {end}
-          </Text>
-        </PressableBase>
-      </View>
-    </Panel>
-  );
-}
-
-export type YearBandProps = {
-  label: string;
-  months: readonly boolean[];
-};
-
-export function YearBand({ label, months }: YearBandProps) {
-  const s = useStyles();
-  return (
-    <Panel>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <View style={s.band}>
-        {months.map((on, index) => (
-          <View key={index} style={s.month}>
-            <View style={[s.cell, on ? s.on : s.off]} />
-            <Text variant="caption" tone="muted">
-              {`${index + 1}`}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </Panel>
   );
 }

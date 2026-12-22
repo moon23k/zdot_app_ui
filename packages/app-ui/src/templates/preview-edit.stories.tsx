@@ -13,7 +13,6 @@ import {
   SampleArt,
   FooterArt,
   PlacementArt,
-  PlacementThumb,
   type PlacementSpot,
 } from '../blocks/choice-art';
 import { ChipGroup } from '../components/chip-group/chip-group';
@@ -199,12 +198,7 @@ function PopupScreen() {
         tool={tool}
         onToolChange={setTool}
       >
-        <ListRow
-          title="모양"
-          leading={<PlacementThumb spot={spot} />}
-          chevron
-          onPress={() => {}}
-        />
+        <ListRow title="모양" chevron onPress={() => {}} />
       </PreviewEditTemplate>
     </Phone>
   );

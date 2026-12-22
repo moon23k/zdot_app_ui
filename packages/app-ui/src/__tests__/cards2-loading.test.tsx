@@ -6,10 +6,8 @@ import {
   CouponTicket,
   RequestCard,
   ReviewCard,
-  ReviewDraftCard,
   ReviewScore,
   SummaryHeader,
-  TimeSpanCard,
 } from '../index';
 
 const noop = () => {};
@@ -97,19 +95,6 @@ async function shape(element: ReactElement) {
   return { boxes: boxes(json), texts: texts(json) };
 }
 
-const review = (
-  <ReviewDraftCard
-    product={{ name: '세라믹 머그' }}
-    author="이도윤"
-    date="오늘"
-    rating={4}
-    body="배송이 하루 늦었어요. 컵은 정말 예뻐요"
-    draft="늦은 배송으로 기다리게 해 죄송해요"
-    onSkip={noop}
-    onSubmit={noop}
-  />
-);
-
 const reply = (
   <AiReplyCard
     image=""
@@ -196,18 +181,6 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
     />,
     ['대표 로고', '로고 만들기'],
   ],
-  [
-    'TimeSpanCard',
-    <TimeSpanCard
-      startLabel="입실"
-      start="16:00"
-      endLabel="퇴실"
-      end="11:00"
-      middle="1~5박"
-    />,
-    <TimeSpanCard loading startLabel="입실" endLabel="퇴실" />,
-    ['입실', '퇴실'],
-  ],
 ];
 
 function collapse(list: string[], at: number, count: number) {
@@ -232,15 +205,6 @@ describe('card loading layout 2', () => {
       expect(wait.texts).toEqual(fixed);
     }
   );
-
-  it('ReviewDraftCard draws one star bar and two lines for body and draft', async () => {
-    const shown = await shape(review);
-    const wait = await shape(<ReviewDraftCard loading />);
-    const stars = collapse(shown.boxes, 3, 5);
-    const body = repeat(stars, 4, 2);
-    expect(wait.boxes).toEqual(repeat(body, 8, 2));
-    expect(wait.texts).toEqual(['답글 초안', '건너뛰기', '등록']);
-  });
 
   it('ReviewCard draws one star bar and body lines', async () => {
     const shown = await shape(
@@ -280,24 +244,6 @@ describe('card loading layout 2', () => {
     expect(wait.boxes.slice(0, 2)).toEqual(shown.boxes.slice(0, 2));
     expect(wait.boxes[2]).toEqual(shown.boxes[2]);
     expect(wait.boxes[3]).toEqual(shown.boxes[2]);
-  });
-
-  it('ReviewDraftCard keeps its submitting state for real data', async () => {
-    const shown = await shape(
-      <ReviewDraftCard
-        product={{ name: '세라믹 머그' }}
-        author="이도윤"
-        date="오늘"
-        rating={4}
-        body="컵은 정말 예뻐요"
-        draft="감사해요"
-        onSkip={noop}
-        onSubmit={noop}
-        submitting
-      />
-    );
-    expect(shown.texts).toContain('세라믹 머그');
-    expect(shown.texts).toContain('컵은 정말 예뻐요');
   });
 
   it('AiReplyCard draws two answer lines and no text button', async () => {

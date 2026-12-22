@@ -114,15 +114,6 @@ export const STAR: IconNode = [
   ],
 ];
 
-export const HEART: IconNode = [
-  [
-    'path',
-    {
-      d: 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5',
-    },
-  ],
-];
-
 export const MORE: IconNode = [
   ['circle', { cx: '12', cy: '12', r: '1' }],
   ['circle', { cx: '12', cy: '5', r: '1' }],
@@ -181,15 +172,6 @@ export const SPARKLES: IconNode = [
   ['path', { d: 'M20 2v4' }],
   ['path', { d: 'M22 4h-4' }],
   ['circle', { cx: '4', cy: '20', r: '2' }],
-];
-
-export const MOON: IconNode = [
-  [
-    'path',
-    {
-      d: 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401',
-    },
-  ],
 ];
 
 export const GEAR: IconNode = [
@@ -352,39 +334,12 @@ export const SEND: IconNode = [
   ['path', { d: 'm21.854 2.147-10.94 10.939' }],
 ];
 
-export const RECEIVED: IconNode = [
-  ['path', { d: 'm16 16 2 2 4-4' }],
-  [
-    'path',
-    {
-      d: 'M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14',
-    },
-  ],
-  ['path', { d: 'm7.5 4.27 9 5.15' }],
-  ['polyline', { points: '3.29 7 12 12 20.71 7' }],
-  ['line', { x1: '12', x2: '12', y1: '22', y2: '12' }],
-];
-
 export const CHECKLIST: IconNode = [
   ['path', { d: 'M13 5h8' }],
   ['path', { d: 'M13 12h8' }],
   ['path', { d: 'M13 19h8' }],
   ['path', { d: 'm3 17 2 2 4-4' }],
   ['path', { d: 'm3 7 2 2 4-4' }],
-];
-
-export const ADD_PRODUCT: IconNode = [
-  ['path', { d: 'M16 16h6' }],
-  ['path', { d: 'M19 13v6' }],
-  [
-    'path',
-    {
-      d: 'M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14',
-    },
-  ],
-  ['path', { d: 'm7.5 4.27 9 5.15' }],
-  ['polyline', { points: '3.29 7 12 12 20.71 7' }],
-  ['line', { x1: '12', x2: '12', y1: '22', y2: '12' }],
 ];
 
 export const OPEN: IconNode = [
@@ -508,16 +463,6 @@ export const ERASER: IconNode = [
   ['path', { d: 'm5.082 11.09 8.828 8.828' }],
 ];
 
-export const BUCKET: IconNode = [
-  [
-    'path',
-    { d: 'm19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z' },
-  ],
-  ['path', { d: 'm5 2 5 5' }],
-  ['path', { d: 'M2 13h15' }],
-  ['path', { d: 'M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z' }],
-];
-
 export const FOCUS: IconNode = [
   ['circle', { cx: '12', cy: '12', r: '3' }],
   ['path', { d: 'M3 7V5a2 2 0 0 1 2-2h2' }],
@@ -609,17 +554,6 @@ export const ALIGN_CENTER: IconNode = [
   ['path', { d: 'M21 5H3' }],
   ['path', { d: 'M17 12H7' }],
   ['path', { d: 'M19 19H5' }],
-];
-
-export const DELETE: IconNode = [
-  [
-    'path',
-    {
-      d: 'M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z',
-    },
-  ],
-  ['path', { d: 'm12 9 6 6' }],
-  ['path', { d: 'm18 9-6 6' }],
 ];
 
 const FOLDER_BODY =

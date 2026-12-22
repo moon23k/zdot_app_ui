@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Section, sample } from '../../__stories__/helpers';
 import { useTheme } from '../../theme/theme-provider';
-import { CardRail, OrderPhotoCard } from './order-photo-card';
+import { OrderPhotoCard } from './order-photo-card';
 
 const noop = () => {};
 
@@ -11,7 +11,13 @@ function Demo() {
   return (
     <View style={{ backgroundColor: t.colors.background, maxWidth: 390 }}>
       <Section title="새 주문 · 다음 카드 가장자리 보임">
-        <CardRail>
+        <ScrollView
+          horizontal
+          contentContainerStyle={{
+            gap: t.space[2],
+            paddingHorizontal: t.space[4],
+          }}
+        >
           <OrderPhotoCard
             image={sample(106, 600, 450).uri}
             title="한정 수제 화병"
@@ -36,7 +42,7 @@ function Demo() {
             actionLabel="송장 입력"
             onAction={noop}
           />
-        </CardRail>
+        </ScrollView>
       </Section>
     </View>
   );
@@ -55,7 +61,13 @@ function LoadingDemo() {
   return (
     <View style={{ backgroundColor: t.colors.background, maxWidth: 390 }}>
       <Section title="새 주문 · 불러오는 중">
-        <CardRail>
+        <ScrollView
+          horizontal
+          contentContainerStyle={{
+            gap: t.space[2],
+            paddingHorizontal: t.space[4],
+          }}
+        >
           <OrderPhotoCard loading actionLabel="발주 확인" />
           <OrderPhotoCard
             image={sample(30, 600, 450).uri}
@@ -65,7 +77,7 @@ function LoadingDemo() {
             actionLabel="발주 확인"
             onAction={noop}
           />
-        </CardRail>
+        </ScrollView>
       </Section>
     </View>
   );

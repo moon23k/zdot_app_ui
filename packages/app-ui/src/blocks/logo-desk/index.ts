@@ -42,7 +42,6 @@ export {
   type RuleGlyphProps,
   type WheelDot,
 } from './harmony-wheel';
-export { HeaderSlot, type HeaderSlotProps } from './header-slot';
 export type { LogoShape, LogoStage } from './logo-art';
 export { LogoSpread, type DeskLogo, type LogoSpreadProps } from './logo-spread';
 export {
@@ -52,7 +51,6 @@ export {
   type RequestValue,
 } from './request-strip';
 export { SaveStage, type SaveStageProps } from './save-stage';
-export { StoreFacts, type StoreFactsProps } from './store-facts';
 export { StyleFan, type DeskChoice, type StyleFanProps } from './style-fan';
 export {
   lumaMatrix,

@@ -9,7 +9,6 @@ import {
   OutlineCard,
   OutlineRows,
   OutlineText,
-  PlanOutline,
   RetryGlyph,
   StudioBar,
   TypeGlyph,
@@ -30,7 +29,7 @@ describe('ChoiceRail', () => {
             selected: true,
             onPress: () => pick('a'),
             more: { label: '글 1 보기', onPress: more },
-            children: <PlanOutline title="첫 안" rows={[{ text: '특징' }]} />,
+            children: <Text>첫 안</Text>,
           },
           {
             key: 'b',

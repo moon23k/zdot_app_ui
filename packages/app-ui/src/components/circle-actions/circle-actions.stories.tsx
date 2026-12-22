@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { Section } from '../../__stories__/helpers';
 import {
-  AddProductGlyph,
   ChecklistGlyph,
+  PlusGlyph,
   SparklesGlyph,
   TruckGlyph,
 } from '../../internal/glyphs';
@@ -24,7 +24,7 @@ function Demo() {
             items={[
               {
                 key: 'new',
-                icon: AddProductGlyph,
+                icon: PlusGlyph,
                 label: '상품 등록',
                 onPress: noop,
               },

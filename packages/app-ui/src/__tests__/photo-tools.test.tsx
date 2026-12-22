@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { View } from 'react-native';
 import {
-  AdjustTiles,
   AssetGrid,
   DetailCanvas,
   StudioTools,
@@ -134,43 +133,29 @@ it('asset grid picks, clears, long presses and adds', async () => {
   expect(screen.queryByLabelText('사진 올리기')).toBeNull();
 });
 
-it('adjust tiles show the cost and the tool row reports presses', async () => {
-  const onPick = jest.fn();
+it('the tool row shows the cost and reports presses', async () => {
   const onCrop = jest.fn();
   await render(
-    <>
-      <AdjustTiles
-        items={[
-          { value: 'remove_background', icon: null, label: '배경 지우기' },
-          { value: 'enhance', icon: null, label: '밝게' },
-        ]}
-        cost={1}
-        onPick={onPick}
-      />
-      <StudioTools
-        items={[
-          {
-            key: 'crop',
-            icon: null,
-            label: '자르기',
-            onPress: onCrop,
-            cost: 2,
-          },
-          {
-            key: 'font',
-            icon: null,
-            label: '글꼴',
-            onPress: () => {},
-            active: true,
-          },
-        ]}
-      />
-    </>
+    <StudioTools
+      items={[
+        {
+          key: 'crop',
+          icon: null,
+          label: '자르기',
+          onPress: onCrop,
+          cost: 2,
+        },
+        {
+          key: 'font',
+          icon: null,
+          label: '글꼴',
+          onPress: () => {},
+          active: true,
+        },
+      ]}
+    />
   );
-  expect(screen.getAllByText('1')).toHaveLength(2);
   expect(screen.getByText('2')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('밝게'));
-  expect(onPick).toHaveBeenCalledWith('enhance');
   await fireEvent.press(screen.getByLabelText('자르기'));
   expect(onCrop).toHaveBeenCalledWith();
   expect(screen.getByLabelText('글꼴').props.accessibilityState).toMatchObject({

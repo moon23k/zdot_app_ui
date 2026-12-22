@@ -12,11 +12,6 @@ export {
   type ClaimCardAction,
 } from './claim-card';
 export {
-  ReviewDraftCard,
-  type ReviewDraftCardProps,
-  type ReviewDraftCardLoadingProps,
-} from './review-draft-card';
-export {
   AttachDrawer,
   type AttachDrawerProps,
   type AttachProduct,

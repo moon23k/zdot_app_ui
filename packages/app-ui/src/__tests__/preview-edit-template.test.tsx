@@ -12,7 +12,6 @@ import {
   FooterArt,
   OverlayGlyph,
   PlacementArt,
-  PlacementThumb,
   PositionGlyph,
   ResizeGlyph,
   ColumnsArt,
@@ -25,7 +24,6 @@ import {
   SortGlyph,
   TagGlyph,
   ToastProvider,
-  TwoColumnsGlyph,
   useToast,
 } from '../index';
 
@@ -234,14 +232,12 @@ describe('choice art and framed header action', () => {
         <PlacementArt spot="center" color="red" />
         <PlacementArt spot="corner" scale={1.2} dim color="red" />
         <PlacementArt spot="band" color="red" />
-        <PlacementThumb spot="center" />
         <FooterArt text color="red" />
         <FooterArt text={false} color="red" />
         <PositionGlyph color="red" size={20} />
         <ResizeGlyph color="red" size={20} />
         <OverlayGlyph color="red" size={20} />
         <TagGlyph color="red" size={20} />
-        <TwoColumnsGlyph color="red" size={20} />
         <FieldArt shown color="red" />
         <FieldArt shown={false} color="red" />
         <FoldArt open color="red" />

@@ -1,9 +1,5 @@
 export {
-  RoundChoiceRow,
-  type RoundChoice,
-  type RoundChoiceRowProps,
-} from './round-choice-row';
-export {
   RoundChoiceGrid,
+  type RoundChoice,
   type RoundChoiceGridProps,
 } from './round-choice-grid';

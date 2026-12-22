@@ -1,11 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { semantic } from '../theme/base';
 import {
   AlertRow,
   CountBadge,
-  DueBar,
-  DueText,
   FloatingTabBar,
   ListRow,
   MessageStatusLine,
@@ -13,98 +11,10 @@ import {
   ThemeProvider,
   TodoBlock,
   ValueTiles,
-  dueInfo,
-  dueProgress,
 } from '../index';
 
 const flat = (node: { props: { style?: unknown } }) =>
   StyleSheet.flatten(node.props.style as never) ?? {};
-
-const NOW = new Date('2026-12-04T12:00:00+09:00').getTime();
-const at = (minutes: number) => new Date(NOW + minutes * 60_000);
-
-describe('dueInfo', () => {
-  it('formats remaining, overdue and far deadlines', () => {
-    expect(dueInfo(at(192), NOW)).toMatchObject({
-      text: '3시간 12분 남음',
-      urgent: false,
-      overdue: false,
-    });
-    expect(dueInfo(at(50), NOW)).toMatchObject({
-      text: '50분 남음',
-      urgent: true,
-    });
-    expect(dueInfo(at(119), NOW).urgent).toBe(true);
-    expect(dueInfo(at(120), NOW)).toMatchObject({
-      text: '2시간 남음',
-      urgent: false,
-    });
-    expect(dueInfo(at(-40), NOW)).toMatchObject({
-      text: '40분 경과',
-      urgent: true,
-      overdue: true,
-    });
-    expect(dueInfo(at(-(26 * 60)), NOW).text).toBe('1일 경과');
-    expect(dueInfo(at(47 * 60 + 59), NOW).text).toBe('47시간 59분 남음');
-    expect(dueInfo(new Date('2026-12-08T18:00:00+09:00'), NOW).text).toBe(
-      '12월 8일까지'
-    );
-    expect(dueInfo(new Date(NOW + 20_000), NOW).text).toBe('1분 남음');
-  });
-
-  it('measures elapsed share of the window', () => {
-    expect(dueProgress(at(60), at(-60), NOW)).toBe(0.5);
-    expect(dueProgress(at(-1), at(-60), NOW)).toBe(1);
-    expect(dueProgress(at(60), at(60), NOW)).toBe(0);
-  });
-});
-
-describe('DueText', () => {
-  it('turns orange under two hours and stays ink otherwise', async () => {
-    await render(
-      <ThemeProvider>
-        <DueText due={at(50)} now={NOW} />
-        <DueText due={at(192)} now={NOW} />
-      </ThemeProvider>
-    );
-    expect(flat(screen.getByText('50분 남음')).color).toBe(
-      semantic.light.primary
-    );
-    expect(flat(screen.getByText('3시간 12분 남음')).color).toBe(
-      semantic.light.foreground
-    );
-  });
-
-  it('ticks every minute without a fixed now', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(NOW);
-    await render(<DueText due={at(5)} />);
-    expect(screen.getByText('5분 남음')).toBeTruthy();
-    await act(async () => {
-      jest.advanceTimersByTime(60_000);
-    });
-    expect(screen.getByText('4분 남음')).toBeTruthy();
-    jest.useRealTimers();
-  });
-
-  it('splits digits into the large figure size', async () => {
-    await render(<DueText size="lg" due={at(108)} now={NOW} />);
-    expect(screen.getByText('48')).toBeTruthy();
-  });
-});
-
-describe('DueBar', () => {
-  it('fills by elapsed share and colors urgent bars', async () => {
-    await render(
-      <ThemeProvider>
-        <DueBar due={at(60)} from={at(-60)} now={NOW} />
-      </ThemeProvider>
-    );
-    const fill = flat(screen.getByTestId('due-bar-fill'));
-    expect(fill.width).toBe('50%');
-    expect(fill.backgroundColor).toBe(semantic.light.primaryEdge);
-  });
-});
 
 describe('CountBadge', () => {
   it('hides zero and caps at 99+', async () => {

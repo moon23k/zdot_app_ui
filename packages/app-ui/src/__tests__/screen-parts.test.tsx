@@ -16,7 +16,6 @@ import {
   ListRow,
   ListSection,
   MemberRow,
-  OrderCard,
   OrderPhotoCard,
   PhotoSlots,
   PlusGlyph,
@@ -74,7 +73,7 @@ describe('CircleActions', () => {
   });
 });
 
-describe('OrderPhotoCard and OrderCard', () => {
+describe('OrderPhotoCard', () => {
   it('runs the in-card action without opening the card', async () => {
     const onAction = jest.fn();
     await render(
@@ -86,23 +85,6 @@ describe('OrderPhotoCard and OrderCard', () => {
       />
     );
     expect(screen.getByText('한정 수제 화병')).toBeTruthy();
-    await fireEvent.press(screen.getByText('발주 확인'));
-    expect(onAction).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the flag, footnote and neutral action', async () => {
-    const onAction = jest.fn();
-    await render(
-      <OrderCard
-        title="우드 트레이"
-        flag="3일 남음"
-        footnote="12월 4일까지 발송"
-        actionLabel="발주 확인"
-        onAction={onAction}
-      />
-    );
-    expect(screen.getByText('3일 남음')).toBeTruthy();
-    expect(screen.getByText('12월 4일까지 발송')).toBeTruthy();
     await fireEvent.press(screen.getByText('발주 확인'));
     expect(onAction).toHaveBeenCalledTimes(1);
   });
@@ -492,36 +474,6 @@ describe('TotalBar', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: '견적 보내기' }));
     expect(onAction).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('OrderCard selection', () => {
-  it('starts picking on long press and reports the check', async () => {
-    const onLongPress = jest.fn();
-    const onPress = jest.fn();
-    const view = await render(
-      <OrderCard
-        title="우드 트레이"
-        onPress={onPress}
-        onLongPress={onLongPress}
-      />
-    );
-    await fireEvent(
-      screen.getByRole('button', { name: '우드 트레이' }),
-      'longPress'
-    );
-    expect(onLongPress).toHaveBeenCalledTimes(1);
-    await view.rerender(
-      <OrderCard
-        title="우드 트레이"
-        selected
-        onPress={onPress}
-        onLongPress={onLongPress}
-      />
-    );
-    expect(screen.getByRole('checkbox', { checked: true })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('checkbox'));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
 

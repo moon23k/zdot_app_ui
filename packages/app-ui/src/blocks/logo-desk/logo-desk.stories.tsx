@@ -2,14 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskButton, DeskScreen, DeskSheetBody } from './desk-screen';
-import { DotPattern, DotSurface } from './dot-surface';
+import { DotPattern } from './dot-surface';
 import { ChoiceRow, EditChoices, type EditKind } from './edit-choices';
 import { FloatingCard } from './floating-card';
-import { HeaderSlot } from './header-slot';
 import { LogoSpread, type DeskLogo } from './logo-spread';
 import { RequestStrip } from './request-strip';
 import { SaveStage } from './save-stage';
-import { StoreFacts } from './store-facts';
 import { StyleFan } from './style-fan';
 import { PileBoard, PileRow, TurnPile } from './turn-pile';
 
@@ -92,13 +90,6 @@ function Start() {
   }));
   return (
     <View style={{ flexDirection: 'row', gap: 16 }}>
-      <View style={frame}>
-        <DeskScreen
-          footer={<DeskButton icon="check" label="확인" onPress={() => {}} />}
-        >
-          <StoreFacts name="자사닷" palette={palette} />
-        </DeskScreen>
-      </View>
       <View style={frame}>
         <DeskScreen
           footer={<DeskButton kind="cost" label="800원" onPress={() => {}} />}
@@ -215,21 +206,6 @@ function Keep() {
             savedLabel="사진 1장 저장"
           />
         </DeskScreen>
-      </View>
-      <View style={frame}>
-        <DotSurface>
-          <HeaderSlot
-            logo={art(1)}
-            tint={palette[0]}
-            applied
-            label="스토어 머리"
-            scenes={[1, 2, 3].map((i) => ({
-              key: `s${i}`,
-              uri: art(60 + i),
-              label: `장면 ${i}`,
-            }))}
-          />
-        </DotSurface>
       </View>
       <FloatingCard width={120} rotate={-4} tint={palette[0]} selected />
     </View>

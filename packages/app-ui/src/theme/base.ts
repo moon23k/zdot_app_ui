@@ -225,49 +225,11 @@ export const typography = {
     fontWeight: '400',
     letterSpacing: 0.11,
   },
-  subhead: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '400',
-    letterSpacing: -0.06,
-  },
-  caps: {
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '400',
-    letterSpacing: 2.88,
-  },
-  poster: {
-    fontSize: 48,
-    lineHeight: 50,
-    fontWeight: '400',
-    letterSpacing: 0.24,
-  },
-  posterMd: {
-    fontSize: 40,
-    lineHeight: 50,
-    fontWeight: '400',
-    letterSpacing: 0.2,
-  },
-  posterSm: {
-    fontSize: 34,
-    lineHeight: 50,
-    fontWeight: '400',
-    letterSpacing: 0.17,
-  },
-  posterXs: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: '400',
-    letterSpacing: 0.15,
-  },
 } as const;
 
 export const shadow = {
   sm: '0px 1px 2px rgba(0, 0, 0, 0.08)',
   md: '0px 4px 12px rgba(0, 0, 0, 0.12)',
-  panel:
-    '0px 1px 2px rgba(17, 24, 39, 0.04), 0px 8px 24px rgba(17, 24, 39, 0.04)',
   lift: '0px 1px 2px rgba(17, 24, 39, 0.06), 0px 8px 20px rgba(17, 24, 39, 0.1)',
   liftSm:
     '0px 1px 2px rgba(17, 24, 39, 0.08), 0px 4px 10px rgba(17, 24, 39, 0.1)',

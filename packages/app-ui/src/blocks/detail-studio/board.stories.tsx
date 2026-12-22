@@ -18,38 +18,10 @@ import {
   OutlineRows,
   OutlineStep,
   OutlineText,
-  PlanOutline,
 } from './outline-card';
 import { SectionEditTemplate } from './section-edit-template';
 import { StudioBar } from './studio-bar';
 import { LayersGlyph, RetryGlyph } from './studio-glyphs';
-
-const PLANS = [
-  {
-    title: '매일 쓰는 그릇을\n손으로 빚었습니다',
-    rows: [
-      { text: '고른 이유', sub: '유약 · 무게 · 크기' },
-      { text: '아침 식탁 위' },
-      { text: '제품 정보' },
-    ],
-  },
-  {
-    title: '식탁이 조용해지는\n작은 온기',
-    rows: [
-      { text: '이런 날에 꺼내 주세요', sub: '아침 · 손님 · 혼밥' },
-      { text: '머리맡의 작은 그릇' },
-      { text: '제품 정보' },
-    ],
-  },
-  {
-    title: '흙 · 유약 · 가마\n세 가지만 썼습니다',
-    rows: [
-      { text: '재료와 만듦새', sub: '흙 · 유약 · 가마' },
-      { text: '하나씩 손으로' },
-      { text: '제품 정보' },
-    ],
-  },
-];
 
 const SECTIONS = studioSections.slice(1, 6);
 const TILE = 132;
@@ -63,7 +35,6 @@ const useStyles = makeStyles((t) => ({
 }));
 
 function BoardScreen() {
-  const [plan, setPlan] = useState(1);
   const [photo, setPhoto] = useState(0);
   const [theme, setTheme] = useState(0);
   const [hidden, setHidden] = useState<string[]>([SECTIONS[2]!.key]);
@@ -79,20 +50,6 @@ function BoardScreen() {
         }
         dock={<ActionBar action={{ label: '다음', onPress: () => {} }} />}
       >
-        <ListSection title="글">
-          <ChoiceRail
-            width={TILE * 2}
-            height={TALL}
-            items={PLANS.map((item, index) => ({
-              key: String(index),
-              accessibilityLabel: `글 ${index + 1}`,
-              selected: plan === index,
-              onPress: () => setPlan(index),
-              more: { label: `글 ${index + 1} 보기`, onPress: () => {} },
-              children: <PlanOutline title={item.title} rows={item.rows} />,
-            }))}
-          />
-        </ListSection>
         <ListSection title="사진">
           <ChoiceRail
             width={SMALL + SMALL / 2}

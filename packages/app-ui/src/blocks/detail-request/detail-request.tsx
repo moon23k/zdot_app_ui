@@ -19,12 +19,6 @@ export type PhotoMosaicProps = {
   accessibilityLabel?: string;
 };
 
-export type FactRow = { label: string; value: string };
-
-export type FactRowsProps = {
-  rows: readonly FactRow[];
-};
-
 const SCRIM = 0.45;
 
 const useStyles = makeStyles((t) => ({
@@ -41,16 +35,6 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: withAlpha(t.colors.foreground, SCRIM),
   },
-  facts: { borderTopWidth: 1, borderTopColor: t.colors.line },
-  fact: {
-    flexDirection: 'row',
-    gap: t.space[4],
-    paddingVertical: t.space[3],
-    borderBottomWidth: 1,
-    borderBottomColor: t.colors.line,
-  },
-  factLabel: { width: t.space[16] },
-  factValue: { flex: 1 },
 }));
 
 function Cell({
@@ -137,30 +121,6 @@ export function PhotoMosaic({
           </View>
         </PressableBase>
       ) : null}
-    </View>
-  );
-}
-
-export function FactRows({ rows }: FactRowsProps) {
-  const s = useStyles();
-  if (!rows.length) return null;
-  return (
-    <View style={s.facts}>
-      {rows.map((row, index) => (
-        <View key={`${row.label}-${index}`} style={s.fact}>
-          <Text
-            variant="label"
-            tone="muted"
-            numberOfLines={1}
-            style={s.factLabel}
-          >
-            {row.label}
-          </Text>
-          <Text variant="label" numberOfLines={2} style={s.factValue}>
-            {row.value}
-          </Text>
-        </View>
-      ))}
     </View>
   );
 }

@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Photo } from '../photo/photo';
@@ -29,13 +27,6 @@ export type OrderPhotoCardLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export type CardRailProps = {
-  children: ReactNode;
-  itemWidth?: number;
-  inset?: number;
-  style?: StyleProp<ViewStyle>;
-};
-
 const CARD_WIDTH = 248;
 const INSET = 10;
 const INSET_BOTTOM = 12;
@@ -43,7 +34,6 @@ const PHOTO_RADIUS = 14;
 const PHOTO_ASPECT = 4 / 3;
 const BODY_X = 6;
 const BODY_Y = 10;
-const RAIL_GAP = 10;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -61,7 +51,6 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: BODY_Y,
   },
   text: { flex: 1, minWidth: 0 },
-  rail: { gap: RAIL_GAP },
   action: { height: t.controlSize.sm, borderRadius: t.radius.lg },
 }));
 
@@ -163,29 +152,5 @@ function OrderPhotoCardView({
     >
       {content}
     </PressableBase>
-  );
-}
-
-export function CardRail({
-  children,
-  itemWidth = CARD_WIDTH,
-  inset,
-  style,
-}: CardRailProps) {
-  const t = useTheme();
-  const s = useStyles();
-  const side = inset ?? t.space[4];
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={itemWidth + RAIL_GAP}
-      snapToAlignment="start"
-      contentContainerStyle={[s.rail, { paddingHorizontal: side }]}
-      style={style}
-    >
-      {children}
-    </ScrollView>
   );
 }

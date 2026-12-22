@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { Section } from '../../__stories__/helpers';
-import { ProductTile, ProductTileSpacer } from './product-tile';
+import { ProductTile } from './product-tile';
 
 function Demo() {
   return (
@@ -28,7 +28,6 @@ function Demo() {
           state="판매 중"
           onPress={() => {}}
         />
-        <ProductTileSpacer />
       </View>
     </Section>
   );

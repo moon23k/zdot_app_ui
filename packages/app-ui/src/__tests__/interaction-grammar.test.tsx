@@ -9,7 +9,6 @@ import {
   InlineField,
   ListTemplate,
   MenuTemplate,
-  ReviewDraftCard,
   SegmentedControl,
   SelectionBar,
   ServiceStateBanner,
@@ -325,23 +324,6 @@ describe('text actions instead of small pills', () => {
     expect(styleOf('결제 수단 변경').color).toBe(t.colors.dangerForeground);
     await fireEvent.press(screen.getByText('결제 수단 변경'));
     expect(onAction).toHaveBeenCalledTimes(1);
-  });
-
-  it('ReviewDraftCard skips and submits with text actions', async () => {
-    await render(
-      <ReviewDraftCard
-        product={{ name: '머그' }}
-        author="손님"
-        date="오늘"
-        rating={5}
-        body="좋아요"
-        draft="감사해요"
-        onSkip={() => {}}
-        onSubmit={() => {}}
-      />
-    );
-    expect(styleOf('등록').color).toBe(t.colors.primary);
-    expect(styleOf('건너뛰기').color).toBe(t.colors.secondaryForeground);
   });
 });
 

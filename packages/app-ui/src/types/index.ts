@@ -55,7 +55,6 @@ export type ThemeTokens = {
   shadow: {
     sm: string;
     md: string;
-    panel: string;
     lift: string;
     liftSm: string;
     float: string;

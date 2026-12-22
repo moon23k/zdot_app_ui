@@ -1,12 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 import {
-  ADD_PRODUCT,
   ALIGN,
   ALIGN_LEFT,
   ALIGN_RIGHT,
   BELL,
   BOX,
-  BUCKET,
   CAMERA,
   CARD,
   CHART,
@@ -15,7 +13,6 @@ import {
   CLOCK,
   COPY,
   CROP,
-  DELETE,
   DROPLET,
   ERASER,
   BRUSH,
@@ -25,7 +22,6 @@ import {
   FOCUS,
   GEAR,
   GLOBE,
-  HEART,
   IMAGES,
   IMAGE_PLUS,
   LAYOUT,
@@ -33,7 +29,6 @@ import {
   LINK,
   MENU,
   MESSAGE,
-  MOON,
   MORE,
   NOTE,
   OPEN,
@@ -43,7 +38,6 @@ import {
   PHONE,
   PICTURE,
   RECEIPT,
-  RECEIVED,
   RETURN,
   SEARCH,
   SEND,
@@ -312,8 +306,6 @@ export const DropletGlyph = vectorGlyph(DROPLET);
 export const SunGlyph = vectorGlyph(SUN);
 export const StarGlyph = vectorGlyph(STAR);
 export const StarFillGlyph = vectorGlyph(STAR, true);
-export const HeartGlyph = vectorGlyph(HEART);
-export const HeartFillGlyph = vectorGlyph(HEART, true);
 export const MoreGlyph = vectorGlyph(MORE);
 export const ImageGlyph = vectorGlyph(PICTURE);
 export const GridGlyph = vectorGlyph(LAYOUT_GRID);
@@ -324,7 +316,6 @@ export const ChartGlyph = vectorGlyph(CHART);
 export const CardGlyph = vectorGlyph(CARD);
 export const ClockGlyph = vectorGlyph(CLOCK);
 export const SparklesGlyph = vectorGlyph(SPARKLES);
-export const MoonGlyph = vectorGlyph(MOON);
 export const GearGlyph = vectorGlyph(GEAR);
 export const BoxGlyph = vectorGlyph(BOX);
 export const StoreGlyph = vectorGlyph(STORE);
@@ -343,9 +334,7 @@ export const CopyGlyph = vectorGlyph(COPY);
 export const SmsGlyph = vectorGlyph(SMS);
 export const NoteGlyph = vectorGlyph(NOTE);
 export const SendGlyph = vectorGlyph(SEND);
-export const ReceivedGlyph = vectorGlyph(RECEIVED);
 export const ChecklistGlyph = vectorGlyph(CHECKLIST);
-export const AddProductGlyph = vectorGlyph(ADD_PRODUCT);
 export const OpenGlyph = vectorGlyph(OPEN);
 export const EyeOffGlyph = vectorGlyph(EYE_OFF);
 export const TrashGlyph = vectorGlyph(TRASH);
@@ -354,7 +343,6 @@ export const FolderPlusGlyph = vectorGlyph(FOLDER_PLUS);
 export const FolderInputGlyph = vectorGlyph(FOLDER_INPUT);
 export const RestoreGlyph = vectorGlyph(ARCHIVE_RESTORE);
 export const DownloadGlyph = vectorGlyph(DOWNLOAD);
-export const DeleteGlyph = vectorGlyph(DELETE);
 export const WandGlyph = vectorGlyph(WAND);
 export const SlidersGlyph = vectorGlyph(SLIDERS);
 export const ImagesGlyph = vectorGlyph(IMAGES);
@@ -365,7 +353,6 @@ export const AlignRightGlyph = vectorGlyph(ALIGN_RIGHT);
 export const CropGlyph = vectorGlyph(CROP);
 export const EraserGlyph = vectorGlyph(ERASER);
 export const BrushGlyph = vectorGlyph(BRUSH);
-export const BucketGlyph = vectorGlyph(BUCKET);
 export const FocusGlyph = vectorGlyph(FOCUS);
 
 export function MonitorGlyph({ color, size }: IconRenderProps) {
@@ -452,8 +439,6 @@ function columnsGlyph(count: number) {
 }
 
 export const ColumnsGlyph = columnsGlyph(3);
-
-export const TwoColumnsGlyph = columnsGlyph(2);
 
 export function TagGlyph({ color, size }: IconRenderProps) {
   const stroke = strokeOf(size);

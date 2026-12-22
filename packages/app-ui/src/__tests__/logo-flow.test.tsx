@@ -1,57 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { useState } from 'react';
 import {
   ActionBar,
   Field,
   IconButton,
-  ImageTileGrid,
   PencilGlyph,
   PromptBar,
   TypeGlyph,
 } from '../index';
-
-const tiles = [
-  { key: 'a', label: '심플 예시', uri: 'https://example.com/a.png' },
-  { key: 'b', label: '모던 예시', uri: 'https://example.com/b.png' },
-  { key: 'c', label: '레트로 예시', pending: true },
-];
-
-describe('ImageTileGrid', () => {
-  it('reports presses without selection', async () => {
-    const onPress = jest.fn();
-    await render(<ImageTileGrid items={tiles} onPress={onPress} />);
-    await fireEvent.press(screen.getByLabelText('모던 예시'));
-    expect(onPress).toHaveBeenCalledWith('b');
-    expect(screen.queryByLabelText('레트로 예시')).toBeNull();
-  });
-
-  it('marks the selected tile as checked', async () => {
-    function Pick() {
-      const [value, setValue] = useState<string | null>(null);
-      return (
-        <ImageTileGrid items={tiles} value={value} onValueChange={setValue} />
-      );
-    }
-    await render(<Pick />);
-    await fireEvent.press(screen.getByLabelText('심플 예시'));
-    expect(
-      screen.getByRole('radio', { name: '심플 예시' }).props.accessibilityState
-        .checked
-    ).toBe(true);
-    expect(
-      screen.getByRole('radio', { name: '모던 예시' }).props.accessibilityState
-        .checked
-    ).toBe(false);
-  });
-
-  it('shows a busy placeholder while loading', async () => {
-    await render(
-      <ImageTileGrid items={tiles} loading loadingLabel="불러오는 중" />
-    );
-    expect(screen.getByLabelText('불러오는 중')).toBeTruthy();
-    expect(screen.queryByLabelText('심플 예시')).toBeNull();
-  });
-});
 
 describe('ActionBar', () => {
   it('runs tools and the main action, skipping disabled tools', async () => {

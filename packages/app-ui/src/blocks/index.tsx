@@ -12,7 +12,6 @@ export * from './color-swatch-picker';
 export * from './palette-block';
 export * from './detail-editor';
 export * from './logo-candidate-grid';
-export * from './image-tile-grid';
 export * from './action-bar';
 export * from './prompt-bar';
 export * from './image-make';

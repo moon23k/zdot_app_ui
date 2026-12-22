@@ -85,11 +85,6 @@ export {
   type StepSliderProps,
 } from './space-sheet';
 export {
-  AdjustTiles,
-  type AdjustTile,
-  type AdjustTilesProps,
-} from './adjust-tiles';
-export {
   AssetGrid,
   type AssetGridItem,
   type AssetGridProps,
@@ -114,15 +109,12 @@ export {
   OutlineRows,
   OutlineStep,
   OutlineText,
-  PlanOutline,
   type CostIconButtonProps,
   type NumberTabsProps,
   type OutlineCardProps,
   type OutlineRowsProps,
   type OutlineStepProps,
   type OutlineTextProps,
-  type PlanOutlineProps,
-  type PlanOutlineRow,
 } from './outline-card';
 export {
   CutoutBrush,
@@ -131,33 +123,13 @@ export {
   type CutoutStroke,
 } from './cutout-brush';
 export {
-  PlacementCanvas,
-  canvasFit,
-  defaultPlacement,
-  fitPlacement,
-  movePlacement,
-  resizePlacement,
-  type Placement,
-  type PlacementCanvasProps,
-} from './placement-canvas';
-export {
-  RatioBar,
-  ratioShape,
-  type RatioBarItem,
-  type RatioBarProps,
-} from './ratio-bar';
-export {
   BackgroundRail,
   type BackgroundRailItem,
   type BackgroundRailProps,
 } from './background-rail';
 export {
-  ResultPicker,
-  type ResultPickerItem,
-  type ResultPickerProps,
-} from './result-picker';
-export {
   PhotoStageTemplate,
   type PhotoStageTemplateProps,
 } from './photo-stage-template';
+export { canvasFit } from './placement-canvas';
 export { ThumbRow, type ThumbRowItem, type ThumbRowProps } from './thumb-row';
