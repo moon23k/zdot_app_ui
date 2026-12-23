@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { CountTabs } from '../components/count-tabs/count-tabs';
+import { LedgerRow } from '../components/ledger-row/ledger-row';
 import { ListRow } from '../components/list-row/list-row';
+import { PreviewRow } from '../components/preview-row/preview-row';
 import { Switch } from '../components/switch/switch';
 import { WeekStrip } from '../components/week-strip/week-strip';
 import { defaultThemes } from '../theme/create-theme';
@@ -201,6 +203,38 @@ describe('row end', () => {
     );
     expect(screen.queryByTestId('list-row-end-nav')).toBeNull();
     expect(screen.queryByTestId('list-row-end-sheet')).toBeNull();
+  });
+
+  it('gives the preview row and the ledger row the same three ends', async () => {
+    const press = () => {};
+    const { rerender } = await render(
+      <>
+        <PreviewRow title="메인 컬러" onPress={press} />
+        <LedgerRow title="주문 결제" amount="+12,000원" onPress={press} />
+      </>
+    );
+    expect(screen.getAllByTestId('row-end-nav')).toHaveLength(2);
+    await rerender(
+      <>
+        <PreviewRow title="글꼴" end="sheet" onPress={press} />
+        <LedgerRow title="환불" amount="-3,000원" end="sheet" onPress={press} />
+      </>
+    );
+    const sheets = screen.getAllByTestId('row-end-sheet');
+    expect(sheets).toHaveLength(2);
+    for (const end of sheets) {
+      expect(flat(end).transform).toEqual([{ rotate: '90deg' }]);
+    }
+    expect(screen.queryByTestId('row-end-nav')).toBeNull();
+    await rerender(
+      <>
+        <PreviewRow title="다크 모드" end="none" onPress={press} />
+        <LedgerRow title="정산" amount="5,000원" end="none" onPress={press} />
+        <LedgerRow title="수수료" amount="-500원" />
+      </>
+    );
+    expect(screen.queryByTestId('row-end-nav')).toBeNull();
+    expect(screen.queryByTestId('row-end-sheet')).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@ import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { endOf, type ListRowEnd } from '../list-row/list-row';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 
@@ -13,6 +14,7 @@ export type PreviewRowProps = {
   caption?: string;
   preview?: ReactNode;
   onPress?: () => void;
+  end?: ListRowEnd;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -22,7 +24,7 @@ export type PreviewRowLoadingProps = {
   caption?: string | true;
   preview?: 'value' | 'badge' | 'swatches';
   onPress?: () => void;
-  chevron?: boolean;
+  end?: ListRowEnd;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -63,6 +65,7 @@ const useStyles = makeStyles((t) => ({
   },
   swatchOverlap: { marginLeft: -SWATCH_OVERLAP - RING },
   chevronSpace: { width: CHEVRON, height: CHEVRON },
+  sheet: { transform: [{ rotate: '90deg' }] },
 }));
 
 const STACK = 3;
@@ -78,7 +81,7 @@ function PreviewRowLoading({
   caption,
   preview,
   onPress,
-  chevron,
+  end,
   style,
 }: PreviewRowLoadingProps) {
   const t = useTheme();
@@ -125,7 +128,9 @@ function PreviewRowLoading({
           )}
         </View>
       ) : null}
-      {(chevron ?? !!onPress) ? <View style={s.chevronSpace} /> : null}
+      {endOf(end, !!onPress) === 'none' ? null : (
+        <View style={s.chevronSpace} />
+      )}
     </PressableBase>
   );
 }
@@ -135,8 +140,10 @@ function PreviewRowContent({
   caption,
   preview,
   onPress,
+  end,
   style,
 }: PreviewRowProps) {
+  const kind = endOf(end, !!onPress);
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
@@ -160,7 +167,14 @@ function PreviewRowContent({
         ) : null}
       </View>
       {preview ? <View style={s.preview}>{preview}</View> : null}
-      {onPress ? <ChevronGlyph size={CHEVRON} color={t.icon.muted} /> : null}
+      {kind === 'none' ? null : (
+        <View
+          testID={kind === 'sheet' ? 'row-end-sheet' : 'row-end-nav'}
+          style={kind === 'sheet' && s.sheet}
+        >
+          <ChevronGlyph size={CHEVRON} color={t.icon.muted} />
+        </View>
+      )}
     </PressableBase>
   );
 }

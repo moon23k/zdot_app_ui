@@ -328,7 +328,10 @@ function denseOf(lines: number, photo: boolean, large: boolean) {
   return !large && (lines === 0 || (lines === 1 && photo));
 }
 
-function endOf(end: ListRowEnd | undefined, pressable: boolean): ListRowEnd {
+export function endOf(
+  end: ListRowEnd | undefined,
+  pressable: boolean
+): ListRowEnd {
   return end ?? (pressable ? 'nav' : 'none');
 }
 

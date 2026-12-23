@@ -112,7 +112,7 @@ function LoadingDemo() {
           <FormCard divided style={card}>
             <LedgerRow loading icon caption />
             <LedgerRow loading icon caption />
-            <LedgerRow loading caption chevron />
+            <LedgerRow loading caption end="nav" />
           </FormCard>
         </ListSection>
       </View>

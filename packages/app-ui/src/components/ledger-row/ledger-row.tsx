@@ -5,6 +5,7 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { endOf, type ListRowEnd } from '../list-row/list-row';
 import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
@@ -17,7 +18,7 @@ export type LedgerRowProps = {
   caption?: string;
   amount: string;
   muted?: boolean;
-  chevron?: boolean;
+  end?: ListRowEnd;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -26,7 +27,7 @@ export type LedgerRowLoadingProps = {
   loading: true;
   icon?: boolean;
   caption?: boolean;
-  chevron?: boolean;
+  end?: ListRowEnd;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -69,6 +70,7 @@ const useStyles = makeStyles((t) => ({
   text: { flex: 1, minWidth: 0 },
   caption: { marginTop: CAPTION_GAP },
   chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  sheet: { transform: [{ rotate: '90deg' }] },
   fit: { maxWidth: '100%' },
 }));
 
@@ -80,7 +82,7 @@ export function LedgerRow(props: LedgerRowProps | LedgerRowLoadingProps) {
 function LedgerRowLoading({
   icon = false,
   caption = false,
-  chevron = false,
+  end,
   style,
 }: LedgerRowLoadingProps) {
   const t = useTheme();
@@ -100,7 +102,7 @@ function LedgerRowLoading({
         ) : null}
       </View>
       <SkeletonText span="short" />
-      {chevron ? <View style={s.chevronSpace} /> : null}
+      {endOf(end, false) === 'none' ? null : <View style={s.chevronSpace} />}
     </View>
   );
 }
@@ -113,7 +115,7 @@ function LedgerRowContent({
   caption,
   amount,
   muted = false,
-  chevron,
+  end,
   onPress,
   style,
 }: LedgerRowProps) {
@@ -122,6 +124,7 @@ function LedgerRowContent({
   useRowEdge(t.space[1] + t.space[1] / 2);
   const plus = PLUS.test(amount.trim());
   const minus = !plus && (muted || MINUS.test(amount.trim()));
+  const kind = endOf(end, !!onPress);
   return (
     <PressableBase
       accessibilityRole={onPress ? 'button' : undefined}
@@ -169,9 +172,14 @@ function LedgerRowContent({
       >
         {amount}
       </Text>
-      {(chevron ?? !!onPress) ? (
-        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
-      ) : null}
+      {kind === 'none' ? null : (
+        <View
+          testID={kind === 'sheet' ? 'row-end-sheet' : 'row-end-nav'}
+          style={kind === 'sheet' && s.sheet}
+        >
+          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+        </View>
+      )}
     </PressableBase>
   );
 }
