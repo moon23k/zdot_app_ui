@@ -6,7 +6,6 @@ import {
   defaultThemes,
   DetailTemplate,
   FigureHead,
-  InlineField,
   ListTemplate,
   MenuTemplate,
   SegmentedControl,
@@ -266,23 +265,6 @@ describe('ValueSheet', () => {
     );
     await fireEvent.press(screen.getByLabelText('저장'));
     expect(onSubmit).not.toHaveBeenCalled();
-  });
-});
-
-describe('InlineField plain row', () => {
-  it('sits on the list row height', async () => {
-    await render(
-      <InlineField
-        variant="plain"
-        label="적립률"
-        value="1"
-        onChangeText={() => {}}
-      />
-    );
-    const box = StyleSheet.flatten(
-      screen.getByTestId('inline-field-box').props.style
-    );
-    expect(box.minHeight).toBe(t.listRow.oneLine);
   });
 });
 

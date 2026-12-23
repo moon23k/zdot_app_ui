@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Field } from '../components/field/field';
 import {
   FormCard,
   FormRow,
-  InlineField,
+  QuickChips,
 } from '../components/form-card/form-card';
+import { Group } from './group';
 import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { SegmentedControl } from '../components/segmented-control/segmented-control';
 import { Switch } from '../components/switch/switch';
@@ -79,44 +81,62 @@ function Screen() {
               onValueChange={setKind}
             />
             <View style={{ height: t.space[2] }} />
-            {kind !== 'free' ? (
-              <InlineField
-                label="기본 배송비"
-                unit="원"
-                value={fee}
-                onChangeText={setFee}
-              />
-            ) : null}
-            {kind === 'over' ? (
-              <InlineField
-                label="무료 배송 기준"
-                unit="원"
-                value={free}
-                onChangeText={setFree}
-                quick={[
-                  { label: '+1만', onPress: () => setFree(plus(free, 10000)) },
-                  { label: '+5만', onPress: () => setFree(plus(free, 50000)) },
-                  {
-                    label: '+10만',
-                    onPress: () => setFree(plus(free, 100000)),
-                  },
-                ]}
-              />
-            ) : null}
+            <Group>
+              {kind !== 'free' ? (
+                <Field
+                  label="기본 배송비"
+                  unit="원"
+                  keyboardType="number-pad"
+                  value={fee}
+                  onChangeText={setFee}
+                />
+              ) : null}
+              {kind === 'over' ? (
+                <Field
+                  label="무료 배송 기준"
+                  unit="원"
+                  keyboardType="number-pad"
+                  value={free}
+                  onChangeText={setFree}
+                />
+              ) : null}
+              {kind === 'over' ? (
+                <QuickChips
+                  items={[
+                    {
+                      label: '+1만',
+                      onPress: () => setFree(plus(free, 10000)),
+                    },
+                    {
+                      label: '+5만',
+                      onPress: () => setFree(plus(free, 50000)),
+                    },
+                    {
+                      label: '+10만',
+                      onPress: () => setFree(plus(free, 100000)),
+                    },
+                  ]}
+                />
+              ) : null}
+            </Group>
           </FormCard>
           <FormCard title="지역 추가 배송비">
-            <InlineField
-              label="제주"
-              unit="원"
-              value={jeju}
-              onChangeText={setJeju}
-            />
-            <InlineField
-              label="도서산간"
-              unit="원"
-              value={island}
-              onChangeText={setIsland}
-            />
+            <Group>
+              <Field
+                label="제주"
+                unit="원"
+                keyboardType="number-pad"
+                value={jeju}
+                onChangeText={setJeju}
+              />
+              <Field
+                label="도서산간"
+                unit="원"
+                keyboardType="number-pad"
+                value={island}
+                onChangeText={setIsland}
+              />
+            </Group>
             <FormRow label="도서산간 추가비 받기">
               <Switch value={extra} onValueChange={setExtra} />
             </FormRow>

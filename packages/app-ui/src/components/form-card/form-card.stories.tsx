@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Column } from '../../__stories__/helpers';
 import { SegmentedControl } from '../segmented-control/segmented-control';
 import { Switch } from '../switch/switch';
-import { FormCard, FormRow, InlineField, QuickChips } from './form-card';
+import { Field } from '../field/field';
+import { Group } from '../../templates/group';
+import { FormCard, FormRow, QuickChips } from './form-card';
 
 function plus(value: string, add: number) {
   const next = (Number(value.replace(/,/g, '')) || 0) + add;
@@ -19,59 +21,63 @@ function Demo() {
   const [days, setDays] = useState('365');
   return (
     <Column>
-      <FormCard divided>
-        <InlineField
-          variant="plain"
-          label="적립률"
-          unit="%"
-          value={rate}
-          onChangeText={setRate}
-        />
-        <InlineField
-          variant="plain"
-          label="유효 기간"
-          unit="일"
-          value={days}
-          onChangeText={setDays}
-          onClear={() => setDays('')}
-        />
+      <FormCard>
+        <Group>
+          <Field
+            label="적립률"
+            unit="%"
+            keyboardType="number-pad"
+            value={rate}
+            onChangeText={setRate}
+          />
+          <Field
+            label="유효 기간"
+            unit="일"
+            keyboardType="number-pad"
+            value={days}
+            onChangeText={setDays}
+          />
+        </Group>
       </FormCard>
       <FormCard>
-        <SegmentedControl
-          items={[
-            { value: 'free', label: '무료' },
-            { value: 'paid', label: '유료' },
-            { value: 'over', label: '조건부 무료' },
-          ]}
-          value={kind}
-          onValueChange={setKind}
-        />
-        <InlineField
-          label="기본 배송비"
-          unit="원"
-          value={fee}
-          onChangeText={setFee}
-        />
-        <InlineField
-          label="무료 배송 기준"
-          unit="원"
-          value={free}
-          onChangeText={setFree}
-          quick={[
-            { label: '+1만', onPress: () => setFree(plus(free, 10000)) },
-            { label: '+5만', onPress: () => setFree(plus(free, 50000)) },
-            { label: '+10만', onPress: () => setFree(plus(free, 100000)) },
-          ]}
-        />
+        <Group>
+          <SegmentedControl
+            items={[
+              { value: 'free', label: '무료' },
+              { value: 'paid', label: '유료' },
+              { value: 'over', label: '조건부 무료' },
+            ]}
+            value={kind}
+            onValueChange={setKind}
+          />
+          <Field
+            label="기본 배송비"
+            unit="원"
+            keyboardType="number-pad"
+            value={fee}
+            onChangeText={setFee}
+          />
+          <Field
+            label="무료 배송 기준"
+            unit="원"
+            keyboardType="number-pad"
+            value={free}
+            onChangeText={setFree}
+          />
+          <QuickChips
+            items={[
+              { label: '+1만', onPress: () => setFree(plus(free, 10000)) },
+              { label: '+5만', onPress: () => setFree(plus(free, 50000)) },
+              { label: '+10만', onPress: () => setFree(plus(free, 100000)) },
+            ]}
+          />
+        </Group>
       </FormCard>
       <FormCard title="지역 추가 배송비">
-        <InlineField label="제주" unit="원" value="3,000" />
-        <InlineField
-          label="할인 전 가격"
-          unit="원"
-          value=""
-          placeholder="없음"
-        />
+        <Group>
+          <Field label="제주" unit="원" value="3,000" />
+          <Field label="할인 전 가격" unit="원" value="" placeholder="없음" />
+        </Group>
         <FormRow label="도서산간 추가비 받기">
           <Switch value={island} onValueChange={setIsland} />
         </FormRow>

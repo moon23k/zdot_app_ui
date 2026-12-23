@@ -3,10 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   ControlRow,
   defaultThemes,
-  FormCard,
   FormTemplate,
   HeaderAction,
-  InlineField,
   ListRow,
   NavHeader,
   PageHeader,
@@ -135,57 +133,6 @@ describe('PageHeader · StoreHeader', () => {
     expect(screen.getByText('주문 데모 리빙')).toBeTruthy();
     expect(screen.queryByText('주')).toBeNull();
     expect(screen.getByRole('button', { name: '알림' })).toBeTruthy();
-  });
-});
-
-describe('InlineField', () => {
-  it('clears the value from the end of the row', async () => {
-    const onClear = jest.fn();
-    await render(
-      <InlineField
-        variant="plain"
-        label="유효 기간"
-        value="365"
-        onChangeText={() => {}}
-        onClear={onClear}
-      />
-    );
-    await fireEvent.press(screen.getByLabelText('지우기'));
-    expect(onClear).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows quick amounts only while focused and outlines the box', async () => {
-    const onAdd = jest.fn();
-    await render(
-      <FormCard title="배송비">
-        <InlineField
-          label="무료 배송 기준"
-          unit="원"
-          value="50,000"
-          onChangeText={() => {}}
-          quick={[{ label: '+1만', onPress: onAdd }]}
-        />
-      </FormCard>
-    );
-    expect(screen.queryByText('+1만')).toBeNull();
-    const input = screen.getByLabelText('무료 배송 기준');
-    expect(input.props.keyboardType).toBe('number-pad');
-    await fireEvent(input, 'focus');
-    await fireEvent.press(screen.getByText('+1만'));
-    expect(onAdd).toHaveBeenCalledTimes(1);
-    const box = StyleSheet.flatten(
-      screen.getByTestId('inline-field-box').props.style
-    );
-    expect(box).toMatchObject({
-      borderColor: colors.primary,
-      backgroundColor: colors.surface,
-    });
-    expect(screen.getByText('원')).toBeTruthy();
-  });
-
-  it('hides the unit while the value is empty', async () => {
-    await render(<InlineField label="할인 전 가격" unit="원" value="" />);
-    expect(screen.queryByText('원')).toBeNull();
   });
 });
 

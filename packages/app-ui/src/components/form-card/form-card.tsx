@@ -4,17 +4,9 @@ import {
   useContext,
   useRef,
   useState,
-  type ComponentRef,
   type ReactNode,
-  type Ref,
 } from 'react';
-import {
-  TextInput,
-  View,
-  type StyleProp,
-  type TextInputProps,
-  type ViewStyle,
-} from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import {
   FlushRowContext,
   RowEdgeContext,
@@ -32,7 +24,7 @@ import {
 import { SectionHead } from '../../internal/section-head';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
+import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { Text } from '../text/text';
 import { TextActions } from '../text-actions/text-actions';
@@ -67,26 +59,6 @@ export type QuickChipsProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export type InlineFieldVariant = 'box' | 'plain';
-
-export type InlineFieldProps = Omit<TextInputProps, 'style'> & {
-  ref?: Ref<ComponentRef<typeof TextInput>>;
-  label: string;
-  unit?: string;
-  variant?: InlineFieldVariant;
-  quick?: readonly QuickChip[];
-  onClear?: () => void;
-  clearLabel?: string;
-  error?: string;
-  style?: StyleProp<ViewStyle>;
-};
-
-const BOX_WIDTH = 112;
-const BOX_HEIGHT = 40;
-const EDGE = 1.5;
-const PLAIN_MIN = 64;
-const UNIT_GAP = 3;
-
 const useStyles = makeStyles((t) => ({
   card: {
     paddingHorizontal: t.layout.screenX,
@@ -117,71 +89,10 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2] + 1,
   },
   label: { flex: 1 },
-  box: {
-    minWidth: BOX_WIDTH,
-    maxWidth: '60%',
-    height: BOX_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: t.space[3] - EDGE,
-    borderRadius: t.radius.lg - t.space[1] / 2,
-    borderWidth: EDGE,
-    borderColor: 'transparent',
-    backgroundColor: t.colors.background,
-  },
-  focused: {
-    borderColor: t.colors.primary,
-    backgroundColor: t.colors.surface,
-  },
-  invalid: { borderColor: t.colors.danger },
-  off: { opacity: t.opacity.disabled },
-  input: {
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: t.space[8],
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-    textAlign: 'right',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.bodyLg.fontSize - 1,
-    letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
-  unit: { marginLeft: t.space[1] - 1 },
-  clear: { marginLeft: t.space[2] },
   quick: {
     paddingTop: t.space[1],
     paddingBottom: t.space[3],
   },
-  error: { alignSelf: 'flex-end', paddingBottom: t.space[1] },
-  plainRow: { minHeight: t.listRow.oneLine, paddingVertical: 0 },
-  plainLabel: { paddingVertical: t.space[2] },
-  plainBox: {
-    flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    minWidth: PLAIN_MIN,
-    maxWidth: '60%',
-    minHeight: t.listRow.oneLine,
-  },
-  plainInput: {
-    flexGrow: 1,
-    flexShrink: 1,
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-    textAlign: 'right',
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.body.fontSize,
-    letterSpacing: t.typography.body.letterSpacing,
-    fontWeight: t.weight.regular,
-    color: t.colors.title,
-  },
-  plainFocused: { color: t.colors.primary },
-  plainInvalid: { color: t.colors.danger },
-  plainUnit: { marginLeft: UNIT_GAP },
 }));
 
 type Slot = { rows: number; skips: number; inset: number };
@@ -271,8 +182,7 @@ export function FormCard({
   };
   const rowish = (item: { key: string; node: ReactNode }) =>
     (slots[item.key]?.rows ?? 0) > 0 ||
-    (isValidElement(item.node) &&
-      (item.node.type === InlineField || item.node.type === FormRow));
+    (isValidElement(item.node) && item.node.type === FormRow);
   const spaced = new Set<number>();
   items.reduce<{ key: string; node: ReactNode } | null>((prev, item, index) => {
     if (hidden(item.key)) return prev;
@@ -364,200 +274,7 @@ export function FormRow({ label, children, style }: FormRowProps) {
   );
 }
 
-function ClearButton({
-  shown,
-  label,
-  onPress,
-}: {
-  shown: boolean;
-  label: string;
-  onPress?: () => void;
-}) {
-  const t = useTheme();
-  const s = useStyles();
-  if (!onPress || !shown) return null;
-  return (
-    <PressableBase
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      touchHeight={t.iconSize.md}
-      hitSlop={t.space[3]}
-      onPress={onPress}
-      style={s.clear}
-    >
-      <CloseGlyph color={t.icon.default} size={t.iconSize.sm} />
-    </PressableBase>
-  );
-}
-
-function PlainField({
-  ref,
-  label,
-  unit,
-  onClear,
-  clearLabel = '지우기',
-  error,
-  style,
-  editable = true,
-  keyboardType = 'number-pad',
-  onFocus,
-  onBlur,
-  accessibilityLabel,
-  ...input
-}: Omit<InlineFieldProps, 'quick' | 'variant'>) {
-  const t = useTheme();
-  const s = useStyles();
-  const [focused, setFocused] = useState(false);
-  return (
-    <View style={style}>
-      <View style={[s.row, s.plainRow]}>
-        <Text numberOfLines={2} tone="title" style={[s.label, s.plainLabel]}>
-          {label}
-        </Text>
-        <View
-          testID="inline-field-box"
-          style={[s.plainBox, !editable && s.off]}
-        >
-          <TextInput
-            ref={ref}
-            placeholderTextColor={t.colors.faint}
-            selectionColor={t.colors.primary}
-            cursorColor={t.colors.primary}
-            maxFontSizeMultiplier={t.maxFontScale}
-            accessibilityLabel={accessibilityLabel ?? label}
-            accessibilityHint={error}
-            keyboardType={keyboardType}
-            editable={editable}
-            {...input}
-            style={[
-              s.plainInput,
-              focused && s.plainFocused,
-              !!error && s.plainInvalid,
-            ]}
-            onFocus={(e) => {
-              setFocused(true);
-              onFocus?.(e);
-            }}
-            onBlur={(e) => {
-              setFocused(false);
-              onBlur?.(e);
-            }}
-          />
-          {unit ? (
-            <Text tone="muted" style={s.plainUnit}>
-              {unit}
-            </Text>
-          ) : null}
-          <ClearButton
-            shown={!!input.value && editable}
-            label={clearLabel}
-            onPress={onClear}
-          />
-        </View>
-      </View>
-      {error ? (
-        <Text
-          variant="label"
-          tone="danger"
-          accessibilityLiveRegion="polite"
-          style={s.error}
-        >
-          {error}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
 export function QuickChips({ items, style }: QuickChipsProps) {
   const s = useStyles();
   return <TextActions align="end" items={items} style={[s.quick, style]} />;
-}
-
-export function InlineField({
-  variant = 'box',
-  quick,
-  ...props
-}: InlineFieldProps) {
-  if (variant === 'plain') return <PlainField {...props} />;
-  return <BoxField {...props} quick={quick} />;
-}
-
-function BoxField({
-  ref,
-  label,
-  unit,
-  quick,
-  onClear,
-  clearLabel = '지우기',
-  error,
-  style,
-  editable = true,
-  keyboardType = 'number-pad',
-  onFocus,
-  onBlur,
-  accessibilityLabel,
-  ...input
-}: Omit<InlineFieldProps, 'variant'>) {
-  const t = useTheme();
-  const s = useStyles();
-  const [focused, setFocused] = useState(false);
-  return (
-    <View style={style}>
-      <FormRow label={label}>
-        <View
-          testID="inline-field-box"
-          style={[
-            s.box,
-            focused && s.focused,
-            !!error && s.invalid,
-            !editable && s.off,
-          ]}
-        >
-          <TextInput
-            ref={ref}
-            placeholderTextColor={t.colors.faint}
-            selectionColor={t.colors.primary}
-            cursorColor={t.colors.primary}
-            maxFontSizeMultiplier={t.maxFontScale}
-            accessibilityLabel={accessibilityLabel ?? label}
-            accessibilityHint={error}
-            keyboardType={keyboardType}
-            editable={editable}
-            {...input}
-            style={s.input}
-            onFocus={(e) => {
-              setFocused(true);
-              onFocus?.(e);
-            }}
-            onBlur={(e) => {
-              setFocused(false);
-              onBlur?.(e);
-            }}
-          />
-          {unit && input.value ? (
-            <Text variant="eyebrow" tone="muted" style={s.unit}>
-              {unit}
-            </Text>
-          ) : null}
-          <ClearButton
-            shown={!!input.value && editable}
-            label={clearLabel}
-            onPress={onClear}
-          />
-        </View>
-      </FormRow>
-      {error ? (
-        <Text
-          variant="label"
-          tone="danger"
-          accessibilityLiveRegion="polite"
-          style={s.error}
-        >
-          {error}
-        </Text>
-      ) : null}
-      {focused && quick?.length ? <QuickChips items={quick} /> : null}
-    </View>
-  );
 }

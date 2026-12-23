@@ -6,7 +6,6 @@ import {
   EmptyState,
   FormCard,
   GlobeGlyph,
-  InlineField,
   LedgerRow,
   LinkGlyph,
   ListRow,
@@ -134,30 +133,6 @@ describe('LedgerRow', () => {
       color: colors.title,
       fontWeight: '400',
     });
-  });
-});
-
-describe('InlineField plain', () => {
-  it('edits the figure as text and turns primary while focused', async () => {
-    await render(
-      <InlineField
-        variant="plain"
-        label="적립률"
-        unit="%"
-        value="1"
-        onChangeText={() => {}}
-      />
-    );
-    const input = screen.getByLabelText('적립률');
-    expect(
-      StyleSheet.flatten(screen.getByTestId('inline-field-box').props.style)
-        .backgroundColor
-    ).toBeUndefined();
-    await fireEvent(input, 'focus');
-    expect(StyleSheet.flatten(input.props.style)).toMatchObject({
-      color: colors.primary,
-    });
-    expect(screen.getByText('%')).toBeTruthy();
   });
 });
 
