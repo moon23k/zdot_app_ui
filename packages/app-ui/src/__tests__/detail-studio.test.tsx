@@ -77,10 +77,10 @@ describe('SectionBoard', () => {
     await fireEvent.press(screen.getAllByLabelText('더보기')[2]!);
     expect(p.onMore).toHaveBeenCalledWith('c', {
       x: 16,
-      y: 296,
+      y: 288,
       width: 358,
-      height: 88,
-      pitch: 88,
+      height: 84,
+      pitch: 84,
     });
     measure.mockRestore();
   });

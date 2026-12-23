@@ -63,7 +63,7 @@ function SetupGuideLoading({ title, steps, style }: SetupGuideLoadingProps) {
           title={label}
           leading={<View style={s.mark} />}
           value={false}
-          chevron={false}
+          end="none"
         />
       ))}
     </View>
@@ -93,7 +93,7 @@ function SetupGuideContent({ title, steps, style }: SetupGuideProps) {
             key={step.key}
             title={step.label}
             leading={<View style={s.ring} />}
-            chevron
+            end="nav"
             onPress={step.onPress}
           />
         ))}

@@ -12,6 +12,7 @@ export type WeekStripDay<T extends string> = {
   weekday: string;
   day: string | number;
   marked?: boolean;
+  count?: number;
   disabled?: boolean;
   accessibilityLabel?: string;
 };
@@ -33,6 +34,7 @@ const CELL_TOP = 8;
 const CELL_BOTTOM = 9;
 const CELL_RADIUS = 14;
 const MARK = 5;
+const COUNT_BOTTOM = 2;
 const ARROW_BOX = 32;
 const HEAD_BOTTOM = 10;
 
@@ -54,15 +56,22 @@ const useStyles = makeStyles((t) => ({
   cell: {
     width: CELL,
     alignItems: 'center',
-    gap: t.space[1],
     paddingTop: CELL_TOP,
     paddingBottom: CELL_BOTTOM,
     borderRadius: CELL_RADIUS,
     borderWidth: t.lineWidth.focus,
     borderColor: 'transparent',
   },
+  counted: { paddingBottom: COUNT_BOTTOM },
+  date: { alignItems: 'center', gap: t.space[1] },
   weekday: { letterSpacing: 0 },
-  mark: { width: MARK, height: MARK, borderRadius: MARK / 2 },
+  mark: {
+    width: MARK,
+    height: MARK,
+    marginTop: t.space[1],
+    borderRadius: MARK / 2,
+  },
+  count: { minHeight: t.typography.eyebrow.lineHeight, letterSpacing: 0 },
   marked: { backgroundColor: t.colors.primaryEdge },
 }));
 
@@ -81,6 +90,7 @@ export function WeekStrip<T extends string>({
   const s = useStyles();
   const pick = useSelectMarker();
   const arrows = onPrev || onNext;
+  const counted = days.some((day) => day.count !== undefined);
   return (
     <View style={style}>
       {title || arrows ? (
@@ -127,13 +137,15 @@ export function WeekStrip<T extends string>({
       <View accessibilityRole="radiogroup" style={s.days}>
         {days.map((day) => {
           const selected = day.value === value;
+          const count = day.count ?? 0;
+          const name = day.accessibilityLabel ?? `${day.weekday} ${day.day}`;
           return (
             <PressableBase
               key={day.value}
               accessibilityRole="radio"
               accessibilityState={{ selected, disabled: !!day.disabled }}
               accessibilityLabel={
-                day.accessibilityLabel ?? `${day.weekday} ${day.day}`
+                counted && count > 0 ? `${name}, ${count}건` : name
               }
               feedback="small"
               disabled={day.disabled}
@@ -143,27 +155,41 @@ export function WeekStrip<T extends string>({
                 haptic('select');
                 onValueChange(day.value);
               }}
-              style={[s.cell, selected && pick.on]}
+              style={[s.cell, counted && s.counted, selected && pick.on]}
             >
-              <Text
-                allowFontScaling={false}
-                variant="caption"
-                tone={selected ? 'primary' : 'muted'}
-                style={s.weekday}
-              >
-                {day.weekday}
-              </Text>
-              <Text
-                allowFontScaling={false}
-                variant="callout"
-                weight="medium"
-                tone={
-                  selected ? 'primary' : day.disabled ? 'disabled' : 'title'
-                }
-              >
-                {String(day.day)}
-              </Text>
-              <View style={[s.mark, day.marked && s.marked]} />
+              <View style={s.date}>
+                <Text
+                  allowFontScaling={false}
+                  variant="caption"
+                  tone={selected ? 'primary' : 'muted'}
+                  style={s.weekday}
+                >
+                  {day.weekday}
+                </Text>
+                <Text
+                  allowFontScaling={false}
+                  variant="callout"
+                  weight="medium"
+                  tone={
+                    selected ? 'primary' : day.disabled ? 'disabled' : 'title'
+                  }
+                >
+                  {String(day.day)}
+                </Text>
+              </View>
+              {counted ? (
+                <Text
+                  testID="week-strip-count"
+                  allowFontScaling={false}
+                  variant="eyebrow"
+                  tone={selected ? 'primary' : 'muted'}
+                  style={s.count}
+                >
+                  {count > 0 ? String(count) : ''}
+                </Text>
+              ) : (
+                <View style={[s.mark, day.marked && s.marked]} />
+              )}
             </PressableBase>
           );
         })}

@@ -106,7 +106,7 @@ function CheckListPick<T extends string>(
             title={item.label}
             value={item.hint}
             valueTone="muted"
-            chevron={false}
+            end="none"
             selection={props.multiple ? 'check' : 'radio'}
             selected={on}
             disabled={item.disabled || (full && !on)}

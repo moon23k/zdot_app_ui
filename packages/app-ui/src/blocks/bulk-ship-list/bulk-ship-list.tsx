@@ -105,7 +105,7 @@ export function BulkShipList({
         <ListRow
           title="택배사"
           value={selected?.name ?? '선택'}
-          chevron
+          end="nav"
           onPress={() => setPicking(true)}
         />
       </ListSection>

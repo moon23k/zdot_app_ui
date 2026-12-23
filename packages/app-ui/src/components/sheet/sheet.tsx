@@ -252,7 +252,7 @@ export function SheetOptions<T extends string>({
           <ListRow
             key={item.value}
             title={item.label}
-            chevron={false}
+            end="none"
             selection="radio"
             selected={on}
             strong={on}
@@ -264,7 +264,7 @@ export function SheetOptions<T extends string>({
           <ListRow
             key={item.value}
             title={item.label}
-            chevron={false}
+            end="none"
             trailing={on ? CheckGlyph : undefined}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}

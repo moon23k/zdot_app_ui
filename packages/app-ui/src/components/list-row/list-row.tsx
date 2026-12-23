@@ -24,6 +24,7 @@ import {
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import type { SectionAnchor } from '../dropdown-menu/dropdown-menu';
+import { RowAction } from '../button/row-action';
 import { IconButton } from '../icon-button/icon-button';
 import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
@@ -47,12 +48,28 @@ export type ListRowIconAction = {
 
 export type ListRowKind = 'default' | 'danger' | 'info' | 'total';
 
+export type ListRowEnd = 'nav' | 'sheet' | 'none';
+
+export type ListRowButton = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
 export type ListRowProps = Omit<
   PressableBaseProps,
   'children' | 'touchHeight'
 > & {
   title: string;
+  titleSuffix?: string;
   description?: string;
+  descriptionSize?: 'sm' | 'md';
+  descriptionAlert?: string;
+  summary?: string;
+  rowAction?: ListRowButton;
   overline?: string;
   overlineTone?: ListRowTone;
   overlineIcon?: IconSlot;
@@ -64,7 +81,7 @@ export type ListRowProps = Omit<
   dimmed?: boolean;
   match?: string;
   trailing?: IconSlot;
-  chevron?: boolean;
+  end?: ListRowEnd;
   value?: string;
   valueTone?: 'default' | 'muted' | 'ink' | 'warning' | 'danger';
   loading?: boolean;
@@ -92,6 +109,8 @@ export type ListRowLoadingProps = {
   loading: true;
   title?: string;
   description?: string | true;
+  descriptionSize?: 'sm' | 'md';
+  summary?: string | boolean;
   overline?: string | true;
   overlineTone?: ListRowTone;
   leading?: IconSlot;
@@ -106,7 +125,7 @@ export type ListRowLoadingProps = {
   value?: boolean;
   valueTone?: ListRowProps['valueTone'];
   meta?: boolean;
-  chevron?: boolean;
+  end?: ListRowEnd;
   selection?: 'check' | 'radio';
   highlighted?: boolean;
   strong?: boolean;
@@ -128,8 +147,6 @@ type ListRowLoadingView = Omit<
 };
 
 const LOCKED = '항상';
-const IMAGE = 52;
-const IMAGE_LG = 56;
 const MOSAIC_GAP = 2;
 const MOSAIC_MAX = 4;
 const VALUE_TILE_H = 44;
@@ -144,17 +161,18 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[3],
     minHeight: t.listRow.oneLine,
-    paddingVertical: t.space[2],
+    paddingVertical: t.layout.rowY,
     paddingHorizontal: t.layout.screenX,
     backgroundColor: 'transparent',
   },
+  dense: { paddingVertical: t.layout.rowPhotoY },
   twoLine: { minHeight: t.listRow.twoLine },
   threeLine: { minHeight: t.listRow.threeLine },
   flush: { paddingHorizontal: 0 },
   highlighted: { backgroundColor: t.colors.recess },
   top: { alignItems: 'flex-start' },
-  image: { width: IMAGE },
-  imageLg: { width: IMAGE_LG },
+  image: { width: t.photoSize.md },
+  imageLg: { width: t.photoSize.lg },
   mosaic: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -163,17 +181,23 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.muted,
   },
-  mosaicMd: { width: IMAGE, height: IMAGE },
-  mosaicLg: { width: IMAGE_LG, height: IMAGE_LG },
-  halfMd: { width: (IMAGE - MOSAIC_GAP) / 2, height: IMAGE },
-  halfLg: { width: (IMAGE_LG - MOSAIC_GAP) / 2, height: IMAGE_LG },
+  mosaicMd: { width: t.photoSize.md, height: t.photoSize.md },
+  mosaicLg: { width: t.photoSize.lg, height: t.photoSize.lg },
+  halfMd: {
+    width: (t.photoSize.md - MOSAIC_GAP) / 2,
+    height: t.photoSize.md,
+  },
+  halfLg: {
+    width: (t.photoSize.lg - MOSAIC_GAP) / 2,
+    height: t.photoSize.lg,
+  },
   quarterMd: {
-    width: (IMAGE - MOSAIC_GAP) / 2,
-    height: (IMAGE - MOSAIC_GAP) / 2,
+    width: (t.photoSize.md - MOSAIC_GAP) / 2,
+    height: (t.photoSize.md - MOSAIC_GAP) / 2,
   },
   quarterLg: {
-    width: (IMAGE_LG - MOSAIC_GAP) / 2,
-    height: (IMAGE_LG - MOSAIC_GAP) / 2,
+    width: (t.photoSize.lg - MOSAIC_GAP) / 2,
+    height: (t.photoSize.lg - MOSAIC_GAP) / 2,
   },
   dimmed: { opacity: t.opacity.disabled },
   body: { flex: 1 },
@@ -216,7 +240,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.tile,
   },
   valueTile: {
-    width: IMAGE,
+    width: t.photoSize.md,
     height: VALUE_TILE_H,
     alignItems: 'center',
     justifyContent: 'center',
@@ -229,13 +253,18 @@ const useStyles = makeStyles((t) => ({
     borderTopWidth: t.lineWidth.hairline,
     borderTopColor: t.colors.muted,
   },
-  description: { marginTop: t.space[1] / 2 },
   overline: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
+  titleLine: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[1] },
+  titleText: { flexShrink: 1 },
+  bottom: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[2] },
+  bottomText: { flex: 1 },
+  mid: { alignSelf: 'center' },
   chevron: { marginLeft: -t.space[1], marginRight: -t.space[1] },
+  sheet: { transform: [{ rotate: '90deg' }] },
   markSpace: { width: MARK, height: MARK },
   chevronSpace: {
-    width: t.iconSize.sm,
-    height: t.iconSize.sm,
+    width: t.iconFixed.rowEnd,
+    height: t.iconFixed.rowEnd,
     marginLeft: -t.space[1],
     marginRight: -t.space[1],
   },
@@ -294,6 +323,27 @@ function heightOf(lines: number) {
   return lines === 2 ? 'threeLine' : lines === 1 ? 'twoLine' : null;
 }
 
+function denseOf(lines: number, photo: boolean, large: boolean) {
+  return !large && (lines === 0 || (lines === 1 && photo));
+}
+
+function endOf(end: ListRowEnd | undefined, pressable: boolean): ListRowEnd {
+  return end ?? (pressable ? 'nav' : 'none');
+}
+
+function EndGlyph({ end }: { end: ListRowEnd }) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View
+      testID={end === 'sheet' ? 'list-row-end-sheet' : 'list-row-end-nav'}
+      style={[s.chevron, end === 'sheet' && s.sheet]}
+    >
+      <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
+    </View>
+  );
+}
+
 function Leading({
   leading,
   circle,
@@ -311,7 +361,7 @@ function Leading({
     return (
       <Skeleton
         shape="media"
-        width={IMAGE}
+        width={t.photoSize.md}
         height={VALUE_TILE_H}
         radius={t.radius.lg}
       />
@@ -490,6 +540,8 @@ export function ListRow(props: ListRowProps | ListRowLoadingProps) {
 function ListRowLoading({
   title,
   description,
+  descriptionSize = 'sm',
+  summary,
   overline,
   overlineTone = 'muted',
   leading,
@@ -502,7 +554,7 @@ function ListRowLoading({
   trailing,
   value,
   meta,
-  chevron,
+  end,
   selection,
   highlighted = false,
   strong = false,
@@ -519,17 +571,20 @@ function ListRowLoading({
   const flush = useContext(FlushRowContext);
   useRowEdge(t.space[1]);
   const icon = { color: t.icon.default, size: t.iconSize.md };
-  const lines = [overline, description].filter(Boolean).length;
+  const lines = [overline, description, summary].filter(Boolean).length;
   const height = heightOf(lines);
+  const large = imageSize === 'lg';
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
   const titleTone = titleToneOf(tone, strong, titleSize);
-  const arrow =
-    tone !== 'danger' && !iconActions?.length && (chevron ?? !!onPress);
+  const descriptionVariant = descriptionSize === 'md' ? 'label' : 'eyebrow';
+  const rowEnd = endOf(end, !!onPress);
+  const arrow = tone !== 'danger' && !iconActions?.length && rowEnd !== 'none';
   const rowStyle = [
     s.row,
+    denseOf(lines, image, large) && s.dense,
     flush && s.flush,
     height && s[height],
-    meta && s.top,
+    (meta || (image && large)) && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
     style,
@@ -546,17 +601,17 @@ function ListRowLoading({
       {image ? (
         <Skeleton
           shape="media"
-          width={imageSize === 'lg' ? IMAGE_LG : IMAGE}
+          width={large ? t.photoSize.lg : t.photoSize.md}
           radius={t.radius.lg}
         />
       ) : null}
       <View style={s.body}>
         {overline === true ? (
-          <SkeletonText variant="caption" span="mid" style={s.fit} />
+          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
         ) : overline ? (
           <Text
             numberOfLines={1}
-            variant="caption"
+            variant="eyebrow"
             weight="medium"
             tone={overlineTone}
           >
@@ -576,26 +631,24 @@ function ListRowLoading({
           <SkeletonText variant={titleVariant} span="long" style={s.fit} />
         )}
         {description === true ? (
-          <SkeletonText
-            variant="eyebrow"
-            span="mid"
-            style={[s.fit, s.description]}
-          />
+          <SkeletonText variant={descriptionVariant} span="mid" style={s.fit} />
         ) : description ? (
           <Text
             numberOfLines={2}
-            variant="eyebrow"
+            variant={descriptionVariant}
             weight="regular"
             tone="muted"
-            style={s.description}
           >
             {description}
           </Text>
         ) : null}
+        {summary ? (
+          <SkeletonText variant="body" span="short" style={s.fit} />
+        ) : null}
       </View>
       {meta ? <SkeletonText variant="label" span="short" /> : null}
       {trailing || value || arrow || iconActions?.length ? (
-        <View style={s.trailing}>
+        <View style={[s.trailing, image && large && s.mid]}>
           {value ? (
             <SkeletonText variant={valueVariantOf(tone)} span="short" />
           ) : null}
@@ -604,9 +657,7 @@ function ListRowLoading({
             <IconActions actions={iconActions} disabled />
           ) : null}
           {arrow && onPress ? (
-            <View style={s.chevron}>
-              <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
-            </View>
+            <EndGlyph end={rowEnd} />
           ) : arrow ? (
             <View style={s.chevronSpace} />
           ) : null}
@@ -648,7 +699,12 @@ function Matched({ title, match }: { title: string; match: string }) {
 
 function ListRowContent({
   title,
+  titleSuffix,
   description,
+  descriptionSize = 'sm',
+  descriptionAlert,
+  summary,
+  rowAction,
   overline,
   overlineTone = 'muted',
   overlineIcon,
@@ -660,7 +716,7 @@ function ListRowContent({
   dimmed = false,
   match,
   trailing,
-  chevron,
+  end,
   value,
   valueTone = 'default',
   meta,
@@ -694,15 +750,14 @@ function ListRowContent({
   const icon = { color: t.icon.default, size: t.iconSize.md };
   const danger = tone === 'danger';
   const contacts = !!iconActions?.length;
+  const rowEnd = endOf(end, !!onPress);
   const showChevron =
-    !danger &&
-    !action &&
-    !contacts &&
-    !pending &&
-    !locked &&
-    (chevron ?? !!onPress);
-  const lines = [overline, description].filter(Boolean).length;
+    !danger && !action && !contacts && !pending && !locked && rowEnd !== 'none';
+  const lines = [overline, description, summary].filter(Boolean).length;
   const height = heightOf(lines);
+  const photo = !!imageSource || image !== undefined || !!images;
+  const large = photo && imageSize === 'lg';
+  const descriptionVariant = descriptionSize === 'md' ? 'label' : 'eyebrow';
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
   const titlePx = t.typography[titleVariant].fontSize;
   const titleTone = titleToneOf(tone, strong, titleSize);
@@ -719,14 +774,76 @@ function ListRowContent({
 
   const rowStyle = [
     s.row,
+    denseOf(lines, photo, large) && s.dense,
     flush && s.flush,
     height && s[height],
-    meta && s.top,
+    (meta || large) && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
     footer ? s.stacked : null,
     style,
   ];
+
+  const titleText = (
+    <Text
+      numberOfLines={titleLines}
+      variant={titleVariant}
+      tone={titleTone}
+      weight={strong || titleSize === 'lg' ? 'medium' : undefined}
+      style={titleSuffix ? s.titleText : undefined}
+    >
+      {match && title.includes(match) ? (
+        <Matched title={title} match={match} />
+      ) : titleFigures ? (
+        <Figures
+          size={titlePx}
+          tracking={t.typography[titleVariant].letterSpacing}
+          scope={titleFigures}
+        >
+          {title}
+        </Figures>
+      ) : (
+        <Won size={titlePx} tracking={t.typography[titleVariant].letterSpacing}>
+          {title}
+        </Won>
+      )}
+    </Text>
+  );
+
+  const lower = (
+    <>
+      {description || descriptionAlert ? (
+        <Text
+          numberOfLines={2}
+          variant={descriptionVariant}
+          weight="regular"
+          tone="muted"
+        >
+          {description}
+          {description && descriptionAlert ? ' · ' : null}
+          {descriptionAlert ? (
+            <Text
+              testID="list-row-alert"
+              variant={descriptionVariant}
+              tone="danger"
+            >
+              {descriptionAlert}
+            </Text>
+          ) : null}
+        </Text>
+      ) : null}
+      {summary ? (
+        <Text testID="list-row-summary" numberOfLines={1} variant="body">
+          <Won
+            size={t.typography.body.fontSize}
+            tracking={t.typography.body.letterSpacing}
+          >
+            {summary}
+          </Won>
+        </Text>
+      ) : null}
+    </>
+  );
 
   const line = (
     <>
@@ -736,6 +853,7 @@ function ListRowContent({
             s.mark,
             s[selection],
             selected && (selection === 'check' ? s.checkOn : s.radioOn),
+            large && s.mid,
             pop,
           ]}
         >
@@ -790,7 +908,7 @@ function ListRowContent({
             })}
             <Text
               numberOfLines={1}
-              variant="caption"
+              variant="eyebrow"
               weight="medium"
               tone={overlineTone}
             >
@@ -800,49 +918,36 @@ function ListRowContent({
         ) : overline ? (
           <Text
             numberOfLines={1}
-            variant="caption"
+            variant="eyebrow"
             weight="medium"
             tone={overlineTone}
           >
             {overline}
           </Text>
         ) : null}
-        <Text
-          numberOfLines={titleLines}
-          variant={titleVariant}
-          tone={titleTone}
-          weight={strong || titleSize === 'lg' ? 'medium' : undefined}
-        >
-          {match && title.includes(match) ? (
-            <Matched title={title} match={match} />
-          ) : titleFigures ? (
-            <Figures
-              size={titlePx}
-              tracking={t.typography[titleVariant].letterSpacing}
-              scope={titleFigures}
+        {titleSuffix ? (
+          <View style={s.titleLine}>
+            {titleText}
+            <Text
+              testID="list-row-title-suffix"
+              numberOfLines={1}
+              variant={titleVariant}
+              tone={titleTone}
             >
-              {title}
-            </Figures>
-          ) : (
-            <Won
-              size={titlePx}
-              tracking={t.typography[titleVariant].letterSpacing}
-            >
-              {title}
-            </Won>
-          )}
-        </Text>
-        {description ? (
-          <Text
-            numberOfLines={2}
-            variant="eyebrow"
-            weight="regular"
-            tone="muted"
-            style={s.description}
-          >
-            {description}
-          </Text>
-        ) : null}
+              {titleSuffix}
+            </Text>
+          </View>
+        ) : (
+          titleText
+        )}
+        {rowAction ? (
+          <View style={s.bottom}>
+            <View style={s.bottomText}>{lower}</View>
+            <RowAction {...rowAction} />
+          </View>
+        ) : (
+          lower
+        )}
       </View>
       {meta ? (
         <Text variant="label" tone="muted">
@@ -856,7 +961,7 @@ function ListRowContent({
       pending ||
       contacts ||
       locked ? (
-        <View style={s.trailing}>
+        <View style={[s.trailing, large && s.mid]}>
           {locked ? (
             <View testID="list-row-locked" style={s.locked}>
               <Text variant="body" tone="muted">
@@ -894,11 +999,7 @@ function ListRowContent({
             />
           ) : null}
           {action ? <TextActionButton action={action} /> : null}
-          {showChevron ? (
-            <View style={s.chevron}>
-              <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
-            </View>
-          ) : null}
+          {showChevron ? <EndGlyph end={rowEnd} /> : null}
         </View>
       ) : null}
     </>

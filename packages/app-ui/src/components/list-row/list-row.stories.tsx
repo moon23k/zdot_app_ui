@@ -141,7 +141,7 @@ function Demo() {
         <ListRow tone="info" title="사유" value="배송 중 파손" />
         <ListRow tone="total" title="결제 금액" value="48,000원" />
       </Section>
-      <Section title="pressable · chevron">
+      <Section title="누르는 줄">
         <ListRow
           title="스토어 정보"
           description="상호, 연락처, 영업시간"
@@ -151,6 +151,47 @@ function Demo() {
           title="배송 정책"
           onPress={() => {}}
           trailing={<Text tone="muted">3개</Text>}
+        />
+      </Section>
+      <Section title="줄 끝 · 이동 › · 시트 ⌄ · 없음">
+        <ListRow title="픽업 장소" value="2곳" onPress={() => {}} />
+        <ListRow
+          title="발급 기간"
+          value="12월 23일 ~ 12월 31일"
+          end="sheet"
+          onPress={() => {}}
+        />
+        <ListRow title="로그아웃" end="none" onPress={() => {}} />
+      </Section>
+      <Section title="사진 쓰는 목록 · 56 · 84 · 빈 값 칸 · 줄 단추">
+        <ListRow
+          image={sample(0).uri}
+          title={demoProducts.long}
+          description="18,000원"
+          descriptionSize="md"
+          end="none"
+          onPress={() => {}}
+        />
+        <ListRow
+          image={null}
+          title="사진 없는 상품"
+          description="12,000원"
+          descriptionSize="md"
+          end="none"
+          onPress={() => {}}
+        />
+        <ListRow
+          image={sample(1).uri}
+          imageSize="lg"
+          overline="오늘 발송"
+          title={demoProducts.long}
+          titleLines={2}
+          titleSuffix="외 2건"
+          description="김지은 · 3개"
+          summary="54,000원"
+          rowAction={{ label: '발송 처리', onPress: () => {} }}
+          end="none"
+          onPress={() => {}}
         />
       </Section>
       <Section title="trailing 컨트롤">
@@ -180,7 +221,7 @@ function Demo() {
           description="김민지"
           value="42,000원"
           valueTone="ink"
-          chevron={false}
+          end="none"
           onPress={() => {}}
         />
         <ListRow
@@ -191,7 +232,7 @@ function Demo() {
           description="김하나 · 화이트 → 블루"
           value="28,000원"
           valueTone="ink"
-          chevron={false}
+          end="none"
           onPress={() => {}}
         />
         <ListRow title="결제 금액" value="42,000원" strong />
@@ -223,8 +264,8 @@ function Demo() {
 function LoadingDemo() {
   return (
     <Section title="불러오는 중">
-      <ListRow loading leading description value chevron />
-      <ListRow loading image description value chevron />
+      <ListRow loading leading description value end="nav" />
+      <ListRow loading image description value end="nav" />
       <ListRow loading title="적립금" onPress={() => {}} />
       <ListRow loading title="결제 금액" strong />
     </Section>

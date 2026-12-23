@@ -9,6 +9,7 @@ import { defaultThemes } from '../theme/create-theme';
 
 const t = defaultThemes.light;
 const icon = t.iconSize.lg;
+const tab = t.iconFixed.tab;
 const font = t.typography.micro.fontSize;
 
 type Node = {
@@ -41,14 +42,15 @@ function holes(node: Node | Node[] | null) {
 }
 
 describe('cut-out badge geometry', () => {
-  it('keeps the K2 numbers', () => {
+  it('keeps the 18 · 4 badge numbers', () => {
     expect(CUT_BADGE).toMatchObject({
-      height: 16,
-      padX: 4.5,
+      height: t.badge.height,
+      padX: t.badge.padX,
       cut: 1,
       dot: 7,
       dotCut: 1,
     });
+    expect([t.badge.height, t.badge.padX]).toEqual([18, 4]);
     expect(font).toBe(11);
   });
 
@@ -56,9 +58,9 @@ describe('cut-out badge geometry', () => {
     const one = badgeShape(3, icon, font)!;
     const two = badgeShape(12, icon, font)!;
     const cap = badgeShape(120, icon, font)!;
-    expect(one).toMatchObject({ text: '3', width: 16, height: 16 });
-    expect(two).toMatchObject({ text: '12', width: 20 });
-    expect(cap).toMatchObject({ text: '99+', width: 26.5 });
+    expect(one).toMatchObject({ text: '3', width: 18, height: 18 });
+    expect(two).toMatchObject({ text: '12', width: 19 });
+    expect(cap).toMatchObject({ text: '99+', width: 25.5 });
     for (const shape of [one, two, cap]) {
       expect(shape.left + shape.width / 2).toBe(icon + 1);
       expect(shape.top + shape.height / 2).toBe(3);
@@ -67,11 +69,11 @@ describe('cut-out badge geometry', () => {
 
   it('cuts 1 around the badge, not a painted ring', () => {
     expect(badgeShape(12, icon, font)!.hole).toEqual({
-      x: 14,
-      y: -6,
-      width: 22,
-      height: 18,
-      r: 9,
+      x: 14.5,
+      y: -7,
+      width: 21,
+      height: 20,
+      r: 10,
     });
     expect(badgeShape(true, icon, font)).toMatchObject({
       kind: 'dot',
@@ -105,11 +107,12 @@ describe('tab bar cut-out', () => {
     );
     const tree = screen.toJSON() as unknown as Node;
     expect(holes(tree)).toEqual([
-      { x: 14, y: -6, width: 22, height: 18, rx: 9 },
-      { x: 16, y: -6, width: 18, height: 18, rx: 9 },
-      { x: 17.5, y: -2.5, width: 9, height: 9, rx: 4.5 },
-      { x: 10.75, y: -6, width: 28.5, height: 18, rx: 9 },
+      { x: 16.5, y: -7, width: 21, height: 20, rx: 10 },
+      { x: 17, y: -7, width: 20, height: 20, rx: 10 },
+      { x: 19.5, y: -2.5, width: 9, height: 9, rx: 4.5 },
+      { x: 13.25, y: -7, width: 27.5, height: 20, rx: 10 },
     ]);
+    expect(badgeShape(3, tab, font)!.left).toBe(tab + 1 - t.badge.height / 2);
     const masks = find(tree, (n) => n.type === 'RNSVGMask');
     const groups = find(
       tree,
@@ -133,10 +136,10 @@ describe('tab bar cut-out', () => {
     const counts = screen.getAllByTestId('tab-count');
     expect(counts).toHaveLength(3);
     expect(flat(counts[0]!)).toMatchObject({
-      left: 15,
-      top: -5,
-      width: 20,
-      height: 16,
+      left: 17.5,
+      top: -6,
+      width: 19,
+      height: 18,
       borderRadius: t.radius.full,
       backgroundColor: t.colors.primary,
     });
@@ -149,7 +152,7 @@ describe('tab bar cut-out', () => {
     });
     expect(screen.getByText('99+')).toBeTruthy();
     expect(flat(screen.getByTestId('tab-badge'))).toMatchObject({
-      left: 18.5,
+      left: 20.5,
       top: -1.5,
       width: 7,
       height: 7,
@@ -178,7 +181,7 @@ describe('header bell cut-out', () => {
     );
     const tree = screen.toJSON() as unknown as Node;
     expect(holes(tree)).toEqual([
-      { x: 16, y: -6, width: 18, height: 18, rx: 9 },
+      { x: 15, y: -7, width: 20, height: 20, rx: 10 },
     ]);
     const group = find(
       tree,
@@ -189,10 +192,10 @@ describe('header bell cut-out', () => {
       find(group[0]!, (n) => n.type === 'RNSVGPath').length
     ).toBeGreaterThan(0);
     expect(flat(screen.getByTestId('header-count'))).toMatchObject({
-      left: 17,
-      top: -5,
-      width: 16,
-      height: 16,
+      left: 16,
+      top: -6,
+      width: 18,
+      height: 18,
     });
   });
 
@@ -213,7 +216,7 @@ describe('header bell cut-out', () => {
     );
     const tree = screen.toJSON() as unknown as Node;
     expect(holes(tree)).toEqual([
-      { x: 14, y: -6, width: 22, height: 18, rx: 9 },
+      { x: 14.5, y: -7, width: 21, height: 20, rx: 10 },
       { x: 17.5, y: -2.5, width: 9, height: 9, rx: 4.5 },
     ]);
     expect(screen.getByText('23')).toBeTruthy();

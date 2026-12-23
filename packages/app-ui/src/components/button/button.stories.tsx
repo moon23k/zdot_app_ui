@@ -41,7 +41,7 @@ export const AllVariants: StoryObj<typeof meta> = {
           </Button>
         </Row>
       </Section>
-      <Section title="RowAction · 줄 · 카드 안 회색 면 32">
+      <Section title="RowAction · 줄 · 카드 안 회색 면 40">
         <Row>
           <RowAction label="발주 확인" onPress={() => {}} />
           <RowAction label="다시 시도" loading />

@@ -77,11 +77,14 @@ export type ThemeTokens = {
   press: { layer: number; shrink: number; scale: number; disabled: number };
   weight: { [K in WeightName]: (typeof weight)[K] };
   iconSize: { [K in IconSize]: number };
+  iconFixed: { rowEnd: number; tab: number };
   iconStroke: { [K in IconSize]: number };
   lineWidth: { [K in keyof typeof lineWidth]: number };
   minTouchSize: number;
   layout: {
     screenX: number;
+    rowY: number;
+    rowPhotoY: number;
     screenTop: number;
     titleGap: number;
     sectionGap: number;
@@ -93,6 +96,13 @@ export type ThemeTokens = {
   controlSize: { sm: number; md: number; lg: number };
   buttonSize: { sm: number; md: number; lg: number };
   headerHeight: number;
+  tabBarHeight: number;
+  switchSize: Record<
+    'md' | 'sm',
+    { width: number; height: number; thumb: number; inset: number }
+  >;
+  photoSize: { md: number; lg: number };
+  badge: { height: number; padX: number };
   listRow: { oneLine: number; twoLine: number; threeLine: number };
 };
 

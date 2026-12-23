@@ -289,6 +289,40 @@ export const iconSize = {
   lg: 24,
 } as const;
 
+export const iconFixed = {
+  rowEnd: 18,
+  tab: 26,
+} as const;
+
+export const tabBar = {
+  height: 60,
+} as const;
+
+export const switchSize = {
+  md: {
+    width: 52,
+    height: 32,
+    thumb: 26,
+    inset: 3,
+  },
+  sm: {
+    width: 38,
+    height: 24,
+    thumb: 20,
+    inset: 2,
+  },
+} as const;
+
+export const photoSize = {
+  md: 56,
+  lg: 84,
+} as const;
+
+export const badge = {
+  height: 18,
+  padX: 4,
+} as const;
+
 export const iconStroke = {
   lg: 1.5,
   md: 1.25,
@@ -317,7 +351,9 @@ export const touch = {
 } as const;
 
 export const layout = {
-  screenX: 20,
+  screenX: 16,
+  rowY: 12,
+  rowPhotoY: 8,
   screenTop: 20,
   titleGap: 24,
   sectionGap: 32,
@@ -343,7 +379,7 @@ export const frame = {
   header: 56,
   listRow: 48,
   listRow2: 66,
-  listRow3: 88,
+  listRow3: 84,
 } as const;
 
 export const blankBar = {

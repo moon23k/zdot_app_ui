@@ -46,12 +46,12 @@ export type FloatingTabBarProps<K extends string> = {
   style?: StyleProp<ViewStyle>;
 };
 
-function tabHeight(t: Theme) {
-  return t.space[2] * 2 + t.iconSize.lg + t.typography.caption.lineHeight;
+export function floatingTabBarHeight(t: Theme) {
+  return t.tabBarHeight;
 }
 
-export function floatingTabBarHeight(t: Theme) {
-  return tabHeight(t) + t.space[1] * 2;
+function tabHeight(t: Theme) {
+  return t.tabBarHeight - t.space[1] * 2;
 }
 
 export function floatingTabBarSpace(t: Theme, bottomInset = 0) {
@@ -61,11 +61,9 @@ export function floatingTabBarSpace(t: Theme, bottomInset = 0) {
 const useStyles = makeStyles((t) => ({
   bar: {
     position: 'absolute',
-    left: t.space[4],
-    right: t.space[4],
+    left: t.space[5],
+    right: t.space[5],
     borderRadius: t.radius.full,
-    borderWidth: t.lineWidth.hairline,
-    borderColor: t.colors.line,
     boxShadow: t.shadow.lift,
   },
   surface: {
@@ -87,7 +85,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icon: { width: t.iconSize.lg, height: t.iconSize.lg },
+  icon: { width: t.iconFixed.tab, height: t.iconFixed.tab },
 }));
 
 function PlainSurface({ style, children }: FloatingTabGlassProps) {
@@ -121,7 +119,7 @@ function TabGlyph({
     <Path
       testID={selected ? 'tab-icon-fill' : 'tab-icon-line'}
       d={TAB_ICONS[icon][selected ? 'fill' : 'line']}
-      fill={selected ? t.colors.secondaryForeground : t.icon.muted}
+      fill={selected ? t.colors.title : t.colors.secondaryForeground}
       transform={`scale(${size / TAB_ICON_VIEW})`}
     />
   );
@@ -153,7 +151,7 @@ function Tab<K extends string>({
   const t = useTheme();
   const s = useStyles();
   const note = badgeLabel(item.badge);
-  const { shape, cut } = useBadgeCut(item.badge, t.iconSize.lg);
+  const { shape, cut } = useBadgeCut(item.badge, t.iconFixed.tab);
   return (
     <PressableBase
       accessibilityRole="tab"
@@ -169,7 +167,7 @@ function Tab<K extends string>({
         <TabGlyph
           icon={item.icon}
           selected={selected}
-          size={t.iconSize.lg}
+          size={t.iconFixed.tab}
           cut={cut}
         />
         <CutBadge shape={shape} testID="tab-count" dotTestID="tab-badge" />
@@ -178,7 +176,7 @@ function Tab<K extends string>({
         testID="tab-label"
         variant="caption"
         tone={selected ? 'title' : 'secondary'}
-        weight={selected ? 'medium' : 'regular'}
+        weight="regular"
         numberOfLines={1}
       >
         {item.label}

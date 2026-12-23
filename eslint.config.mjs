@@ -73,16 +73,16 @@ const ICON_SIZE = [
   {
     selector:
       'JSXOpeningElement[name.name=/Glyph$|^HeaderIconButton$/] > JSXAttribute[name.name="size"] > JSXExpressionContainer > Literal',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
   {
     selector:
       'CallExpression[callee.name="renderIcon"] Property[key.name="size"] > Literal',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
   {
     selector: 'VariableDeclarator[id.name=/ICON$/][init.type="Literal"]',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)를 쓰세요.',
+    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
 ];
 

@@ -51,7 +51,7 @@ function Screen() {
             <ListRow
               title="가격"
               value="38,400원 · 20% 할인"
-              chevron
+              end="nav"
               onPress={() => {}}
             />
           </SheetBlock>

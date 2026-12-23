@@ -125,7 +125,7 @@ const cases: [string, ReactElement, ReactElement][] = [
       value="42,000원"
       onPress={noop}
     />,
-    <ListRow loading description image value chevron />,
+    <ListRow loading description image value end="nav" />,
   ],
   [
     'ListRow fixed label',
@@ -232,7 +232,7 @@ describe('row loading content', () => {
   it('draws data rows with bars only', async () => {
     await render(
       <>
-        <ListRow loading description image value chevron />
+        <ListRow loading description image value end="nav" />
         <DeskRow loading time preview />
         <PinnedRow loading image caption chevron />
         <DeskMessage loading time />

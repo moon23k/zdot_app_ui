@@ -8,15 +8,15 @@ type Stage = 'new' | 'ready' | 'shipping' | 'claim';
 function Demo() {
   const [value, setValue] = useState<Stage>('new');
   return (
-    <Section title="밑줄 탭 · 글자만">
+    <Section title="밑줄 탭 · 이름 옆 건수">
       <CountTabs
         value={value}
         onValueChange={setValue}
         items={[
-          { value: 'new', label: '신규 주문' },
-          { value: 'ready', label: '배송 준비' },
-          { value: 'shipping', label: '배송 중' },
-          { value: 'claim', label: '취소 · 반품 · 교환' },
+          { value: 'new', label: '신규 주문', count: 3 },
+          { value: 'ready', label: '배송 준비', count: 12 },
+          { value: 'shipping', label: '배송 중', count: 4 },
+          { value: 'claim', label: '취소 · 반품 · 교환', count: 0 },
         ]}
       />
     </Section>

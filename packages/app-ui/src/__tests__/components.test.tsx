@@ -131,7 +131,7 @@ describe('Switch', () => {
         accessibilityLabel="알림"
       />
     );
-    await fireEvent(screen.getByLabelText('알림'), 'valueChange', true);
+    await fireEvent.press(screen.getByLabelText('알림'));
     expect(onValueChange).toHaveBeenCalledWith(true);
   });
 });

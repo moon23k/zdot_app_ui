@@ -66,7 +66,7 @@ describe('bottom tab bar', () => {
     for (const item of items) expect(screen.getByText(item.label)).toBeTruthy();
   });
 
-  it('marks the chosen tab with a dark gray filled icon and a title label', async () => {
+  it('marks the chosen tab with a filled icon in the label color and a regular label', async () => {
     await render(
       <FloatingTabBar items={items} value="orders" onValueChange={() => {}} />
     );
@@ -74,18 +74,17 @@ describe('bottom tab bar', () => {
     expect(screen.getAllByTestId('tab-icon-line')).toHaveLength(4);
     expect(flat(screen.getByText('주문'))).toMatchObject({
       color: t.colors.title,
-      fontWeight: t.weight.medium,
+      fontWeight: t.weight.regular,
     });
     expect(flat(screen.getByText('홈'))).toMatchObject({
       color: t.colors.secondaryForeground,
       fontWeight: t.weight.regular,
     });
     expect(brush(screen.getByTestId('tab-icon-fill'))).toBe(
-      processColor(t.colors.secondaryForeground)
+      processColor(t.colors.title)
     );
     for (const line of screen.getAllByTestId('tab-icon-line'))
-      expect(brush(line)).toBe(processColor(t.icon.muted));
-    expect(t.icon.muted).toBe(t.colors.faint);
+      expect(brush(line)).toBe(processColor(t.colors.secondaryForeground));
   });
 
   it('keeps orange for badges only', async () => {
@@ -110,7 +109,7 @@ describe('bottom tab bar', () => {
     );
   });
 
-  it('floats above the bottom edge as a rounded translucent bar', async () => {
+  it('floats above the bottom edge as a rounded translucent bar without a border', async () => {
     await render(
       <FloatingTabBar
         items={items}
@@ -122,14 +121,20 @@ describe('bottom tab bar', () => {
     const bar = flat(screen.getByTestId('tab-bar'));
     expect(bar).toMatchObject({
       position: 'absolute',
-      left: t.space[4],
-      right: t.space[4],
+      left: t.space[5],
+      right: t.space[5],
       bottom: 24 + t.space[2],
       borderRadius: t.radius.full,
-      borderWidth: t.lineWidth.hairline,
-      borderColor: t.colors.line,
       boxShadow: t.shadow.lift,
     });
+    expect(flat(screen.getByTestId('tab-bar-surface')).padding).toBe(
+      t.space[1]
+    );
+    expect(flat(screen.getAllByRole('tab')[0]!).height).toBe(
+      t.tabBarHeight - t.space[1] * 2
+    );
+    expect(bar.borderWidth).toBeUndefined();
+    expect(bar.borderColor).toBeUndefined();
     expect(bar.backgroundColor).toBeUndefined();
     expect(bar.borderTopWidth).toBeUndefined();
     expect(flat(screen.getByTestId('tab-bar-tint')).backgroundColor).toBe(
@@ -169,12 +174,16 @@ describe('bottom tab bar', () => {
   });
 
   it('reserves the bar height and both gaps for content underneath', () => {
-    expect(floatingTabBarHeight(t)).toBe(
-      t.space[1] * 2 +
-        t.space[2] * 2 +
-        t.iconSize.lg +
-        t.typography.caption.lineHeight
-    );
+    expect(floatingTabBarHeight(t)).toBe(t.tabBarHeight);
+    expect(t.tabBarHeight).toBe(60);
+    expect(t.iconFixed.tab).toBe(26);
+    expect(
+      (t.tabBarHeight -
+        t.space[1] * 2 -
+        t.iconFixed.tab -
+        t.typography.caption.lineHeight) /
+        2
+    ).toBe(5);
     expect(floatingTabBarSpace(t, 24)).toBe(
       24 + t.space[2] * 2 + floatingTabBarHeight(t)
     );
@@ -358,14 +367,15 @@ describe('button scale', () => {
     expect([sm.height, md.height, lg.height]).toEqual([32, 40, 52]);
   });
 
-  it('draws a row action as a gray 32 button', async () => {
+  it('draws a row action as a gray 40 button', async () => {
     await render(<RowAction label="발주 확인" onPress={() => {}} />);
     expect(
       flat(screen.getByRole('button', { name: '발주 확인' }))
     ).toMatchObject({
-      height: t.buttonSize.sm,
+      height: t.buttonSize.md,
       backgroundColor: t.colors.tile,
     });
+    expect(t.buttonSize.md).toBe(40);
   });
 
   it('gives the dialog a gray secondary button', async () => {

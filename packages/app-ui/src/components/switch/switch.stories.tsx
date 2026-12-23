@@ -22,6 +22,22 @@ function Demo() {
           />
         </Row>
       </Section>
+      <Section title="목록 줄 · sm 38 × 24">
+        <Row>
+          <Switch
+            size="sm"
+            value={on}
+            onValueChange={setOn}
+            accessibilityLabel="판매"
+          />
+          <Switch
+            size="sm"
+            value={off}
+            onValueChange={setOff}
+            accessibilityLabel="판매"
+          />
+        </Row>
+      </Section>
       <Section title="disabled">
         <Row>
           <Switch value onValueChange={() => {}} disabled />

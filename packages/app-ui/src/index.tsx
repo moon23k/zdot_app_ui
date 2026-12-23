@@ -23,6 +23,7 @@ export {
   BellGlyph,
   CameraGlyph,
   CardGlyph,
+  CaretDownGlyph,
   ChartGlyph,
   CheckGlyph,
   ChevronGlyph,

@@ -99,7 +99,7 @@ function Detail() {
                   colors={[p.colors.main, p.colors.secondary, p.colors.accent]}
                 />
               }
-              chevron
+              end="nav"
               onPress={() => {}}
             />
           ))}

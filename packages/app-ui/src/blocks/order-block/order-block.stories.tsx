@@ -72,11 +72,7 @@ function DeleteWithUndoDemo() {
         index === 1 ? (
           <View key={item.id} style={s.swiped}>
             <View style={s.row}>
-              <ListRow
-                title={item.title}
-                description={item.body}
-                chevron={false}
-              />
+              <ListRow title={item.title} description={item.body} end="none" />
             </View>
             <SwipeAction
               label="삭제"
@@ -89,7 +85,7 @@ function DeleteWithUndoDemo() {
             key={item.id}
             title={item.title}
             description={item.body}
-            chevron={false}
+            end="none"
           />
         )
       )}

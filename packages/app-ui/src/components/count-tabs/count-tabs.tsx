@@ -5,10 +5,12 @@ import { PressableBase } from '../../internal/pressable-base';
 import { SteadyText } from '../../internal/steady-text';
 import { useSlide } from '../../internal/use-slide';
 import { makeStyles } from '../../utils/styles';
+import { Text } from '../text/text';
 
 export type CountTabsItem<T extends string> = {
   value: T;
   label: string;
+  count?: number;
   dot?: boolean;
 };
 
@@ -62,6 +64,7 @@ const useStyles = makeStyles((t) => ({
   },
   labelOn: { color: t.colors.title },
   strong: { fontWeight: t.weight.medium },
+  count: { marginLeft: t.space[1] },
 }));
 
 export function CountTabs<T extends string>({
@@ -83,12 +86,14 @@ export function CountTabs<T extends string>({
         {items.map((item) => {
           const selected = item.value === value;
           const dot = !!item.dot;
+          const count = item.count ?? 0;
+          const name = count > 0 ? `${item.label} ${count}건` : item.label;
           return (
             <PressableBase
               key={item.value}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              accessibilityLabel={dot ? `${item.label}, 새 알림` : item.label}
+              accessibilityLabel={dot ? `${name}, 새 알림` : name}
               feedback={selected ? 'none' : 'row'}
               onPress={() => {
                 if (selected) return;
@@ -105,6 +110,17 @@ export function CountTabs<T extends string>({
               >
                 {item.label}
               </SteadyText>
+              {count > 0 ? (
+                <Text
+                  testID="count-tabs-count"
+                  numberOfLines={1}
+                  variant="label"
+                  tone="muted"
+                  style={s.count}
+                >
+                  {String(count)}
+                </Text>
+              ) : null}
               {dot ? <View testID="count-tabs-dot" style={s.dot} /> : null}
             </PressableBase>
           );

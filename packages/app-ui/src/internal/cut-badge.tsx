@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Text, View } from 'react-native';
 import { Defs, Mask, Rect } from 'react-native-svg';
 import { countBadgeText } from '../components/count-badge/count-badge';
+import { badge as badgeSize } from '../theme/base';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 
@@ -28,8 +29,8 @@ export type BadgeShape = {
 };
 
 export const CUT_BADGE = {
-  height: 16,
-  padX: 4.5,
+  height: badgeSize.height,
+  padX: badgeSize.padX,
   cut: 1,
   dot: 7,
   dotCut: 1,

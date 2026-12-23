@@ -198,7 +198,7 @@ function PopupScreen() {
         tool={tool}
         onToolChange={setTool}
       >
-        <ListRow title="모양" chevron onPress={() => {}} />
+        <ListRow title="모양" end="nav" onPress={() => {}} />
       </PreviewEditTemplate>
     </Phone>
   );
@@ -290,7 +290,7 @@ function OrderScreen({ start }: { start: string }) {
         tool={tool}
         onToolChange={setTool}
       >
-        <ListRow title="주문서" chevron onPress={() => {}} />
+        <ListRow title="주문서" end="nav" onPress={() => {}} />
       </PreviewEditTemplate>
     </Phone>
   );

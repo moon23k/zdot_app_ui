@@ -129,13 +129,13 @@ const cases: [string, ReactElement, ReactElement][] = [
       leadingCircle
       title="택배"
       value="3,000원"
-      chevron={false}
+      end="none"
     />,
     <ListRow
       leading={TruckGlyph}
       leadingCircle
       title="택배"
-      chevron={false}
+      end="none"
       loading
     />,
   ],
