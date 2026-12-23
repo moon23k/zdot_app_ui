@@ -728,7 +728,7 @@ function ListRowContent({
   highlighted = false,
   strong = false,
   titleSize = 'md',
-  titleLines = 1,
+  titleLines = 2,
   titleFigures,
   selection,
   selected = false,

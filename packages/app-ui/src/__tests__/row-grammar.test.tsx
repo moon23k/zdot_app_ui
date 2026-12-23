@@ -263,6 +263,17 @@ describe('line limit', () => {
     expect(screen.getByTestId('list-row-summary').props.numberOfLines).toBe(1);
   });
 
+  it('cuts a title at 2 lines unless the row asks for 1', async () => {
+    await render(
+      <>
+        <ListRow title={long} />
+        <ListRow title="12월 24일 입금" titleLines={1} />
+      </>
+    );
+    expect(screen.getByText(long).props.numberOfLines).toBe(2);
+    expect(screen.getByText('12월 24일 입금').props.numberOfLines).toBe(1);
+  });
+
   it('grows with the system font scale instead of clipping', async () => {
     await render(
       <ListRow
