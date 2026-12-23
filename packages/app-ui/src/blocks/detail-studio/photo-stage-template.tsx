@@ -42,6 +42,7 @@ const CLEAR = { backgroundColor: 'transparent' } as const;
 export type StageFocus = {
   stage: RefObject<ComponentRef<typeof View> | null>;
   report: (bottom: number | null) => void;
+  clear?: boolean;
 };
 
 export const StageFocusContext = createContext<StageFocus | null>(null);
@@ -109,9 +110,10 @@ export function PhotoStageTemplate({
   const [size, setSize] = useState({ now: 0, rest: 0 });
   const [focus, setFocus] = useState<number | null>(null);
   const inner = useRef<ComponentRef<typeof View>>(null);
+  const clear = !!behind;
   const scope = useMemo<StageFocus>(
-    () => ({ stage: inner, report: setFocus }),
-    []
+    () => ({ stage: inner, report: setFocus, clear }),
+    [clear]
   );
   const fit = (e: LayoutChangeEvent) => {
     const now = e.nativeEvent.layout.height;

@@ -130,7 +130,7 @@ describe('PreviewEditTemplate', () => {
     });
   });
 
-  it('shows toasts above the floating bar instead of over the choices', async () => {
+  it('shows toasts above the bottom bar instead of over the choices', async () => {
     function Shout() {
       const toast = useToast();
       return (
@@ -160,6 +160,9 @@ describe('PreviewEditTemplate', () => {
     );
     await render(tree(false));
     await screen.rerender(tree(true));
+    await fireEvent(screen.getByTestId('preview-edit-bar'), 'layout', {
+      nativeEvent: { layout: { height: 120 } },
+    });
     await fireEvent.press(screen.getByText('알림'));
     expect(screen.getAllByText('저장했어요')).toHaveLength(1);
     let node = screen.getByText('저장했어요').parent;
@@ -168,7 +171,7 @@ describe('PreviewEditTemplate', () => {
       bottom = StyleSheet.flatten(node.props.style)?.bottom;
       node = node.parent;
     }
-    expect(bottom).toBe(10 + 16 + 12);
+    expect(bottom).toBe(120 + 12);
   });
 
   it('dims a disabled tool and ignores presses on it', async () => {

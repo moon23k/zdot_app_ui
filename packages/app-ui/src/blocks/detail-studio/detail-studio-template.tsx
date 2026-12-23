@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import {
   BackdropScope,
   useBackdropColor,
@@ -18,6 +18,8 @@ export type DetailStudioTemplateProps = {
   frame?: number;
 };
 
+const EDGE = 0.5;
+
 const useStyles = makeStyles((t) => ({
   root: { flex: 1 },
   body: { flex: 1 },
@@ -28,6 +30,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     boxShadow: t.shadow.md,
   },
+  page: { alignSelf: 'center' },
   fill: { flex: 1 },
 }));
 
@@ -43,8 +46,16 @@ export function DetailStudioTemplate({
   const t = useTheme();
   const s = useStyles();
   const desk = useBackdropColor(backdrop);
+  const width = useWindowDimensions().width;
+  const paper = !!frame && frame < width - EDGE;
   const page = frame ? (
-    <View style={[s.frame, { width: frame }, scroll ? null : s.fill]}>
+    <View
+      style={[
+        paper ? s.frame : s.page,
+        { width: frame },
+        scroll ? null : s.fill,
+      ]}
+    >
       {children}
     </View>
   ) : (

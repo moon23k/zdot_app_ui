@@ -243,8 +243,8 @@ export function MakeFrame({
 }: MakeFrameProps) {
   const t = useTheme();
   const s = useStyles();
-  const desk = useBackdrop() === 'desk';
   const focus = useContext(StageFocusContext);
+  const desk = useBackdrop() === 'desk' || !!focus?.clear;
   const mark = useRef<ComponentRef<typeof View>>(null);
   const report = () => {
     const stage = focus?.stage.current;

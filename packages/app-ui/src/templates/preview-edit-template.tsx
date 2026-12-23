@@ -126,22 +126,16 @@ const useStyles = makeStyles((t) => ({
   card: {
     flex: 1,
     minHeight: 0,
-    marginHorizontal: t.layout.groupGap,
-    borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.lift,
   },
-  stage: { flex: 1, borderRadius: t.radius.lg, overflow: 'hidden' },
+  stage: { flex: 1, overflow: 'hidden' },
   bar: {
-    marginTop: t.space[3],
-    marginHorizontal: t.layout.groupGap,
     paddingTop: t.space[3],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.xl,
+    paddingHorizontal: t.layout.groupGap,
+    borderTopWidth: 1,
+    borderTopColor: t.colors.border,
     backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.md,
   },
-  barBare: { paddingBottom: t.space[3] },
   choices: {
     height: t.space[16] + t.space[5],
     flexDirection: 'row',
@@ -330,7 +324,7 @@ export function PreviewEditTemplate({
   const [comparing, setComparing] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
   const bare = tray === null && !tools.length && !choices?.length;
-  const barBottom = bottomInset + t.space[4];
+  const barBottom = bottomInset + (tools.length ? 0 : t.space[3]);
   const hold = (next: boolean) => {
     setComparing(next);
     onCompareChange?.(next);
@@ -407,12 +401,9 @@ export function PreviewEditTemplate({
         </View>
         {bare ? null : (
           <View
+            testID="preview-edit-bar"
             onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
-            style={[
-              s.bar,
-              !tools.length && s.barBare,
-              { marginBottom: barBottom },
-            ]}
+            style={[s.bar, { paddingBottom: barBottom }]}
           >
             {tray ??
               (choices?.length ? (
@@ -438,7 +429,7 @@ export function PreviewEditTemplate({
             ) : null}
           </View>
         )}
-        <ToastHost bottom={barBottom + (bare ? 0 : barHeight) + t.space[3]} />
+        <ToastHost bottom={(bare ? bottomInset : barHeight) + t.space[3]} />
       </BackdropScope>
     </KeyboardAvoidingView>
   );

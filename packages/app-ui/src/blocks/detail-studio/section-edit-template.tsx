@@ -10,6 +10,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   ScrollView,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -52,6 +53,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     boxShadow: t.shadow.md,
   },
+  page: { alignSelf: 'center' },
   float: { position: 'absolute', left: 0, right: 0, top: 0 },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   accessory: { backgroundColor: t.colors.surface },
@@ -152,6 +154,8 @@ export function SectionEditTemplate({
   const s = useStyles();
   const bg = useBackdropColor(backdrop);
   const desk = backdrop === 'desk';
+  const width = useWindowDimensions().width;
+  const paper = !!frame && frame < width - EPS;
   const keyboard = useKeyboardShown();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -289,7 +293,7 @@ export function SectionEditTemplate({
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      style={[s.root, frame ? s.recess : null, desk && { backgroundColor: bg }]}
+      style={[s.root, paper ? s.recess : null, desk && { backgroundColor: bg }]}
     >
       <BackdropScope backdrop={backdrop}>
         {bar}
@@ -318,7 +322,11 @@ export function SectionEditTemplate({
                     pageTop.current = e.nativeEvent.layout.y;
                     setPageHeight(e.nativeEvent.layout.height);
                   }}
-                  style={frame ? [s.frame, { width: frame }] : undefined}
+                  style={
+                    frame
+                      ? [paper ? s.frame : s.page, { width: frame }]
+                      : undefined
+                  }
                 >
                   {children}
                 </View>
