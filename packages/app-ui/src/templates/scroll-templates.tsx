@@ -48,6 +48,7 @@ export type TemplateHero = {
   statusLine?: string;
   statusTone?: 'primary' | 'warning' | 'danger';
   titleSuffix?: string;
+  titleSize?: 'md' | 'lg';
   overline?: ReactNode;
   captionTone?: 'muted' | 'warning';
   aside?: ReactNode;
@@ -204,7 +205,11 @@ function HeroBlock({ hero, card }: { hero: TemplateHero; card: boolean }) {
   const heroGate = useLoadGate(hero.status === 'loading');
   const heroWaiting = heroGate.phase !== 'content';
   const amount = isFigureText(hero.title);
-  const titleVariant = amount ? 'hero' : 'screenTitle';
+  const titleVariant = amount
+    ? 'hero'
+    : hero.titleSize === 'md'
+      ? 'title'
+      : 'screenTitle';
   const head = (
     <View style={s.heroHead}>
       {heroWaiting ? (

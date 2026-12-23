@@ -255,6 +255,16 @@ describe('line limit', () => {
       fontWeight: t.weight.medium,
     });
   });
+
+  it('writes a state word at the row end 14/20', async () => {
+    await render(
+      <ListRow title="라탄 바구니" value="판매대기" valueSize="sm" />
+    );
+    expect(flat(screen.getByText('판매대기'))).toMatchObject({
+      fontSize: t.typography.label.fontSize,
+      lineHeight: t.typography.label.lineHeight,
+    });
+  });
 });
 
 describe('counts on tabs and days', () => {

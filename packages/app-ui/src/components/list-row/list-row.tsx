@@ -86,6 +86,7 @@ export type ListRowProps = Omit<
   valueTone?: 'default' | 'muted' | 'ink' | 'warning' | 'danger';
   loading?: boolean;
   pending?: boolean;
+  valueSize?: 'sm' | 'md';
   meta?: string;
   highlighted?: boolean;
   strong?: boolean;
@@ -719,6 +720,7 @@ function ListRowContent({
   end,
   value,
   valueTone = 'default',
+  valueSize = 'md',
   meta,
   highlighted = false,
   strong = false,
@@ -761,8 +763,8 @@ function ListRowContent({
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
   const titlePx = t.typography[titleVariant].fontSize;
   const titleTone = titleToneOf(tone, strong, titleSize);
-  const valueVariant = valueVariantOf(tone);
-  const valueSize = t.typography[valueVariant];
+  const valueVariant = valueSize === 'sm' ? 'label' : valueVariantOf(tone);
+  const valueType = t.typography[valueVariant];
   const valueInk = valueToneOf(valueTone, tone, strong, showChevron);
 
   const selectionProps = selection
@@ -982,7 +984,7 @@ function ListRowContent({
                   : undefined
               }
             >
-              <Won size={valueSize.fontSize} tracking={valueSize.letterSpacing}>
+              <Won size={valueType.fontSize} tracking={valueType.letterSpacing}>
                 {value}
               </Won>
             </Text>

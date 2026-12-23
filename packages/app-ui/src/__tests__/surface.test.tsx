@@ -94,6 +94,20 @@ describe('surface context', () => {
     expect(colorOf('신규 주문')).toBe(t.colors.secondaryForeground);
   });
 
+  it('sizes a worded hero title by titleSize', async () => {
+    await render(
+      <DetailTemplate hero={{ title: '발송 기한 12월 24일', titleSize: 'md' }}>
+        {sections}
+      </DetailTemplate>
+    );
+    expect(
+      flat(screen.getByText('발송 기한 12월 24일').props.style)
+    ).toMatchObject({
+      fontSize: t.typography.title.fontSize,
+      lineHeight: t.typography.title.lineHeight,
+    });
+  });
+
   it('keeps spacing when the first block is not a section', async () => {
     await render(
       <DetailTemplate>

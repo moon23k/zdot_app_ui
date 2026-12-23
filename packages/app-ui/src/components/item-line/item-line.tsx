@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
@@ -25,13 +26,12 @@ export type ItemLineLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const PHOTO = { md: 64, lg: 84 } as const;
-const PHOTO_RADIUS = 14;
 const AMOUNT_GAP = { md: 5, lg: 8 } as const;
 const TEXT_GAP = 2;
 
 const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[3] },
+  centered: { alignItems: 'center' },
   text: { flex: 1, minWidth: 0, gap: TEXT_GAP },
 }));
 
@@ -41,16 +41,12 @@ export function ItemLine(props: ItemLineProps | ItemLineLoadingProps) {
 }
 
 function ItemLineLoading({ size = 'md', flag, style }: ItemLineLoadingProps) {
+  const t = useTheme();
   const s = useStyles();
-  const side = PHOTO[size];
+  const side = t.photoSize[size];
   return (
     <View style={[s.root, style]}>
-      <Skeleton
-        shape="media"
-        width={side}
-        height={side}
-        radius={PHOTO_RADIUS}
-      />
+      <Skeleton shape="media" width={side} height={side} radius={t.radius.lg} />
       <View style={s.text}>
         <SkeletonText variant="body" span="long" />
         <SkeletonText variant="eyebrow" span="mid" />
@@ -75,19 +71,20 @@ function ItemLineView({
   onPress,
   style,
 }: ItemLineProps) {
+  const t = useTheme();
   const s = useStyles();
-  const side = PHOTO[size];
+  const side = t.photoSize[size];
   return (
     <PressableBase
       accessibilityRole={onPress ? 'button' : undefined}
       accessible={!!onPress}
       feedback={onPress ? 'row' : 'none'}
       onPress={onPress}
-      style={[s.root, style]}
+      style={[s.root, !amount && s.centered, style]}
     >
       <Photo
         source={{ uri: image ?? '' }}
-        radius={PHOTO_RADIUS}
+        radius={t.radius.lg}
         seed={title}
         style={{ width: side, height: side }}
       />
