@@ -40,5 +40,4 @@ export * from './logo-desk';
 export * from './section-mix';
 export * from './photo-edit';
 export * from './round-choice-row';
-export * from './pick-flow';
 export * from './palette-pick';

@@ -202,7 +202,6 @@ export * from './components/notice-row';
 export * from './components/stat-strip';
 export * from './components/payment-card-face';
 export * from './components/logo-tile';
-export * from './components/screen-thumb';
 export * from './components/count-badge';
 export * from './components/message-status-line';
 export * from './blocks/alert-row';

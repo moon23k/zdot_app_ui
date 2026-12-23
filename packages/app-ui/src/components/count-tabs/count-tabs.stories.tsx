@@ -23,7 +23,7 @@ function Demo() {
   );
 }
 
-type Tab = 'all' | 'order' | 'desk' | 'neighbor' | 'ops';
+type Tab = 'all' | 'order' | 'desk' | 'ops';
 
 function DotDemo() {
   const [value, setValue] = useState<Tab>('all');
@@ -36,7 +36,6 @@ function DotDemo() {
           { value: 'all', label: '전체' },
           { value: 'order', label: '주문', dot: true },
           { value: 'desk', label: '응대', dot: true },
-          { value: 'neighbor', label: '동네', dot: true },
           { value: 'ops', label: '운영' },
         ]}
       />

@@ -19,14 +19,6 @@ const items: FloatingTabBarItem<Key>[] = [
   { key: 'desk', label: '응대', icon: 'desk' },
 ];
 
-const withNeighbor: FloatingTabBarItem<Key>[] = [
-  { key: 'home', label: '홈', icon: 'home' },
-  { key: 'orders', label: '주문', icon: 'orders' },
-  { key: 'neighbor', label: '동네', icon: 'neighbor', badge: '받은 요청 1건' },
-  { key: 'products', label: '상품', icon: 'products' },
-  { key: 'desk', label: '응대', icon: 'desk' },
-];
-
 const counted: FloatingTabBarItem<Key>[] = [
   { key: 'home', label: '홈', icon: 'home', badge: 12 },
   { key: 'orders', label: '주문', icon: 'orders', badge: 3 },
@@ -74,7 +66,6 @@ function OverContent({ children }: { children: ReactNode }) {
 function Demo() {
   const [home, setHome] = useState<Key>('home');
   const [orders, setOrders] = useState<Key>('orders');
-  const [neighbor, setNeighbor] = useState<Key>('neighbor');
   const [count, setCount] = useState<Key>('home');
   const [over, setOver] = useState<Key>('home');
   return (
@@ -101,14 +92,6 @@ function Demo() {
           items={items}
           value={orders}
           onValueChange={setOrders}
-          style={inline}
-        />
-      </Section>
-      <Section title="동네 선택">
-        <FloatingTabBar
-          items={withNeighbor}
-          value={neighbor}
-          onValueChange={setNeighbor}
           style={inline}
         />
       </Section>
