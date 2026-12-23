@@ -18,7 +18,7 @@ export type StepRingLoadingProps = {
 };
 
 const SIZE = 40;
-const STROKE = 5;
+const STROKE = 4;
 
 const useStyles = makeStyles((t) => ({
   root: { alignItems: 'center', justifyContent: 'center' },
@@ -143,12 +143,7 @@ function StepRingContent({
           color={t.colors.primaryEdge}
         />
       ) : null}
-      <Text
-        allowFontScaling={false}
-        variant="micro"
-        tone="title"
-        weight="medium"
-      >
+      <Text allowFontScaling={false} variant="caption" tone="title">
         {`${now}/${max}`}
       </Text>
     </View>

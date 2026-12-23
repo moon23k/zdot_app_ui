@@ -18,6 +18,7 @@ export type SiteCardAction = {
 
 export type SiteCardProps = {
   image?: string | null;
+  preview?: ReactNode;
   title: string;
   caption?: string;
   status?: ReactNode;
@@ -40,9 +41,10 @@ export type SiteCardLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const THUMB = { md: 84, lg: 132 } as const;
+const THUMB = { md: 84, lg: undefined } as const;
 const INSET = 10;
-const THUMB_RADIUS = 14;
+const THUMB_RADIUS = { md: 14, lg: 12 } as const;
+const WIDE = 16 / 10;
 const BODY_X = 6;
 const BODY_TOP = 10;
 const BODY_BOTTOM = 2;
@@ -65,6 +67,13 @@ const useStyles = makeStyles((t) => ({
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   shrink: { flexShrink: 1 },
   actions: { flexDirection: 'row', gap: t.space[2] },
+  frame: {
+    overflow: 'hidden',
+    aspectRatio: WIDE,
+    backgroundColor: t.colors.recess,
+    borderWidth: t.lineWidth.hairline,
+    borderColor: t.colors.line,
+  },
 }));
 
 export function SiteCard(props: SiteCardProps | SiteCardLoadingProps) {
@@ -90,7 +99,7 @@ function SiteCardLoading({
   );
   return (
     <View style={[s.root, style]}>
-      <SiteThumb loading height={THUMB[size]} radius={THUMB_RADIUS} />
+      <SiteThumb loading height={THUMB[size]} radius={THUMB_RADIUS[size]} />
       <View style={s.body}>
         <View style={s.text}>
           {status ? (
@@ -122,6 +131,7 @@ function SiteCardLoading({
 
 function SiteCardView({
   image,
+  preview,
   title,
   caption,
   status,
@@ -135,7 +145,17 @@ function SiteCardView({
   const s = useStyles();
   const content = (
     <>
-      <SiteThumb uri={image} height={THUMB[size]} radius={THUMB_RADIUS} />
+      {preview ? (
+        <View style={[s.frame, { borderRadius: THUMB_RADIUS[size] }]}>
+          {preview}
+        </View>
+      ) : (
+        <SiteThumb
+          uri={image}
+          height={THUMB[size]}
+          radius={THUMB_RADIUS[size]}
+        />
+      )}
       <View style={s.body}>
         <View style={s.text}>
           {status ? (

@@ -97,6 +97,36 @@ describe('StepRing', () => {
     expect(ring.props.accessibilityValue).toEqual({ min: 0, max: 5, now: 5 });
     expect(screen.getByText('5/5')).toBeTruthy();
   });
+
+  it('fills four fifths of a 4 wide ring', async () => {
+    await render(<StepRing done={4} total={5} />);
+    const turns: string[] = [];
+    const widths: number[] = [];
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) return node.forEach(walk);
+      const host = node as { props: { style?: unknown }; children?: unknown };
+      const style = StyleSheet.flatten(host.props.style as object) as {
+        borderWidth?: number;
+        transform?: { rotate?: string }[];
+      } | null;
+      if (typeof style?.borderWidth === 'number')
+        widths.push(style.borderWidth);
+      style?.transform?.forEach(
+        (item) => item.rotate && turns.push(item.rotate)
+      );
+      walk(host.children);
+    };
+    walk(screen.toJSON());
+    expect(turns).toEqual(['45deg', '153deg']);
+    expect(new Set(widths)).toEqual(new Set([4]));
+    const label = StyleSheet.flatten(screen.getByText('4/5').props.style);
+    expect(label.fontSize).toBe(
+      defaultThemes.light.typography.caption.fontSize
+    );
+    expect(label.lineHeight).toBe(16);
+    expect(label.fontWeight).toBe('400');
+  });
 });
 
 describe('Face', () => {

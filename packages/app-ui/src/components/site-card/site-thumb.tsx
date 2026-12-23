@@ -13,7 +13,7 @@ import { makeStyles } from '../../utils/styles';
 
 export type SiteThumbProps = {
   uri?: string | null;
-  height: number;
+  height?: number;
   width?: number;
   radius?: number;
   aspectRatio?: number;
@@ -23,7 +23,7 @@ export type SiteThumbProps = {
 
 export type SiteThumbLoadingProps = {
   loading: true;
-  height: number;
+  height?: number;
   width?: number;
   radius?: number;
   style?: StyleProp<ViewStyle>;
@@ -59,6 +59,7 @@ function SiteThumbLoading({
       shape="media"
       height={height}
       width={width}
+      aspectRatio={height === undefined ? SITE_ASPECT : undefined}
       radius={radius ?? t.radius.lg}
       style={style}
     />
@@ -82,6 +83,7 @@ function SiteThumbView({
       style={[
         s.root,
         { height, width, borderRadius: radius ?? t.radius.lg },
+        height === undefined && { aspectRatio },
         style,
       ]}
     >
