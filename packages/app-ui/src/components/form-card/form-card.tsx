@@ -89,7 +89,7 @@ const UNIT_GAP = 3;
 
 const useStyles = makeStyles((t) => ({
   card: {
-    paddingHorizontal: t.space[5],
+    paddingHorizontal: t.layout.screenX,
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
@@ -99,7 +99,7 @@ const useStyles = makeStyles((t) => ({
   flat: { backgroundColor: t.colors.surface },
   band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
   inner: { paddingHorizontal: t.layout.screenX },
-  head: { paddingBottom: t.space[1] + t.space[1] / 2 },
+  head: { paddingBottom: t.space[1] },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -282,14 +282,14 @@ export function FormCard({
   const top = edgeOf(shown[0]?.key);
   const bottom = edgeOf(shown[shown.length - 1]?.key);
   const head = !!(title || aside || count !== undefined);
-  const pad = flat ? t.layout.screenX : t.space[5];
+  const pad = t.layout.screenX;
   const paddingTop = flat
     ? band
       ? t.space[5]
       : 0
     : head
-      ? t.space[5]
-      : (top ?? t.space[5]);
+      ? t.space[3]
+      : (top ?? pad);
   const paddingBottom = footer
     ? 0
     : flat
@@ -298,7 +298,7 @@ export function FormCard({
           ? t.space[5]
           : t.space[2]
         : 0
-      : (bottom ?? t.space[5]);
+      : (bottom ?? pad);
   const body = (
     <>
       {head ? (

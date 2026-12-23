@@ -100,14 +100,9 @@ function PreviewRowLoading({
           {title}
         </Text>
         {caption === true ? (
-          <SkeletonText variant="eyebrow" span="mid" />
+          <SkeletonText variant="label" span="mid" />
         ) : caption ? (
-          <Text
-            numberOfLines={1}
-            variant="eyebrow"
-            tone="muted"
-            weight="regular"
-          >
+          <Text numberOfLines={1} variant="label" tone="muted" weight="regular">
             {caption}
           </Text>
         ) : null}
@@ -159,12 +154,7 @@ function PreviewRowContent({
           {title}
         </Text>
         {caption ? (
-          <Text
-            numberOfLines={1}
-            variant="eyebrow"
-            tone="muted"
-            weight="regular"
-          >
+          <Text numberOfLines={1} variant="label" tone="muted" weight="regular">
             {caption}
           </Text>
         ) : null}

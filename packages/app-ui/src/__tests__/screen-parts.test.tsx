@@ -363,20 +363,20 @@ describe('FormCard vertical inset', () => {
     expect(pad()).toMatchObject({ paddingTop: 4, paddingBottom: 4 });
   });
 
-  it('keeps 20 above a title and the full inset around other content', async () => {
+  it('keeps 12 above a title and the full inset around other content', async () => {
     const view = await render(
       <FormCard title="구성원">
         <MemberRow name="김매니저" />
       </FormCard>
     );
-    expect(pad()).toMatchObject({ paddingTop: 20, paddingBottom: 6 });
+    expect(pad()).toMatchObject({ paddingTop: 12, paddingBottom: 6 });
     await view.rerender(
       <FormCard>
         <Text>안내</Text>
         <PreviewRow title="배송" />
       </FormCard>
     );
-    expect(pad()).toMatchObject({ paddingTop: 20, paddingBottom: 4 });
+    expect(pad()).toMatchObject({ paddingTop: 16, paddingBottom: 4 });
     await view.rerender(
       <FormCard>
         <Group>
@@ -385,7 +385,7 @@ describe('FormCard vertical inset', () => {
         </Group>
       </FormCard>
     );
-    expect(pad()).toMatchObject({ paddingTop: 20, paddingBottom: 20 });
+    expect(pad()).toMatchObject({ paddingTop: 16, paddingBottom: 16 });
   });
 });
 
@@ -425,7 +425,9 @@ describe('SlotRow switchDisabled', () => {
         switchDisabled
       />
     );
-    expect(screen.getByLabelText('14:00 판매').props.disabled).toBe(true);
+    expect(
+      screen.getByLabelText('14:00 판매').props.accessibilityState
+    ).toMatchObject({ disabled: true });
   });
 });
 

@@ -115,7 +115,7 @@ describe('surface context', () => {
     const card = walk(screen.toJSON() as never).find(
       (node) =>
         flat(node.props.style).borderRadius === t.radius.xl &&
-        flat(node.props.style).paddingHorizontal === t.space[5]
+        flat(node.props.style).paddingHorizontal === t.layout.screenX
     );
     expect(card).toBeTruthy();
   });
