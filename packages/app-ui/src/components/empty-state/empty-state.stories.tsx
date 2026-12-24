@@ -118,6 +118,11 @@ function Demo() {
           />
         </View>
       </Section>
+      <Section title="section · 문구만">
+        <View style={s.card}>
+          <EmptyState variant="section" title="회차 없음" />
+        </View>
+      </Section>
     </>
   );
 }

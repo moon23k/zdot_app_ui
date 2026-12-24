@@ -66,6 +66,12 @@ const useStyles = makeStyles((t) => ({
     paddingRight: t.space[1],
   },
   sectionTitle: { flex: 1 },
+  sectionPlain: {
+    alignItems: 'center',
+    paddingHorizontal: t.space[4],
+    paddingVertical: t.space[6],
+  },
+  sectionPlainTitle: { textAlign: 'center' },
   inline: {
     flexGrow: 1,
     alignItems: 'center',
@@ -101,6 +107,16 @@ export function EmptyState({
     });
   };
   useEffect(fit, [area]);
+
+  if (variant === 'section' && !icon && !action) {
+    return (
+      <View style={[s.sectionPlain, style]}>
+        <Text variant="bodyLg" tone="muted" style={s.sectionPlainTitle}>
+          {title}
+        </Text>
+      </View>
+    );
+  }
 
   if (variant === 'section') {
     return (

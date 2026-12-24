@@ -416,6 +416,11 @@ describe('EmptyState', () => {
     );
     expect(screen.getByRole('link')).toBeTruthy();
   });
+
+  it('centers a section title that has no icon or action', async () => {
+    await render(<EmptyState variant="section" title="회차 없음" />);
+    expect(screen.getByText('회차 없음')).toHaveStyle({ textAlign: 'center' });
+  });
 });
 
 describe('Field unit', () => {
