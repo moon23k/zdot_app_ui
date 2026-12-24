@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import {
@@ -53,10 +54,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
-  on: {
-    borderColor: t.colors.primary,
-    backgroundColor: t.colors.primaryTint,
-  },
   inset: { paddingHorizontal: t.space[4] },
   swatches: { paddingHorizontal: t.space[1] },
   spaces: {
@@ -105,6 +102,7 @@ export function SectionSettings({
 }: SectionSettingsProps) {
   const t = useTheme();
   const s = useStyles();
+  const mark = useSelectMarker();
   return (
     <View style={s.root}>
       {layouts?.length && onLayoutChange ? (
@@ -121,7 +119,7 @@ export function SectionSettings({
                     onPress={() => onLayoutChange(item)}
                     style={s.cell}
                   >
-                    <View style={[s.tile, item === layout && s.on]}>
+                    <View style={[s.tile, item === layout && mark.on]}>
                       <SoftDiagram layout={item} />
                     </View>
                   </PressableBase>
@@ -155,7 +153,7 @@ export function SectionSettings({
                 onPress={() =>
                   onSpaceChange({ top: item.value, bottom: item.value })
                 }
-                style={[s.space, on && s.on]}
+                style={[s.space, on && mark.on]}
               >
                 <View
                   style={[

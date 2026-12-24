@@ -73,7 +73,6 @@ const MAP_PAD = 4;
 const FALLBACK_TALL = 1.3;
 const PEEK = 0.7;
 const FADED = 0.5;
-const TOP_BUTTON = 40;
 const PIN = 28;
 const DOCK = 54;
 const AGAIN_W = 64;
@@ -97,9 +96,9 @@ const useStyles = makeStyles((t) => ({
   },
   topGroup: { flexDirection: 'row', gap: t.space[2] },
   round: {
-    width: TOP_BUTTON,
-    height: TOP_BUTTON,
-    borderRadius: TOP_BUTTON / 2,
+    width: t.buttonSize.md,
+    height: t.buttonSize.md,
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: t.colors.deskSheet,

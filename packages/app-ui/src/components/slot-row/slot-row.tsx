@@ -22,9 +22,6 @@ export type SlotRowProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ROW_Y = 14;
-const ROW_X = 18;
-const GAP = 14;
 const TIME_WIDTH = 62;
 const TIME_TRACKING = -0.3;
 const BAR = 5;
@@ -35,9 +32,9 @@ const useStyles = makeStyles((t) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: GAP,
-    paddingVertical: ROW_Y,
-    paddingHorizontal: ROW_X,
+    gap: t.space[3],
+    paddingVertical: t.layout.rowY,
+    paddingHorizontal: t.layout.screenX,
   },
   flush: { paddingHorizontal: 0 },
   time: { width: TIME_WIDTH, letterSpacing: TIME_TRACKING },

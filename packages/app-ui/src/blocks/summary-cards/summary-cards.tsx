@@ -161,7 +161,7 @@ function SummaryHeaderLoading({
         {avatar ? <Skeleton shape="circle" width={AVATAR} /> : null}
         <View style={s.grow}>
           {title ? (
-            <Text variant="title" weight="medium" numberOfLines={1}>
+            <Text variant="title" weight="regular" numberOfLines={1}>
               {title}
             </Text>
           ) : (
@@ -215,7 +215,7 @@ function SummaryHeaderView({
         ) : null}
         {avatar !== undefined ? <Avatar size="md" uri={avatar} /> : null}
         <View style={s.grow}>
-          <Text variant="title" weight="medium" numberOfLines={1}>
+          <Text variant="title" weight="regular" numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (

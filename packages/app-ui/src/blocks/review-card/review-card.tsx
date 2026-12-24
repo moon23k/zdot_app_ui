@@ -48,7 +48,6 @@ export type ReviewScoreLoadingProps = {
 };
 
 const STAR = 14;
-const PHOTO = 56;
 const THUMB = 28;
 const MAX = 5;
 const STAR_GAP = 1;
@@ -66,7 +65,7 @@ const useStyles = makeStyles((t) => ({
   stars: { flexDirection: 'row', gap: STAR_GAP },
   author: { flex: 1 },
   photos: { flexDirection: 'row', gap: t.space[1] + t.space[1] / 2 },
-  photo: { width: PHOTO, height: PHOTO },
+  photo: { width: t.photoSize.md, height: t.photoSize.md },
   product: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -148,8 +147,8 @@ function ReviewCardLoading({
             <Skeleton
               key={i}
               shape="media"
-              width={PHOTO}
-              height={PHOTO}
+              width={t.photoSize.md}
+              height={t.photoSize.md}
               radius={t.radius.md}
             />
           ))}

@@ -107,7 +107,7 @@ const useStyles = makeStyles((t) => ({
   },
   stars: { flexDirection: 'row' },
   preview: { flex: 1 },
-  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  chevronSpace: { width: t.iconFixed.rowEnd, height: t.iconFixed.rowEnd },
   fit: { maxWidth: '100%' },
 }));
 
@@ -345,7 +345,7 @@ function BundleRowContent({
             {String(count)}
           </Text>
         )}
-        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+        <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
       </View>
     </PressableBase>
   );

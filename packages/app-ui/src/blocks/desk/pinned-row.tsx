@@ -39,7 +39,7 @@ const useStyles = makeStyles((t) => ({
   thumb: { width: THUMB },
   body: { flex: 1, minWidth: 0 },
   caption: { letterSpacing: 0 },
-  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  chevronSpace: { width: t.iconFixed.rowEnd, height: t.iconFixed.rowEnd },
   fit: { maxWidth: '100%' },
 }));
 
@@ -115,7 +115,7 @@ function PinnedRowContent({
         ) : null}
       </View>
       {onPress ? (
-        <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+        <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
       ) : null}
     </PressableBase>
   );

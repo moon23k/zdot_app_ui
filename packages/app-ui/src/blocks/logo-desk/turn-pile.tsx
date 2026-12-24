@@ -114,7 +114,6 @@ const MINI_SPOTS = [
 ];
 const CELL = 182;
 const BOX = 140;
-const UNDO = 32;
 
 const useBoardStyles = makeStyles((t) => ({
   board: {
@@ -138,8 +137,8 @@ const useBoardStyles = makeStyles((t) => ({
     zIndex: 9,
   },
   undoFace: {
-    width: UNDO,
-    height: UNDO,
+    width: t.buttonSize.sm,
+    height: t.buttonSize.sm,
     borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',

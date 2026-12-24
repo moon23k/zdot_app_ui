@@ -24,7 +24,6 @@ export type SendBarProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const FIELD = 44;
 const SEND_FROM = 0.82;
 const MARK = 20;
 
@@ -41,8 +40,8 @@ const useStyles = makeStyles((t) => ({
     borderTopColor: t.colors.muted,
   },
   attach: {
-    width: FIELD,
-    height: FIELD,
+    width: t.controlSize.sm,
+    height: t.controlSize.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -50,17 +49,17 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    borderRadius: FIELD / 2,
+    borderRadius: t.radius.full,
     backgroundColor: t.colors.muted,
   },
   mark: {
     marginLeft: t.space[3],
-    marginBottom: (FIELD - MARK) / 2,
+    marginBottom: (t.controlSize.sm - MARK) / 2,
   },
   input: {
     flex: 1,
-    minHeight: FIELD,
-    maxHeight: FIELD * 3,
+    minHeight: t.controlSize.sm,
+    maxHeight: t.controlSize.sm * 3,
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[2] + t.space[1] / 2,
     fontFamily: t.fontFamily,
@@ -72,9 +71,9 @@ const useStyles = makeStyles((t) => ({
   inputAi: { paddingLeft: t.space[2] },
   rootAttach: { paddingLeft: t.space[2] },
   send: {
-    width: FIELD,
-    height: FIELD,
-    borderRadius: FIELD / 2,
+    width: t.controlSize.sm,
+    height: t.controlSize.sm,
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },

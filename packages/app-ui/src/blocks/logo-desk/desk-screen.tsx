@@ -31,7 +31,6 @@ export type DeskScreenProps = {
   children?: ReactNode;
 };
 
-const NAV = 44;
 const PINCH_IN = 0.8;
 
 function spread(e: GestureResponderEvent): number {
@@ -76,7 +75,7 @@ const FOOTER = 80;
 
 const useStyles = makeStyles((t) => ({
   nav: {
-    height: NAV,
+    height: t.controlSize.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -84,8 +83,8 @@ const useStyles = makeStyles((t) => ({
     zIndex: 60,
   },
   navButton: {
-    width: NAV,
-    height: NAV,
+    width: t.controlSize.sm,
+    height: t.controlSize.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -152,7 +151,6 @@ export type DeskButtonProps = {
   loading?: boolean;
 };
 
-const QUIET = 52;
 const ACCENT = 60;
 const COST_MIN = 116;
 
@@ -164,7 +162,7 @@ const useButtonStyles = makeStyles((t) => ({
   },
   cost: {
     alignSelf: 'center',
-    height: QUIET,
+    height: t.buttonSize.lg,
     minWidth: COST_MIN,
     paddingHorizontal: t.space[6],
     borderRadius: t.radius.full,
@@ -212,7 +210,7 @@ export function DeskButton({
     );
   }
   const accent = kind === 'accent' && !off;
-  const size = kind === 'accent' ? ACCENT : QUIET;
+  const size = kind === 'accent' ? ACCENT : t.buttonSize.lg;
   return (
     <PressableBase
       accessibilityRole="button"

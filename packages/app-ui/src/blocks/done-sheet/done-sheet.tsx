@@ -43,7 +43,6 @@ export type DoneSheetProps = {
 
 const CIRCLE = 60;
 const CHECK = 30;
-const THUMB = 56;
 const HANDLE_WIDTH = 36;
 const HANDLE_HEIGHT = 4;
 const POP_FROM = 0.4;
@@ -100,7 +99,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.background,
   },
-  thumb: { width: THUMB, height: THUMB },
+  thumb: { width: t.photoSize.md, height: t.photoSize.md },
   url: { flex: 1, minWidth: 0 },
   tool: { backgroundColor: t.colors.surface },
   action: { marginTop: t.space[4] },

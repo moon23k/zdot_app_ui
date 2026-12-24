@@ -25,20 +25,18 @@ export type ConsentListProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const MARK = 20;
-
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[4] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
-    minHeight: MARK,
+    minHeight: t.iconSize.md,
   },
   label: { flex: 1 },
   circle: {
-    width: MARK,
-    height: MARK,
+    width: t.iconSize.md,
+    height: t.iconSize.md,
     borderRadius: t.radius.full,
     borderWidth: t.lineWidth.focus,
     borderColor: t.colors.input,
@@ -50,8 +48,8 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.primary,
   },
   plain: {
-    width: MARK,
-    height: MARK,
+    width: t.iconSize.md,
+    height: t.iconSize.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -81,7 +79,7 @@ export function ConsentList({
         accessibilityRole="checkbox"
         accessibilityState={{ checked: all }}
         onPress={() => onChangeAll(!all)}
-        touchHeight={MARK}
+        touchHeight={t.iconSize.md}
         style={s.row}
       >
         <Animated.View style={[s.circle, all && s.circleOn, pop]}>
@@ -105,13 +103,13 @@ export function ConsentList({
             accessibilityLabel={label}
             accessibilityState={{ checked: item.checked }}
             onPress={() => onChange(item.key, !item.checked)}
-            touchHeight={MARK}
+            touchHeight={t.iconSize.md}
             style={s.row}
           >
             <View style={s.plain}>
               <CheckGlyph
                 color={item.checked ? t.colors.primary : t.colors.input}
-                size={MARK}
+                size={t.iconSize.md}
               />
             </View>
             <Text style={s.label}>{label}</Text>

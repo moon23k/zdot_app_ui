@@ -35,7 +35,6 @@ const CELL_BOTTOM = 9;
 const CELL_RADIUS = 14;
 const MARK = 5;
 const COUNT_BOTTOM = 2;
-const ARROW_BOX = 32;
 const HEAD_BOTTOM = 10;
 
 const useStyles = makeStyles((t) => ({
@@ -46,8 +45,8 @@ const useStyles = makeStyles((t) => ({
   },
   title: { flex: 1 },
   arrow: {
-    width: ARROW_BOX,
-    height: ARROW_BOX,
+    width: t.buttonSize.sm,
+    height: t.buttonSize.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -109,7 +108,7 @@ export function WeekStrip<T extends string>({
               <PressableBase
                 accessibilityRole="button"
                 accessibilityLabel={prevLabel}
-                touchHeight={ARROW_BOX}
+                touchHeight={t.buttonSize.sm}
                 feedback="small"
                 disabled={!onPrev}
                 onPress={onPrev}
@@ -122,7 +121,7 @@ export function WeekStrip<T extends string>({
               <PressableBase
                 accessibilityRole="button"
                 accessibilityLabel={nextLabel}
-                touchHeight={ARROW_BOX}
+                touchHeight={t.buttonSize.sm}
                 feedback="small"
                 disabled={!onNext}
                 onPress={onNext}

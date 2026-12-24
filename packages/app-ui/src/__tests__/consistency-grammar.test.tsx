@@ -7,6 +7,10 @@ import {
 import { StyleSheet, Text, View, processColor } from 'react-native';
 import { ChoiceChips } from '../blocks/choice-art/choice-art';
 import { NumberTabs } from '../blocks/detail-studio/outline-card';
+import { SectionSettings } from '../blocks/detail-studio/section-settings';
+import { StudioTools } from '../blocks/detail-studio/studio-tools';
+import { ThumbRow } from '../blocks/detail-studio/thumb-row';
+import { RoundTools } from '../blocks/photo-edit/edit-parts';
 import { Button } from '../components/button/button';
 import { RowAction } from '../components/button/row-action';
 import { Calendar } from '../components/calendar/calendar';
@@ -508,6 +512,90 @@ describe('select marker', () => {
       marker
     );
     expect(flat(screen.getByText('8')).color).toBe(t.colors.primary);
+  });
+});
+
+describe('select marker in the studios', () => {
+  const marked = (node: unknown) => {
+    const found: unknown[] = [];
+    const walk = (at: unknown) => {
+      const item = at as { props?: { style?: unknown }; children?: unknown[] };
+      if (!item?.props) return;
+      const style = flat(item as never) as Record<string, unknown>;
+      if (style.borderColor === t.colors.primary) found.push(style);
+      expect(style.backgroundColor).not.toBe(t.colors.primaryTint);
+      item.children?.forEach(walk);
+    };
+    walk(node);
+    return found;
+  };
+
+  it('RoundTools marks the chosen tool the same way', async () => {
+    await render(
+      <RoundTools
+        items={[
+          {
+            key: 'a',
+            icon: BellGlyph,
+            label: '밝기',
+            active: true,
+            onPress: () => {},
+          },
+          { key: 'b', icon: BellGlyph, label: '대비', onPress: () => {} },
+        ]}
+      />
+    );
+    const found = marked(screen.toJSON());
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject(marker);
+    expect(flat(screen.getByText('밝기')).color).toBe(t.colors.primary);
+  });
+
+  it('StudioTools marks the chosen tool the same way', async () => {
+    await render(
+      <StudioTools
+        items={[
+          {
+            key: 'a',
+            icon: BellGlyph,
+            label: '글자',
+            active: true,
+            onPress: () => {},
+          },
+          { key: 'b', icon: BellGlyph, label: '사진', onPress: () => {} },
+        ]}
+      />
+    );
+    const found = marked(screen.toJSON());
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject(marker);
+  });
+
+  it('SectionSettings marks the chosen space the same way', async () => {
+    await render(
+      <SectionSettings
+        background="#FFFFFF"
+        onBackgroundChange={() => {}}
+        space={{ top: 3, bottom: 3 }}
+        onSpaceChange={() => {}}
+      />
+    );
+    expect(
+      flat(screen.getByRole('radio', { name: '여백 보통' }))
+    ).toMatchObject(marker);
+  });
+});
+
+describe('touch area', () => {
+  it('ThumbRow keeps the remove button at the minimum touch size', async () => {
+    await render(
+      <ThumbRow
+        items={[{ key: 'a', accessibilityLabel: '사진', onRemove: () => {} }]}
+      />
+    );
+    const button = screen.getByRole('button', { name: '사진 삭제' });
+    const { width } = flat(button) as { width: number };
+    expect(width + button.props.hitSlop * 2).toBe(t.minTouchSize);
   });
 });
 

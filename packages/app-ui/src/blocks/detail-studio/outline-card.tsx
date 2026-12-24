@@ -58,7 +58,6 @@ export type OutlineStepProps = {
 };
 
 const NUMBER = 18;
-const TAB = 40;
 const ICON_BOX = 32;
 const MAX_TEXT = 2000;
 
@@ -87,9 +86,9 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[3],
   },
   tab: {
-    width: TAB,
-    height: TAB,
-    borderRadius: TAB / 2,
+    width: t.controlSize.md,
+    height: t.controlSize.md,
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -98,9 +97,9 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
-    height: TAB,
+    height: t.controlSize.md,
     paddingHorizontal: t.space[3],
-    borderRadius: TAB / 2,
+    borderRadius: t.radius.full,
     backgroundColor: t.colors.muted,
   },
   bare: { borderWidth: 0, backgroundColor: t.colors.muted },

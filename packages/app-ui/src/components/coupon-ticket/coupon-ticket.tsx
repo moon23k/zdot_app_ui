@@ -347,7 +347,7 @@ function CouponTicketView({
       </View>
       {chevron ? (
         <View style={s.chevron}>
-          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+          <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
         </View>
       ) : null}
     </>

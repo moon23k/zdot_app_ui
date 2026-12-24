@@ -143,10 +143,7 @@ function CardFooter({
       <Text variant="label" tone="secondary">
         {footer.label}
       </Text>
-      <ChevronGlyph
-        color={t.icon.muted}
-        size={t.iconSize.sm - t.space[1] / 2}
-      />
+      <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
     </PressableBase>
   );
 }

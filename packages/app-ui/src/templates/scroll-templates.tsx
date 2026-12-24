@@ -83,7 +83,6 @@ type ScrollTemplateProps = {
 };
 
 const MEDIA = 64;
-const HERO_MEDIA = 56;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
@@ -132,8 +131,8 @@ const useStyles = makeStyles((t) => ({
   },
   heroLeadText: { flex: 1, gap: t.space[1] },
   heroMedia: {
-    width: HERO_MEDIA,
-    height: HERO_MEDIA,
+    width: t.photoSize.md,
+    height: t.photoSize.md,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -180,8 +179,8 @@ function HeroMedia({ uri, waiting }: { uri: string | null; waiting: boolean }) {
     return (
       <Skeleton
         shape="media"
-        width={HERO_MEDIA}
-        height={HERO_MEDIA}
+        width={t.photoSize.md}
+        height={t.photoSize.md}
         radius={t.radius.lg}
       />
     );

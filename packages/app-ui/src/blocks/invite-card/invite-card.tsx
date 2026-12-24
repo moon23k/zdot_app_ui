@@ -99,7 +99,7 @@ export function InviteCard({
           ) : null}
         </View>
         {onPress ? (
-          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+          <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
         ) : null}
       </>
     );

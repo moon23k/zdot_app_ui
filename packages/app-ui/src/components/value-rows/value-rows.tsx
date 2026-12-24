@@ -128,7 +128,7 @@ function ValueRowsView({ rows, style }: ValueRowsProps) {
             </Won>
           </Text>
           {row.onPress ? (
-            <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+            <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
           ) : null}
         </PressableBase>
       ))}

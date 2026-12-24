@@ -36,7 +36,6 @@ const PAGE_W = 34;
 const PAGE_H = 52;
 const ROW_ONE = 56;
 const ROW_TWO = 64;
-const ROW_Y = 10;
 const CAPTION_GAP = 1;
 const PLUS = /^\+/;
 const MINUS = /^[-−]/;
@@ -47,7 +46,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[3],
     minHeight: ROW_ONE,
-    paddingVertical: ROW_Y,
+    paddingVertical: t.layout.rowY,
   },
   two: { minHeight: ROW_TWO },
   circle: {
@@ -69,7 +68,7 @@ const useStyles = makeStyles((t) => ({
   },
   text: { flex: 1, minWidth: 0 },
   caption: { marginTop: CAPTION_GAP },
-  chevronSpace: { width: t.iconSize.sm, height: t.iconSize.sm },
+  chevronSpace: { width: t.iconFixed.rowEnd, height: t.iconFixed.rowEnd },
   sheet: { transform: [{ rotate: '90deg' }] },
   fit: { maxWidth: '100%' },
 }));
@@ -87,7 +86,7 @@ function LedgerRowLoading({
 }: LedgerRowLoadingProps) {
   const t = useTheme();
   const s = useStyles();
-  useRowEdge(t.space[1] + t.space[1] / 2);
+  useRowEdge(t.space[1]);
   return (
     <View style={[s.row, caption && s.two, style]}>
       {icon ? <Skeleton shape="circle" width={CIRCLE} /> : null}
@@ -121,7 +120,7 @@ function LedgerRowContent({
 }: LedgerRowProps) {
   const t = useTheme();
   const s = useStyles();
-  useRowEdge(t.space[1] + t.space[1] / 2);
+  useRowEdge(t.space[1]);
   const plus = PLUS.test(amount.trim());
   const minus = !plus && (muted || MINUS.test(amount.trim()));
   const kind = endOf(end, !!onPress);
@@ -177,7 +176,7 @@ function LedgerRowContent({
           testID={kind === 'sheet' ? 'row-end-sheet' : 'row-end-nav'}
           style={kind === 'sheet' && s.sheet}
         >
-          <ChevronGlyph color={t.icon.muted} size={t.iconSize.sm} />
+          <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
         </View>
       )}
     </PressableBase>

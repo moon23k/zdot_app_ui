@@ -37,14 +37,10 @@ export type MemberRowLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ROW_Y = 10;
-const ROW_X = 18;
 const ROW_ONE = 56;
 const ROW_TWO = 64;
 const CAPTION_GAP = 1;
-const CHEVRON = 14;
 const CLOSE = 18;
-const CLOSE_BOX = 32;
 const FACE = 44;
 
 const useStyles = makeStyles((t) => ({
@@ -53,8 +49,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[3],
     minHeight: ROW_ONE,
-    paddingVertical: ROW_Y,
-    paddingHorizontal: ROW_X,
+    paddingVertical: t.layout.rowY,
+    paddingHorizontal: t.layout.screenX,
   },
   two: { minHeight: ROW_TWO },
   flush: { paddingHorizontal: 0 },
@@ -67,8 +63,8 @@ const useStyles = makeStyles((t) => ({
   },
   down: { transform: [{ rotate: '90deg' }] },
   close: {
-    width: CLOSE_BOX,
-    height: CLOSE_BOX,
+    width: t.buttonSize.sm,
+    height: t.buttonSize.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -87,7 +83,7 @@ function MemberRowLoading({
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
-  useRowEdge(t.space[1] + t.space[1] / 2);
+  useRowEdge(t.space[1]);
   return (
     <View style={[s.row, caption && s.two, flush && s.flush, style]}>
       <Skeleton shape="circle" width={FACE} />
@@ -118,7 +114,7 @@ function MemberRowView({
   const t = useTheme();
   const s = useStyles();
   const flush = useContext(FlushRowContext);
-  useRowEdge(t.space[1] + t.space[1] / 2);
+  useRowEdge(t.space[1]);
   return (
     <View style={[s.row, !!caption && s.two, flush && s.flush, style]}>
       <Face uri={face?.uri} icon={icon} />
@@ -150,7 +146,7 @@ function MemberRowView({
         >
           <Text tone="muted">{role}</Text>
           <View style={s.down}>
-            <ChevronGlyph size={CHEVRON} color={t.icon.default} />
+            <ChevronGlyph size={t.iconFixed.rowEnd} color={t.icon.default} />
           </View>
         </PressableBase>
       ) : null}
@@ -160,7 +156,7 @@ function MemberRowView({
         <PressableBase
           accessibilityRole="button"
           accessibilityLabel={`${name} ${dismissLabel}`}
-          touchHeight={CLOSE_BOX}
+          touchHeight={t.buttonSize.sm}
           feedback="small"
           onPress={onDismiss}
           style={s.close}

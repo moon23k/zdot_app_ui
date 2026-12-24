@@ -34,9 +34,6 @@ export type SwatchStackProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ROW_Y = 13;
-const ROW_X = 18;
-const CHEVRON = 18;
 const SWATCH = 18;
 const SWATCH_OVERLAP = 5;
 const RING = 2;
@@ -46,8 +43,8 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[3],
-    paddingVertical: ROW_Y,
-    paddingHorizontal: ROW_X,
+    paddingVertical: t.layout.rowY,
+    paddingHorizontal: t.layout.screenX,
   },
   flush: { paddingHorizontal: 0 },
   text: { flex: 1, minWidth: 0 },
@@ -64,7 +61,7 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.surface,
   },
   swatchOverlap: { marginLeft: -SWATCH_OVERLAP - RING },
-  chevronSpace: { width: CHEVRON, height: CHEVRON },
+  chevronSpace: { width: t.iconFixed.rowEnd, height: t.iconFixed.rowEnd },
   sheet: { transform: [{ rotate: '90deg' }] },
 }));
 
@@ -172,7 +169,7 @@ function PreviewRowContent({
           testID={kind === 'sheet' ? 'row-end-sheet' : 'row-end-nav'}
           style={kind === 'sheet' && s.sheet}
         >
-          <ChevronGlyph size={CHEVRON} color={t.icon.muted} />
+          <ChevronGlyph size={t.iconFixed.rowEnd} color={t.icon.muted} />
         </View>
       )}
     </PressableBase>

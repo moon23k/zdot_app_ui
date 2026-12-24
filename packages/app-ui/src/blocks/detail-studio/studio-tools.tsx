@@ -5,6 +5,7 @@ import type { SectionAnchor } from '../../components/dropdown-menu/dropdown-menu
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -50,13 +51,14 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   priced: { gap: t.space[3] },
-  on: { backgroundColor: t.colors.primaryTint },
+  accent: { backgroundColor: t.colors.primaryTint },
   cost: { position: 'absolute', right: -t.space[3], bottom: -t.space[2] },
 }));
 
 export function StudioTools({ items, docked = true }: StudioToolsProps) {
   const t = useTheme();
   const s = useStyles();
+  const mark = useSelectMarker();
   const cells = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const priced = items.some((item) => item.cost != null);
   const press = (item: StudioToolItem) => {
@@ -101,7 +103,9 @@ export function StudioTools({ items, docked = true }: StudioToolsProps) {
               }
               style={[s.item, priced && s.priced]}
             >
-              <View style={[s.circle, hot && s.on]}>
+              <View
+                style={[s.circle, hot && (item.active ? mark.on : s.accent)]}
+              >
                 {renderIcon(item.icon, { color, size: t.iconSize.md })}
                 {item.cost != null ? (
                   <CreditBadge

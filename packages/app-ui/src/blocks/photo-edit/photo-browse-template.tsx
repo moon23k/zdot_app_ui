@@ -54,8 +54,8 @@ const useStyles = makeStyles((t) => ({
   current: {
     height: t.space[10],
     marginHorizontal: t.space[2],
-    borderWidth: t.lineWidth.selected,
-    borderColor: t.colors.title,
+    borderWidth: t.lineWidth.focus,
+    borderColor: t.colors.primary,
     borderRadius: t.radius.sm,
     overflow: 'hidden',
     backgroundColor: t.colors.muted,

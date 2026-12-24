@@ -7,6 +7,7 @@ import { FlowBar } from '../../internal/flow-bar';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { PreviewTile } from '../../internal/preview-tile';
+import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -76,10 +77,6 @@ const useStyles = makeStyles((t) => ({
     borderColor: 'transparent',
     backgroundColor: t.colors.muted,
   },
-  circleOn: {
-    borderColor: t.colors.primaryEdge,
-    backgroundColor: t.colors.primaryTint,
-  },
   ghost: { opacity: 0 },
   rail: {
     gap: t.space[1],
@@ -110,6 +107,7 @@ export function RoundTools({
 }: RoundToolsProps) {
   const t = useTheme();
   const s = useStyles();
+  const mark = useSelectMarker();
   return (
     <View
       accessibilityRole="toolbar"
@@ -134,7 +132,7 @@ export function RoundTools({
             }
             style={s.tool}
           >
-            <View style={[s.circle, on && s.circleOn]}>
+            <View style={[s.circle, on && mark.on]}>
               {renderIcon(item.icon, {
                 color: item.disabled
                   ? t.icon.disabled
@@ -147,7 +145,7 @@ export function RoundTools({
             {labels === 'none' ? null : (
               <Text
                 variant="caption"
-                tone={item.disabled ? 'disabled' : 'title'}
+                tone={item.disabled ? 'disabled' : on ? 'primary' : 'title'}
                 numberOfLines={1}
                 importantForAccessibility="no"
                 style={shown ? undefined : s.ghost}

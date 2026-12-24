@@ -10,7 +10,6 @@ export type NoticeRowProps = {
 };
 
 const DOT = 8;
-const ROW_X = 18;
 
 const useStyles = makeStyles((t) => ({
   root: {
@@ -19,7 +18,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     minHeight: t.minTouchSize,
     paddingVertical: t.space[4],
-    paddingHorizontal: ROW_X,
+    paddingHorizontal: t.layout.screenX,
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },

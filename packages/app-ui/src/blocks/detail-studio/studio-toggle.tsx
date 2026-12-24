@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
+import { Switch } from '../../components/switch/switch';
 import { haptic } from '../../internal/haptics';
-import { useSwitch } from '../../internal/motion';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type StudioToggleProps = {
@@ -23,64 +18,23 @@ export type StudioToggleListProps = {
   children: ReactNode;
 };
 
-const TRACK = 26;
-const KNOB = 22;
-
-const useStyles = makeStyles((t) => {
-  const inset = (TRACK - KNOB) / 2;
-  return {
-    list: { marginHorizontal: -t.space[4] },
-    row: {
-      height: t.controlSize.lg,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: t.space[3],
-      paddingHorizontal: t.space[5],
-    },
-    label: { flex: 1 },
-    track: {
-      width: t.controlSize.sm,
-      height: TRACK,
-      borderRadius: t.radius.full,
-    },
-    thumb: {
-      position: 'absolute',
-      top: inset,
-      left: inset,
-      width: KNOB,
-      height: KNOB,
-      borderRadius: t.radius.full,
-      backgroundColor: t.colors.raised,
-      boxShadow: t.shadow.sm,
-    },
-    extra: {
-      paddingTop: t.space[1],
-      paddingBottom: t.space[3],
-      paddingHorizontal: t.space[5],
-    },
-    off: { opacity: t.opacity.disabled },
-  };
-});
-
-function Knob({ on }: { on: boolean }) {
-  const t = useTheme();
-  const s = useStyles();
-  const travel = t.controlSize.sm - TRACK;
-  const off = t.colors.border;
-  const lit = t.colors.primary;
-  const progress = useSwitch(on, 'base');
-  const track = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.value, [0, 1], [off, lit]),
-  }));
-  const thumb = useAnimatedStyle(() => ({
-    transform: [{ translateX: travel * progress.value }],
-  }));
-  return (
-    <Animated.View testID="studio-switch" style={[s.track, track]}>
-      <Animated.View style={[s.thumb, thumb]} />
-    </Animated.View>
-  );
-}
+const useStyles = makeStyles((t) => ({
+  list: { marginHorizontal: -t.space[4] },
+  row: {
+    height: t.controlSize.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+    paddingHorizontal: t.space[5],
+  },
+  label: { flex: 1 },
+  extra: {
+    paddingTop: t.space[1],
+    paddingBottom: t.space[3],
+    paddingHorizontal: t.space[5],
+  },
+  off: { opacity: t.opacity.disabled },
+}));
 
 export function StudioToggle({
   label,
@@ -108,7 +62,13 @@ export function StudioToggle({
         <Text numberOfLines={1} tone="title" style={s.label}>
           {label}
         </Text>
-        <Knob on={value} />
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Switch value={value} onValueChange={onValueChange} />
+        </View>
       </PressableBase>
       {children ? <View style={s.extra}>{children}</View> : null}
     </View>

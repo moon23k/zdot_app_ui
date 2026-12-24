@@ -22,7 +22,6 @@ export type AxisTabsProps = {
 export const AXIS_TAB_SIZE = 62;
 
 const DOT = 4;
-const GLYPH = 20;
 
 const SPACE: IconNode = [
   ['path', { d: 'M4 6v12' }],
@@ -82,7 +81,7 @@ export function AxisTabs({ items, selected, onSelect, style }: AxisTabsProps) {
             {on ? <View style={s.dot} /> : null}
             {Glyph ? (
               <Glyph
-                size={GLYPH}
+                size={t.iconSize.md}
                 color={on ? t.colors.title : t.colors.faint}
               />
             ) : null}

@@ -1,0 +1,614 @@
+{
+  "packages/app-ui/src/adjust/axis-ruler.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/adjust/axis-tabs.tsx": {
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/adjust/dial-ruler.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 9
+    },
+    "local/title-weight": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/adjust/dial-strip.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/adjust/motion-tiles.tsx": {
+    "local/number-side": {
+      "count": 5
+    }
+  },
+  "packages/app-ui/src/adjust/photo-reel.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/adjust/ring-ruler.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/adjust/scrub-ruler.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/adjust/spectrum-plane.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/adjust/swatch-strip.tsx": {
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/blocks/alert-row/alert-row.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/alimtalk-preview/alimtalk-preview.tsx": {
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/blocks/archive-grid/archive-grid.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/brand-kit/kit-pages.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/bulk-ship-list/bulk-ship-list.tsx": {
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/blocks/color-family-tabs/color-family-tabs.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/crop-frame/crop-frame.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/desk/ai-reply-card.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/desk/asked-line.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/desk/attach-drawer.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/desk/desk-message.tsx": {
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/blocks/desk/desk-row.tsx": {
+    "local/number-const": {
+      "count": 4
+    },
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/desk/pinned-row.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/detail-editor/compare-slider.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/detail-editor/detail-canvas.tsx": {
+    "local/number-side": {
+      "count": 5
+    }
+  },
+  "packages/app-ui/src/blocks/detail-editor/layout-picker.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/canvas-tools.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/choice-rail.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/outline-card.tsx": {
+    "local/number-side": {
+      "count": 5
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/section-kind-grid.tsx": {
+    "local/number-side": {
+      "count": 8
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/space-sheet.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/studio-tools.tsx": {
+    "local/select-tint": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/detail-studio/thumb-row.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/done-sheet/done-sheet.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/logo-candidate-grid/logo-candidate-grid.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/color-shift.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/desk-screen.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/edit-choices.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/floating-card.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/harmony-board.tsx": {
+    "local/number-side": {
+      "count": 7
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/logo-spread.tsx": {
+    "local/number-side": {
+      "count": 13
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/request-strip.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/save-stage.tsx": {
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/style-fan.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 9
+    }
+  },
+  "packages/app-ui/src/blocks/logo-desk/tune-board.tsx": {
+    "local/number-side": {
+      "count": 15
+    }
+  },
+  "packages/app-ui/src/blocks/mockup-strip/mockup-strip.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/oauth-buttons/oauth-buttons.tsx": {
+    "local/number-side": {
+      "count": 10
+    }
+  },
+  "packages/app-ui/src/blocks/order-block/order-block.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/palette-block/palette-block.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/palette-pick/mood-grid.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/palette-pick/tone-rows.tsx": {
+    "local/number-side": {
+      "count": 5
+    }
+  },
+  "packages/app-ui/src/blocks/photo-edit/crop-stage.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/photo-pick-grid/photo-pick-grid.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/product-tile/product-tile.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/ratio-glyph-row/ratio-glyph-row.tsx": {
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/blocks/request-card/request-card.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/review-card/review-card.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/blocks/round-choice-row/round-choice-grid.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/section-mix/section-mix.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 12
+    }
+  },
+  "packages/app-ui/src/blocks/setup-guide/setup-guide.tsx": {
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/step-screen/step-screen.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/blocks/summary-cards/summary-cards.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/blocks/token-sample/token-sample.tsx": {
+    "local/number-side": {
+      "count": 7
+    }
+  },
+  "packages/app-ui/src/components/avatar/avatar.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/balance-hero/balance-hero.tsx": {
+    "local/title-weight": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/calendar/calendar.tsx": {
+    "local/number-side": {
+      "count": 11
+    }
+  },
+  "packages/app-ui/src/components/check-list/check-list.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/checkbox/checkbox.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/choice-cards/choice-cards.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/context-menu/context-menu.tsx": {
+    "local/number-side": {
+      "count": 6
+    }
+  },
+  "packages/app-ui/src/components/count-badge/count-badge.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/count-tabs/count-tabs.tsx": {
+    "local/number-const": {
+      "count": 4
+    },
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/components/coupon-ticket/coupon-ticket.tsx": {
+    "local/number-const": {
+      "count": 7
+    },
+    "local/number-side": {
+      "count": 11
+    }
+  },
+  "packages/app-ui/src/components/dialog/dialog.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/dropdown-menu/dropdown-menu.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/field/field.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/fill-field/fill-field.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/grid-bars/grid-bars.tsx": {
+    "local/number-const": {
+      "count": 9
+    },
+    "local/number-side": {
+      "count": 7
+    }
+  },
+  "packages/app-ui/src/components/headline/headline.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/row-end": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/icon-button/icon-button.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/item-line/item-line.tsx": {
+    "local/number-const": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/ledger-row/ledger-row.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 8
+    }
+  },
+  "packages/app-ui/src/components/list-row/list-row.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 9
+    }
+  },
+  "packages/app-ui/src/components/member-row/member-row.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/notice-row/notice-row.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/order-photo-card/order-photo-card.tsx": {
+    "local/number-const": {
+      "count": 5
+    }
+  },
+  "packages/app-ui/src/components/payment-card-face/payment-card-face.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 3
+    },
+    "local/title-weight": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/photo-slots/photo-slots.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/preview-row/preview-row.tsx": {
+    "local/number-const": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/result-mark/result-mark.tsx": {
+    "local/number-side": {
+      "count": 2
+    },
+    "local/title-weight": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/sheet/sheet.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/site-card/site-card.tsx": {
+    "local/number-const": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/components/slider/slider.tsx": {
+    "local/number-side": {
+      "count": 10
+    }
+  },
+  "packages/app-ui/src/components/slot-row/slot-row.tsx": {
+    "local/number-const": {
+      "count": 2
+    },
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/components/stat-strip/stat-strip.tsx": {
+    "local/number-const": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/status-steps/status-steps.tsx": {
+    "local/number-side": {
+      "count": 25
+    }
+  },
+  "packages/app-ui/src/components/store-card/store-card.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/components/thumb-strip/thumb-strip.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/time-wheel/time-wheel.tsx": {
+    "local/number-const": {
+      "count": 1
+    },
+    "local/number-side": {
+      "count": 4
+    }
+  },
+  "packages/app-ui/src/components/toast/toast.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/components/week-strip/week-strip.tsx": {
+    "local/number-const": {
+      "count": 5
+    },
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/components/wizard-steps/wizard-steps.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/internal/checker.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/internal/preview-tile.tsx": {
+    "local/select-tint": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/internal/sheet-head.tsx": {
+    "local/number-side": {
+      "count": 2
+    }
+  },
+  "packages/app-ui/src/sortable/section-board.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
+  "packages/app-ui/src/sortable/space-handle.tsx": {
+    "local/number-side": {
+      "count": 3
+    }
+  },
+  "packages/app-ui/src/templates/scroll-templates.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  }
+}

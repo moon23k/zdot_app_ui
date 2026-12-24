@@ -308,7 +308,7 @@ describe('rows inside FormCard', () => {
     const view = await render(rows);
     for (const name of ['배송', '김매니저', '14:00']) {
       expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(
-        18
+        light.layout.screenX
       );
     }
     await view.rerender(<FormCard>{rows}</FormCard>);
@@ -369,7 +369,7 @@ describe('FormCard vertical inset', () => {
         <MemberRow name="김매니저" />
       </FormCard>
     );
-    expect(pad()).toMatchObject({ paddingTop: 12, paddingBottom: 6 });
+    expect(pad()).toMatchObject({ paddingTop: 12, paddingBottom: 4 });
     await view.rerender(
       <FormCard>
         <Text>안내</Text>

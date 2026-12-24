@@ -5,6 +5,7 @@ import prettier from 'eslint-plugin-prettier';
 import { defineConfig } from 'eslint/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import local from './scripts/eslint-design.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,16 +74,19 @@ const ICON_SIZE = [
   {
     selector:
       'JSXOpeningElement[name.name=/Glyph$|^HeaderIconButton$/] > JSXAttribute[name.name="size"] > JSXExpressionContainer > Literal',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
+    message:
+      '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
   {
     selector:
       'CallExpression[callee.name="renderIcon"] Property[key.name="size"] > Literal',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
+    message:
+      '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
   {
     selector: 'VariableDeclarator[id.name=/ICON$/][init.type="Literal"]',
-    message: '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
+    message:
+      '아이콘 크기는 t.iconSize(16 · 20 · 24)나 용도 고정 t.iconFixed(줄 끝 18 · 하단 탭 26)를 쓰세요.',
   },
 ];
 
@@ -182,6 +186,19 @@ export default defineConfig([
     files: DRAWING,
     ignores: NOT_SOURCE,
     rules: restrict(...WEIGHT),
+  },
+  {
+    files: [`${SRC}/**/*.{ts,tsx}`],
+    ignores: [...NOT_SOURCE, ...DRAWING],
+    plugins: { local },
+    rules: {
+      'local/number-const': 'error',
+      'local/number-side': 'error',
+      'local/row-end': 'error',
+      'local/select-tint': 'error',
+      'local/select-dark': 'error',
+      'local/title-weight': 'error',
+    },
   },
   {
     files: [`${SRC}/**/*.{ts,tsx}`],

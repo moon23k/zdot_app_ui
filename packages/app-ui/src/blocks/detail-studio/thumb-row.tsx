@@ -28,14 +28,13 @@ const REMOVE = 20;
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   tile: {
-    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.md,
     backgroundColor: t.colors.muted,
   },
   add: { backgroundColor: t.colors.background },
-  photo: { width: '100%', height: '100%' },
+  photo: { width: '100%', height: '100%', borderRadius: t.radius.md },
   remove: {
     position: 'absolute',
     top: t.space[1],
@@ -89,7 +88,7 @@ export function ThumbRow({
           {item.onRemove ? (
             <PressableBase
               onPress={item.onRemove}
-              hitSlop={t.space[2]}
+              hitSlop={(t.minTouchSize - REMOVE) / 2}
               accessibilityRole="button"
               accessibilityLabel={`${item.accessibilityLabel} 삭제`}
               style={s.remove}
