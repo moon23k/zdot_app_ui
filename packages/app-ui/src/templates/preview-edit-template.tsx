@@ -32,6 +32,7 @@ export type PreviewEditChoice = {
   artOnly?: boolean;
   selected: boolean;
   disabled?: boolean;
+  reason?: string;
   onPress: () => void;
 };
 
@@ -225,13 +226,15 @@ function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
   const t = useTheme();
   const s = useStyles();
   const { selected } = choice;
+  const reason = choice.disabled ? choice.reason : undefined;
   return (
     <PressableBase
       accessibilityRole="button"
-      accessibilityLabel={choice.label}
+      accessibilityLabel={reason ? `${choice.label} ${reason}` : choice.label}
       accessibilityState={{ selected, disabled: choice.disabled }}
       feedback="small"
       disabled={choice.disabled}
+      disabledStyle={reason ? s.tabOff : undefined}
       onPress={() => {
         haptic('select');
         choice.onPress();
@@ -248,10 +251,10 @@ function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
         <Text
           variant="eyebrow"
           weight="regular"
-          tone={selected ? 'primary' : 'title'}
+          tone={selected ? 'primary' : reason ? 'muted' : 'title'}
           numberOfLines={1}
         >
-          {choice.label}
+          {reason ? `${choice.label} · ${reason}` : choice.label}
         </Text>
       )}
     </PressableBase>

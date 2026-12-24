@@ -27,6 +27,7 @@ export type TimeWheelProps = {
   endLabel?: string;
   hourLabel?: string;
   minuteLabel?: string;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -67,6 +68,7 @@ const useStyles = makeStyles((t) => ({
   wheel: { width: COLUMN, height: ROW * VISIBLE },
   track: { paddingVertical: ROW * ((VISIBLE - 1) / 2) },
   cell: { height: ROW, alignItems: 'center', justifyContent: 'center' },
+  off: { opacity: t.opacity.disabled },
 }));
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -191,6 +193,7 @@ export function TimeWheel({
   endLabel = '종료',
   hourLabel = '시',
   minuteLabel = '분',
+  disabled = false,
   style,
 }: TimeWheelProps) {
   const s = useStyles();
@@ -232,7 +235,12 @@ export function TimeWheel({
   };
 
   return (
-    <View style={style}>
+    <View
+      style={[disabled && s.off, style]}
+      pointerEvents={disabled ? 'none' : 'auto'}
+      accessibilityElementsHidden={disabled}
+      importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
+    >
       <View style={s.head}>
         {head('start', startLabel)}
         <Text variant="screenTitle" tone="disabled" style={s.dash}>
