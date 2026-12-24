@@ -181,6 +181,7 @@ export * from './templates';
 export * from './components/face';
 export * from './components/dot-label';
 export * from './components/circle-actions';
+export * from './components/menu-grid';
 export * from './components/site-card';
 export * from './components/order-photo-card';
 export * from './components/headline';
