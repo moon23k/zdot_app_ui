@@ -1,6 +1,8 @@
 import {
+  isValidElement,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentRef,
   type ReactNode,
   type Ref,
@@ -29,6 +31,7 @@ import {
   LeadRoot,
   SectionRoot,
   SurfaceScope,
+  flatten,
   type Surface,
 } from '../internal/surface';
 import type { LoadStatus } from '../theme/contract';
@@ -36,6 +39,7 @@ import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
   BottomBar,
+  ListSection,
   Notice,
   type BottomBarSummary,
   type TemplateAction,
@@ -120,6 +124,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[5],
     borderRadius: t.radius.xl,
   },
+  heroCardGap: { marginBottom: t.layout.groupGap },
   heroLead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -198,7 +203,27 @@ function HeroMedia({ uri, waiting }: { uri: string | null; waiting: boolean }) {
   );
 }
 
-function HeroBlock({ hero, card }: { hero: TemplateHero; card: boolean }) {
+function startsWithCards(children: ReactNode) {
+  const first = flatten(children)[0]?.node;
+  if (
+    !isValidElement<ComponentProps<typeof ListSection>>(first) ||
+    first.type !== ListSection
+  ) {
+    return false;
+  }
+  const { inset, title, card } = first.props;
+  return !!inset && !title && !card;
+}
+
+function HeroBlock({
+  hero,
+  card,
+  gap,
+}: {
+  hero: TemplateHero;
+  card: boolean;
+  gap: boolean;
+}) {
   const t = useTheme();
   const s = useStyles();
   const heroCopyIcon = t.iconSize.sm;
@@ -265,7 +290,7 @@ function HeroBlock({ hero, card }: { hero: TemplateHero; card: boolean }) {
     ) : null;
   return (
     <View
-      style={[s.hero, card && s.heroCard]}
+      style={[s.hero, card && s.heroCard, gap && s.heroCardGap]}
       accessibilityState={
         hero.status ? { busy: hero.status === 'loading' } : undefined
       }
@@ -378,7 +403,17 @@ function ScrollTemplate({
                   <View style={s.headerGap} />
                 </>
               ) : null}
-              {hero ? <HeroBlock hero={hero} card={!plain} /> : null}
+              {hero ? (
+                <HeroBlock
+                  hero={hero}
+                  card={!plain}
+                  gap={
+                    !plain &&
+                    !(heading || top || notice) &&
+                    startsWithCards(children)
+                  }
+                />
+              ) : null}
               {heading ? (
                 <View style={s.heading}>
                   {heading.image !== undefined ? (

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import {
+  CardBlock,
   DashboardTemplate,
   DetailTemplate,
   FormCard,
@@ -92,6 +93,48 @@ describe('surface context', () => {
     expect(pulled()).toBe(false);
     expect(screen.getByText('신규 주문')).toBeTruthy();
     expect(colorOf('신규 주문')).toBe(t.colors.secondaryForeground);
+  });
+
+  it('spaces a hero card from the first card like the cards below it', async () => {
+    const hero = { title: '반품 요청', status: 'ready' } as const;
+    const card = (
+      <FormCard title="주문">
+        <ListRow title="윤서연" />
+      </FormCard>
+    );
+    const gap = () => {
+      const block = walk(screen.toJSON() as never).find((node) => {
+        const style = flat(node.props.style);
+        return (
+          style.borderRadius === t.radius.xl &&
+          style.marginHorizontal === t.layout.screenX
+        );
+      });
+      expect(block).toBeTruthy();
+      return flat(block?.props.style).marginBottom ?? 0;
+    };
+    const view = await render(
+      <DetailTemplate surface="card" hero={hero}>
+        <ListSection inset>{card}</ListSection>
+      </DetailTemplate>
+    );
+    expect(gap()).toBe(t.layout.groupGap);
+    await view.rerender(
+      <DetailTemplate
+        surface="card"
+        hero={hero}
+        notice={{ reason: 'error', text: '환불 대기' }}
+      >
+        <ListSection inset>{card}</ListSection>
+      </DetailTemplate>
+    );
+    expect(gap()).toBe(0);
+    await view.rerender(
+      <DetailTemplate surface="card" hero={hero}>
+        <CardBlock>{card}</CardBlock>
+      </DetailTemplate>
+    );
+    expect(gap()).toBe(0);
   });
 
   it('sizes a worded hero title by titleSize', async () => {
