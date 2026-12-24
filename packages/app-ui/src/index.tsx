@@ -197,6 +197,7 @@ export * from './components/ledger-row';
 export * from './components/member-row';
 export * from './components/store-card';
 export * from './components/grid-bars';
+export * from './components/trend-head';
 export * from './components/total-bar';
 export * from './components/balance-hero';
 export * from './components/notice-row';
