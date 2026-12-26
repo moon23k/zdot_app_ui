@@ -37,6 +37,13 @@ export const AllVariants: StoryObj<typeof meta> = {
         defaultValue="30,000"
       />
       <Field
+        label="할인 금액"
+        unit="원"
+        unitAlign="start"
+        keyboardType="number-pad"
+        defaultValue="3,000"
+      />
+      <Field
         label="연락처"
         defaultValue="010-12"
         error="번호를 끝까지 입력해 주세요"

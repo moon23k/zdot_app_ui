@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { Column, Section } from '../../__stories__/helpers';
+import { FormCard } from '../form-card/form-card';
 import { ValueRows } from './value-rows';
 
 const rows = [
@@ -11,6 +12,12 @@ const rows = [
     note: { text: '결제 완료', tone: 'success' as const },
   },
   { label: '12월 8일부터', value: '33,000원', tone: 'warning' as const },
+];
+
+const listRows = [
+  { label: '요청자', value: '김민지' },
+  { label: '객실', value: '2개', caption: '스탠다드 · 디럭스' },
+  { label: '합계', value: '90,000원' },
 ];
 
 const meta = {
@@ -57,6 +64,28 @@ export const Struck: StoryObj<typeof meta> = {
             { label: '조정', value: '−14,000원' },
           ]}
         />
+      </Section>
+    </Column>
+  ),
+};
+
+export const List: StoryObj<typeof meta> = {
+  args: { rows },
+  render: () => (
+    <Column>
+      <Section title="목록 줄">
+        <FormCard>
+          <ValueRows variant="list" rows={listRows} />
+        </FormCard>
+      </Section>
+      <Section title="목록 줄 · 불러오는 중">
+        <FormCard>
+          <ValueRows
+            variant="list"
+            loading
+            rows={listRows.map((row) => row.label)}
+          />
+        </FormCard>
       </Section>
     </Column>
   ),

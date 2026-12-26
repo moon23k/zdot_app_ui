@@ -1,8 +1,11 @@
+import { Children, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { RowEdgeContext, useRowEdge } from '../../internal/flush-row';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { ListRow } from '../list-row/list-row';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Won } from '../text/figures';
 import { Text, type TextTone } from '../text/text';
@@ -19,13 +22,35 @@ export type ValueRow = {
   onPress?: () => void;
 };
 
+export type ValueListRow = {
+  id?: string;
+  label: string;
+  value?: string;
+  caption?: string;
+  labelLines?: number;
+};
+
+export type ValueRowsListProps = {
+  variant: 'list';
+  rows: readonly ValueListRow[];
+  loading?: false;
+};
+
+export type ValueRowsListLoadingProps = {
+  variant: 'list';
+  loading: true;
+  rows: readonly string[] | number;
+};
+
 export type ValueRowsProps = {
+  variant?: 'compact';
   rows: readonly ValueRow[];
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
 
 export type ValueRowsLoadingProps = {
+  variant?: 'compact';
   loading: true;
   rows: readonly string[] | number;
   style?: StyleProp<ViewStyle>;
@@ -50,15 +75,82 @@ const useStyles = makeStyles((t) => ({
   valueLoading: { flex: 1, alignItems: 'flex-end' },
 }));
 
-export function ValueRows(props: ValueRowsProps | ValueRowsLoadingProps) {
+export function ValueRows(
+  props:
+    | ValueRowsProps
+    | ValueRowsLoadingProps
+    | ValueRowsListProps
+    | ValueRowsListLoadingProps
+) {
+  if (props.variant === 'list') {
+    return props.loading ? (
+      <ValueListLoading rows={props.rows} />
+    ) : (
+      <ValueList rows={props.rows} />
+    );
+  }
   if (props.loading) return <ValueRowsLoading {...props} />;
   return <ValueRowsView {...props} />;
 }
 
+function NoRows() {
+  useRowEdge(null);
+  return null;
+}
+
+function AsOneSlot({ children }: { children: ReactNode }) {
+  const [first, ...rest] = Children.toArray(children);
+  if (!first) return <NoRows />;
+  return (
+    <>
+      {first}
+      <RowEdgeContext.Provider value={null}>{rest}</RowEdgeContext.Provider>
+    </>
+  );
+}
+
+function ValueList({ rows }: { rows: readonly ValueListRow[] }) {
+  return (
+    <AsOneSlot>
+      {rows.map((row) => (
+        <ListRow
+          key={row.id ?? row.label}
+          tone="info"
+          title={row.label}
+          titleLines={row.labelLines}
+          description={row.caption}
+          value={row.value}
+        />
+      ))}
+    </AsOneSlot>
+  );
+}
+
+function labelsOf(rows: readonly string[] | number) {
+  return typeof rows === 'number'
+    ? Array.from({ length: rows }, () => null)
+    : rows;
+}
+
+function ValueListLoading({ rows }: { rows: readonly string[] | number }) {
+  return (
+    <AsOneSlot>
+      {labelsOf(rows).map((label, i) => (
+        <ListRow
+          key={label ?? i}
+          loading
+          tone="info"
+          title={label ?? undefined}
+          value
+        />
+      ))}
+    </AsOneSlot>
+  );
+}
+
 function ValueRowsLoading({ rows, style }: ValueRowsLoadingProps) {
   const s = useStyles();
-  const labels =
-    typeof rows === 'number' ? Array.from({ length: rows }, () => null) : rows;
+  const labels = labelsOf(rows);
   return (
     <View style={[s.root, style]}>
       {labels.map((label, i) => (

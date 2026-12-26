@@ -54,6 +54,7 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
   trailingLabel?: string;
   submit?: FieldSubmit;
   unit?: string;
+  unitAlign?: 'end' | 'start';
   valid?: boolean;
   showCount?: boolean;
   required?: boolean;
@@ -160,6 +161,7 @@ export function FieldBase({
   trailingLabel,
   submit,
   unit,
+  unitAlign = 'end',
   valid,
   showCount = false,
   required = false,
@@ -278,7 +280,7 @@ export function FieldBase({
           style={[
             s.input,
             input.multiline && s.multiInput,
-            !!unit && s.unitInput,
+            !!unit && unitAlign === 'end' && s.unitInput,
           ]}
           onFocus={(e) => {
             setFocused(true);
@@ -294,7 +296,7 @@ export function FieldBase({
             onBlur?.(e);
           }}
         />
-        {unit ? (
+        {unit && unitAlign === 'end' ? (
           <Text variant="bodyLg" tone="muted">
             {unit}
           </Text>
@@ -320,6 +322,10 @@ export function FieldBase({
           />
         ) : trailing ? (
           renderIcon(trailing, icon)
+        ) : unit && unitAlign === 'start' ? (
+          <Text variant="body" tone="muted">
+            {unit}
+          </Text>
         ) : null}
         {submit ? (
           <PressableBase
