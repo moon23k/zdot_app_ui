@@ -1,19 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  View,
-  type LayoutChangeEvent,
-} from 'react-native';
-import Animated from 'react-native-reanimated';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
+import { SegmentedControl } from '../components/segmented-control/segmented-control';
 import { Text } from '../components/text/text';
 import { ToastHost } from '../components/toast/toast';
 import { MobileGlyph, MonitorGlyph } from '../internal/glyphs';
 import { haptic } from '../internal/haptics';
 import { renderIcon, type IconSlot } from '../internal/icon';
-import { IconTip, useIconTip } from '../internal/icon-tip';
 import { PressableBase } from '../internal/pressable-base';
-import { useSlide } from '../internal/use-slide';
 import {
   BackdropScope,
   useBackdropColor,
@@ -86,30 +80,6 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.groupGap,
     paddingBottom: t.space[2],
   },
-  segment: {
-    height: t.space[10],
-    flexDirection: 'row',
-    padding: t.space[1],
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.border,
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.space[1],
-    minWidth: t.space[12],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.full,
-  },
-  thumb: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.sm,
-  },
   compare: {
     height: t.space[8],
     justifyContent: 'center',
@@ -171,57 +141,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1],
   },
 }));
-
-function DeviceOption({
-  label,
-  icon,
-  note,
-  selected,
-  tip,
-  onPress,
-  onHold,
-  onLayout,
-}: {
-  label: string;
-  icon: IconSlot;
-  note?: string;
-  selected: boolean;
-  tip: boolean;
-  onPress: () => void;
-  onHold: () => void;
-  onLayout: (event: LayoutChangeEvent) => void;
-}) {
-  const t = useTheme();
-  const s = useStyles();
-  return (
-    <PressableBase
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-      accessibilityLabel={note ? `${label} ${note}` : label}
-      feedback="none"
-      touchHeight={t.space[8]}
-      onPress={onPress}
-      onLongPress={onHold}
-      onLayout={onLayout}
-      style={s.option}
-    >
-      {renderIcon(icon, {
-        color: selected ? t.colors.title : t.colors.mutedForeground,
-        size: t.iconSize.sm,
-      })}
-      {note ? (
-        <Text
-          variant="eyebrow"
-          tone={selected ? 'primary' : 'secondary'}
-          numberOfLines={1}
-        >
-          {note}
-        </Text>
-      ) : null}
-      {tip ? <IconTip label={label} /> : null}
-    </PressableBase>
-  );
-}
 
 function ChoiceTile({ choice }: { choice: PreviewEditChoice }) {
   const t = useTheme();
@@ -323,8 +242,6 @@ export function PreviewEditTemplate({
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);
-  const slide = useSlide(device);
-  const deviceTip = useIconTip();
   const [comparing, setComparing] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
   const bare = tray === null && !tools.length && !choices?.length;
@@ -355,29 +272,15 @@ export function PreviewEditTemplate({
           }
         />
         <View style={s.row}>
-          <View accessibilityRole="tablist" style={s.segment}>
-            <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
-            {DEVICES.map((option) => {
-              const selected = option.value === device;
-              return (
-                <DeviceOption
-                  key={option.value}
-                  label={option.label}
-                  icon={option.icon}
-                  note={deviceNotes?.[option.value]}
-                  selected={selected}
-                  tip={deviceTip.tip === option.value}
-                  onHold={() => deviceTip.show(option.value)}
-                  onPress={() => {
-                    if (selected) return;
-                    haptic('select');
-                    onDeviceChange(option.value);
-                  }}
-                  onLayout={slide.measure(option.value)}
-                />
-              );
-            })}
-          </View>
+          <SegmentedControl
+            variant="pill"
+            items={DEVICES.map((option) => ({
+              ...option,
+              note: deviceNotes?.[option.value],
+            }))}
+            value={device}
+            onValueChange={onDeviceChange}
+          />
           {onCompareChange ? (
             <PressableBase
               onPress={() => {}}

@@ -37,7 +37,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'flex-start',
     paddingVertical: t.space[3] - EDGE,
   },
-  on: { borderColor: t.colors.title, backgroundColor: t.colors.surface },
+  on: { borderColor: t.colors.primary, backgroundColor: t.colors.surface },
   label: { minWidth: LABEL },
   input: {
     flex: 1,

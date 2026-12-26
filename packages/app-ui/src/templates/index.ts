@@ -41,6 +41,8 @@ export type {
   DesignPickTemplateProps,
   DesignPickTool,
 } from './design-pick-template';
+export { SheetSave } from './sheet-save';
+export type { SheetSaveProps } from './sheet-save';
 export { SheetBlock, SheetFormTemplate } from './sheet-form-template';
 export type {
   SheetBlockProps,

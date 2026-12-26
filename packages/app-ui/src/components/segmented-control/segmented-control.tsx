@@ -10,6 +10,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
+import { SegmentedPill, type SegmentedPillProps } from './segmented-pill';
 
 export type SegmentedControlItem<T extends string> = {
   value: T;
@@ -19,7 +20,11 @@ export type SegmentedControlItem<T extends string> = {
   count?: number;
 };
 
-export type SegmentedControlProps<T extends string> = {
+export type SegmentedControlProps<T extends string> =
+  SegmentedBarProps<T> | SegmentedPillProps<T>;
+
+type SegmentedBarProps<T extends string> = {
+  variant?: 'bar';
   items: readonly SegmentedControlItem<T>[];
   value: T;
   onValueChange: (value: T) => void;
@@ -63,14 +68,23 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
-export function SegmentedControl<T extends string>({
+export function SegmentedControl<T extends string>(
+  props: SegmentedControlProps<T>
+) {
+  if (props.variant === 'pill') {
+    return <SegmentedPill {...props} />;
+  }
+  return <SegmentedBar {...props} />;
+}
+
+function SegmentedBar<T extends string>({
   items,
   value,
   onValueChange,
   size = 'md',
   tone = 'neutral',
   style,
-}: SegmentedControlProps<T>) {
+}: SegmentedBarProps<T>) {
   const t = useTheme();
   const s = useStyles();
   const lg = size === 'lg';

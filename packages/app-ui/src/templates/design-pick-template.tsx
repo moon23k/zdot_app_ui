@@ -1,16 +1,9 @@
 import type { ReactNode } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
+import { View } from 'react-native';
+import { SegmentedControl } from '../components/segmented-control/segmented-control';
 import { Text } from '../components/text/text';
 import { ChevronGlyph } from '../internal/glyphs';
-import { haptic } from '../internal/haptics';
-import { useSwitch } from '../internal/motion';
 import { PressableBase } from '../internal/pressable-base';
-import { SteadyText } from '../internal/steady-text';
-import { useSlide } from '../internal/use-slide';
 import {
   BackdropScope,
   useBackdropColor,
@@ -50,7 +43,6 @@ export type DesignPickTemplateProps<T extends string> = {
 };
 
 const BAR_BORDER = 1;
-const ROOMY = 3;
 
 export function designPickBarSpace(bottomInset = 0): number {
   const gap = tokens.space[2];
@@ -71,41 +63,6 @@ const useStyles = makeStyles((t) => ({
     bottom: 0,
     justifyContent: 'center',
   },
-  segment: {
-    height: t.controlSize.sm,
-    flexDirection: 'row',
-    padding: t.space[1],
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.border,
-  },
-  option: {
-    minWidth: t.space[16],
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.full,
-  },
-  tight: {
-    minWidth: t.space[10],
-    paddingHorizontal: t.space[2],
-  },
-  thumb: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.sm,
-  },
-  label: {
-    fontFamily: t.fontFamily,
-    fontSize: t.typography.label.fontSize,
-    letterSpacing: t.typography.label.letterSpacing,
-    lineHeight: t.typography.label.lineHeight,
-    fontWeight: t.weight.medium,
-    color: t.colors.secondaryForeground,
-  },
-  strong: { fontWeight: t.weight.medium },
   stage: { flex: 1, overflow: 'hidden' },
   bar: {
     position: 'absolute',
@@ -142,50 +99,6 @@ const useStyles = makeStyles((t) => ({
   toolOn: { backgroundColor: t.colors.muted },
   go: { flex: 1 },
 }));
-
-function Option({
-  label,
-  selected,
-  tight,
-  onPress,
-  onLayout,
-}: {
-  label: string;
-  selected: boolean;
-  tight: boolean;
-  onPress: () => void;
-  onLayout: (event: LayoutChangeEvent) => void;
-}) {
-  const t = useTheme();
-  const s = useStyles();
-  const on = useSwitch(selected, 'base');
-  const idle = t.colors.secondaryForeground;
-  const ink = t.colors.title;
-  const tone = useAnimatedStyle(() => ({
-    color: interpolateColor(on.value, [0, 1], [idle, ink]),
-  }));
-  return (
-    <PressableBase
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-      accessibilityLabel={label}
-      feedback="none"
-      touchHeight={t.controlSize.sm - t.space[2]}
-      onPress={onPress}
-      onLayout={onLayout}
-      style={[s.option, tight && s.tight]}
-    >
-      <SteadyText
-        selected={selected}
-        style={s.label}
-        strongStyle={s.strong}
-        animatedStyle={tone}
-      >
-        {label}
-      </SteadyText>
-    </PressableBase>
-  );
-}
 
 function Tool({ tool }: { tool: DesignPickTool }) {
   const s = useStyles();
@@ -228,7 +141,6 @@ export function DesignPickTemplate<T extends string>({
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);
-  const slide = useSlide(value);
   return (
     <View style={[s.root, { paddingTop: topInset, backgroundColor: bg }]}>
       <BackdropScope backdrop={backdrop}>
@@ -243,26 +155,13 @@ export function DesignPickTemplate<T extends string>({
               />
             </View>
           ) : null}
-          <View accessibilityRole="tablist" style={s.segment}>
-            <Animated.View pointerEvents="none" style={[s.thumb, slide.box]} />
-            {options.map((option) => {
-              const selected = option.value === value;
-              return (
-                <Option
-                  key={option.value}
-                  label={option.label}
-                  selected={selected}
-                  tight={options.length > ROOMY}
-                  onPress={() => {
-                    if (selected) return;
-                    haptic('select');
-                    onValueChange(option.value);
-                  }}
-                  onLayout={slide.measure(option.value)}
-                />
-              );
-            })}
-          </View>
+          <SegmentedControl
+            variant="pill"
+            size="lg"
+            items={options}
+            value={value}
+            onValueChange={onValueChange}
+          />
         </View>
         <View style={s.stage}>{preview}</View>
         <View style={[s.bar, { bottom: bottomInset + t.space[2] }]}>
