@@ -4,6 +4,8 @@ import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
 import { SteadyText } from '../../internal/steady-text';
 import { useSlide } from '../../internal/use-slide';
+import { useTheme } from '../../theme/theme-provider';
+import type { Theme } from '../../types';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
@@ -28,9 +30,19 @@ const LINE = 2;
 const DOT = 6;
 const DOT_SHIFT = -4;
 
+const tabHeight = (t: Theme) =>
+  TAB_TOP + t.typography.body.lineHeight + TAB_BOTTOM;
+const touchReach = (t: Theme) =>
+  Math.max(0, Math.ceil((t.minTouchSize - tabHeight(t)) / 2));
+
 const useStyles = makeStyles((t) => ({
   root: { borderBottomWidth: 1, borderBottomColor: t.colors.line },
-  content: { gap: GAP, paddingHorizontal: t.layout.screenX },
+  scroll: { marginVertical: -touchReach(t) },
+  content: {
+    gap: GAP,
+    paddingHorizontal: t.layout.screenX,
+    paddingVertical: touchReach(t),
+  },
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -40,7 +52,7 @@ const useStyles = makeStyles((t) => ({
   line: {
     position: 'absolute',
     left: 0,
-    bottom: 0,
+    bottom: touchReach(t),
     height: LINE,
     borderRadius: LINE,
     backgroundColor: t.colors.primary,
@@ -73,6 +85,7 @@ export function CountTabs<T extends string>({
   onValueChange,
   style,
 }: CountTabsProps<T>) {
+  const t = useTheme();
   const s = useStyles();
   const slide = useSlide(value);
   return (
@@ -81,6 +94,7 @@ export function CountTabs<T extends string>({
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
+        style={s.scroll}
         contentContainerStyle={s.content}
       >
         {items.map((item) => {
@@ -95,6 +109,7 @@ export function CountTabs<T extends string>({
               accessibilityState={{ selected }}
               accessibilityLabel={dot ? `${name}, 새 알림` : name}
               feedback={selected ? 'none' : 'row'}
+              touchHeight={tabHeight(t)}
               onPress={() => {
                 if (selected) return;
                 haptic('select');

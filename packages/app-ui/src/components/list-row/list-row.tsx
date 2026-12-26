@@ -1034,6 +1034,7 @@ function ListRowContent({
         accessible={accessible ?? (accessibilityLabel ? true : undefined)}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
+        accessibilityState={pending ? { busy: true } : undefined}
         style={rowStyle}
       >
         {content}
@@ -1044,6 +1045,11 @@ function ListRowContent({
     <PressableBase
       {...rest}
       {...selectionProps}
+      accessibilityState={{
+        ...rest.accessibilityState,
+        ...selectionProps?.accessibilityState,
+        busy: pending,
+      }}
       disabled={pending || rest.disabled}
       onPress={
         selection

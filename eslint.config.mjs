@@ -202,6 +202,12 @@ export default defineConfig([
   },
   {
     files: [`${SRC}/**/*.{ts,tsx}`],
+    ignores: NOT_SOURCE,
+    plugins: { local },
+    rules: { 'local/layer-up': 'error' },
+  },
+  {
+    files: [`${SRC}/**/*.{ts,tsx}`],
     ignores: [...NOT_SOURCE, ...RAW_TEXT],
     rules: {
       'no-restricted-imports': [

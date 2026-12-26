@@ -77,7 +77,7 @@ export function FillField({
       <TextInput
         ref={ref}
         accessibilityLabel={input.accessibilityLabel ?? label}
-        placeholderTextColor={t.colors.faint}
+        placeholderTextColor={t.colors.secondaryForeground}
         maxFontSizeMultiplier={t.maxFontScale}
         multiline={multi}
         onFocus={(event) => {

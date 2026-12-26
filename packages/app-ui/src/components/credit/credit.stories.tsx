@@ -15,7 +15,7 @@ import {
   CreditMeter,
   CreditPill,
 } from './credit';
-import { ChargeRow } from './charge-row';
+import { ChargeRow } from '../charge-row/charge-row';
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },

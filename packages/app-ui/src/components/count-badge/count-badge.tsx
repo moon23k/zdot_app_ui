@@ -1,6 +1,9 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { COUNT_MAX, countBadgeText } from '../../internal/count-text';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
+
+export { countBadgeText };
 
 export type CountBadgeProps = {
   count: number;
@@ -10,12 +13,6 @@ export type CountBadgeProps = {
 };
 
 const SIZE = 18;
-const MAX = 99;
-
-export function countBadgeText(count: number, max = MAX) {
-  const whole = Math.floor(count);
-  return whole > max ? `${max}+` : String(whole);
-}
 
 const useStyles = makeStyles((t) => ({
   badge: {
@@ -31,7 +28,7 @@ const useStyles = makeStyles((t) => ({
 
 export function CountBadge({
   count,
-  max = MAX,
+  max = COUNT_MAX,
   testID,
   style,
 }: CountBadgeProps) {

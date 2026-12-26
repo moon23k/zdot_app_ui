@@ -8,7 +8,7 @@ import { ScanGlyph } from '../../internal/glyphs';
 import { PopCheck } from '../../internal/pop-check';
 import { Photo } from '../../components/photo/photo';
 import { useTheme } from '../../theme/theme-provider';
-import { ListSection } from '../../templates/parts';
+import { ListSection } from '../screen-parts/screen-parts';
 import { makeStyles } from '../../utils/styles';
 
 export type ShipCarrier = { code: string; name: string };

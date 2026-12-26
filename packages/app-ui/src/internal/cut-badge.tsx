@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { Text, View } from 'react-native';
 import { Defs, Mask, Rect } from 'react-native-svg';
-import { countBadgeText } from '../components/count-badge/count-badge';
 import { badge as badgeSize } from '../theme/base';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
+import { countBadgeText } from './count-text';
 
 export type CutHole = {
   x: number;

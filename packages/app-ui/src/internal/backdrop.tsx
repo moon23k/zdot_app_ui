@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { DotPattern } from '../blocks/logo-desk/dot-surface';
 import { useTheme } from '../theme/theme-provider';
+import { DotPattern } from './dot-surface';
 
 export type Backdrop = 'plain' | 'desk';
 

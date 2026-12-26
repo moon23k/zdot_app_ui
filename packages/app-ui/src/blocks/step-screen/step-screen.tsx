@@ -19,7 +19,7 @@ import {
   HeaderIconButton,
   Notice,
   type TemplateNotice,
-} from '../../templates/parts';
+} from '../screen-parts/screen-parts';
 
 export type StepAction = {
   label: string;

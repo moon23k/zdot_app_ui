@@ -112,6 +112,7 @@ export * from './components/avatar';
 export * from './components/button';
 export * from './components/check-list';
 export * from './components/checkbox';
+export * from './components/charge-row';
 export * from './components/credit';
 export * from './components/chip';
 export * from './components/calendar';

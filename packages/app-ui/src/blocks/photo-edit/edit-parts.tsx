@@ -6,7 +6,7 @@ import { Checker } from '../../internal/checker';
 import { FlowBar } from '../../internal/flow-bar';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
-import { PreviewTile } from '../../internal/preview-tile';
+import { PreviewTile } from '../../components/preview-tile/preview-tile';
 import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';

@@ -78,7 +78,7 @@ describe('single choice reads as a checked radio', () => {
 });
 
 describe('SearchField recess', () => {
-  it('sinks into the recess surface with a faint placeholder', async () => {
+  it('sinks into the recess surface with a readable placeholder', async () => {
     const { colors } = defaultThemes.light;
     await render(
       <SearchField
@@ -89,6 +89,6 @@ describe('SearchField recess', () => {
       />
     );
     const input = screen.getByPlaceholderText('업종 검색');
-    expect(input.props.placeholderTextColor).toBe(colors.faint);
+    expect(input.props.placeholderTextColor).toBe(colors.secondaryForeground);
   });
 });

@@ -259,9 +259,7 @@ export function FieldBase({
       >
         {leading ? renderIcon(leading, icon) : null}
         <TextInput
-          placeholderTextColor={
-            recess ? t.colors.faint : t.colors.mutedForeground
-          }
+          placeholderTextColor={t.colors.secondaryForeground}
           selectionColor={t.colors.primary}
           cursorColor={t.colors.primary}
           maxFontSizeMultiplier={t.maxFontScale}

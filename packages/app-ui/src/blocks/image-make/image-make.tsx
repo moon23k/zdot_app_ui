@@ -19,7 +19,7 @@ import {
 } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
-import { PreviewTile } from '../../internal/preview-tile';
+import { PreviewTile } from '../../components/preview-tile/preview-tile';
 import { RatioGlyphRow } from '../ratio-glyph-row/ratio-glyph-row';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';

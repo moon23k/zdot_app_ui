@@ -1,13 +1,13 @@
 import { useContext, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
-import { Skeleton } from '../components/skeleton/skeleton';
-import { Text } from '../components/text/text';
-import { useTheme } from '../theme/theme-provider';
-import { makeStyles } from '../utils/styles';
-import { Checker } from './checker';
-import { PlusGlyph, WandGlyph } from './glyphs';
-import { PressableBase } from './pressable-base';
-import { StageDimContext } from './stage-dim';
+import { Skeleton } from '../skeleton/skeleton';
+import { Text } from '../text/text';
+import { useTheme } from '../../theme/theme-provider';
+import { makeStyles } from '../../utils/styles';
+import { Checker } from '../../internal/checker';
+import { PlusGlyph, WandGlyph } from '../../internal/glyphs';
+import { PressableBase } from '../../internal/pressable-base';
+import { StageDimContext } from '../../internal/stage-dim';
 
 export type PreviewTileKind =
   'image' | 'auto' | 'checker' | 'text' | 'add' | 'wait';

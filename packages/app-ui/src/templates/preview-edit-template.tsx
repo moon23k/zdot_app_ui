@@ -199,6 +199,7 @@ function DeviceOption({
       accessibilityState={{ selected }}
       accessibilityLabel={note ? `${label} ${note}` : label}
       feedback="none"
+      touchHeight={t.space[8]}
       onPress={onPress}
       onLongPress={onHold}
       onLayout={onLayout}
@@ -211,7 +212,7 @@ function DeviceOption({
       {note ? (
         <Text
           variant="eyebrow"
-          tone={selected ? 'primary' : 'disabled'}
+          tone={selected ? 'primary' : 'secondary'}
           numberOfLines={1}
         >
           {note}

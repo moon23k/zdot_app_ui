@@ -48,7 +48,7 @@ const useStyles = makeStyles((t) => ({
   sample: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
-    color: t.colors.mutedForeground,
+    color: t.colors.secondaryForeground,
   },
   sampleLg: t.typography.body,
   sampleOn: { color: t.colors.title },
@@ -122,14 +122,17 @@ export function SegmentedControl<T extends string>({
                   <Text
                     numberOfLines={1}
                     variant={lg ? 'body' : 'label'}
-                    tone={on ? (primary ? 'primary' : 'title') : 'muted'}
+                    tone={on ? (primary ? 'primary' : 'title') : 'secondary'}
                     weight="medium"
                   >
                     {item.label}
                   </Text>
                 )}
                 {count === null ? null : (
-                  <Text variant={lg ? 'body' : 'label'} tone="muted">
+                  <Text
+                    variant={lg ? 'body' : 'label'}
+                    tone={on ? 'muted' : 'secondary'}
+                  >
                     {String(count)}
                   </Text>
                 )}

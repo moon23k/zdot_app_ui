@@ -252,11 +252,6 @@
       "count": 10
     }
   },
-  "packages/app-ui/src/blocks/order-block/order-block.tsx": {
-    "local/number-side": {
-      "count": 1
-    }
-  },
   "packages/app-ui/src/blocks/palette-block/palette-block.tsx": {
     "local/number-side": {
       "count": 4
@@ -501,6 +496,11 @@
       "count": 1
     }
   },
+  "packages/app-ui/src/components/preview-tile/preview-tile.tsx": {
+    "local/select-tint": {
+      "count": 1
+    }
+  },
   "packages/app-ui/src/components/result-mark/result-mark.tsx": {
     "local/number-side": {
       "count": 2
@@ -550,6 +550,11 @@
       "count": 2
     }
   },
+  "packages/app-ui/src/components/swipe-row/swipe-action.tsx": {
+    "local/number-side": {
+      "count": 1
+    }
+  },
   "packages/app-ui/src/components/thumb-strip/thumb-strip.tsx": {
     "local/number-side": {
       "count": 1
@@ -584,11 +589,6 @@
   "packages/app-ui/src/internal/checker.tsx": {
     "local/number-side": {
       "count": 2
-    }
-  },
-  "packages/app-ui/src/internal/preview-tile.tsx": {
-    "local/select-tint": {
-      "count": 1
     }
   },
   "packages/app-ui/src/internal/sheet-head.tsx": {

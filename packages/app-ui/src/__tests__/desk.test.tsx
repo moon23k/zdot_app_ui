@@ -43,7 +43,7 @@ describe('SegmentedControl lg', () => {
 
 describe('SegmentedControl primary', () => {
   it('marks the picked number in the primary colour', async () => {
-    const { primary, mutedForeground } = defaultThemes.light.colors;
+    const { primary, secondaryForeground } = defaultThemes.light.colors;
     await render(
       <SegmentedControl
         tone="primary"
@@ -56,7 +56,7 @@ describe('SegmentedControl primary', () => {
       />
     );
     expect(screen.getByText('1')).toHaveStyle({ color: primary });
-    expect(screen.getByText('4')).toHaveStyle({ color: mutedForeground });
+    expect(screen.getByText('4')).toHaveStyle({ color: secondaryForeground });
   });
 });
 

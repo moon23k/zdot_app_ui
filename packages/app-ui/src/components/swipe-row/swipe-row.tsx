@@ -1,10 +1,7 @@
 import type { ReactNode } from 'react';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {
-  SWIPE_ACTION_WIDTH,
-  SwipeAction,
-} from '../../blocks/order-block/order-block';
 import { makeStyles } from '../../utils/styles';
+import { SWIPE_ACTION_WIDTH, SwipeAction } from './swipe-action';
 
 export type SwipeRowProps = {
   onDelete: () => void;

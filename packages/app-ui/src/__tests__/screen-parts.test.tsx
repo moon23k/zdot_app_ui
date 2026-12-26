@@ -5,6 +5,7 @@ import {
   Button,
   CircleActions,
   CountTabs,
+  createTheme,
   CouponTicket,
   defaultThemes,
   Face,
@@ -25,6 +26,7 @@ import {
   StepRing,
   StoreCard,
   TotalBar,
+  ThemeProvider,
   WeekStrip,
   WizardSteps,
   compactWon,
@@ -49,6 +51,30 @@ describe('CountTabs', () => {
     await fireEvent.press(screen.getByText('취소 · 반품 · 교환'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('claim');
+  });
+
+  it('reaches the minimum touch height without growing the row', async () => {
+    const min = 48;
+    await render(
+      <ThemeProvider themes={createTheme({ minTouchSize: min })}>
+        <CountTabs items={items} value="new" onValueChange={() => {}} />
+      </ThemeProvider>
+    );
+    const tab = screen.getByRole('tab', { name: '신규 주문' });
+    const { paddingTop, paddingBottom } = StyleSheet.flatten(tab.props.style);
+    const slop = tab.props.hitSlop;
+    const height =
+      paddingTop + light.typography.body.lineHeight + paddingBottom;
+    expect(height + slop.top + slop.bottom).toBeGreaterThanOrEqual(min);
+    let scroll = tab.parent;
+    while (scroll && !scroll.props.contentContainerStyle)
+      scroll = scroll.parent;
+    const { marginVertical } = StyleSheet.flatten(scroll?.props.style);
+    const { paddingVertical } = StyleSheet.flatten(
+      scroll?.props.contentContainerStyle
+    );
+    expect(paddingVertical).toBe(slop.top);
+    expect(marginVertical).toBe(-paddingVertical);
   });
 });
 

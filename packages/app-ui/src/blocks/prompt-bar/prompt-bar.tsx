@@ -341,7 +341,7 @@ export function PromptBar({
             value={value}
             onChangeText={onChangeText}
             placeholder={placeholder}
-            placeholderTextColor={t.colors.faint}
+            placeholderTextColor={t.colors.secondaryForeground}
             selectionColor={t.colors.primary}
             cursorColor={t.colors.primary}
             accessibilityLabel={inputLabel ?? placeholder}

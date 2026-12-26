@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 const SPACE =
   /^(fontSize|lineHeight|(padding|margin)(Top|Bottom|Left|Right|Start|End|Horizontal|Vertical)?|gap|rowGap|columnGap|borderRadius|border(Top|Bottom)(Left|Right)Radius)$/;
 const ICON = /(Glyph|Icon)$|^HeaderIconButton$/;
@@ -221,6 +223,51 @@ const titleWeight = {
   },
 };
 
+const LAYERS = ['internal', 'components', 'blocks', 'templates'];
+const BASE = ['components/text'];
+
+function unitOf(file) {
+  const [, inner] = file.split(path.sep).join('/').split('/app-ui/src/');
+  const [layer, name] = (inner ?? '').split('/');
+  const rank = LAYERS.indexOf(layer);
+  if (rank < 0) return null;
+  const unit = `${layer}/${name}`;
+  return { unit, rank: BASE.includes(unit) ? -1 : rank };
+}
+
+const layerUp = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      up: '{{from}}에서 위층 {{to}}를 가져올 수 없어요. 순서는 components/text → internal → components → blocks → templates예요. 같이 쓰는 조각은 아래층으로 옮기세요.',
+    },
+  },
+  create(context) {
+    const own = unitOf(context.filename);
+    if (!own) return {};
+    const check = (node) => {
+      const source = node.source?.value;
+      if (typeof source !== 'string' || !source.startsWith('.')) return;
+      const target = unitOf(
+        path.resolve(path.dirname(context.filename), source)
+      );
+      if (target && target.rank > own.rank)
+        context.report({
+          node: node.source,
+          messageId: 'up',
+          data: { from: own.unit, to: target.unit },
+        });
+    };
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+    };
+  },
+};
+
 export default {
   rules: {
     'number-const': spacing,
@@ -229,5 +276,6 @@ export default {
     'select-tint': tint,
     'select-dark': dark,
     'title-weight': titleWeight,
+    'layer-up': layerUp,
   },
 };

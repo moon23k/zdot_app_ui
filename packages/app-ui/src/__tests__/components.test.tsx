@@ -119,6 +119,16 @@ describe('Checkbox', () => {
     await fireEvent.press(screen.getByRole('checkbox'));
     expect(onValueChange).toHaveBeenCalledWith(true);
   });
+
+  it('outlines the empty box with the muted foreground', async () => {
+    await render(
+      <Checkbox value={false} onValueChange={() => {}} label="약관 동의" />
+    );
+    const [box] = screen.getByRole('checkbox').children;
+    expect(box).toHaveStyle({
+      borderColor: defaultThemes.light.colors.mutedForeground,
+    });
+  });
 });
 
 describe('Switch', () => {

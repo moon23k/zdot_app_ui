@@ -103,7 +103,7 @@ const useStyles = makeStyles((t) => ({
     letterSpacing: t.typography.label.letterSpacing,
     lineHeight: t.typography.label.lineHeight,
     fontWeight: t.weight.medium,
-    color: t.colors.mutedForeground,
+    color: t.colors.secondaryForeground,
   },
   strong: { fontWeight: t.weight.medium },
   stage: { flex: 1, overflow: 'hidden' },
@@ -159,7 +159,7 @@ function Option({
   const t = useTheme();
   const s = useStyles();
   const on = useSwitch(selected, 'base');
-  const idle = t.colors.mutedForeground;
+  const idle = t.colors.secondaryForeground;
   const ink = t.colors.title;
   const tone = useAnimatedStyle(() => ({
     color: interpolateColor(on.value, [0, 1], [idle, ink]),
@@ -170,6 +170,7 @@ function Option({
       accessibilityState={{ selected }}
       accessibilityLabel={label}
       feedback="none"
+      touchHeight={t.controlSize.sm - t.space[2]}
       onPress={onPress}
       onLayout={onLayout}
       style={[s.option, tight && s.tight]}

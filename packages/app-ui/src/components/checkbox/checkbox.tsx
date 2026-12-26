@@ -33,7 +33,7 @@ const useStyles = makeStyles((t) => ({
     height: BOX,
     borderRadius: t.radius.sm,
     borderWidth: 1,
-    borderColor: t.colors.border,
+    borderColor: t.colors.mutedForeground,
     backgroundColor: t.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

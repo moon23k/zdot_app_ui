@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Text } from '../../components/text/text';
 import { Checker } from '../../internal/checker';
-import { canvasFit } from '../detail-studio/placement-canvas';
+import { canvasFit } from './placement-canvas';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';

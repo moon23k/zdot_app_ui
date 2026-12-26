@@ -13,4 +13,3 @@ export {
   type CreditMeterProps,
   type CreditPillProps,
 } from './credit';
-export { ChargeRow, type ChargeRowProps } from './charge-row';

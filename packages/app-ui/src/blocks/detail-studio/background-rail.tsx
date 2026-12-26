@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native';
-import { PreviewTile } from '../../internal/preview-tile';
+import { PreviewTile } from '../../components/preview-tile/preview-tile';
 import { makeStyles } from '../../utils/styles';
 
 export type BackgroundRailItem =

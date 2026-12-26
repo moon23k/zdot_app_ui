@@ -132,7 +132,7 @@ export function SendBar({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={t.colors.ring}
+          placeholderTextColor={t.colors.secondaryForeground}
           multiline
           maxLength={1000}
           maxFontSizeMultiplier={t.maxFontScale}

@@ -358,4 +358,21 @@ describe('ListRow pending', () => {
     await fireEvent.press(screen.getByText('배경 지우기'));
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it('announces the busy state and keeps the selection state', async () => {
+    const row = (pending: boolean) => (
+      <ListRow
+        title="배경 지우기"
+        onPress={() => {}}
+        selection="check"
+        selected
+        pending={pending}
+      />
+    );
+    const view = await render(row(true));
+    expect(screen.getByRole('checkbox')).toBeBusy();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    await view.rerender(row(false));
+    expect(screen.getByRole('checkbox')).not.toBeBusy();
+  });
 });
