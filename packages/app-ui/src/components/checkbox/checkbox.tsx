@@ -39,6 +39,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   checked: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
+  label: { flexShrink: 1 },
 }));
 
 export function Checkbox({
@@ -69,7 +70,7 @@ export function Checkbox({
       <Animated.View style={[s.box, value && s.checked, pop]}>
         <DrawnCheck on={value} color={t.colors.primaryForeground} size={14} />
       </Animated.View>
-      {label ? <Text>{label}</Text> : null}
+      {label ? <Text style={s.label}>{label}</Text> : null}
     </PressableBase>
   );
 }

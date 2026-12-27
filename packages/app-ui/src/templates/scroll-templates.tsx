@@ -35,6 +35,7 @@ import {
   type Surface,
 } from '../internal/surface';
 import type { LoadStatus } from '../theme/contract';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
@@ -118,9 +119,9 @@ const useStyles = makeStyles((t) => ({
   },
   heroCard: {
     marginHorizontal: t.layout.screenX,
-    paddingTop: t.space[5],
-    paddingBottom: t.space[5],
-    paddingHorizontal: t.space[5],
+    paddingTop: t.layout.screenX,
+    paddingBottom: t.layout.screenX,
+    paddingHorizontal: t.layout.screenX,
     borderRadius: t.radius.xl,
   },
   heroCardGap: { marginBottom: t.layout.groupGap },
@@ -344,12 +345,13 @@ function ScrollTemplate({
   refreshing = false,
   onRefresh,
   scrollRef,
-  bottomInset = 0,
+  bottomInset: givenBottom,
   footer,
   pinned,
   surface = 'plain',
   children,
 }: ScrollTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const t = useTheme();
   const s = useStyles();
   const plain = surface === 'plain';

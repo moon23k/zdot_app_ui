@@ -15,6 +15,7 @@ import {
   useBackdropColor,
   type Backdrop,
 } from '../internal/backdrop';
+import { useDeviceInsets, useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import {
@@ -151,10 +152,12 @@ export function ResultTemplate({
   secondaryAction,
   openLabel = '크게 보기',
   closeLabel = '닫기',
-  bottomInset = 0,
+  bottomInset: givenBottom,
   viewerInsets,
   backdrop = 'plain',
 }: ResultTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
+  const device = useDeviceInsets();
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);
@@ -267,7 +270,12 @@ export function ResultTemplate({
             onClose={() => setOpen(false)}
             primaryAction={primaryAction}
             closeLabel={closeLabel}
-            insets={viewerInsets ?? { top: 0, bottom: bottomInset }}
+            insets={
+              viewerInsets ?? {
+                top: device.top,
+                bottom: givenBottom ?? device.bottom,
+              }
+            }
           />
         </Modal>
       </BackdropScope>

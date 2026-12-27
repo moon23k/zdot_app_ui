@@ -23,6 +23,7 @@ import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
 import type { LoadStatus } from '../theme/contract';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import type { TemplateAction } from './parts';
@@ -65,7 +66,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   groupFirst: {
-    paddingTop: t.space[2],
+    paddingTop: t.layout.groupGap,
     borderTopLeftRadius: t.radius.xl,
     borderTopRightRadius: t.radius.xl,
   },
@@ -124,9 +125,10 @@ export function ListTemplate<T>({
   selectionBar,
   columns = 1,
   floatingAction,
-  bottomInset = 0,
+  bottomInset: givenBottom,
   fill = 'surface',
 }: ListTemplateProps<T>) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const t = useTheme();
   const s = useStyles();
   const below = !!tabs || !!header;

@@ -17,7 +17,7 @@ const AVATAR = 48;
 
 const useStyles = makeStyles((t) => ({
   panel: {
-    marginTop: t.space[2],
+    marginTop: t.layout.groupGap,
     paddingHorizontal: t.layout.screenX,
     paddingVertical: t.space[5],
     gap: t.space[3],

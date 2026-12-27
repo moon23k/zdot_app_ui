@@ -26,6 +26,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { PressableBase } from '../internal/pressable-base';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { contrastRatio } from '../utils/color';
 import { makeStyles } from '../utils/styles';
@@ -323,8 +324,9 @@ export function KitTemplate({
   pages,
   tint,
   primaryAction,
-  bottomInset = 0,
+  bottomInset: givenBottom,
 }: KitTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const t = useTheme();
   const s = useStyles();
   const bandId = `kit${useId().replace(/[^a-zA-Z0-9]/g, '')}`;

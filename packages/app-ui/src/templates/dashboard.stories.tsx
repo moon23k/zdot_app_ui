@@ -26,7 +26,7 @@ function Screen({ blocked }: { blocked?: boolean }) {
         }
         onRefresh={() => {}}
       >
-        <ListSection title="오늘 할 일 4">
+        <ListSection inset={false} title="오늘 할 일 4">
           <ListRow
             title="발송할 주문 3건"
             titleFigures="all"
@@ -51,7 +51,7 @@ function Screen({ blocked }: { blocked?: boolean }) {
             onPress={() => {}}
           />
         </ListSection>
-        <ListSection title="매출">
+        <ListSection inset={false} title="매출">
           <ListRow
             title="오늘 128,000원"
             titleFigures="all"
@@ -86,13 +86,13 @@ function LoadingDemo() {
       <DashboardTemplate
         status={status}
         skeleton={
-          <ListSection title="오늘 할 일">
+          <ListSection inset={false} title="오늘 할 일">
             <ListRow loading />
             <ListRow loading />
           </ListSection>
         }
       >
-        <ListSection title="오늘 할 일">
+        <ListSection inset={false} title="오늘 할 일">
           <ListRow
             title="발송할 주문 3건"
             titleFigures="all"

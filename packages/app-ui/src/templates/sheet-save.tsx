@@ -1,25 +1,10 @@
-import type { ReactNode } from 'react';
-import { ActionButton, type TemplateAction } from './parts';
-import { Group } from './group';
+import {
+  SheetActions,
+  type SheetActionsProps,
+} from '../components/sheet/sheet-actions';
 
-export type SheetSaveProps = {
-  primaryAction: TemplateAction;
-  secondaryAction?: TemplateAction;
-  children?: ReactNode;
-};
+export type SheetSaveProps = SheetActionsProps;
 
-export function SheetSave({
-  primaryAction,
-  secondaryAction,
-  children,
-}: SheetSaveProps) {
-  return (
-    <Group>
-      {children}
-      <ActionButton action={primaryAction} />
-      {secondaryAction ? (
-        <ActionButton action={secondaryAction} variant="ghost" />
-      ) : null}
-    </Group>
-  );
+export function SheetSave(props: SheetSaveProps) {
+  return <SheetActions {...props} />;
 }

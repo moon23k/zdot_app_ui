@@ -11,6 +11,8 @@ export type {
   MenuTemplateProps,
   TemplateHero,
 } from './scroll-templates';
+export { InsetProvider } from '../theme/inset-provider';
+export type { InsetProviderProps } from '../theme/inset-provider';
 export { CalendarTemplate } from './calendar-template';
 export { NoticeTemplate } from './notice-template';
 export type { NoticeConsent, NoticeTemplateProps } from './notice-template';

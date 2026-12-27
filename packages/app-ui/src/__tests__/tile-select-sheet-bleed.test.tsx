@@ -80,6 +80,16 @@ describe('ListRow mosaic, dimmed, anchored action', () => {
     expect(mosaic.children).toHaveLength(4);
   });
 
+  it('fills the square with two half photos', async () => {
+    await render(<ListRow title="컵" images={['a.jpg', 'b.jpg']} />);
+    const [half] = screen.getByTestId('list-row-mosaic').children;
+    const { width, height, aspectRatio } = StyleSheet.flatten(
+      (half as never as { props: { style: never } }).props.style
+    ) as { width: number; height: number; aspectRatio: number };
+    expect(height).toBe(defaultThemes.light.photoSize.md);
+    expect(aspectRatio).toBeCloseTo(width / height);
+  });
+
   it('falls back to one photo for a single image', async () => {
     await render(<ListRow title="컵" images={['a.jpg']} />);
     expect(screen.queryByTestId('list-row-mosaic')).toBeNull();

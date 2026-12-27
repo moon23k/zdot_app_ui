@@ -50,7 +50,7 @@ function BoardScreen() {
         }
         dock={<ActionBar action={{ label: '다음', onPress: () => {} }} />}
       >
-        <ListSection title="사진">
+        <ListSection inset={false} title="사진">
           <ChoiceRail
             width={SMALL + SMALL / 2}
             height={SMALL + SMALL / 2}
@@ -83,7 +83,7 @@ function BoardScreen() {
             }))}
           />
         </ListSection>
-        <ListSection title="스타일">
+        <ListSection inset={false} title="스타일">
           <ChoiceRail
             width={TILE - SMALL / 4}
             height={TALL}
@@ -99,6 +99,7 @@ function BoardScreen() {
           />
         </ListSection>
         <ListSection
+          inset={false}
           title="구성"
           count={`${SECTIONS.length - hidden.length}/${SECTIONS.length}`}
         >

@@ -327,6 +327,17 @@ describe('Skeleton text', () => {
   });
 });
 
+describe('Skeleton ratio', () => {
+  it('drops the default height when a ratio is given', async () => {
+    await render(<Skeleton aspectRatio={2} style={{ opacity: 1 }} />);
+    const ratio = StyleSheet.flatten(screen.toJSON()!.props.style);
+    expect(ratio.aspectRatio).toBe(2);
+    expect(ratio.height).toBeUndefined();
+    await render(<Skeleton />);
+    expect(StyleSheet.flatten(screen.toJSON()!.props.style).height).toBe(16);
+  });
+});
+
 describe('Settle fill', () => {
   it('fills the parent so a wrapped template keeps its height', async () => {
     await render(

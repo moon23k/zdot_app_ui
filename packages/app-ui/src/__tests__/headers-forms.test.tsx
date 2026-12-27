@@ -3,12 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   ControlRow,
   defaultThemes,
+  FormCard,
   FormTemplate,
   HeaderAction,
   ListRow,
   NavHeader,
   PageHeader,
   SearchGlyph,
+  Sheet,
   BellGlyph,
   StoreHeader,
   WizardSteps,
@@ -154,6 +156,26 @@ describe('ControlRow', () => {
     });
     expect(style(left).flex).toBe(1);
     expect(style(right).flex).toBe(1);
+  });
+
+  it('keeps the card gap when a cell holds a sheet', async () => {
+    const cell = (id: string) => (
+      <View testID={id}>
+        <Sheet open={false} onOpenChange={() => {}} title="선택">
+          <Text>안</Text>
+        </Sheet>
+      </View>
+    );
+    await render(
+      <FormCard>
+        <ControlRow>{cell('first')}</ControlRow>
+        <ControlRow>{cell('second')}</ControlRow>
+      </FormCard>
+    );
+    const slot = screen.getByTestId('second').parent!.parent!.parent!;
+    expect(StyleSheet.flatten(slot.props.style as never)).toMatchObject({
+      marginTop: defaultThemes.light.layout.groupGap,
+    });
   });
 });
 

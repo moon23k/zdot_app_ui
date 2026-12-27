@@ -526,7 +526,7 @@ describe('ListSection stack', () => {
   it('spaces card groups by the group gap', async () => {
     const gap = light.layout.groupGap;
     await render(
-      <ListSection inset stack>
+      <ListSection stack>
         <View testID="a" />
         <View testID="b" />
       </ListSection>
@@ -543,6 +543,27 @@ describe('ListSection stack', () => {
         .style as never
     );
     expect(section).toMatchObject({ paddingBottom: gap });
+  });
+
+  it('insets by default and drops it with inset={false}', async () => {
+    await render(
+      <>
+        <ListSection>
+          <View testID="in" />
+        </ListSection>
+        <ListSection inset={false}>
+          <View testID="out" />
+        </ListSection>
+      </>
+    );
+    const holder = (id: string) =>
+      StyleSheet.flatten(
+        (screen.getByTestId(id) as never as Host).parent!.props.style as never
+      ) ?? {};
+    expect(holder('in')).toMatchObject({
+      paddingHorizontal: light.layout.screenX,
+    });
+    expect(holder('out')).not.toHaveProperty('paddingHorizontal');
   });
 });
 

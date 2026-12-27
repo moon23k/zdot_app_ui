@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { Row, sample } from '../../__stories__/helpers';
 import { PhotoPickGrid } from '../../blocks/photo-pick-grid/photo-pick-grid';
+import { InsetProvider } from '../../theme/inset-provider';
 import { Button } from '../button/button';
 import { Field } from '../field/field';
 import { Text } from '../text/text';
@@ -69,7 +70,7 @@ function Demo() {
       <Sheet open={pick} onOpenChange={setPick} title="택배사">
         <SheetOptions
           items={[
-            { value: 'cj', label: 'CJ대한통운' },
+            { value: 'cj', label: 'CJ대한통운', hint: '기본' },
             { value: 'post', label: '우체국택배' },
             { value: 'hanjin', label: '한진택배' },
           ]}
@@ -81,15 +82,16 @@ function Demo() {
         />
       </Sheet>
 
-      <Sheet
-        open={memo}
-        onOpenChange={setMemo}
-        title="배송 메모"
-        bottomInset={24}
-      >
-        <Field placeholder="예) 문 앞에 놓아주세요" autoFocus />
-        <Button onPress={() => setMemo(false)}>저장</Button>
-      </Sheet>
+      <InsetProvider bottom={24}>
+        <Sheet
+          open={memo}
+          onOpenChange={setMemo}
+          title="배송 메모"
+          primaryAction={{ label: '저장', onPress: () => setMemo(false) }}
+        >
+          <Field placeholder="예) 문 앞에 놓아주세요" autoFocus />
+        </Sheet>
+      </InsetProvider>
 
       <Sheet
         open={confirm}

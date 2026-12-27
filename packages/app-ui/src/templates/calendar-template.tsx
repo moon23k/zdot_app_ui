@@ -4,6 +4,7 @@ import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
 import { Settle } from '../internal/settle';
 import type { LoadStatus } from '../theme/contract';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { ActionButton, type TemplateAction } from './parts';
@@ -35,12 +36,13 @@ const useStyles = makeStyles((t) => ({
 export function CalendarTemplate({
   calendar,
   panel,
-  bottomInset = 0,
+  bottomInset: givenBottom,
   status,
   skeleton,
   errorText = '불러오지 못했어요',
   onRetry,
 }: CalendarTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const t = useTheme();
   const s = useStyles();
   return (

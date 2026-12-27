@@ -129,6 +129,13 @@ describe('Checkbox', () => {
       borderColor: defaultThemes.light.colors.mutedForeground,
     });
   });
+
+  it('lets a long label shrink inside the row', async () => {
+    await render(
+      <Checkbox value={false} onValueChange={() => {}} label="긴 약관 동의" />
+    );
+    expect(screen.getByText('긴 약관 동의')).toHaveStyle({ flexShrink: 1 });
+  });
 });
 
 describe('Switch', () => {

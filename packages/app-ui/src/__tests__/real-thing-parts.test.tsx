@@ -79,4 +79,22 @@ describe('EstimatePaper', () => {
     fireEvent.press(screen.getByLabelText('한컷 스튜디오 견적서'));
     expect(onPress).toHaveBeenCalled();
   });
+
+  it('draws the logo cell only when there is a logo', async () => {
+    const paper = (logo?: string) => (
+      <EstimatePaper
+        store="한컷 스튜디오"
+        logo={logo}
+        number="Q1 · 1차"
+        rows={[]}
+        total={{ label: '총액', value: '400,000원' }}
+        height={212}
+        onPress={() => {}}
+      />
+    );
+    await wrap(paper('https://x/logo.png'));
+    expect(screen.getByTestId('logo-tile')).toBeTruthy();
+    await wrap(paper());
+    expect(screen.queryByTestId('logo-tile')).toBeNull();
+  });
 });

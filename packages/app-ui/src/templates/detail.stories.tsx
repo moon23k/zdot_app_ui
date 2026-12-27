@@ -58,7 +58,7 @@ function Screen({ deposit }: { deposit?: boolean }) {
           deposit ? undefined : { label: '송장 입력', onPress: () => {} }
         }
       >
-        <ListSection title="상품 2">
+        <ListSection inset={false} title="상품 2">
           <ListRow
             leading={thumb}
             title="린넨 오버핏 셔츠"
@@ -80,7 +80,7 @@ function Screen({ deposit }: { deposit?: boolean }) {
             }
           />
         </ListSection>
-        <ListSection title="배송">
+        <ListSection inset={false} title="배송">
           <ListRow
             title="김*지 · 010-****-1234"
             description={'서울 마포구 성미산로 12, 3층\n문 앞에 놓아 주세요'}

@@ -7,7 +7,6 @@ export type PillTone = 'neutral' | 'warning' | 'success' | 'point';
 export type PillProps = {
   children: string;
   tone?: PillTone;
-  onPhoto?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 

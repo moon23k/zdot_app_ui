@@ -24,7 +24,7 @@ function Demo() {
     <>
       <Section title="내역 줄 · 아이콘 원 + 시각 + 금액(+ 초록 · − 잉크)">
         <View style={page}>
-          <ListSection title="12월 2일">
+          <ListSection inset={false} title="12월 2일">
             <FormCard divided style={card}>
               <LedgerRow
                 icon={WandGlyph}
@@ -43,7 +43,7 @@ function Demo() {
               />
             </FormCard>
           </ListSection>
-          <ListSection title="12월 1일">
+          <ListSection inset={false} title="12월 1일">
             <FormCard divided style={card}>
               <LedgerRow
                 icon={WandGlyph}
@@ -75,7 +75,7 @@ function Demo() {
       </Section>
       <Section title="청구 내역 · 금액 + 꺾쇠">
         <View style={page}>
-          <ListSection title="2026년 10월">
+          <ListSection inset={false} title="2026년 10월">
             <FormCard divided style={card}>
               <LedgerRow
                 title="몰닷 구독"
@@ -108,7 +108,7 @@ function LoadingDemo() {
   return (
     <Section title="불러오는 중">
       <View style={page}>
-        <ListSection title="12월 1일">
+        <ListSection inset={false} title="12월 1일">
           <FormCard divided style={card}>
             <LedgerRow loading icon caption />
             <LedgerRow loading icon caption />

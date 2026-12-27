@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useTemplateRefresh } from '../internal/refresh';
+import { useScreenInsets } from '../theme/inset-provider';
 import { makeStyles } from '../utils/styles';
 import { BottomBar, type TemplateAction } from './parts';
 
@@ -18,9 +19,9 @@ const useStyles = makeStyles((t) => ({
   stage: {
     height: '30%',
     marginTop: t.layout.screenTop,
-    marginHorizontal: t.layout.groupGap,
+    marginHorizontal: t.layout.screenX,
     overflow: 'hidden',
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
   panel: { flex: 1 },
@@ -33,11 +34,12 @@ const useStyles = makeStyles((t) => ({
 export function SplitPreviewTemplate({
   preview,
   saveAction,
-  bottomInset = 0,
+  bottomInset: givenBottom,
   refreshing = false,
   onRefresh,
   children,
 }: SplitPreviewTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const s = useStyles();
   const refresh = useTemplateRefresh(refreshing, onRefresh);
   return refresh.scope(

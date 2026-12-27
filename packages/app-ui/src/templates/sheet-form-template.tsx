@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { HeaderAction, NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { FlushRowContext } from '../internal/flush-row';
@@ -50,7 +51,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
   },
   block: {
-    padding: t.space[4] + t.space[1] / 2,
+    padding: t.layout.screenX,
     gap: t.space[3],
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
@@ -98,12 +99,16 @@ export function SheetFormTemplate({
   tabs,
   primaryAction,
   secondaryAction,
-  topInset = 0,
-  bottomInset = 0,
+  topInset: givenTop,
+  bottomInset: givenBottom,
   scrollRef,
   onScrollY,
   children,
 }: SheetFormTemplateProps) {
+  const { top: topInset, bottom: bottomInset } = useScreenInsets({
+    top: givenTop,
+    bottom: givenBottom,
+  });
   const t = useTheme();
   const s = useStyles();
   return (

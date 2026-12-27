@@ -13,6 +13,7 @@ import {
   useBackdropColor,
   type Backdrop,
 } from '../internal/backdrop';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import type { TemplateAction } from './parts';
@@ -235,10 +236,14 @@ export function PreviewEditTemplate({
   tools,
   tool,
   onToolChange,
-  topInset = 0,
-  bottomInset = 0,
+  topInset: givenTop,
+  bottomInset: givenBottom,
   backdrop = 'plain',
 }: PreviewEditTemplateProps) {
+  const { top: topInset, bottom: bottomInset } = useScreenInsets({
+    top: givenTop,
+    bottom: givenBottom,
+  });
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);

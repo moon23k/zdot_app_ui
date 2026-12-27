@@ -38,7 +38,7 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
-    paddingLeft: t.space[5],
+    paddingLeft: t.layout.screenX,
     paddingRight: t.space[2],
   },
   backed: { paddingLeft: t.space[1], gap: 0 },

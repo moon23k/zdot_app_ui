@@ -309,7 +309,7 @@ export function ListSection({
   title,
   count,
   action,
-  inset,
+  inset = true,
   card,
   stack,
   children,
@@ -327,7 +327,7 @@ export function ListSection({
   const bleed = useContext(BleedContext);
   const plain = useSurface() === 'plain';
   const screen = useScreenSurface();
-  const stacking = stack ?? (!!inset && !plain && screen === 'card');
+  const stacking = stack ?? (inset && !plain && screen === 'card');
   const titled = !!title || !!card;
   const band = useSectionMark(titled);
   const { stacked, nodes } = useSectionSlots(titled ? null : children);

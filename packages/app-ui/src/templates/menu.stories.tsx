@@ -10,7 +10,7 @@ function Screen() {
   return (
     <Phone title="더보기" tab="more">
       <MenuTemplate refreshing={false} onRefresh={() => {}}>
-        <ListSection>
+        <ListSection inset={false}>
           <ListRow
             leading={avatar}
             title="하루 리빙"

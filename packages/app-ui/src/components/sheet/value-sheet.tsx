@@ -52,7 +52,7 @@ export function ValueSheet({
   allowEmpty = false,
   loading,
   error,
-  bottomInset = 0,
+  bottomInset,
 }: ValueSheetProps) {
   const s = useStyles();
   const [draft, setDraft] = useState(() => clean(kind, value));

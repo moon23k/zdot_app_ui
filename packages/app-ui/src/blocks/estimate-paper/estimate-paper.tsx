@@ -79,7 +79,7 @@ export function EstimatePaper({
   const paper = (
     <View testID="estimate-paper" style={[s.paper, !cropped && s.full]}>
       <View style={s.head}>
-        <LogoTile uri={logo} size={LOGO} lifted={false} />
+        {logo ? <LogoTile uri={logo} size={LOGO} lifted={false} /> : null}
         <Text
           variant="label"
           weight="medium"

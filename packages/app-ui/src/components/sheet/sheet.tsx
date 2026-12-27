@@ -23,13 +23,15 @@ import {
   useOverlayTransition,
 } from '../../internal/overlay';
 import { SheetHead, type SheetHeadAction } from '../../internal/sheet-head';
+import { useDeviceInsets } from '../../theme/inset-provider';
 import { ListRow } from '../list-row/list-row';
 import { Text } from '../text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ToastHost } from '../toast/toast';
+import { SheetActions, type SheetAction } from './sheet-actions';
 
-export type { SheetHeadAction };
+export type { SheetAction, SheetHeadAction };
 
 export type SheetProps = {
   open: boolean;
@@ -46,7 +48,9 @@ export type SheetProps = {
   action?: SheetHeadAction;
   onBack?: () => void;
   ground?: ReactNode;
-  children: ReactNode;
+  primaryAction?: SheetAction;
+  secondaryAction?: SheetAction;
+  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -84,7 +88,7 @@ export function Sheet({
   open,
   onOpenChange,
   title,
-  bottomInset = 0,
+  bottomInset,
   dismissible = true,
   closeLabel = '닫기',
   compact = false,
@@ -95,11 +99,14 @@ export function Sheet({
   action,
   onBack,
   ground,
+  primaryAction,
+  secondaryAction,
   children,
   style,
 }: SheetProps) {
   const t = useTheme();
   const s = useStyles();
+  const device = useDeviceInsets();
   const head = (compact && !!title) || !!action || !!onBack;
   const { height } = useWindowDimensions();
   const { mounted, progress, shown } = useOverlayTransition(open);
@@ -153,6 +160,17 @@ export function Sheet({
   };
   if (!open && !mounted) drag.setValue(0);
 
+  const body = primaryAction ? (
+    <SheetActions
+      primaryAction={primaryAction}
+      secondaryAction={secondaryAction}
+    >
+      {children}
+    </SheetActions>
+  ) : (
+    children
+  );
+
   return (
     <RowEdgeContext.Provider value={null}>
       <FlushRowContext.Provider value={false}>
@@ -172,7 +190,7 @@ export function Sheet({
               style={[
                 s.panel,
                 tall && s.tall,
-                { paddingBottom: t.space[4] + bottomInset },
+                { paddingBottom: t.space[4] + (bottomInset ?? device.bottom) },
                 {
                   transform: [
                     {
@@ -215,10 +233,10 @@ export function Sheet({
               <OverlayShown.Provider value={shown && visible}>
                 {bleed ? (
                   <View testID="sheet-bleed" style={s.bleed}>
-                    {children}
+                    {body}
                   </View>
                 ) : (
-                  children
+                  body
                 )}
               </OverlayShown.Provider>
             </Animated.View>
@@ -265,6 +283,8 @@ export function SheetOptions<T extends string>({
             key={item.value}
             title={item.label}
             end="none"
+            value={item.hint}
+            valueTone="muted"
             trailing={on ? CheckGlyph : undefined}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}

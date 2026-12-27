@@ -187,10 +187,12 @@ const useStyles = makeStyles((t) => ({
   halfMd: {
     width: (t.photoSize.md - MOSAIC_GAP) / 2,
     height: t.photoSize.md,
+    aspectRatio: (t.photoSize.md - MOSAIC_GAP) / 2 / t.photoSize.md,
   },
   halfLg: {
     width: (t.photoSize.lg - MOSAIC_GAP) / 2,
     height: t.photoSize.lg,
+    aspectRatio: (t.photoSize.lg - MOSAIC_GAP) / 2 / t.photoSize.lg,
   },
   quarterMd: {
     width: (t.photoSize.md - MOSAIC_GAP) / 2,

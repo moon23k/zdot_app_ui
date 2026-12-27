@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import {
   Button,
@@ -10,6 +10,7 @@ import {
   Sheet,
   SheetActionList,
   SheetDeleteRow,
+  SheetOptions,
   SheetSave,
   SheetScroll,
 } from '../index';
@@ -126,6 +127,84 @@ describe('SheetSave', () => {
     await render(<SheetSave primaryAction={{ label: '저장', onPress }} />);
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Sheet primaryAction', () => {
+  const sheet = async (
+    props: Partial<ComponentProps<typeof Sheet>>,
+    children?: ReactNode
+  ) => {
+    const view = await render(
+      <Sheet open onOpenChange={noop} title="시트" bottomInset={24} {...props}>
+        {children}
+      </Sheet>
+    );
+    const json = JSON.stringify(view.toJSON(), (_, value) =>
+      typeof value === 'function' ? 'fn' : value
+    );
+    await view.unmount();
+    return json;
+  };
+  const primaryAction = { label: '저장', onPress: noop };
+  const secondaryAction = { label: '나중에', onPress: noop };
+  const field = <Field label="이름" value="온기" />;
+
+  it('matches a sheet whose only child is SheetSave', async () => {
+    for (const bleed of [false, true]) {
+      expect(await sheet({ primaryAction, bleed }, field)).toBe(
+        await sheet(
+          { bleed },
+          <SheetSave primaryAction={primaryAction}>{field}</SheetSave>
+        )
+      );
+      expect(
+        await sheet({ primaryAction, secondaryAction, bleed }, field)
+      ).toBe(
+        await sheet(
+          { bleed },
+          <SheetSave
+            primaryAction={primaryAction}
+            secondaryAction={secondaryAction}
+          >
+            {field}
+          </SheetSave>
+        )
+      );
+    }
+    expect(await sheet({ primaryAction })).toBe(
+      await sheet({}, <SheetSave primaryAction={primaryAction} />)
+    );
+  });
+
+  it('reports the press', async () => {
+    const onPress = jest.fn();
+    await render(
+      <Sheet
+        open
+        onOpenChange={noop}
+        primaryAction={{ label: '저장', onPress }}
+      />
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SheetOptions', () => {
+  it('shows the hint beside the check mark and on the other rows', async () => {
+    await render(
+      <SheetOptions
+        items={[
+          { value: 'a', label: '첫째', hint: '3개' },
+          { value: 'b', label: '둘째', hint: '5개' },
+        ]}
+        value="a"
+        onValueChange={noop}
+      />
+    );
+    expect(screen.getByText('3개')).toBeTruthy();
+    expect(screen.getByText('5개')).toBeTruthy();
   });
 });
 

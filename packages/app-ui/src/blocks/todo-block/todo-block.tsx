@@ -91,14 +91,10 @@ function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
         {item.label}
       </Text>
       <View style={s.figure}>
-        <Text variant="bodyLg" weight="regular" tone={tone} numberOfLines={1}>
+        <Text weight="regular" tone={tone} numberOfLines={1}>
           {String(item.count)}
         </Text>
-        <Text
-          variant="caption"
-          weight="regular"
-          tone={tone === 'title' ? 'muted' : tone}
-        >
+        <Text weight="regular" tone={tone === 'title' ? 'muted' : tone}>
           {unit}
         </Text>
       </View>

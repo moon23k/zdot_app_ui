@@ -177,7 +177,7 @@ describe('DetailTemplate · FormTemplate', () => {
         notice={{ reason: 'money', text: '17:00까지 입금이 없으면 취소돼요' }}
         primaryAction={{ label: '송장 입력', onPress }}
       >
-        <ListSection title="상품">
+        <ListSection inset={false} title="상품">
           <ListRow title="원목 트레이" />
         </ListSection>
       </DetailTemplate>

@@ -9,6 +9,7 @@ import {
   useBackdropColor,
   type Backdrop,
 } from '../internal/backdrop';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { tokens } from '../theme/tokens';
 import { makeStyles } from '../utils/styles';
@@ -134,10 +135,14 @@ export function DesignPickTemplate<T extends string>({
   tray,
   onBack,
   backLabel = '뒤로',
-  topInset = 0,
-  bottomInset = 0,
+  topInset: givenTop,
+  bottomInset: givenBottom,
   backdrop = 'plain',
 }: DesignPickTemplateProps<T>) {
+  const { top: topInset, bottom: bottomInset } = useScreenInsets({
+    top: givenTop,
+    bottom: givenBottom,
+  });
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);

@@ -232,7 +232,7 @@ export function Skeleton({
   return (
     <Bar
       width={width ?? '100%'}
-      height={height ?? 16}
+      height={height ?? (aspectRatio === undefined ? 16 : undefined)}
       aspectRatio={aspectRatio}
       radius={radius ?? t.radius.sm}
       sheen={sheen}

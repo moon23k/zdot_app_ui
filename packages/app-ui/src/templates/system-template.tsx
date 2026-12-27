@@ -7,6 +7,7 @@ import {
   useBackdropColor,
   type Backdrop,
 } from '../internal/backdrop';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { BottomBar, type TemplateAction } from './parts';
@@ -53,9 +54,10 @@ export function SystemTemplate({
   primaryAction,
   secondaryAction,
   actions,
-  bottomInset = 0,
+  bottomInset: givenBottom,
   backdrop = 'plain',
 }: SystemTemplateProps) {
+  const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
   const t = useTheme();
   const s = useStyles();
   const bg = useBackdropColor(backdrop);

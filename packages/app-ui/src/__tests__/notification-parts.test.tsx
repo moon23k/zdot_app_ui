@@ -11,6 +11,7 @@ import {
   ThemeProvider,
   TodoBlock,
   ValueTiles,
+  defaultThemes,
 } from '../index';
 
 const flat = (node: { props: { style?: unknown } }) =>
@@ -128,9 +129,10 @@ describe('TodoBlock', () => {
     );
     const units = screen.getAllByText('건').map(flat);
     expect(units[1]!.color).toBe(semantic.light.mutedForeground);
-    expect(units[1]!.fontSize).toBeLessThan(
-      flat(screen.getByText('2')).fontSize
+    expect(units[1]!.fontSize).toBe(
+      defaultThemes.light.typography.body.fontSize
     );
+    expect(units[1]!.fontSize).toBe(flat(screen.getByText('2')).fontSize);
     await fireEvent.press(
       screen.getByRole('button', { name: '발송 기한 초과, 3건' })
     );

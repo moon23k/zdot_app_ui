@@ -13,6 +13,7 @@ import {
   useLoadGate,
 } from '../internal/settle';
 import type { LoadStatus } from '../theme/contract';
+import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { ActionButton, HeaderIconButton, type TemplateAction } from './parts';
@@ -81,14 +82,18 @@ export function NoticeTemplate({
   consent,
   primaryAction,
   secondaryAction,
-  topInset = 0,
-  bottomInset = 0,
+  topInset: givenTop,
+  bottomInset: givenBottom,
   status,
   skeleton,
   errorText = '불러오지 못했어요',
   onRetry,
   children,
 }: NoticeTemplateProps) {
+  const { top: topInset, bottom: bottomInset } = useScreenInsets({
+    top: givenTop,
+    bottom: givenBottom,
+  });
   const t = useTheme();
   const s = useStyles();
   const titleGate = useLoadGate(titleLoading === true);

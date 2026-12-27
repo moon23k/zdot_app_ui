@@ -1,6 +1,7 @@
 export {
   Sheet,
   SheetOptions,
+  type SheetAction,
   type SheetHeadAction,
   type SheetOptionsProps,
   type SheetProps,
