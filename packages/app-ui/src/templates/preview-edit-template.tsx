@@ -8,11 +8,7 @@ import { MobileGlyph, MonitorGlyph } from '../internal/glyphs';
 import { haptic } from '../internal/haptics';
 import { renderIcon, type IconSlot } from '../internal/icon';
 import { PressableBase } from '../internal/pressable-base';
-import {
-  BackdropScope,
-  useBackdropColor,
-  type Backdrop,
-} from '../internal/backdrop';
+import { BackdropScope, type Backdrop } from '../internal/backdrop';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
@@ -72,7 +68,8 @@ const DEVICES: readonly {
 const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, backgroundColor: t.colors.background },
+  root: { flex: 1, backgroundColor: t.colors.surface },
+  desk: { backgroundColor: t.colors.desk },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -246,7 +243,6 @@ export function PreviewEditTemplate({
   });
   const t = useTheme();
   const s = useStyles();
-  const bg = useBackdropColor(backdrop);
   const [comparing, setComparing] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
   const bare = tray === null && !tools.length && !choices?.length;
@@ -258,7 +254,7 @@ export function PreviewEditTemplate({
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      style={[s.root, { backgroundColor: bg }]}
+      style={[s.root, backdrop === 'desk' && s.desk]}
     >
       <BackdropScope backdrop={backdrop}>
         <NavHeader
@@ -267,7 +263,6 @@ export function PreviewEditTemplate({
           leadingLabel={backLabel}
           onLeadingPress={onBack}
           topInset={topInset}
-          surface="card"
           right={
             <HeaderAction
               label={saveAction.label}

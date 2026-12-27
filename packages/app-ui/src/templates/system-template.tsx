@@ -10,13 +10,13 @@ import {
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
-import { BottomBar, type TemplateAction } from './parts';
+import { BottomBar, type TemplateAction, type TemplateNotice } from './parts';
 
 export type SystemTemplateProps = {
   icon?: IconSlot;
   asset?: ReactNode;
   title?: string;
-  note?: string;
+  notice?: TemplateNotice;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
   actions?: ReactNode;
@@ -34,7 +34,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   title: { textAlign: 'center' },
-  note: {
+  notice: {
     textAlign: 'center',
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.layout.footerTop,
@@ -50,7 +50,7 @@ export function SystemTemplate({
   icon,
   asset,
   title,
-  note,
+  notice,
   primaryAction,
   secondaryAction,
   actions,
@@ -82,19 +82,19 @@ export function SystemTemplate({
             </Text>
           ) : null}
         </View>
-        {note ? (
+        {notice ? (
           <Text
             variant="label"
             tone="muted"
             style={[
-              s.note,
+              s.notice,
               !actions &&
                 !primaryAction && {
                   paddingBottom: t.layout.footerBottom + bottomInset,
                 },
             ]}
           >
-            {note}
+            {notice.text}
           </Text>
         ) : null}
         {actions ? (

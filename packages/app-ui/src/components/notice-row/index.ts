@@ -1,1 +1,6 @@
-export { NoticeRow, type NoticeRowProps } from './notice-row';
+export {
+  NoticeRow,
+  type NoticeReason,
+  type NoticeRowProps,
+  type ReasonNotice,
+} from './notice-row';

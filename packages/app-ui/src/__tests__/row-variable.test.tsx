@@ -81,7 +81,7 @@ describe('leading mark beside text', () => {
       <ListRow title={LONG} selection="check" onPress={noop} />,
     ],
     ['ListRow loading icon', <ListRow loading title={LONG} leading />],
-    ['NoticeRow', <NoticeRow text={LONG} />],
+    ['NoticeRow', <NoticeRow reason="money" text={LONG} />],
     ['Checkbox', <Checkbox label={LONG} value onValueChange={noop} />],
     ['LedgerRow', <LedgerRow title={LONG} icon={CardGlyph} amount={MONEY} />],
     ['MemberRow', <MemberRow name={LONG} />],
@@ -98,7 +98,7 @@ describe('leading mark beside text', () => {
   });
 
   it('is as tall as the first line, up to the font scale cap', async () => {
-    await render(<NoticeRow text={LONG} />);
+    await render(<NoticeRow reason="money" text={LONG} />);
     const { minHeight } = flat(screen.getByTestId('lead-slot'));
     expect([1, t.maxFontScale]).toContain(
       Number(minHeight) / t.typography.body.lineHeight

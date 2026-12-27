@@ -18,7 +18,12 @@ import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
-import { ActionButton, HeaderIconButton, type TemplateAction } from './parts';
+import {
+  ActionButton,
+  HeaderIconButton,
+  type TemplateAction,
+  type TemplateNotice,
+} from './parts';
 
 export type NoticeConsent = {
   label: string;
@@ -29,7 +34,7 @@ export type NoticeConsent = {
 export type NoticeTemplateProps = {
   title: string;
   titleLoading?: boolean;
-  description?: string;
+  notice?: TemplateNotice;
   onClose?: () => void;
   closeLabel?: string;
   center?: boolean;
@@ -74,7 +79,7 @@ const useStyles = makeStyles((t) => ({
 export function NoticeTemplate({
   title,
   titleLoading,
-  description,
+  notice,
   onClose,
   closeLabel = '닫기',
   center = false,
@@ -106,9 +111,9 @@ export function NoticeTemplate({
       >
         {title}
       </Text>
-      {description ? (
+      {notice ? (
         <Text variant="bodyLg" style={center ? s.centerText : undefined}>
-          {description}
+          {notice.text}
         </Text>
       ) : null}
     </>

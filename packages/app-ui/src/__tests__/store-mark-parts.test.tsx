@@ -97,7 +97,7 @@ describe('AlimtalkPreview', () => {
         />
       </ThemeProvider>
     );
-    expect(screen.getByText('알림톡 도착', hidden)).toBeTruthy();
+    expect(screen.queryByText('알림톡 도착', hidden)).toBeNull();
     expect(screen.getAllByTestId('alimtalk-blank', hidden)).toHaveLength(1);
     expect(screen.getByTestId('alimtalk-image', hidden)).toBeTruthy();
   });

@@ -6,6 +6,10 @@ import {
   type ButtonSize,
   type ButtonVariant,
 } from '../../components/button/button';
+import type {
+  NoticeReason,
+  ReasonNotice,
+} from '../../components/notice-row/notice-row';
 import { Text } from '../../components/text/text';
 import { SplitActions } from '../../internal/split-actions';
 import { AlertGlyph } from '../../internal/glyphs';
@@ -17,7 +21,6 @@ import { VisibleStack } from '../../internal/edge';
 import { apart } from '../../theme/rhythm';
 import {
   BleedContext,
-  GroupStackContext,
   ROOT_SECTION,
   SectionContext,
   LeadContext,
@@ -43,9 +46,9 @@ export type TemplateAction = {
   was?: number | null;
 };
 
-export type NoticeReason = 'error' | 'money' | 'irreversible' | 'legal';
+export type { NoticeReason };
 
-export type TemplateNotice = { reason: NoticeReason; text: string };
+export type TemplateNotice = ReasonNotice;
 
 const useStyles = makeStyles((t) => ({
   bar: {
@@ -361,11 +364,9 @@ export function ListSection({
               value={inset ? bleed + t.layout.screenX : bleed}
             >
               <StackGapContext.Provider value={0}>
-                <GroupStackContext.Provider value={!title}>
-                  <VisibleStack groups={!title} style={inset && s.inset}>
-                    {children}
-                  </VisibleStack>
-                </GroupStackContext.Provider>
+                <VisibleStack groups={!title} style={inset && s.inset}>
+                  {children}
+                </VisibleStack>
               </StackGapContext.Provider>
             </BleedContext.Provider>
           </SectionContext.Provider>

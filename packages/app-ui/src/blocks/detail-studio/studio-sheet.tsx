@@ -15,7 +15,7 @@ export type StudioSheetDone = {
 
 export type StudioSheetProps = {
   open: boolean;
-  title: string;
+  title?: string;
   onClose: () => void;
   ai?: boolean;
   end?: ReactNode;

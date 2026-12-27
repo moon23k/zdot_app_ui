@@ -15,7 +15,6 @@ export type RoleTabsProps = {
 export type ToneHeadProps = {
   color: string;
   code: string;
-  name: string;
   nameKo: string;
 };
 
@@ -81,7 +80,7 @@ export function RoleTabs({ items, value, onValueChange }: RoleTabsProps) {
   );
 }
 
-export function ToneHead({ color, code, name, nameKo }: ToneHeadProps) {
+export function ToneHead({ color, code, nameKo }: ToneHeadProps) {
   const s = useStyles();
   return (
     <View style={s.head}>
@@ -92,9 +91,6 @@ export function ToneHead({ color, code, name, nameKo }: ToneHeadProps) {
         </Text>
         <Text variant="title" tone="title">
           {nameKo}
-        </Text>
-        <Text variant="micro" tone="muted">
-          {name}
         </Text>
       </View>
     </View>

@@ -25,7 +25,6 @@ export type StatusStepsProps = {
   labels?: StatusStepsLabels;
   icons?: readonly (IconGlyph | null | undefined)[];
   times?: readonly (string | null | undefined)[];
-  notes?: readonly (string | null | undefined)[];
   messages?: readonly (StatusStepsMessage | null | undefined)[];
   done?: boolean;
   due?: boolean;
@@ -557,7 +556,6 @@ function StatusStepsView({
   labels = 'below',
   icons,
   times,
-  notes,
   messages,
   done = false,
   due = true,
@@ -628,9 +626,6 @@ function StatusStepsView({
                 numberOfLines={1}
               >
                 {label}
-                {notes?.[i] ? (
-                  <Text weight="regular" tone="muted">{`  ${notes[i]}`}</Text>
-                ) : null}
               </Text>
               {times?.[i] ? (
                 <Text

@@ -23,13 +23,8 @@ function Demo() {
           title="모먼트 스토어"
           line="김사장님이 매니저로 초대했어요"
         />
-        <InviteCard compact title="모먼트 스토어" description="직원으로 합류" />
-        <InviteCard
-          compact
-          title="초대받았어요"
-          description="초대 코드로 스토어에 합류"
-          onPress={() => {}}
-        />
+        <InviteCard compact title="모먼트 스토어" />
+        <InviteCard compact title="초대받았어요" onPress={() => {}} />
         <ConsentList
           items={items}
           onChange={(key, v) => setChecked({ ...checked, [key]: v })}

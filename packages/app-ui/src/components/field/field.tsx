@@ -48,7 +48,7 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
   readOnly?: boolean;
   error?: string;
-  hint?: string;
+  state?: string;
   warning?: string;
   leading?: IconSlot;
   trailing?: IconSlot;
@@ -156,7 +156,7 @@ export function FieldBase({
   label,
   readOnly = false,
   error,
-  hint,
+  state,
   warning,
   leading,
   trailing,
@@ -183,7 +183,7 @@ export function FieldBase({
   const [focused, setFocused] = useState(false);
   const icon = { color: t.icon.default, size: t.iconSize.md };
   const warn = error ? undefined : warning;
-  const note = error ?? warn ?? hint;
+  const note = error ?? warn ?? state;
   const thick = useSwitch(!!error || !!warn, 'press');
   const ring = useSwitch(focused, 'short');
   const shake = useShake(error);
@@ -233,7 +233,7 @@ export function FieldBase({
   }));
 
   const labeled = !!label || (showCount && input.maxLength !== undefined);
-  const noted = !!(error || warn || hint);
+  const noted = !!(error || warn || state);
   useEdge(labeled ? lead(t, 'body') : 0, noted ? lead(t, 'label') : 0, 'field');
 
   return (
@@ -395,9 +395,9 @@ export function FieldBase({
             {warn}
           </Text>
         </View>
-      ) : hint ? (
+      ) : state ? (
         <Text variant="label" tone="muted" style={[s.note, s.below]}>
-          {hint}
+          {state}
         </Text>
       ) : null}
     </Animated.View>

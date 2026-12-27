@@ -162,7 +162,7 @@ export function PhotoField<T extends FieldPhoto>({
     const body = (
       <>
         <Photo source={{ uri: item.uri }} radius={t.radius.md} />
-        {cover && !item.status ? repBadge : null}
+        {cover && photos.length > 1 && !item.status ? repBadge : null}
         {item.status === 'uploading' ? (
           <View style={[s.fill, s.dim]}>
             <ActivityIndicator color={t.colors.foreground} />

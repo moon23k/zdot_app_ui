@@ -11,8 +11,6 @@ export type SlotRowProps = {
   time: string;
   booked: number;
   capacity: number;
-  unit?: string;
-  bookedLabel?: string;
   note?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -22,6 +20,7 @@ export type SlotRowProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+const UNIT = '명';
 const TIME_WIDTH = 62;
 const TIME_TRACKING = -0.3;
 const BAR = 5;
@@ -59,8 +58,6 @@ export function SlotRow({
   time,
   booked,
   capacity,
-  unit = '명',
-  bookedLabel,
   note,
   open = true,
   onOpenChange,
@@ -80,7 +77,7 @@ export function SlotRow({
     <PressableBase
       accessibilityRole={onPress ? 'button' : undefined}
       accessible={!!onPress}
-      accessibilityLabel={`${time}, ${now}${unit} 예약, 정원 ${max}${unit}`}
+      accessibilityLabel={`${time}, ${now}${UNIT} 예약, 정원 ${max}${UNIT}`}
       feedback="row"
       onPress={onPress}
       style={[s.row, flush && s.flush, style]}
@@ -96,8 +93,8 @@ export function SlotRow({
       </Text>
       <View style={s.body}>
         <Text numberOfLines={1} tone="title">
-          {bookedLabel ?? `${now}${unit} 예약`}
-          <Text tone="muted">{` / ${max}${unit}`}</Text>
+          {`${now}${UNIT} 예약`}
+          <Text tone="muted">{` / ${max}${UNIT}`}</Text>
         </Text>
         <View style={s.track}>
           <View

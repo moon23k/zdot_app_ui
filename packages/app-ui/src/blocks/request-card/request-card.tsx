@@ -12,7 +12,6 @@ export type RequestCardProps = {
   due?: string;
   urgent?: boolean;
   summary?: string;
-  meta?: string;
   photos?: readonly string[];
   onPress?: () => void;
   loading?: false;
@@ -23,7 +22,6 @@ export type RequestCardLoadingProps = {
   loading: true;
   due?: boolean;
   summary?: boolean;
-  meta?: boolean;
   photo?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -65,7 +63,6 @@ export function RequestCard(props: RequestCardProps | RequestCardLoadingProps) {
 function RequestCardLoading({
   due = true,
   summary = true,
-  meta = true,
   photo = false,
   style,
 }: RequestCardLoadingProps) {
@@ -83,7 +80,6 @@ function RequestCardLoading({
       {summary ? (
         <SkeletonText variant="label" span="long" style={s.fit} />
       ) : null}
-      {meta ? <SkeletonText variant="caption" span="mid" /> : null}
     </>
   );
   if (!photo) return <View style={[s.card, style]}>{body}</View>;
@@ -105,7 +101,6 @@ function RequestCardView({
   due,
   urgent = false,
   summary,
-  meta,
   photos = [],
   onPress,
   style,
@@ -134,11 +129,6 @@ function RequestCardView({
       {summary ? (
         <Text variant="label" tone="muted" numberOfLines={2}>
           {summary}
-        </Text>
-      ) : null}
-      {meta ? (
-        <Text variant="caption" tone="muted">
-          {meta}
         </Text>
       ) : null}
     </>

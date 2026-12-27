@@ -31,7 +31,6 @@ export type StatusHeadProps = {
   eyebrow?: string;
   eyebrowTone?: 'success' | 'primary' | 'warning' | 'muted';
   title: string;
-  caption?: string;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,7 +38,6 @@ export type StatusHeadProps = {
 export type StatusHeadLoadingProps = {
   loading: true;
   eyebrow?: boolean;
-  caption?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -54,7 +52,6 @@ const useStyles = makeStyles((t) => ({
   },
   title: { marginTop: EYEBROW_GAP },
   bare: { marginTop: 0 },
-  caption: { marginTop: t.space[1] },
   link: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -156,11 +153,7 @@ export function StatusHead(props: StatusHeadProps | StatusHeadLoadingProps) {
   return <StatusHeadView {...props} />;
 }
 
-function StatusHeadLoading({
-  eyebrow = true,
-  caption = true,
-  style,
-}: StatusHeadLoadingProps) {
+function StatusHeadLoading({ eyebrow = true, style }: StatusHeadLoadingProps) {
   const s = useStyles();
   return (
     <View style={style}>
@@ -170,9 +163,6 @@ function StatusHeadLoading({
         span="long"
         style={[s.title, !eyebrow && s.bare]}
       />
-      {caption ? (
-        <SkeletonText variant="label" span="mid" style={s.caption} />
-      ) : null}
     </View>
   );
 }
@@ -181,7 +171,6 @@ function StatusHeadView({
   eyebrow,
   eyebrowTone = 'muted',
   title,
-  caption,
   style,
 }: StatusHeadProps) {
   const s = useStyles();
@@ -203,11 +192,6 @@ function StatusHeadView({
       >
         {title}
       </Text>
-      {caption ? (
-        <Text variant="label" tone="muted" style={s.caption}>
-          {caption}
-        </Text>
-      ) : null}
     </View>
   );
 }

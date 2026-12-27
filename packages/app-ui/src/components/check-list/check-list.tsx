@@ -10,7 +10,7 @@ import { Text } from '../text/text';
 export type CheckListOption<T extends string> = {
   value: T;
   label: string;
-  hint?: string;
+  valueText?: string;
   disabled?: boolean;
 };
 
@@ -104,7 +104,7 @@ function CheckListPick<T extends string>(
           <ListRow
             key={item.value}
             title={item.label}
-            value={item.hint}
+            value={item.valueText}
             valueTone="muted"
             end="none"
             selection={props.multiple ? 'check' : 'radio'}

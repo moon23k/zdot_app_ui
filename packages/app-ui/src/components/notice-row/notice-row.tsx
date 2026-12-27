@@ -4,8 +4,11 @@ import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
 
-export type NoticeRowProps = {
-  text: string;
+export type NoticeReason = 'error' | 'money' | 'irreversible' | 'legal';
+
+export type ReasonNotice = { reason: NoticeReason; text: string };
+
+export type NoticeRowProps = ReasonNotice & {
   action?: { label: string; onPress: () => void };
   style?: StyleProp<ViewStyle>;
 };

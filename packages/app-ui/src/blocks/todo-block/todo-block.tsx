@@ -18,7 +18,6 @@ export type TodoBlockItem = {
 
 export type TodoBlockProps = {
   items: readonly TodoBlockItem[];
-  unit?: string;
   loading?: false;
   style?: StyleProp<ViewStyle>;
 };
@@ -75,10 +74,12 @@ function TodoBlockLoading({
   );
 }
 
-function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
+const UNIT = '건';
+
+function Row({ item }: { item: TodoBlockItem }) {
   const t = useTheme();
   const s = useStyles();
-  const count = `${item.count}${unit}`;
+  const count = `${item.count}${UNIT}`;
   const tone = item.overdue
     ? 'danger'
     : item.count === 0
@@ -95,7 +96,7 @@ function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
           {String(item.count)}
         </Text>
         <Text weight="regular" tone={tone === 'title' ? 'muted' : tone}>
-          {unit}
+          {UNIT}
         </Text>
       </View>
       {item.onPress ? (
@@ -125,13 +126,13 @@ function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
   );
 }
 
-function TodoBlockView({ items, unit = '건', style }: TodoBlockProps) {
+function TodoBlockView({ items, style }: TodoBlockProps) {
   const s = useStyles();
   const flush = useContext(FlushRowContext);
   return (
     <View style={[s.root, flush && s.flush, style]}>
       {items.map((item) => (
-        <Row key={item.key} item={item} unit={unit} />
+        <Row key={item.key} item={item} />
       ))}
     </View>
   );

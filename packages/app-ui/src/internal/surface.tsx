@@ -106,8 +106,6 @@ export function flatten(
   });
 }
 
-export const GroupStackContext = createContext(false);
-
 export function useTally() {
   const [tally, setTally] = useState<Record<string, number>>({});
   const add = useCallback(
@@ -157,7 +155,7 @@ function GroupSlot({
 }) {
   const parent = useContext(LeadContext);
   const stackGap = useContext(StackGapContext);
-  const [top, setTop] = useState(true);
+  const [top, setTop] = useState(!gap);
   const probe = useRef<HostView>(null);
   const opens = first || (top && !follows);
   const mark = useGroupMark(id, onGroup, opens ? parent : null);
@@ -193,10 +191,13 @@ type Slot = { count: number; lead: number };
 
 const EMPTY: Slot = { count: 0, lead: 0 };
 
-export function useSectionSlots(children: ReactNode, root = false) {
+export function useSectionSlots(
+  children: ReactNode,
+  root = false,
+  join = false
+) {
   const t = useTheme();
   const parent = useSectionLevel();
-  const grouped = useContext(GroupStackContext);
   const [tally, addGroup] = useTally();
   const [slots, setSlots] = useState<Record<string, Slot>>({});
   const marks = useRef<Record<string, SectionMark>>({});
@@ -230,32 +231,28 @@ export function useSectionSlots(children: ReactNode, root = false) {
     () => (stacked && parent ? parent(lead) : undefined),
     [stacked, lead, parent]
   );
+  const joined =
+    join &&
+    items.some((item) => (tally[item.key] ?? 0) > 1) &&
+    items.every((item, i) => i === 0 || !!tally[item.key]);
   const nodes =
     parent === null
       ? children
       : items.map((item, i) => (
           <SectionContext.Provider key={item.key} value={mark(item.key)}>
-            {root || grouped ? (
-              <GroupSlot
-                id={item.key}
-                first={i === 0}
-                follows={items.slice(0, i).some((prev) => tally[prev.key])}
-                count={tally[item.key] ?? 0}
-                gap={root ? 0 : t.layout.groupGap}
-                onGroup={addGroup}
-              >
-                {item.node}
-              </GroupSlot>
-            ) : i === 0 ? (
-              item.node
-            ) : (
-              <LeadContext.Provider value={null}>
-                {item.node}
-              </LeadContext.Provider>
-            )}
+            <GroupSlot
+              id={item.key}
+              first={i === 0}
+              follows={items.slice(0, i).some((prev) => tally[prev.key])}
+              count={tally[item.key] ?? 0}
+              gap={root || joined ? 0 : t.layout.groupGap}
+              onGroup={addGroup}
+            >
+              {item.node}
+            </GroupSlot>
           </SectionContext.Provider>
         ));
-  return { stacked, lead, nodes };
+  return { stacked, lead, joined, nodes };
 }
 
 const GROW = { flexGrow: 1 } as const;

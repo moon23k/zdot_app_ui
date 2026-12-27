@@ -93,7 +93,6 @@ export type ListRowProps = Omit<
   loading?: boolean;
   pending?: boolean;
   valueSize?: 'sm' | 'md';
-  meta?: string;
   highlighted?: boolean;
   strong?: boolean;
   titleSize?: 'md' | 'lg';
@@ -131,7 +130,6 @@ export type ListRowLoadingProps = {
   trailing?: IconSlot;
   value?: boolean;
   valueTone?: ListRowProps['valueTone'];
-  meta?: boolean;
   end?: ListRowEnd;
   selection?: 'check' | 'radio';
   highlighted?: boolean;
@@ -145,11 +143,10 @@ export type ListRowLoadingProps = {
 
 type ListRowLoadingView = Omit<
   ListRowLoadingProps,
-  'loading' | 'image' | 'value' | 'meta'
+  'loading' | 'image' | 'value'
 > & {
   image: boolean;
   value: boolean;
-  meta: boolean;
   disabled?: boolean | null;
 };
 
@@ -293,7 +290,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
   },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
-  lineTop: { alignItems: 'flex-start' },
 }));
 
 type ValueTone = NonNullable<ListRowProps['valueTone']>;
@@ -575,13 +571,12 @@ function Mosaic({
 
 export function ListRow(props: ListRowProps | ListRowLoadingProps) {
   if (props.loading) {
-    const { image, value, meta, ...rest } = props;
+    const { image, value, ...rest } = props;
     return (
       <ListRowLoading
         {...rest}
         image={image !== undefined && image !== false}
         value={value === undefined ? rest.title !== undefined : value !== false}
-        meta={meta !== undefined && meta !== false}
       />
     );
   }
@@ -604,7 +599,6 @@ function ListRowLoading({
   imageSize,
   trailing,
   value,
-  meta,
   end,
   selection,
   highlighted = false,
@@ -647,7 +641,7 @@ function ListRowLoading({
     !!image && edge.stacked && !edge.first && s.divided,
     flush && s.flush,
     height && s[height],
-    (meta || (image && large)) && s.top,
+    image && large && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
     style,
@@ -659,10 +653,7 @@ function ListRowLoading({
     (!!leading && (leadingCircle || leadingTile));
   const content = (
     <>
-      <LeadGroup
-        on={bulky || !!leading || !!selection}
-        top={meta || (image && large)}
-      >
+      <LeadGroup on={bulky || !!leading || !!selection} top={image && large}>
         {selection ? (
           bulky ? (
             <View style={[s.markSpace, s.mid]} />
@@ -737,7 +728,6 @@ function ListRowLoading({
           ) : null}
         </View>
       </LeadGroup>
-      {meta ? <SkeletonText variant="label" span="short" /> : null}
       {trailing || value || arrow || iconActions?.length ? (
         <View style={[s.trailing, image && large && s.mid]}>
           {value ? (
@@ -811,7 +801,6 @@ function ListRowContent({
   value,
   valueTone = 'default',
   valueSize = 'md',
-  meta,
   highlighted = false,
   strong = false,
   titleSize = 'md',
@@ -887,7 +876,7 @@ function ListRowContent({
     photo && edge.stacked && !edge.first && s.divided,
     flush && s.flush,
     height && s[height],
-    (meta || large) && s.top,
+    large && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
     footer ? s.stacked : null,
@@ -981,10 +970,7 @@ function ListRowContent({
   ) : null;
   const line = (
     <>
-      <LeadGroup
-        on={bulky || !!leading || !!selection}
-        top={!!meta || (large && !footer)}
-      >
+      <LeadGroup on={bulky || !!leading || !!selection} top={large && !footer}>
         {mark && !bulky ? (
           <LeadSlot variant={firstLine}>{mark}</LeadSlot>
         ) : (
@@ -1085,11 +1071,6 @@ function ListRowContent({
           )}
         </View>
       </LeadGroup>
-      {meta ? (
-        <Text variant="label" tone="muted">
-          {meta}
-        </Text>
-      ) : null}
       {trailing ||
       value ||
       showChevron ||
@@ -1149,7 +1130,7 @@ function ListRowContent({
 
   const content = footer ? (
     <>
-      <View style={[s.line, meta && s.lineTop]}>{line}</View>
+      <View style={s.line}>{line}</View>
       <View
         testID="list-row-footer"
         style={footerAlign === 'body' ? { marginLeft: bodyX } : undefined}

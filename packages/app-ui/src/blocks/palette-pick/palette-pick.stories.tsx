@@ -32,21 +32,18 @@ const notes = [
     key: 'a',
     color: '#9A6A63',
     code: 'RR 57',
-    name: 'RAW CEDAR',
     nameKo: '로 시더',
   },
   {
     key: 'b',
     color: '#8C7056',
     code: 'YR 56',
-    name: 'GREY AMBER',
     nameKo: '그레이 앰버',
   },
   {
     key: 'c',
     color: '#4F776E',
     code: 'BG 54',
-    name: 'LOST JADE',
     nameKo: '로스트 제이드',
   },
 ];
@@ -99,12 +96,7 @@ function Demo() {
       </Section>
       <Section title="세부 조정">
         <RoleTabs items={roles} value={role} onValueChange={setRole} />
-        <ToneHead
-          color="#31564E"
-          code="BG 42"
-          name="OMBRÉ PINE"
-          nameKo="옹브레 파인"
-        />
+        <ToneHead color="#31564E" code="BG 42" nameKo="옹브레 파인" />
         <ToneRow
           title="명도"
           items={tones}

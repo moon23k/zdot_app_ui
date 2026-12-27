@@ -13,7 +13,6 @@ export type InviteCardProps = {
   cover?: string | null;
   line?: string;
   compact?: boolean;
-  description?: string;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
@@ -54,7 +53,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  body: { flex: 1, gap: t.space[1] / 2 },
+  body: { flex: 1 },
 }));
 
 const initial = (title: string) => Array.from(title.trim())[0] ?? '';
@@ -65,7 +64,6 @@ export function InviteCard({
   cover,
   line,
   compact,
-  description,
   onPress,
   style,
 }: InviteCardProps) {
@@ -92,11 +90,6 @@ export function InviteCard({
           <Text variant="body" weight="medium">
             {title}
           </Text>
-          {description ? (
-            <Text variant="caption" tone="muted">
-              {description}
-            </Text>
-          ) : null}
         </View>
         {onPress ? (
           <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />

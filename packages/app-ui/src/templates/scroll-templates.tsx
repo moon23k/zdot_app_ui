@@ -69,7 +69,7 @@ type ScrollTemplateProps = {
   header?: ReactNode;
   hero?: TemplateHero;
   top?: ReactNode;
-  heading?: { title: string; caption?: string; image?: string | null };
+  heading?: { title: string; image?: string | null };
   notice?: TemplateNotice;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
@@ -89,7 +89,6 @@ const MEDIA = 64;
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   plain: { backgroundColor: t.colors.surface },
-  footnote: { textAlign: 'center', paddingTop: t.layout.visible.group },
   content: {
     flexGrow: 1,
     paddingTop:
@@ -114,7 +113,7 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: apart(t, t.layout.visible.row, 'label'),
     paddingHorizontal: t.layout.screenX,
   },
-  headingText: { flex: 1, gap: t.space[1] },
+  headingText: { flex: 1 },
   hero: {
     paddingBottom: apart(t, t.layout.visible.row, 'label'),
     paddingHorizontal: t.layout.screenX,
@@ -439,11 +438,6 @@ function ScrollTemplate({
                     >
                       {heading.title}
                     </Text>
-                    {heading.caption ? (
-                      <Text variant="label" tone="muted">
-                        {heading.caption}
-                      </Text>
-                    ) : null}
                   </View>
                 </View>
               ) : null}
@@ -509,7 +503,6 @@ export type DetailTemplateProps = {
   hero?: TemplateHero;
   status?: ReactNode;
   title?: string;
-  caption?: string;
   image?: string | null;
   notice?: TemplateNotice;
   primaryAction?: TemplateAction;
@@ -528,14 +521,13 @@ export type DetailTemplateProps = {
 export function DetailTemplate({
   status,
   title,
-  caption,
   image,
   ...rest
 }: DetailTemplateProps) {
   return (
     <ScrollTemplate
       top={status}
-      heading={title ? { title, caption, image } : undefined}
+      heading={title ? { title, image } : undefined}
       {...rest}
     />
   );
@@ -556,29 +548,14 @@ export function FormTemplate({ saveAction, ...rest }: FormTemplateProps) {
 }
 
 export type MenuTemplateProps = {
-  footnote?: string;
   refreshing?: boolean;
   onRefresh?: () => void;
   bottomInset?: number;
   children: ReactNode;
 };
 
-export function MenuTemplate({
-  footnote,
-  children,
-  ...rest
-}: MenuTemplateProps) {
-  const s = useStyles();
-  return (
-    <ScrollTemplate {...rest}>
-      {children}
-      {footnote ? (
-        <Text variant="caption" tone="muted" style={s.footnote}>
-          {footnote}
-        </Text>
-      ) : null}
-    </ScrollTemplate>
-  );
+export function MenuTemplate(props: MenuTemplateProps) {
+  return <ScrollTemplate {...props} />;
 }
 
 export type DashboardTemplateProps = {

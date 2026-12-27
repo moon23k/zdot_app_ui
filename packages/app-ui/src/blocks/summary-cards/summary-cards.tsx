@@ -88,7 +88,6 @@ export type SummaryHeaderProps = {
   seed?: string;
   avatar?: string;
   badge?: string;
-  subtitle?: string;
   people?: string;
   actions?: readonly { key: string; label: string; onPress: () => void }[];
   onPress?: () => void;
@@ -102,7 +101,6 @@ export type SummaryHeaderLoadingProps = {
   image?: boolean;
   avatar?: boolean;
   badge?: boolean;
-  subtitle?: boolean;
   people?: boolean;
   actions?: readonly { key: string; label: string; onPress?: () => void }[];
   children?: ReactNode;
@@ -141,7 +139,6 @@ function SummaryHeaderLoading({
   image = false,
   avatar = false,
   badge = false,
-  subtitle = false,
   people = false,
   actions,
   children,
@@ -163,9 +160,6 @@ function SummaryHeaderLoading({
           ) : (
             <SkeletonText variant="title" span="long" style={s.fit} />
           )}
-          {subtitle ? (
-            <SkeletonText variant="label" span="mid" style={s.fit} />
-          ) : null}
           {people ? (
             <View style={s.meta}>
               <UsersGlyph
@@ -190,7 +184,6 @@ function SummaryHeaderView({
   seed,
   avatar,
   badge,
-  subtitle,
   people,
   actions,
   onPress,
@@ -214,11 +207,6 @@ function SummaryHeaderView({
           <Text variant="title" weight="regular" numberOfLines={1}>
             {title}
           </Text>
-          {subtitle ? (
-            <Text variant="label" tone="muted" numberOfLines={1}>
-              {subtitle}
-            </Text>
-          ) : null}
           {people ? (
             <View style={s.meta}>
               <UsersGlyph

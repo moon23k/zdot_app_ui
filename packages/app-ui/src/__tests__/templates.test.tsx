@@ -119,9 +119,12 @@ describe('ResultTemplate', () => {
         primaryAction={{ label: '이 디자인으로 만들기', onPress: onBuild }}
       />
     );
+    expect(screen.queryByText('크게 보기')).toBeNull();
     await fireEvent.press(screen.getByLabelText('2안 크게 보기'));
     expect(onIndexChange).toHaveBeenCalledWith(1);
-    expect(screen.getByText('2안 · 2 / 3')).toBeTruthy();
+    expect(screen.queryByText('2안 · 2 / 3')).toBeNull();
+    expect(screen.getByLabelText('2안 · 2 / 3')).toBeTruthy();
+    expect(screen.getByLabelText('닫기')).toBeTruthy();
     const builds = screen.getAllByText('이 디자인으로 만들기');
     await fireEvent.press(builds[builds.length - 1]!);
     expect(onBuild).toHaveBeenCalledTimes(1);
@@ -208,10 +211,12 @@ describe('SystemTemplate', () => {
     await render(
       <SystemTemplate
         title="새 버전으로 업데이트해 주세요"
+        notice={{ reason: 'error', text: '연결이 끊겼어요' }}
         primaryAction={{ label: '업데이트', onPress }}
       />
     );
     expect(screen.getByRole('header')).toBeTruthy();
+    expect(screen.getByText('연결이 끊겼어요')).toBeTruthy();
     await fireEvent.press(screen.getByText('업데이트'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

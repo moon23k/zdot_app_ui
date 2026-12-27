@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
-import { Pill, type PillTone } from '../../components/pill/pill';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { StarFillGlyph } from '../../internal/glyphs';
@@ -15,7 +14,6 @@ export type ReviewCardProps = {
   body: string;
   photos?: readonly string[];
   product?: { name: string; image?: string | null };
-  status?: { label: string; tone?: PillTone };
   reply?: string;
   children?: ReactNode;
   onPress?: () => void;
@@ -28,7 +26,6 @@ export type ReviewCardLoadingProps = {
   lines?: number;
   photos?: number;
   product?: boolean;
-  status?: boolean;
   reply?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -78,7 +75,6 @@ function ReviewCardLoading({
   lines = BODY_LINES,
   photos = 0,
   product = false,
-  status = false,
   reply = false,
   style,
 }: ReviewCardLoadingProps) {
@@ -91,7 +87,6 @@ function ReviewCardLoading({
         <View style={s.author}>
           <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
         </View>
-        {status ? <Skeleton shape="badge" /> : null}
       </View>
       <Skeleton text="body" lines={lines} />
       {photos > 0 ? (
@@ -133,7 +128,6 @@ function ReviewCardView({
   body,
   photos = [],
   product,
-  status,
   reply,
   children,
   onPress,
@@ -167,7 +161,6 @@ function ReviewCardView({
         >
           {author}
         </Text>
-        {status ? <Pill tone={status.tone}>{status.label}</Pill> : null}
       </View>
       <Text tone="title">{body}</Text>
       {photos.length ? (

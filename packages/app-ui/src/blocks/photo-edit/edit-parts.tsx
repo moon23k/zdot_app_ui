@@ -56,7 +56,6 @@ export type EditPhotoProps = {
   checker?: boolean;
   levels?: PhotoLevels | null;
   pending?: boolean;
-  pendingLabel?: string;
   children?: ReactNode;
 };
 
@@ -213,7 +212,6 @@ export function EditPhoto({
   checker,
   levels,
   pending = false,
-  pendingLabel = '만드는 중',
   children,
 }: EditPhotoProps) {
   const s = useStyles();
@@ -236,8 +234,8 @@ export function EditPhoto({
         {children}
       </View>
       {pending ? (
-        <View style={s.flow} accessibilityLabel={pendingLabel}>
-          <FlowBar label={pendingLabel} />
+        <View style={s.flow} accessibilityLabel="만드는 중">
+          <FlowBar label="만드는 중" />
         </View>
       ) : null}
     </View>

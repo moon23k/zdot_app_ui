@@ -140,16 +140,6 @@ export const Loading: StoryObj<typeof meta> = {
       <Column>
         <NavHeader
           title="주문 상세"
-          subtitleLoading
-          leading="back"
-          onLeadingPress={() => {}}
-          right={
-            <HeaderIcon icon={ShareGlyph} label="공유" onPress={() => {}} />
-          }
-        />
-        <NavHeader
-          title="주문 상세"
-          subtitle="#20261023-0012"
           leading="back"
           onLeadingPress={() => {}}
           right={

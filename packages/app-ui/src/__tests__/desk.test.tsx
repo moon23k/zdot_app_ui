@@ -161,6 +161,7 @@ describe('SendBar desk', () => {
         value="사진 잘 받았어요"
         onChangeText={() => {}}
         onSend={send}
+        inputLabel="메시지 입력"
         onAttach={attach}
         ai
       />
@@ -169,6 +170,7 @@ describe('SendBar desk', () => {
     await fireEvent.press(screen.getByLabelText('보내기'));
     expect(attach).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('메시지 입력')).toBeTruthy();
   });
 });
 
@@ -209,7 +211,8 @@ describe('StatStrip start', () => {
 describe('desk conversation parts', () => {
   it('labels AI messages and shows the time', async () => {
     await render(<DeskMessage mine ai body="안녕하세요" time="09:38" />);
-    expect(screen.getByText('AI가 보냄 · 09:38')).toBeTruthy();
+    expect(screen.getByLabelText('AI가 보냄')).toBeTruthy();
+    expect(screen.getByText('09:38')).toBeTruthy();
     expect(screen.getByText('안녕하세요')).toBeTruthy();
   });
 
@@ -243,16 +246,15 @@ describe('desk conversation parts', () => {
     expect(close).toHaveBeenCalled();
   });
 
-  it('shows the header caption and subtitle', async () => {
+  it('shows the header title', async () => {
     await render(
       <>
-        <PageHeader title="응대" caption="부재중 · 18:00까지" />
-        <NavHeader title="단골 손님" subtitle="구매 4회" />
+        <PageHeader title="응대" />
+        <NavHeader title="단골 손님" />
         <FillField label="용량" value="350ml" onChangeText={() => {}} />
       </>
     );
-    expect(screen.getByText('부재중 · 18:00까지')).toBeTruthy();
-    expect(screen.getByText('구매 4회')).toBeTruthy();
+    expect(screen.getByText('단골 손님')).toBeTruthy();
     expect(screen.getByLabelText('용량')).toBeTruthy();
   });
 });

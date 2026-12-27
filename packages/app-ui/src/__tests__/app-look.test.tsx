@@ -150,7 +150,7 @@ const cases: [string, FieldProps][] = [
   ['empty', { label: '가격', value: '', placeholder: '0' }],
   ['no label', { accessibilityLabel: '가격', value: '3000' }],
   ['error', { label: '가격', value: '3000', error: '값을 확인해 주세요' }],
-  ['valid', { label: '주소', value: 'shop', valid: true, hint: '사용 가능' }],
+  ['valid', { label: '주소', value: 'shop', valid: true, state: '사용 가능' }],
   ['warning', { label: '이름', value: '상점', warning: '이전 주소가 끊겨요' }],
   ['read only', { label: '가격', value: '3000', editable: false }],
   ['counted', { label: '이름', value: '상점', maxLength: 100 }],

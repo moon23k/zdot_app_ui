@@ -14,7 +14,6 @@ import Svg, {
   ClipPath,
   G,
 } from 'react-native-svg';
-import { Text } from '../../components/text/text';
 import { haptic } from '../../internal/haptics';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -41,7 +40,6 @@ const TRACK = 10;
 const KNOB = 28;
 const KNOB_DOT = 18;
 const HATCH = 6;
-const LABEL = 24;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -49,8 +47,6 @@ const clamp = (v: number, lo: number, hi: number) =>
 const useSliderStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   body: { flex: 1 },
-  label: { height: LABEL },
-  value: { position: 'absolute', top: 0, alignItems: 'center' },
   track: { height: KNOB, justifyContent: 'center' },
   knob: {
     position: 'absolute',
@@ -64,7 +60,6 @@ const useSliderStyles = makeStyles((t) => ({
     boxShadow: t.shadow.liftSm,
   },
   dot: { width: KNOB_DOT, height: KNOB_DOT, borderRadius: KNOB_DOT / 2 },
-  ends: { flexDirection: 'row', justifyContent: 'space-between' },
 }));
 
 type Ranges = readonly (readonly [number, number])[];
@@ -162,15 +157,6 @@ export function TuneSlider({
         onPress={() => step(-1)}
       />
       <View style={s.body}>
-        <View style={s.label}>
-          {width > 0 ? (
-            <View style={[s.value, { left: x(value) - KNOB, width: KNOB * 3 }]}>
-              <Text variant="bodyLg" tone="title">
-                {shown}
-              </Text>
-            </View>
-          ) : null}
-        </View>
         <View
           {...pan.panHandlers}
           onLayout={(e: LayoutChangeEvent) =>
@@ -252,14 +238,6 @@ export function TuneSlider({
             </View>
           ) : null}
         </View>
-        <View style={s.ends}>
-          <Text variant="caption" tone="muted">
-            {`${min}${unit}`}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {`${max}${unit}`}
-          </Text>
-        </View>
       </View>
       <DeskButton
         icon="plus"
@@ -301,7 +279,6 @@ const useBoardStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
   },
   column: { gap: t.space[3] },
-  caption: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2 },
   pad: { flex: 1, alignSelf: 'stretch', padding: t.space[3] },
   image: { width: '100%', height: '100%' },
@@ -319,16 +296,6 @@ const useBoardStyles = makeStyles((t) => ({
   chips: { flexDirection: 'row', justifyContent: 'center', gap: t.space[2] },
   logo: { flex: 1, alignSelf: 'stretch' },
 }));
-
-function Caption({ hue, color }: { hue: number; color: string }) {
-  const s = useBoardStyles();
-  return (
-    <View style={s.caption}>
-      <View style={[s.swatch, { backgroundColor: color }]} />
-      <Text variant="bodyLg" tone="muted">{`${hue}°`}</Text>
-    </View>
-  );
-}
 
 export function TuneBoard({
   uri,
@@ -359,7 +326,7 @@ export function TuneBoard({
               <Image source={{ uri }} resizeMode="contain" style={s.image} />
             </View>
           </FloatingCard>
-          <Caption hue={current.hue} color={current.color} />
+          <View style={[s.swatch, { backgroundColor: current.color }]} />
         </View>
         <View style={s.column}>
           <FloatingCard
@@ -379,7 +346,7 @@ export function TuneBoard({
               style={s.logo}
             />
           </FloatingCard>
-          <Caption hue={chosen.hue} color={chosen.color} />
+          <View style={[s.swatch, { backgroundColor: chosen.color }]} />
         </View>
       </View>
       <View style={s.wheel}>

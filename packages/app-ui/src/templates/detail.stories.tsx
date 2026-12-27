@@ -45,7 +45,6 @@ function Screen({ deposit }: { deposit?: boolean }) {
     >
       <DetailTemplate
         title={deposit ? '입금 대기' : '상품 준비 중'}
-        caption="20261028-00012 · 10월 28일 10:24"
         notice={
           deposit
             ? {

@@ -20,7 +20,6 @@ export type CouponTicketProps = {
   onCopyCode?: () => void;
   used?: number;
   issued?: number;
-  usageLabel?: string;
   ended?: boolean;
   chevron?: boolean;
   onPress?: () => void;
@@ -243,7 +242,6 @@ function CouponTicketView({
   onCopyCode,
   used,
   issued,
-  usageLabel,
   ended = false,
   chevron = false,
   onPress,
@@ -256,7 +254,7 @@ function CouponTicketView({
   const total = issued ?? 0;
   const count = Math.min(Math.max(0, used ?? 0), total);
   const ratio = total > 0 ? count / total : 0;
-  const label = usageLabel ?? `${count}장 사용 · ${total}장 발급`;
+  const label = `${count}장 사용 · ${total}장 발급`;
   const content = (
     <>
       {pictured ? (

@@ -81,14 +81,12 @@ const useStyles = makeStyles((t) => ({
   icons: { flexDirection: 'row', gap: t.space[4] },
   photo: { flex: 1, borderRadius: t.radius.sm, overflow: 'hidden' },
   fill: { flex: 1 },
-  end: { marginLeft: 'auto' },
   f2: { flex: 2 },
   f3: { flex: 3 },
   across: { flexDirection: 'row' },
   down: { flexDirection: 'column' },
   square: { borderRadius: 0 },
   centered: { flex: 1, justifyContent: 'center', gap: t.space[1] },
-  spread: { justifyContent: 'space-between' },
   corner: { alignItems: 'flex-end', alignSelf: 'stretch' },
   bar: {
     position: 'absolute',
@@ -426,7 +424,6 @@ export function KitColorPage({ brand }: { brand: KitBrand }) {
               {brand.copy.body}
             </Ink>
           </View>
-          <Small>제목 · 부제 · 본문</Small>
         </Module>
       </View>
     </View>
@@ -440,7 +437,6 @@ export function KitLogoPage({ brand }: { brand: KitBrand }) {
   return (
     <View style={s.page}>
       <Module brand={brand} style={s.f3}>
-        <Label name="기본" value="흰 바탕" />
         <View style={s.center}>
           <KitMark brand={brand} size={t.space[16] * 2 + t.space[5]} />
         </View>
@@ -450,13 +446,11 @@ export function KitLogoPage({ brand }: { brand: KitBrand }) {
           brand={brand}
           style={{ backgroundColor: brand.colors.background.hex }}
         >
-          <Label name="배경 바탕" />
           <View style={s.center}>
             <KitMark brand={brand} size={t.space[16] + t.space[8]} />
           </View>
         </Module>
-        <Module brand={brand} style={s.between}>
-          <Label name="크기" />
+        <Module brand={brand} style={s.centered}>
           <View style={s.sizes}>
             <KitMark brand={brand} size={t.space[12] + t.space[3]} />
             <KitMark brand={brand} size={t.space[8] + t.space[1]} />
@@ -474,23 +468,19 @@ export function KitLogoPage({ brand }: { brand: KitBrand }) {
         >
           {brand.name}
         </Ink>
-        <View style={s.end}>
-          <Small>이름과 함께</Small>
-        </View>
       </Module>
     </View>
   );
 }
 
 const LEVELS: readonly {
-  role: string;
   variant: TypographyKey;
   title: boolean;
 }[] = [
-  { role: '제목', variant: 'title', title: true },
-  { role: '부제', variant: 'bodyLg', title: true },
-  { role: '본문', variant: 'label', title: false },
-  { role: '보조', variant: 'caption', title: false },
+  { variant: 'title', title: true },
+  { variant: 'bodyLg', title: true },
+  { variant: 'label', title: false },
+  { variant: 'caption', title: false },
 ];
 
 export function KitFontPage({ brand }: { brand: KitBrand }) {
@@ -506,9 +496,6 @@ export function KitFontPage({ brand }: { brand: KitBrand }) {
           <Ink variant="screenTitle" color={ink} family={title.family}>
             {brand.copy.title}
           </Ink>
-          <Ink variant="bodyLg" color={ink} family={title.family}>
-            {brand.name}
-          </Ink>
           <Ink variant="bodyLg" color={t.colors.faint} family={title.family}>
             가나다라마바사 ABCDEFG
           </Ink>
@@ -522,7 +509,6 @@ export function KitFontPage({ brand }: { brand: KitBrand }) {
           </Ink>
         </Module>
         <Module brand={brand}>
-          <Label name="숫자" value={body.label} />
           <View style={s.centered}>
             <Ink variant="screenTitle" color={ink} family={body.family}>
               12,900원
@@ -535,17 +521,14 @@ export function KitFontPage({ brand }: { brand: KitBrand }) {
       </View>
       <Module brand={brand} style={s.stack}>
         {LEVELS.map((level) => (
-          <View key={level.role} style={[s.line, s.spread]}>
-            <Ink
-              variant={level.variant}
-              color={ink}
-              family={level.title ? title.family : body.family}
-              style={s.fill}
-            >
-              {brand.copy.title}
-            </Ink>
-            <Small>{level.role}</Small>
-          </View>
+          <Ink
+            key={level.variant}
+            variant={level.variant}
+            color={ink}
+            family={level.title ? title.family : body.family}
+          >
+            {brand.copy.title}
+          </Ink>
         ))}
       </Module>
     </View>
@@ -563,8 +546,7 @@ export function KitMoodPage({ brand }: { brand: KitBrand }) {
     <View style={[s.page, s.across]}>
       <View style={s.col}>
         <Shot source={a} style={s.f3} />
-        <Module brand={brand} style={s.between}>
-          <Label name="테두리" value="얇은 선" />
+        <Module brand={brand} style={s.centered}>
           <Svg width="100%" height={t.space[6] + t.space[1] / 2}>
             <Rect
               x={0.5}
@@ -623,7 +605,6 @@ export function KitDepthPage({ brand }: { brand: KitBrand }) {
   return (
     <View style={s.page}>
       <Module brand={brand} style={ground}>
-        <Label name="선 + 부드러운 그림자" />
         <View style={s.deck}>
           <Card brand={brand} source={a} />
           <Card brand={brand} source={b} />
@@ -702,7 +683,7 @@ function Compare({
             {render(item.value)}
             <View style={s.foot}>
               <Small color={i === picked ? main : undefined}>
-                {`${item.label} ${item.value}`}
+                {item.label}
               </Small>
               {i === picked ? (
                 <Check color={main} on={brand.colors.background.hex} />
@@ -766,7 +747,7 @@ export function KitSpacePage({ brand }: { brand: KitBrand }) {
         )}
       />
       <Module brand={brand} style={s.list}>
-        <Label name="목록 줄 사이" value={`${t.space[3]}`} />
+        <Label name="목록 줄 사이" />
         {brand.copy.rows.slice(0, 3).map((row, i) => (
           <View key={row.title} style={s.line}>
             <View style={s.thumb}>

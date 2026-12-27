@@ -16,7 +16,6 @@ export type GroupProps = {
   aside?: string;
   status?: LoadStatus;
   skeleton?: ReactNode;
-  errorText?: string;
   onRetry?: () => void;
   children: ReactNode;
 };
@@ -25,6 +24,7 @@ const useStyles = makeStyles((t) => ({
   root: { gap: t.layout.groupGap },
   body: { gap: t.layout.groupGap },
   stacked: { gap: 0 },
+  head: { marginBottom: t.layout.groupGap },
 }));
 
 export function Group({
@@ -32,13 +32,18 @@ export function Group({
   aside,
   status,
   skeleton,
-  errorText = '불러오지 못했어요',
   onRetry,
   children,
 }: GroupProps) {
   const t = useTheme();
   const s = useStyles();
-  const { stacked, nodes } = useSectionSlots(children);
+  const { stacked, joined, nodes } = useSectionSlots(children, false, true);
+  const waiting = useSectionSlots(
+    skeleton ?? <Skeleton lines={3} />,
+    false,
+    true
+  );
+  const tight = status === undefined && joined && !stacked;
   const body = (
     <StackGapContext.Provider value={stacked ? 0 : t.layout.groupGap}>
       <RowEdgeContext.Provider value={null}>{nodes}</RowEdgeContext.Provider>
@@ -46,17 +51,23 @@ export function Group({
   );
   return (
     <View
-      style={[s.root, stacked && status === undefined && s.stacked]}
+      style={[s.root, (stacked || joined) && status === undefined && s.stacked]}
       accessibilityState={status ? { busy: status === 'loading' } : undefined}
     >
-      {title || aside ? <SectionHead title={title} aside={aside} /> : null}
+      {title || aside ? (
+        <SectionHead
+          title={title}
+          aside={aside}
+          style={tight ? s.head : undefined}
+        />
+      ) : null}
       {status === undefined ? (
         body
       ) : status === 'error' ? (
         <EmptyState
           variant="section"
           icon={AlertGlyph}
-          title={errorText}
+          title="불러오지 못했어요"
           action={
             onRetry ? { label: '다시 시도', onPress: onRetry } : undefined
           }
@@ -64,8 +75,8 @@ export function Group({
       ) : (
         <Settle
           loading={status === 'loading'}
-          skeleton={skeleton ?? <Skeleton lines={3} />}
-          style={[s.body, stacked && s.stacked]}
+          skeleton={waiting.nodes}
+          style={[s.body, (stacked || joined || waiting.joined) && s.stacked]}
         >
           {body}
         </Settle>

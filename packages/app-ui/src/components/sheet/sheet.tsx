@@ -248,7 +248,7 @@ export function Sheet({
 }
 
 export type SheetOptionsProps<T extends string> = {
-  items: readonly { value: T; label: string; hint?: string }[];
+  items: readonly { value: T; label: string; valueText?: string }[];
   value: T | null;
   onValueChange: (value: T) => void;
   mark?: 'check' | 'radio';
@@ -273,7 +273,7 @@ export function SheetOptions<T extends string>({
             selection="radio"
             selected={on}
             strong={on}
-            value={item.hint}
+            value={item.valueText}
             valueTone="muted"
             onPress={() => onValueChange(item.value)}
           />
@@ -282,7 +282,7 @@ export function SheetOptions<T extends string>({
             key={item.value}
             title={item.label}
             end="none"
-            value={item.hint}
+            value={item.valueText}
             valueTone="muted"
             trailing={on ? CheckGlyph : undefined}
             accessibilityRole="radio"

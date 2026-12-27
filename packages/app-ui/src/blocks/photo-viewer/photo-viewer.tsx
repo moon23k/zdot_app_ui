@@ -156,7 +156,7 @@ function PhotoViewerBody({
           onPress={onClose}
         />
         <Text tone="title" style={s.count}>
-          {count ? `${current + 1} / ${count}` : ''}
+          {count > 1 ? `${current + 1} / ${count}` : ''}
         </Text>
         <View style={s.button}>{end}</View>
       </View>

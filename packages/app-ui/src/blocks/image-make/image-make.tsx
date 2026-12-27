@@ -41,7 +41,6 @@ export type MakeFrameProps = {
   addLabel?: string;
   onPhotoPress?: () => void;
   photoLabel?: string;
-  pendingLabel?: string;
   showRatio?: boolean;
   fill?: 'contain' | 'cover';
   align?: 'center' | 'top';
@@ -225,7 +224,6 @@ export function MakeFrame({
   addLabel = '사진 추가',
   onPhotoPress,
   photoLabel = '사진 바꾸기',
-  pendingLabel = '만드는 중',
   showRatio = true,
   fill = 'contain',
   align = 'center',
@@ -295,7 +293,7 @@ export function MakeFrame({
           <Skeleton width="100%" height="100%" radius={0} sheen />
         )}
         <View style={s.flow}>
-          <FlowBar label={pendingLabel} />
+          <FlowBar label="만드는 중" />
         </View>
       </>
     );

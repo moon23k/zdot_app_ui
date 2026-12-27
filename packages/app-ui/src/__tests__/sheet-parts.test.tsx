@@ -195,12 +195,12 @@ describe('Sheet primaryAction', () => {
 });
 
 describe('SheetOptions', () => {
-  it('shows the hint beside the check mark and on the other rows', async () => {
+  it('shows the value text beside the check mark and on the other rows', async () => {
     await render(
       <SheetOptions
         items={[
-          { value: 'a', label: '첫째', hint: '3개' },
-          { value: 'b', label: '둘째', hint: '5개' },
+          { value: 'a', label: '첫째', valueText: '3개' },
+          { value: 'b', label: '둘째', valueText: '5개' },
         ]}
         value="a"
         onValueChange={noop}

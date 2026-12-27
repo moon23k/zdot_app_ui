@@ -52,7 +52,6 @@ function Demo() {
         open={gift}
         onOpenChange={setGift}
         title="로고 무료 생성권이 생겼어요"
-        description="로고 만들기 1회 · 최대 4장"
         confirmLabel="로고 만들기"
         images={['logo-a', 'logo-b', 'logo-c']}
         onConfirm={() => setGift(false)}

@@ -16,16 +16,13 @@ export type AlimtalkPreviewProps = {
   lines: readonly AlimtalkLine[];
   button?: string;
   time?: string;
-  header?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 };
 
 const ROOM = '#B9CDDF';
-const KAKAO = '#FEE500';
 const PROFILE = 36;
 const BUBBLE = 246;
-const HEAD = 30;
 const IMAGE = 124;
 const BUTTON = 34;
 const BAR_HEIGHT = 10;
@@ -50,12 +47,6 @@ const useStyles = makeStyles((t) => ({
     borderBottomLeftRadius: t.radius.lg + t.space[1] / 2,
     borderBottomRightRadius: t.radius.lg + t.space[1] / 2,
     backgroundColor: t.colors.surface,
-  },
-  head: {
-    height: HEAD,
-    justifyContent: 'center',
-    paddingHorizontal: t.space[3],
-    backgroundColor: KAKAO,
   },
   image: { width: '100%', height: IMAGE, backgroundColor: t.colors.tile },
   body: {
@@ -144,7 +135,6 @@ export function AlimtalkPreview({
   lines,
   button,
   time,
-  header = '알림톡 도착',
   testID = 'alimtalk-preview',
   style,
 }: AlimtalkPreviewProps) {
@@ -155,7 +145,7 @@ export function AlimtalkPreview({
     <View
       testID={testID}
       accessible
-      accessibilityLabel={`${channel} ${header}\n${alimtalkText(lines)}`}
+      accessibilityLabel={`${channel} 알림톡 도착\n${alimtalkText(lines)}`}
       style={[s.room, style]}
     >
       <View style={s.row}>
@@ -166,11 +156,6 @@ export function AlimtalkPreview({
           </Text>
           <View style={s.thread}>
             <View style={s.bubble}>
-              <View style={s.head}>
-                <Text variant="caption" weight="strong" tone="title">
-                  {header}
-                </Text>
-              </View>
               {shown ? (
                 <Image
                   testID="alimtalk-image"

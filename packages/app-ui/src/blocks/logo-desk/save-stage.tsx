@@ -87,9 +87,6 @@ export function SaveStage({
             color={t.icon.onAccent}
             size={t.iconSize.sm}
           />
-          <Text variant="caption" tone="onPrimary">
-            {saved}
-          </Text>
         </View>
       ) : null}
       <View style={[s.legal, { top: LEGAL * u }]}>

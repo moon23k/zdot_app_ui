@@ -140,7 +140,6 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
       due="D-13"
       urgent
       summary="원룸 · 10평 이하 · 서울 마포구"
-      meta="11.05 요청"
       onPress={noop}
     />,
     <RequestCard loading />,
@@ -148,7 +147,7 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
   ],
   [
     'RequestCard closed',
-    <RequestCard name="박비회원" summary="원룸" meta="11.05 요청" />,
+    <RequestCard name="박비회원" summary="원룸" />,
     <RequestCard loading due={false} />,
     [],
   ],
@@ -167,14 +166,12 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
     'SummaryHeader fixed title',
     <SummaryHeader
       title="대표 로고"
-      subtitle="로고 3개"
       image={null}
       actions={[{ key: 'new', label: '로고 만들기', onPress: noop }]}
     />,
     <SummaryHeader
       loading
       title="대표 로고"
-      subtitle
       image
       actions={[{ key: 'new', label: '로고 만들기' }]}
     />,
@@ -212,12 +209,11 @@ describe('card loading layout 2', () => {
         author="이도윤 · 오늘"
         body="컵은 정말 예뻐요"
         product={{ name: '세라믹 머그' }}
-        status={{ label: '답글 대기', tone: 'warning' }}
         onPress={noop}
       />
     );
-    const wait = await shape(<ReviewCard loading product status />);
-    expect(wait.boxes).toEqual(repeat(collapse(shown.boxes, 0, 5), 3, 2));
+    const wait = await shape(<ReviewCard loading product />);
+    expect(wait.boxes).toEqual(repeat(collapse(shown.boxes, 0, 5), 2, 2));
     expect(wait.texts).toEqual([]);
     const full = await shape(
       <ReviewCard

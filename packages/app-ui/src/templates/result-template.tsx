@@ -10,21 +10,17 @@ import {
 import { NavHeader } from '../components/page-header/nav-header';
 import { Text } from '../components/text/text';
 import { PressableBase } from '../internal/pressable-base';
+import { BackdropScope, type Backdrop } from '../internal/backdrop';
 import {
-  BackdropScope,
-  useBackdropColor,
-  type Backdrop,
-} from '../internal/backdrop';
+  LeadContext,
+  SurfaceScope,
+  useGroupMark,
+  useTally,
+} from '../internal/surface';
 import { useDeviceInsets, useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
-import {
-  BottomBar,
-  Notice,
-  PageDots,
-  type TemplateAction,
-  type TemplateNotice,
-} from './parts';
+import { BottomBar, PageDots, type TemplateAction } from './parts';
 
 export type ResultPreview = {
   key: string;
@@ -40,7 +36,6 @@ export type ResultTemplateProps = {
   onIndexChange: (index: number) => void;
   progress?: ReactNode;
   tray?: ReactNode;
-  notice?: TemplateNotice;
   primaryAction?: TemplateAction;
   secondaryAction?: TemplateAction;
   openLabel?: string;
@@ -51,7 +46,8 @@ export type ResultTemplateProps = {
 };
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, backgroundColor: t.colors.background },
+  root: { flex: 1, backgroundColor: t.colors.surface },
+  desk: { backgroundColor: t.colors.desk },
   body: { flex: 1, paddingTop: t.space[2] },
   heading: {
     paddingTop: t.layout.screenTop,
@@ -68,17 +64,29 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.border,
     backgroundColor: t.colors.muted,
   },
-  caption: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   dots: { paddingVertical: t.layout.groupGap },
   progress: { flex: 1, paddingHorizontal: t.layout.screenX },
-  notice: { paddingBottom: t.layout.groupGap },
-  viewer: { flex: 1, backgroundColor: t.colors.background },
+  trayGroup: { paddingBottom: t.layout.groupGap },
+  trayAfterDots: { marginTop: -t.layout.groupGap },
+  viewer: { flex: 1, backgroundColor: t.colors.surface },
   full: { flex: 1 },
 }));
+
+function Tray({ dots, children }: { dots: boolean; children: ReactNode }) {
+  const s = useStyles();
+  const [tally, addGroup] = useTally();
+  const mark = useGroupMark('tray', addGroup, null);
+  const group = !!tally.tray;
+  return (
+    <SurfaceScope surface="plain">
+      <LeadContext.Provider value={mark}>
+        <View style={[group && s.trayGroup, group && dots && s.trayAfterDots]}>
+          {children}
+        </View>
+      </LeadContext.Provider>
+    </SurfaceScope>
+  );
+}
 
 function Viewer({
   previews,
@@ -103,18 +111,20 @@ function Viewer({
   return (
     <View style={s.viewer}>
       <NavHeader
-        title={
-          current ? `${current.label} · ${index + 1} / ${previews.length}` : ''
-        }
+        title=""
         leading="close"
         leadingLabel={closeLabel}
         onLeadingPress={onClose}
         topInset={insets.top}
-        surface="card"
       />
       <ScrollView
         horizontal
         pagingEnabled
+        accessibilityLabel={
+          current
+            ? `${current.label} · ${index + 1} / ${previews.length}`
+            : undefined
+        }
         showsHorizontalScrollIndicator={false}
         onLayout={(e: LayoutChangeEvent) =>
           setWidth(e.nativeEvent.layout.width)
@@ -147,7 +157,6 @@ export function ResultTemplate({
   onIndexChange,
   progress,
   tray,
-  notice,
   primaryAction,
   secondaryAction,
   openLabel = '크게 보기',
@@ -160,14 +169,13 @@ export function ResultTemplate({
   const device = useDeviceInsets();
   const t = useTheme();
   const s = useStyles();
-  const bg = useBackdropColor(backdrop);
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState(false);
   const page = Math.max(0, width - t.layout.screenX * 2 - t.space[6]);
   const step = page + t.layout.itemGap;
 
   return (
-    <View style={[s.root, { backgroundColor: bg }]}>
+    <View style={[s.root, backdrop === 'desk' && s.desk]}>
       <BackdropScope backdrop={backdrop}>
         {title ? (
           <Text
@@ -221,14 +229,9 @@ export function ResultTemplate({
                       {preview.render('card')}
                     </PressableBase>
                     {captions ? (
-                      <View style={s.caption}>
-                        <Text variant="label" weight="medium">
-                          {preview.label}
-                        </Text>
-                        <Text variant="label" tone="muted">
-                          {openLabel}
-                        </Text>
-                      </View>
+                      <Text variant="label" weight="medium">
+                        {preview.label}
+                      </Text>
                     ) : null}
                   </View>
                 ))}
@@ -243,11 +246,8 @@ export function ResultTemplate({
             </>
           )}
         </View>
-        {tray ?? null}
-        {notice ? (
-          <View style={s.notice}>
-            <Notice notice={notice} />
-          </View>
+        {tray ? (
+          <Tray dots={!progress && previews.length > 1}>{tray}</Tray>
         ) : null}
         {primaryAction ? (
           <BottomBar

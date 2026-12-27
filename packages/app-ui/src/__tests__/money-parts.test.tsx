@@ -46,6 +46,11 @@ describe('BalanceHero', () => {
     await fireEvent.press(screen.getByText('충전'));
     expect(onCharge).toHaveBeenCalledTimes(1);
   });
+
+  it('reads only the figure without a label', async () => {
+    await render(<BalanceHero value="2,350" unit="원" />);
+    expect(screen.getByLabelText('2,350원')).toBeTruthy();
+  });
 });
 
 describe('NoticeRow', () => {
@@ -53,6 +58,7 @@ describe('NoticeRow', () => {
     const onPress = jest.fn();
     await render(
       <NoticeRow
+        reason="money"
         text="1월 1일부터 월 35,000원으로 바뀌어요"
         action={{ label: '확인', onPress }}
       />
@@ -137,14 +143,22 @@ describe('LedgerRow', () => {
 });
 
 describe('SheetOptions radio', () => {
-  it('marks the chosen amount and shows its hint', async () => {
+  it('marks the chosen amount and shows its value text', async () => {
     const onValueChange = jest.fn();
     await render(
       <SheetOptions
         mark="radio"
         items={[
-          { value: '10000', label: '10,000', hint: '부가세 포함 11,000원' },
-          { value: '30000', label: '30,000', hint: '부가세 포함 33,000원' },
+          {
+            value: '10000',
+            label: '10,000',
+            valueText: '부가세 포함 11,000원',
+          },
+          {
+            value: '30000',
+            label: '30,000',
+            valueText: '부가세 포함 33,000원',
+          },
         ]}
         value="30000"
         onValueChange={onValueChange}

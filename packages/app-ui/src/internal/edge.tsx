@@ -81,10 +81,12 @@ function GroupItem({
 export function VisibleStack({
   children,
   groups = false,
+  skipEmpty = false,
   style,
 }: {
   children: ReactNode;
   groups?: boolean;
+  skipEmpty?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
@@ -121,9 +123,10 @@ export function VisibleStack({
   const slotOf = (key: string | undefined) =>
     (key !== undefined && slots[key]) || BOX;
   const holds = list.some((item) => tally[item.key]);
-  const seen = holds
-    ? list.filter((item) => tally[item.key] || !empty[item.key])
-    : list;
+  const seen =
+    holds || skipEmpty
+      ? list.filter((item) => tally[item.key] || !empty[item.key])
+      : list;
   const head =
     holds && seen[0] && tally[seen[0].key]
       ? t.layout.visible.group
@@ -146,7 +149,7 @@ export function VisibleStack({
             key={item.key}
             value={itemOf(item.key, i === 0)}
           >
-            {groups ? (
+            {groups || skipEmpty ? (
               <GroupItem
                 id={item.key}
                 onGroup={addGroup}

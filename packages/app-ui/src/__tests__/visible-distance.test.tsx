@@ -1,16 +1,26 @@
 import { render, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import {
+  CardBlock,
   DashboardTemplate,
   Settle,
   DetailTemplate,
   Field,
   FormCard,
   ListRow,
+  Group,
   ListSection,
+  MenuTemplate,
+  PreviewEditTemplate,
+  ResultTemplate,
+  SheetBlock,
+  SheetFormTemplate,
+  Text,
+  WizardSteps,
   defaultThemes,
 } from '../index';
-import { textBox } from '../theme/rhythm';
+import { lead, textBox } from '../theme/rhythm';
 
 const t = defaultThemes.light;
 const v = t.layout.visible;
@@ -107,6 +117,56 @@ function measure() {
   };
 }
 
+function sideOf(name: string) {
+  let node = screen.getByText(name) as unknown as {
+    props: { style?: unknown; contentContainerStyle?: unknown };
+    parent: never;
+  } | null;
+  let sum = 0;
+  while (node) {
+    const style = flat([node.props.style, node.props.contentContainerStyle]);
+    sum +=
+      (style.marginLeft ?? style.marginHorizontal ?? style.margin ?? 0) +
+      (style.paddingLeft ?? style.paddingHorizontal ?? style.padding ?? 0);
+    node = node.parent;
+  }
+  return sum;
+}
+
+function whites() {
+  const found: Record<string, unknown>[] = [];
+  const walk = (node: Node) => {
+    found.push(flat(node.props.style));
+    nodes(node.children).forEach(walk);
+  };
+  walk(screen.toJSON() as unknown as Node);
+  return found.filter(
+    (style) =>
+      style.borderRadius === t.radius.xl &&
+      style.backgroundColor === t.colors.surface
+  );
+}
+
+const header =
+  v.row -
+  Math.round((t.headerHeight - textBox(t.typography.title.fontSize)) / 2);
+
+function contentTop() {
+  const find = (node: Node): number | undefined => {
+    const own = (node.props as { contentContainerStyle?: unknown })
+      .contentContainerStyle;
+    if (own) return flat(own).paddingTop;
+    for (const kid of nodes(node.children)) {
+      const top = find(kid);
+      if (top !== undefined) return top;
+    }
+    return undefined;
+  };
+  return find(screen.toJSON() as unknown as Node);
+}
+
+const line = (title: string) => <ListRow key={title} title={title} />;
+
 function gap(above: { bottom: number }, below: { top: number }) {
   return Math.round(below.top - above.bottom);
 }
@@ -167,5 +227,275 @@ describe('visible distance', () => {
     expect(at('발송 기한').top).toBe(0);
     expect(gap(at('발송 기한'), at('오늘 발송'))).toBe(v.part);
     expect(gap(at('오늘 발송'), at('문의'))).toBe(v.group);
+  });
+
+  it('keeps groups apart straight inside a Group', async () => {
+    await render(
+      <DashboardTemplate>
+        <Group>
+          <FormCard title="하나">{line('가')}</FormCard>
+          <FormCard title="둘">{line('나')}</FormCard>
+          <FormCard>{line('다')}</FormCard>
+        </Group>
+      </DashboardTemplate>
+    );
+    const at = measure();
+    expect(contentTop()).toBe(header);
+    expect(at('하나').top).toBe(0);
+    expect(gap(at('가'), at('둘'))).toBe(v.group);
+    expect(gap(at('나'), at('다'))).toBe(v.group);
+  });
+
+  it.each([
+    ['ready', 'ready' as const],
+    ['plain', undefined],
+  ])('keeps groups apart in a section Group (%s)', async (_, status) => {
+    await render(
+      <DetailTemplate>
+        <ListSection>
+          <Group status={status}>
+            <FormCard title="하나">{line('가')}</FormCard>
+            <FormCard title="둘">{line('나')}</FormCard>
+            <FormCard>{line('다')}</FormCard>
+          </Group>
+        </ListSection>
+      </DetailTemplate>
+    );
+    const at = measure();
+    expect(contentTop()).toBe(header);
+    expect(at('하나').top).toBe(0);
+    expect(gap(at('가'), at('둘'))).toBe(v.group);
+    expect(gap(at('나'), at('다'))).toBe(v.group);
+    expect(sideOf('가')).toBe(t.layout.screenX);
+  });
+
+  it('insets a CardBlock once and keeps its groups apart', async () => {
+    await render(
+      <MenuTemplate>
+        <CardBlock>
+          <Text variant="body">팔레트</Text>
+          <FormCard>{line('로고')}</FormCard>
+          <FormCard title="계정">{line('기기')}</FormCard>
+        </CardBlock>
+      </MenuTemplate>
+    );
+    const at = measure();
+    expect(at('팔레트').top).toBe(lead(t, 'body'));
+    expect(at('로고').top - at('팔레트').bottom).toBe(
+      v.group + lead(t, 'body')
+    );
+    expect(gap(at('로고'), at('계정'))).toBe(v.group);
+    expect(sideOf('팔레트')).toBe(t.layout.screenX);
+    expect(sideOf('로고')).toBe(t.layout.screenX);
+    expect(sideOf('계정')).toBe(t.layout.screenX);
+  });
+
+  it('starts a CardBlock of settled groups at the header step', async () => {
+    await render(
+      <MenuTemplate>
+        <CardBlock>
+          <Settle loading={false} skeleton={null}>
+            <FormCard>{line('이름')}</FormCard>
+            <FormCard title="계정">{line('기기')}</FormCard>
+          </Settle>
+        </CardBlock>
+      </MenuTemplate>
+    );
+    const at = measure();
+    expect(contentTop()).toBe(header);
+    expect(at('이름').top).toBe(0);
+    expect(gap(at('이름'), at('계정'))).toBe(v.group);
+  });
+
+  it('draws the sheet form as plain groups', async () => {
+    const Nothing = () => null;
+    await render(
+      <SheetFormTemplate title="상품 수정">
+        <FormCard>{line('이름')}</FormCard>
+        <SheetBlock title="상세페이지">
+          {line('사진')}
+          <Nothing />
+        </SheetBlock>
+        <SheetBlock title="판매">
+          {line('고시')}
+          {line('옵션')}
+        </SheetBlock>
+      </SheetFormTemplate>
+    );
+    const at = measure();
+    expect(contentTop()).toBe(header);
+    expect(at('이름').top).toBe(t.headerHeight);
+    expect(gap(at('이름'), at('상세페이지'))).toBe(v.group);
+    expect(gap(at('상세페이지'), at('사진'))).toBe(v.part);
+    expect(gap(at('고시'), at('옵션'))).toBe(v.row);
+    ['이름', '상세페이지', '사진', '판매', '고시'].forEach((name) =>
+      expect(sideOf(name)).toBe(t.layout.screenX)
+    );
+    expect(whites()).toHaveLength(0);
+    expect(flat(screen.getByTestId('nav-header').props.style)).toMatchObject({
+      backgroundColor: t.colors.surface,
+    });
+  });
+
+  it('opens an untitled sheet block a group apart', async () => {
+    await render(
+      <SheetFormTemplate title="상품 수정">
+        <FormCard>{line('이름')}</FormCard>
+        <SheetBlock>{line('사진')}</SheetBlock>
+        <SheetBlock title="판매">{line('고시')}</SheetBlock>
+      </SheetFormTemplate>
+    );
+    const at = measure();
+    expect(gap(at('이름'), at('사진'))).toBe(v.group);
+    expect(gap(at('사진'), at('판매'))).toBe(v.group);
+  });
+
+  it.each([undefined, 'ready', 'loading'] as const)(
+    'keeps cards from one component a group apart when %s',
+    async (status) => {
+      const Cards = () => (
+        <>
+          <FormCard>{line('상품')}</FormCard>
+          <FormCard title="배송지">{line('주소')}</FormCard>
+          <FormCard>{line('금액')}</FormCard>
+        </>
+      );
+      await render(
+        <DetailTemplate>
+          <ListSection>
+            <Group status={status} skeleton={<Cards />}>
+              <Cards />
+            </Group>
+          </ListSection>
+        </DetailTemplate>
+      );
+      const at = measure();
+      expect(contentTop()).toBe(header);
+      expect(gap(at('상품'), at('배송지'))).toBe(v.group);
+      expect(gap(at('주소'), at('금액'))).toBe(v.group);
+    }
+  );
+
+  it.each([undefined, 'ready'] as const)(
+    'keeps the title distance with one card or several when %s',
+    async (status) => {
+      const One = () => <FormCard>{line('상품')}</FormCard>;
+      const Two = () => (
+        <>
+          <FormCard>{line('상품')}</FormCard>
+          <FormCard>{line('금액')}</FormCard>
+        </>
+      );
+      const below = async (cards: ReactNode) => {
+        const view = await render(
+          <DetailTemplate>
+            <ListSection>
+              <Group title="주문" status={status}>
+                {cards}
+              </Group>
+            </ListSection>
+          </DetailTemplate>
+        );
+        const at = measure();
+        const size = gap(at('주문'), at('상품'));
+        await view.unmount();
+        return size;
+      };
+      expect(await below(<Two />)).toBe(await below(<One />));
+    }
+  );
+
+  it('keeps loading cards given side by side a group apart', async () => {
+    await render(
+      <DetailTemplate>
+        <ListSection>
+          <Group
+            status="loading"
+            skeleton={
+              <>
+                <FormCard>{line('상태')}</FormCard>
+                <FormCard>{line('상품')}</FormCard>
+              </>
+            }
+          >
+            {null}
+          </Group>
+        </ListSection>
+      </DetailTemplate>
+    );
+    const at = measure();
+    expect(contentTop()).toBe(header);
+    expect(gap(at('상태'), at('상품'))).toBe(v.group);
+  });
+
+  it('keeps the sheet form tabs under the header', async () => {
+    await render(
+      <SheetFormTemplate
+        title="상품 등록"
+        tabs={
+          <ListSection>
+            <WizardSteps
+              steps={['사진', '정보']}
+              current={0}
+              onStepPress={() => undefined}
+            />
+          </ListSection>
+        }
+      >
+        <FormCard>{line('이름')}</FormCard>
+      </SheetFormTemplate>
+    );
+    const at = measure();
+    expect(at('사진').top).toBeLessThan(t.headerHeight + v.row);
+    expect(contentTop()).toBe(v.row);
+    expect(at('이름').top - at('사진').bottom).toBeLessThan(4);
+  });
+
+  it('draws the preview editor and the result on the plain surface', async () => {
+    const save = { label: '저장', onPress: () => undefined };
+    const editor = await render(
+      <PreviewEditTemplate
+        title="결제"
+        saveAction={save}
+        device="mobile"
+        onDeviceChange={() => undefined}
+        tools={[]}
+        tool=""
+        onToolChange={() => undefined}
+      >
+        {null}
+      </PreviewEditTemplate>
+    );
+    const root = () => flat((screen.toJSON() as unknown as Node).props.style);
+    expect(root()).toMatchObject({ backgroundColor: t.colors.surface });
+    expect(flat(screen.getByTestId('nav-header').props.style)).toMatchObject({
+      backgroundColor: t.colors.surface,
+    });
+    await editor.unmount();
+    await render(
+      <ResultTemplate
+        index={0}
+        onIndexChange={() => undefined}
+        previews={['1', '2'].map((key) => ({
+          key,
+          label: `${key}안`,
+          render: () => null,
+        }))}
+        tray={<ListSection title="테마">{line('밤')}</ListSection>}
+        primaryAction={save}
+      />
+    );
+    expect(root()).toMatchObject({ backgroundColor: t.colors.surface });
+    const boxes: Box[] = [];
+    layout(screen.toJSON() as unknown as Node, 0, boxes);
+    const dots = boxes.find(
+      (box) =>
+        flat(box.node.props.style).paddingVertical === t.layout.groupGap &&
+        nodes(box.node.children).length === 2
+    )!;
+    const at = measure();
+    expect(
+      Math.round(at('테마').top - (dots.top + dots.height - t.layout.groupGap))
+    ).toBe(v.group);
   });
 });

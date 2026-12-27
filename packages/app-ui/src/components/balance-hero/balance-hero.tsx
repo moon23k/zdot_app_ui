@@ -19,7 +19,7 @@ export type BalanceHeroAction = {
 };
 
 export type BalanceHeroProps = {
-  label: string;
+  label?: string;
   status?: BalanceHeroStatus;
   value: string;
   unit?: string;
@@ -31,7 +31,7 @@ export type BalanceHeroProps = {
 
 export type BalanceHeroLoadingProps = {
   loading: true;
-  label?: string;
+  label?: string | false;
   status?: boolean;
   unit?: string;
   caption?: boolean;
@@ -93,16 +93,18 @@ function BalanceHeroLoading({
   return (
     <View style={style}>
       <View style={s.head}>
-        <View style={s.labelRow}>
-          {label ? (
-            <Text variant="label" tone="muted">
-              {label}
-            </Text>
-          ) : (
-            <SkeletonText variant="label" span="mid" />
-          )}
-          {status ? <Skeleton shape="badge" /> : null}
-        </View>
+        {label === false && !status ? null : (
+          <View style={s.labelRow}>
+            {label ? (
+              <Text variant="label" tone="muted">
+                {label}
+              </Text>
+            ) : label === false ? null : (
+              <SkeletonText variant="label" span="mid" />
+            )}
+            {status ? <Skeleton shape="badge" /> : null}
+          </View>
+        )}
         <View style={s.figureLoading}>
           <SkeletonText variant="hero" span="short" />
           {unit ? (
@@ -149,19 +151,23 @@ function BalanceHeroView({
   return (
     <View style={style}>
       <View style={s.head}>
-        <View style={s.labelRow}>
-          <Text variant="label" tone="muted">
-            {label}
-          </Text>
-          {status ? (
-            <Text variant="label" tone={alert ? 'danger' : 'muted'}>
-              {status.label}
-            </Text>
-          ) : null}
-        </View>
+        {label || status ? (
+          <View style={s.labelRow}>
+            {label ? (
+              <Text variant="label" tone="muted">
+                {label}
+              </Text>
+            ) : null}
+            {status ? (
+              <Text variant="label" tone={alert ? 'danger' : 'muted'}>
+                {status.label}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         <View
           accessible
-          accessibilityLabel={`${label} ${value}${unit ?? ''}`}
+          accessibilityLabel={`${label ? `${label} ` : ''}${value}${unit ?? ''}`}
           style={s.figure}
         >
           <Text

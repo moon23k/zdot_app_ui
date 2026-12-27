@@ -44,9 +44,7 @@ export type NavHeaderOptions = {
 
 export type NavHeaderProps = {
   title?: string;
-  subtitle?: string;
   titleLoading?: boolean;
-  subtitleLoading?: boolean;
   titleTag?: ReactNode;
   leadingLabel?: string;
   leading?: NavHeaderLeading;
@@ -118,8 +116,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
   },
   title: { flexShrink: 1, textAlign: 'center' },
-  stack: { flexShrink: 1, alignItems: 'center' },
-  subtitle: { letterSpacing: 0 },
   icon: {
     width: t.minTouchSize,
     height: t.minTouchSize,
@@ -307,7 +303,6 @@ export function NavHeader(props: NavHeaderProps) {
   const leads = leading !== 'none' && !!goBack;
   const title = titleOf(props);
   const titleLoading = props.titleLoading === true;
-  const subtitleLoading = props.subtitleLoading === true;
   const heading = titleLoading ? (
     <SkeletonText variant="bodyLg" span="mid" />
   ) : (
@@ -356,26 +351,7 @@ export function NavHeader(props: NavHeaderProps) {
           </View>
           {title || titleLoading || props.titleTag ? (
             <View style={s.center}>
-              {(title || titleLoading) &&
-              (props.subtitle || subtitleLoading) ? (
-                <View style={s.stack}>
-                  {heading}
-                  {subtitleLoading ? (
-                    <SkeletonText variant="caption" span="mid" />
-                  ) : (
-                    <Text
-                      numberOfLines={1}
-                      variant="caption"
-                      tone="muted"
-                      style={s.subtitle}
-                    >
-                      {props.subtitle}
-                    </Text>
-                  )}
-                </View>
-              ) : title || titleLoading ? (
-                heading
-              ) : null}
+              {title || titleLoading ? heading : null}
               {props.titleTag}
             </View>
           ) : null}

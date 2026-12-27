@@ -80,16 +80,16 @@ describe('Chip count', () => {
 });
 
 describe('Field', () => {
-  it('shows hint, warning, and lets error win', async () => {
-    const { rerender } = await render(<Field label="송장" hint="숫자만" />);
+  it('shows state, warning, and lets error win', async () => {
+    const { rerender } = await render(<Field label="송장" state="숫자만" />);
     expect(screen.getByText('숫자만')).toBeTruthy();
-    await rerender(<Field label="송장" hint="숫자만" warning="중복이에요" />);
+    await rerender(<Field label="송장" state="숫자만" warning="중복이에요" />);
     expect(screen.getByText('중복이에요')).toBeTruthy();
     expect(screen.queryByText('숫자만')).toBeNull();
     await rerender(
       <Field
         label="송장"
-        hint="숫자만"
+        state="숫자만"
         warning="중복이에요"
         error="형식 오류"
       />
@@ -256,7 +256,7 @@ describe('limits and states', () => {
       <ServiceStateBanner state="stopped" reason="상품 정보 불일치" />
     );
     expect(screen.getByText('판매 중지')).toBeTruthy();
-    expect(screen.getByText('사유')).toBeTruthy();
+    expect(screen.queryByText('사유')).toBeNull();
     expect(screen.getByText('상품 정보 불일치')).toBeTruthy();
   });
 });

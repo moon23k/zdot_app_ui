@@ -224,18 +224,14 @@ const cases: [string, ReactElement, ReactElement, string[]][] = [
   ],
   [
     'StatusHead',
-    <StatusHead
-      eyebrow="신규 주문"
-      title="12월 4일까지 발송"
-      caption="단골 손님 · 12월 1일 주문 · 35,000원"
-    />,
+    <StatusHead eyebrow="신규 주문" title="12월 4일까지 발송" />,
     <StatusHead loading />,
     [],
   ],
   [
     'StatusHead bare',
     <StatusHead title="12월 3일 도착" />,
-    <StatusHead loading eyebrow={false} caption={false} />,
+    <StatusHead loading eyebrow={false} />,
     [],
   ],
   [

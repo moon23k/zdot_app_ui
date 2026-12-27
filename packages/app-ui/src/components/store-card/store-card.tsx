@@ -13,7 +13,6 @@ export type StoreCardProps = {
   address?: string;
   summary?: string;
   count?: number;
-  countLabel?: string;
   selected?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -56,14 +55,13 @@ export function StoreCard({
   address,
   summary,
   count,
-  countLabel = '할 일',
   selected = false,
   onPress,
   style,
 }: StoreCardProps) {
   const t = useTheme();
   const s = useStyles();
-  const hasCount = count !== undefined;
+  const hasCount = count !== undefined && count > 0;
   const line = summary || hasCount;
   return (
     <PressableBase
@@ -106,13 +104,9 @@ export function StoreCard({
           >
             {summary ?? ''}
             {summary && hasCount ? ' · ' : ''}
-            {hasCount ? `${countLabel} ` : ''}
+            {hasCount ? '할 일 ' : ''}
             {hasCount ? (
-              <Text
-                variant="eyebrow"
-                tone={count > 0 ? 'primary' : 'muted'}
-                weight="medium"
-              >
+              <Text variant="eyebrow" tone="primary" weight="medium">
                 {String(count)}
               </Text>
             ) : null}

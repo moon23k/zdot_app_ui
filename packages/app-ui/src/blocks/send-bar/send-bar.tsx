@@ -15,6 +15,7 @@ export type SendBarProps = {
   onChangeText: (text: string) => void;
   onSend: () => void;
   placeholder?: string;
+  inputLabel?: string;
   sendLabel?: string;
   disabled?: boolean;
   bottomInset?: number;
@@ -84,6 +85,7 @@ export function SendBar({
   onChangeText,
   onSend,
   placeholder,
+  inputLabel,
   sendLabel = '보내기',
   disabled,
   bottomInset = 0,
@@ -131,6 +133,7 @@ export function SendBar({
         <TextInput
           value={value}
           onChangeText={onChangeText}
+          accessibilityLabel={inputLabel}
           placeholder={placeholder}
           placeholderTextColor={t.colors.secondaryForeground}
           multiline

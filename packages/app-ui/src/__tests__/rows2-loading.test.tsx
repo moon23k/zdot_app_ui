@@ -185,21 +185,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     />,
   ],
   [
-    'NavHeader subtitle',
-    <NavHeader
-      title="주문 상세"
-      subtitle="#20261023-0012"
-      leading="back"
-      onLeadingPress={noop}
-    />,
-    <NavHeader
-      title="주문 상세"
-      subtitleLoading
-      leading="back"
-      onLeadingPress={noop}
-    />,
-  ],
-  [
     'NavHeader title',
     <NavHeader title="린넨 셔츠" leading="back" onLeadingPress={noop} />,
     <NavHeader titleLoading leading="back" onLeadingPress={noop} />,
@@ -279,25 +264,13 @@ describe('row loading content, second set', () => {
     await render(
       <>
         <ListRow title="발급 방법" loading />
-        <NavHeader
-          title="주문 상세"
-          subtitleLoading
-          leading="back"
-          onLeadingPress={noop}
-        />
         <StatStrip loading items={['발급', '사용']} />
         <MemberRow loading caption role />
         <BalanceHero loading unit="원 / 월" />
       </>
     );
-    expect(shownText()).toEqual([
-      '발급 방법',
-      '주문 상세',
-      '발급',
-      '사용',
-      '원 / 월',
-    ]);
-    expect(bars()).toBe(1 + 1 + 2 + 4 + 3);
+    expect(shownText()).toEqual(['발급 방법', '발급', '사용', '원 / 월']);
+    expect(bars()).toBe(1 + 2 + 4 + 3);
   });
 
   it('keeps a loading list row pressable with a real chevron', async () => {

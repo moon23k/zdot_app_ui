@@ -15,7 +15,6 @@ export type DayHoursRowProps = {
   end?: string;
   onStartPress?: () => void;
   onEndPress?: () => void;
-  closedLabel?: string;
   startLabel?: string;
   endLabel?: string;
   switchLabel?: string;
@@ -55,7 +54,6 @@ export function DayHoursRow({
   end,
   onStartPress,
   onEndPress,
-  closedLabel = '휴무',
   startLabel = '시작',
   endLabel = '종료',
   switchLabel = '영업',
@@ -101,7 +99,7 @@ export function DayHoursRow({
           {cell(endLabel, end, onEndPress)}
         </View>
       ) : (
-        <Text tone="muted">{closedLabel}</Text>
+        <Text tone="muted">휴무</Text>
       )}
     </View>
   );

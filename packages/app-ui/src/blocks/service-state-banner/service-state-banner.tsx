@@ -34,7 +34,6 @@ function title(state: ServiceState, daysLeft?: number) {
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[2], padding: t.space[4], borderRadius: t.radius.md },
   start: { alignSelf: 'flex-start' },
-  reason: { gap: t.space[1] / 2 },
 }));
 
 export function ServiceStateBanner({
@@ -59,14 +58,7 @@ export function ServiceStateBanner({
       <Text tone={tone} weight="medium">
         {title(state, daysLeft)}
       </Text>
-      {state === 'stopped' && reason ? (
-        <View style={s.reason}>
-          <Text variant="label" tone={tone}>
-            사유
-          </Text>
-          <Text tone={tone}>{reason}</Text>
-        </View>
-      ) : null}
+      {state === 'stopped' && reason ? <Text tone={tone}>{reason}</Text> : null}
       {onAction ? (
         <TextActionButton
           tone={tone}

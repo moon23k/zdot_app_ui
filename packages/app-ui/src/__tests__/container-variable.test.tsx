@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import {
   BottomBar,
+  CardBlock,
   DashboardTemplate,
   FormCard,
   Group,
@@ -202,7 +203,7 @@ describe('NoticeTemplate', () => {
     await render(
       <NoticeTemplate
         title="안내"
-        description="설명이에요"
+        notice={{ reason: 'error', text: '설명이에요' }}
         center
         primaryAction={{ label: '확인', onPress: noop }}
       />
@@ -298,5 +299,37 @@ describe('group distance', () => {
     expect(flat(slots[1]).marginTop).toBe(tokens.layout.visible.part);
     await placed(slots[1], 100);
     expect(flat(slots[1])?.marginTop).toBeUndefined();
+  });
+
+  it('replaces the stack gap of a Group straight in a template', async () => {
+    await render(
+      <DashboardTemplate>
+        <Group>
+          {card('하나')}
+          {card('둘')}
+        </Group>
+      </DashboardTemplate>
+    );
+    expect(shift('하나')).toBe(0);
+    expect(flat(before('둘')).marginTop).toBe(-groupGap * 2);
+  });
+
+  it('pulls a CardBlock group back past an empty item', async () => {
+    const Nothing = () => null;
+    await render(
+      <DashboardTemplate>
+        <CardBlock>
+          <Nothing />
+          {card('하나')}
+        </CardBlock>
+      </DashboardTemplate>
+    );
+    expect(flat(before('하나')).marginTop).toBe(-groupGap * 2);
+    await placed(before('하나'), -groupGap * 2);
+    expect(shift('하나')).toBe(0);
+    expect(flat(before('하나')).marginTop).toBe(-groupGap);
+    await placed(before('하나'), 40);
+    expect(flat(before('하나')).marginTop).toBe(-groupGap * 2);
+    expect(shift('하나')).toBe(group);
   });
 });

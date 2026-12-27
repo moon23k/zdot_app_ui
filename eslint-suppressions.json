@@ -65,7 +65,7 @@
   },
   "packages/app-ui/src/blocks/alimtalk-preview/alimtalk-preview.tsx": {
     "local/number-side": {
-      "count": 6
+      "count": 5
     }
   },
   "packages/app-ui/src/blocks/archive-grid/archive-grid.tsx": {
@@ -239,7 +239,7 @@
   },
   "packages/app-ui/src/blocks/logo-desk/tune-board.tsx": {
     "local/number-side": {
-      "count": 15
+      "count": 13
     }
   },
   "packages/app-ui/src/blocks/mockup-strip/mockup-strip.tsx": {

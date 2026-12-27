@@ -13,7 +13,6 @@ export type DeskMessageProps = {
   mine?: boolean;
   time?: string;
   ai?: boolean;
-  aiLabel?: string;
   photos?: readonly string[];
   avatar?: DeskMessageAvatar;
   onPress?: () => void;
@@ -39,6 +38,7 @@ export type DeskDayProps = { label: string; style?: StyleProp<ViewStyle> };
 const PHOTO = 92;
 const MARK = 16;
 const AVATAR = 36;
+const AI_LABEL = 'AI가 보냄';
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[1] + t.space[1] / 2 },
@@ -117,7 +117,6 @@ function DeskMessageContent({
   mine = false,
   time,
   ai = false,
-  aiLabel = 'AI가 보냄',
   photos = [],
   avatar,
   onPress,
@@ -126,7 +125,7 @@ function DeskMessageContent({
 }: DeskMessageProps) {
   const t = useTheme();
   const s = useStyles();
-  const meta = ai ? [aiLabel, time].filter(Boolean).join(' · ') : time;
+  const meta = ai || !!time;
   const party = avatar && !mine ? avatar : null;
   const content = (
     <View
@@ -160,10 +159,12 @@ function DeskMessageContent({
           )}
           {meta && !photos.length ? (
             <View style={s.meta}>
-              {ai ? <AiMark size={MARK} /> : null}
-              <Text variant="caption" tone="muted" style={s.time}>
-                {meta}
-              </Text>
+              {ai ? <AiMark size={MARK} accessibilityLabel={AI_LABEL} /> : null}
+              {time ? (
+                <Text variant="caption" tone="muted" style={s.time}>
+                  {time}
+                </Text>
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -182,10 +183,12 @@ function DeskMessageContent({
       ) : null}
       {meta && (!body || photos.length) ? (
         <View style={s.meta}>
-          {ai ? <AiMark size={MARK} /> : null}
-          <Text variant="caption" tone="muted" style={s.time}>
-            {meta}
-          </Text>
+          {ai ? <AiMark size={MARK} accessibilityLabel={AI_LABEL} /> : null}
+          {time ? (
+            <Text variant="caption" tone="muted" style={s.time}>
+              {time}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </View>

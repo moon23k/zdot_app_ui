@@ -36,11 +36,7 @@ function Demo() {
         />
       </Section>
       <Section title="주문 상태 머리">
-        <StatusHead
-          eyebrow="신규 주문"
-          title="12월 4일까지 발송"
-          caption="단골 손님 · 12월 1일 주문 · 35,000원"
-        />
+        <StatusHead eyebrow="신규 주문" title="12월 4일까지 발송" />
         <StatusHead
           eyebrow="배송 완료"
           eyebrowTone="success"
@@ -79,11 +75,7 @@ export const Loading: StoryObj<typeof meta> = {
       </Section>
       <Section title="주문 상태 머리 · 불러오는 중">
         <StatusHead loading />
-        <StatusHead
-          eyebrow="신규 주문"
-          title="12월 4일까지 발송"
-          caption="단골 손님 · 12월 1일 주문 · 35,000원"
-        />
+        <StatusHead eyebrow="신규 주문" title="12월 4일까지 발송" />
       </Section>
     </Column>
   ),

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
@@ -17,7 +16,6 @@ export type DeskRowProps = {
   due?: string;
   preview?: string;
   draft?: boolean;
-  draftLabel?: string;
   rating?: number;
   unread?: boolean;
   divider?: boolean;
@@ -29,7 +27,6 @@ export type BundleRowProps = {
   title: string;
   summary?: string;
   count?: number;
-  lead?: ReactNode;
   divider?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -48,7 +45,6 @@ export type BundleRowLoadingProps = {
   title?: string;
   summary?: boolean;
   count?: boolean;
-  lead?: ReactNode;
   divider?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -159,7 +155,6 @@ function BundleRowLoading({
   title,
   summary = false,
   count = false,
-  lead,
   divider = true,
   style,
 }: BundleRowLoadingProps) {
@@ -167,7 +162,7 @@ function BundleRowLoading({
   return (
     <View style={[s.root, style]}>
       <View style={s.dotCol} />
-      {lead ?? <AiMark size={THUMB} />}
+      <AiMark size={THUMB} />
       <View style={[s.body, s.bundleBody, !divider && s.plain]}>
         <View style={s.grow}>
           {title ? (
@@ -202,7 +197,6 @@ function DeskRowContent({
   due,
   preview,
   draft = false,
-  draftLabel = 'AI 초안',
   rating,
   unread = false,
   divider = true,
@@ -218,7 +212,7 @@ function DeskRowContent({
     due ?? time,
     title,
     stars > 0 ? `별 ${stars}개` : null,
-    preview ? (draft ? `${draftLabel} ${preview}` : preview) : null,
+    preview ? (draft ? `AI 초안 ${preview}` : preview) : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -281,7 +275,7 @@ function DeskRowContent({
                 tone="muted"
                 style={s.preview}
               >
-                {draft ? `${draftLabel} ${preview}` : preview}
+                {draft ? `AI 초안 ${preview}` : preview}
               </Text>
             ) : null}
           </View>
@@ -295,7 +289,6 @@ function BundleRowContent({
   title,
   summary,
   count,
-  lead,
   divider = true,
   onPress,
   style,
@@ -317,7 +310,7 @@ function BundleRowContent({
       style={[s.root, style]}
     >
       <View style={s.dotCol} />
-      {lead ?? <AiMark size={THUMB} />}
+      <AiMark size={THUMB} />
       <View style={[s.body, s.bundleBody, !divider && s.plain]}>
         <View style={s.grow}>
           <Text

@@ -277,7 +277,7 @@ describe('StoreCard', () => {
       />
     );
     expect(screen.getByRole('radio', { selected: true })).toBeTruthy();
-    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.queryByText('0')).toBeNull();
   });
 });
 

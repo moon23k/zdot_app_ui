@@ -66,7 +66,6 @@ export const AllVariants: StoryObj<typeof meta> = {
         label="송장 번호"
         keyboardType="number-pad"
         placeholder="숫자만 입력"
-        hint="택배사 송장의 숫자 8~20자리"
       />
       <Field
         label="송장 번호"
@@ -80,12 +79,7 @@ export const AllVariants: StoryObj<typeof meta> = {
         warning="같은 송장 번호가 다른 주문에도 있어요"
         error="숫자와 -만 8~20자리로 입력해 주세요"
       />
-      <Field
-        label="할인가"
-        keyboardType="number-pad"
-        defaultValue="1000"
-        hint="판매가보다 낮게 정하면 상품 상세에 할인율이 함께 보이고, 주문 화면에서는 할인가 기준으로 결제 금액이 계산돼요"
-      />
+      <Field label="할인가" keyboardType="number-pad" defaultValue="1000" />
     </Column>
   ),
 };

@@ -20,7 +20,6 @@ export type PhotoSlotsProps = {
   status?: readonly (PhotoSlotStatus | null | undefined)[];
   onRetry?: (index: number) => void;
   max?: number;
-  coverLabel?: string;
   addLabel?: string;
   onAdd?: () => void;
   onPressPhoto?: (index: number) => void;
@@ -73,7 +72,6 @@ export function PhotoSlots({
   status,
   onRetry,
   max = 10,
-  coverLabel = '대표',
   addLabel = '사진 추가',
   onAdd,
   onPressPhoto,
@@ -114,7 +112,7 @@ export function PhotoSlots({
       )}
       {photos.map((uri, index) => {
         const state = status?.[index] ?? null;
-        const name = index === 0 ? `${coverLabel} 사진` : `사진 ${index + 1}`;
+        const name = index === 0 ? '대표 사진' : `사진 ${index + 1}`;
         const press =
           state === 'failed'
             ? onRetry
@@ -144,10 +142,10 @@ export function PhotoSlots({
             <View style={[s.frame, s.blank]}>
               <Image source={{ uri }} resizeMode="cover" style={s.fill} />
             </View>
-            {index === 0 && !state ? (
+            {index === 0 && photos.length > 1 && !state ? (
               <View pointerEvents="none" style={s.rep}>
                 <Text variant="caption" weight="medium" tone="inverse">
-                  {coverLabel}
+                  대표
                 </Text>
               </View>
             ) : null}

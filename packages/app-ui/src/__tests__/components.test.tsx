@@ -606,13 +606,16 @@ describe('selection and trailing action', () => {
     expect(onScan).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the dialog description', async () => {
+  it('shows the dialog notice', async () => {
     await render(
       <Dialog
         open
         onOpenChange={() => {}}
         title="주문을 취소할까요?"
-        description="취소하면 되돌릴 수 없어요."
+        notice={{
+          reason: 'irreversible',
+          text: '취소하면 되돌릴 수 없어요.',
+        }}
         onConfirm={() => {}}
         confirmLabel="취소"
       />

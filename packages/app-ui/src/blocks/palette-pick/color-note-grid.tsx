@@ -10,7 +10,6 @@ export type ColorNote = {
   key: string;
   color: string;
   code: string;
-  name: string;
   nameKo: string;
 };
 
@@ -34,7 +33,6 @@ const useStyles = makeStyles((t) => ({
   },
   code: { ...t.typography.micro, fontFamily: t.fontFamily },
   nameKo: { ...t.typography.label, fontFamily: t.fontFamily },
-  name: { ...t.typography.micro, fontFamily: t.fontFamily },
   soft: { opacity: 0.8 },
   ring: {
     position: 'absolute',
@@ -82,22 +80,13 @@ export function ColorNoteGrid({
               >
                 {item.code}
               </RNText>
-              <View>
-                <RNText
-                  maxFontSizeMultiplier={t.maxFontScale}
-                  numberOfLines={1}
-                  style={[s.nameKo, ink]}
-                >
-                  {item.nameKo}
-                </RNText>
-                <RNText
-                  maxFontSizeMultiplier={t.maxFontScale}
-                  numberOfLines={1}
-                  style={[s.name, ink, s.soft]}
-                >
-                  {item.name}
-                </RNText>
-              </View>
+              <RNText
+                maxFontSizeMultiplier={t.maxFontScale}
+                numberOfLines={1}
+                style={[s.nameKo, ink]}
+              >
+                {item.nameKo}
+              </RNText>
               {on ? (
                 <>
                   <View pointerEvents="none" style={s.ring} />

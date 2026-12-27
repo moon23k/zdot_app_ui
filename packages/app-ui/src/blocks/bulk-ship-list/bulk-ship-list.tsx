@@ -104,7 +104,7 @@ export function BulkShipList({
       <ListSection card>
         <ListRow
           title="택배사"
-          value={selected?.name ?? '선택'}
+          value={selected?.name}
           end="nav"
           onPress={() => setPicking(true)}
         />

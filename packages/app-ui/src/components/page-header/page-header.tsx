@@ -1,5 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { renderIcon, type IconSlot } from '../../internal/icon';
+import { type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -19,8 +19,6 @@ export type PageHeaderProps = {
   action?: PageHeaderAction;
   actions?: readonly PageHeaderAction[];
   topInset?: number;
-  caption?: string;
-  captionIcon?: IconSlot;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -36,14 +34,6 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   title: { flexShrink: 1 },
-  caption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[1],
-    paddingHorizontal: t.layout.screenX,
-    paddingBottom: t.space[3],
-  },
-  captionText: { flexShrink: 1 },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -160,15 +150,12 @@ export function PageHeader({
   action,
   actions,
   topInset = 0,
-  caption,
-  captionIcon,
   style,
 }: PageHeaderProps) {
-  const t = useTheme();
   const s = useStyles();
   const list = actions ?? (action ? [action] : []);
-  const row = (
-    <View style={[s.root, { paddingTop: topInset }, caption ? null : style]}>
+  return (
+    <View style={[s.root, { paddingTop: topInset }, style]}>
       <Text
         accessibilityRole="header"
         numberOfLines={1}
@@ -179,23 +166,6 @@ export function PageHeader({
         {title}
       </Text>
       <PageHeaderActions actions={list} />
-    </View>
-  );
-  if (!caption) return row;
-  return (
-    <View style={style}>
-      {row}
-      <View style={s.caption}>
-        {captionIcon
-          ? renderIcon(captionIcon, {
-              color: t.icon.default,
-              size: t.iconSize.sm,
-            })
-          : null}
-        <Text variant="label" tone="muted" style={s.captionText}>
-          {caption}
-        </Text>
-      </View>
     </View>
   );
 }

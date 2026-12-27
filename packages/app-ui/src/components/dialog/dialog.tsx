@@ -3,6 +3,7 @@ import { useRowEdge } from '../../internal/flush-row';
 import { Backdrop, useOverlayTransition } from '../../internal/overlay';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
+import type { ReasonNotice } from '../notice-row/notice-row';
 import { Photo } from '../photo/photo';
 import { Text } from '../text/text';
 import { ToastHost } from '../toast/toast';
@@ -12,7 +13,7 @@ export type DialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  notice?: ReasonNotice;
   onConfirm: () => void;
   confirmLabel: string;
   cancelLabel?: string;
@@ -50,7 +51,7 @@ export function Dialog({
   open,
   onOpenChange,
   title,
-  description,
+  notice,
   onConfirm,
   confirmLabel,
   cancelLabel = '닫기',
@@ -116,9 +117,9 @@ export function Dialog({
             <Text accessibilityRole="header" variant="title" style={s.center}>
               {title}
             </Text>
-            {description ? (
+            {notice ? (
               <Text tone="muted" style={s.center}>
-                {description}
+                {notice.text}
               </Text>
             ) : null}
           </View>
