@@ -1,52 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { ChoiceCards } from '../components/choice-cards/choice-cards';
 import { ListRow } from '../components/list-row/list-row';
 import { StatStrip } from '../components/stat-strip/stat-strip';
 import { ValueRows } from '../components/value-rows/value-rows';
-import { AlertGlyph, CheckGlyph } from '../internal/glyphs';
 import { defaultThemes } from '../theme/create-theme';
 import { Text } from 'react-native';
 
-const ITEMS = [
-  { value: 'ok', label: '이상 없음', icon: CheckGlyph },
-  { value: 'issue', label: '문제 있음', icon: AlertGlyph, tone: 'danger' },
-] as const;
-
 const light = defaultThemes.light;
-
-describe('ChoiceCards', () => {
-  it('marks the chosen card checked and reports a new pick', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <ChoiceCards items={ITEMS} value="ok" onValueChange={onValueChange} />
-    );
-    expect(
-      screen.getByRole('radio', { name: '이상 없음' }).props.accessibilityState
-    ).toMatchObject({ checked: true });
-    await fireEvent.press(screen.getByRole('radio', { name: '문제 있음' }));
-    expect(onValueChange).toHaveBeenCalledWith('issue');
-  });
-
-  it('ignores a press on the chosen card', async () => {
-    const onValueChange = jest.fn();
-    await render(
-      <ChoiceCards items={ITEMS} value="ok" onValueChange={onValueChange} />
-    );
-    await fireEvent.press(screen.getByRole('radio', { name: '이상 없음' }));
-    expect(onValueChange).not.toHaveBeenCalled();
-  });
-
-  it('outlines a danger card in the danger color', async () => {
-    await render(
-      <ChoiceCards items={ITEMS} value="issue" onValueChange={() => {}} />
-    );
-    const face = StyleSheet.flatten(
-      screen.getByRole('radio', { name: '문제 있음' }).props.style
-    );
-    expect(face.borderColor).toBe(light.colors.danger);
-  });
-});
 
 describe('claim row parts', () => {
   it('StatStrip paints a danger item value red', async () => {

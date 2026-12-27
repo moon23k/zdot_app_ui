@@ -6,7 +6,6 @@ import {
   CouponTicket,
   RequestCard,
   ReviewCard,
-  ReviewScore,
   SummaryHeader,
 } from '../index';
 
@@ -234,16 +233,6 @@ describe('card loading layout 2', () => {
     );
     expect(waitFull.boxes).toEqual(collapse(full.boxes, 0, 5));
     expect(waitFull.texts).toEqual([]);
-  });
-
-  it('ReviewScore keeps the star and label real while loading', async () => {
-    const shown = await shape(<ReviewScore rating={4.6} count={128} />);
-    const wait = await shape(<ReviewScore loading />);
-    expect(shown.texts).toEqual(['4.6', '리뷰 128']);
-    expect(wait.texts).toEqual(['리뷰']);
-    expect(wait.boxes.slice(0, 2)).toEqual(shown.boxes.slice(0, 2));
-    expect(wait.boxes[2]).toEqual(shown.boxes[2]);
-    expect(wait.boxes[3]).toEqual(shown.boxes[2]);
   });
 
   it('AiReplyCard draws two answer lines and no text button', async () => {

@@ -57,19 +57,14 @@ const useStyles = makeStyles((t) => ({
   unit: { marginLeft: t.space[1] / 2 },
 }));
 
-export type PanelProps = {
+type PanelProps = {
   children: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Panel({
-  children,
-  onPress,
-  accessibilityLabel,
-  style,
-}: PanelProps) {
+function Panel({ children, onPress, accessibilityLabel, style }: PanelProps) {
   const s = useStyles();
   if (onPress) {
     return (

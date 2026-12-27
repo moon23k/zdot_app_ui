@@ -10,7 +10,7 @@ import { AXIS_MAX, AXIS_MID, AXIS_MIN, AxisRuler } from './axis-ruler';
 import { AxisTabs } from './axis-tabs';
 import { ColorAdjustNote } from './color-adjust-note';
 import { ColorTrack } from './color-track';
-import { AxisRing, DialStrip } from './dial-strip';
+import { DialStrip } from './dial-strip';
 import { FontControls } from './font-controls';
 import { hslToHex } from './hsl';
 import { ScrubRuler } from './scrub-ruler';
@@ -157,20 +157,6 @@ function FontDemo() {
 export const Font: StoryObj<typeof meta> = {
   render: () => <FontDemo />,
 };
-
-export const Rings: StoryObj = {
-  render: () => (
-    <View style={feel.rings}>
-      <AxisRing value={2} on />
-      <AxisRing value={-1} />
-      <AxisRing value={0} />
-    </View>
-  ),
-};
-
-const feel = StyleSheet.create({
-  rings: { flexDirection: 'row', gap: 12 },
-});
 
 function RulerDemo() {
   const [value, setValue] = useState(AXIS_MID);

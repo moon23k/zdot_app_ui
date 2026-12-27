@@ -23,13 +23,7 @@ export {
   type ColorAdjustNoteProps,
 } from './color-adjust-note';
 export { ColorTrack, type ColorTrackProps } from './color-track';
-export {
-  AxisRing,
-  DialStrip,
-  type AxisRingProps,
-  type DialItem,
-  type DialStripProps,
-} from './dial-strip';
+export { DialStrip, type DialItem, type DialStripProps } from './dial-strip';
 export {
   FontControls,
   type FontControlsProps,

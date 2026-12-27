@@ -17,7 +17,6 @@ export * from './prompt-bar';
 export * from './image-make';
 export * from './oauth-buttons';
 export * from './order-status';
-export * from './order-block';
 export * from './send-bar';
 export * from './review-card';
 export * from './selection-bar';

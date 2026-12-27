@@ -20,7 +20,6 @@ import {
   OrderPhotoCard,
   PhotoSlots,
   PlusGlyph,
-  PreviewRow,
   SiteCard,
   SlotRow,
   StepRing,
@@ -161,17 +160,6 @@ describe('Face', () => {
     expect(
       screen.queryByText('김', { includeHiddenElements: true })
     ).toBeNull();
-  });
-});
-
-describe('PreviewRow', () => {
-  it('opens on press', async () => {
-    const onPress = jest.fn();
-    await render(
-      <PreviewRow title="배송" caption="5만 원 이상 무료" onPress={onPress} />
-    );
-    await fireEvent.press(screen.getByLabelText('배송, 5만 원 이상 무료'));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -326,19 +314,18 @@ describe('rows inside FormCard', () => {
   it('drop their own side padding so the card inset applies once', async () => {
     const rows = (
       <>
-        <PreviewRow title="배송" />
         <MemberRow name="김매니저" />
         <SlotRow time="14:00" booked={2} capacity={10} />
       </>
     );
     const view = await render(rows);
-    for (const name of ['배송', '김매니저', '14:00']) {
+    for (const name of ['김매니저', '14:00']) {
       expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(
         light.layout.screenX
       );
     }
     await view.rerender(<FormCard>{rows}</FormCard>);
-    for (const name of ['배송', '김매니저', '14:00']) {
+    for (const name of ['김매니저', '14:00']) {
       expect(rowOf(screen.getByText(name) as never)?.paddingHorizontal).toBe(0);
     }
   });
@@ -379,10 +366,10 @@ describe('FormCard vertical inset', () => {
   it('tightens to the rows when the card holds only rows', async () => {
     await render(
       <FormCard>
-        <PreviewRow title="브랜드" />
-        <PreviewRow title="배송" />
+        <MemberRow name="브랜드" />
+        <MemberRow name="배송" />
         <Sheet open={false} onOpenChange={() => {}} title="시트">
-          <PreviewRow title="안" />
+          <MemberRow name="안" />
         </Sheet>
       </FormCard>
     );
@@ -399,14 +386,14 @@ describe('FormCard vertical inset', () => {
     await view.rerender(
       <FormCard>
         <Text>안내</Text>
-        <PreviewRow title="배송" />
+        <MemberRow name="배송" />
       </FormCard>
     );
     expect(pad()).toMatchObject({ paddingTop: 16, paddingBottom: 4 });
     await view.rerender(
       <FormCard>
         <Group>
-          <PreviewRow title="배송" />
+          <MemberRow name="배송" />
           <Text>안내</Text>
         </Group>
       </FormCard>

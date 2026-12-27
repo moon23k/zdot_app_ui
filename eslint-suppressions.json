@@ -364,11 +364,6 @@
       "count": 2
     }
   },
-  "packages/app-ui/src/components/choice-cards/choice-cards.tsx": {
-    "local/number-side": {
-      "count": 1
-    }
-  },
   "packages/app-ui/src/components/context-menu/context-menu.tsx": {
     "local/number-side": {
       "count": 6

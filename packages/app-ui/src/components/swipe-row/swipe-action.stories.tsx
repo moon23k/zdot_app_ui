@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ListRow } from '../../components/list-row/list-row';
-import { ToastProvider, useToast } from '../../components/toast/toast';
+import { ListRow } from '../list-row/list-row';
+import { ToastProvider, useToast } from '../toast/toast';
 import { Section } from '../../__stories__/helpers';
 import { makeStyles } from '../../utils/styles';
-import { SWIPE_ACTION_WIDTH, SwipeAction } from './order-block';
+import { SWIPE_ACTION_WIDTH, SwipeAction } from './swipe-action';
 
 const meta = {
-  title: 'Blocks/SwipeAction',
+  title: 'Components/SwipeAction',
   component: SwipeAction,
   args: { label: '발송 처리' },
 } satisfies Meta<typeof SwipeAction>;

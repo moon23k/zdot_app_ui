@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { ReviewCard, ReviewScore, type ReviewCardProps } from './review-card';
+import { ReviewCard, type ReviewCardProps } from './review-card';
 
 function Demo(props: ReviewCardProps) {
   return <ReviewCard {...props} />;
@@ -20,15 +20,9 @@ export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
 
-export const Score: StoryObj<typeof meta> = {
-  render: () => <ReviewScore rating={4.6} count={128} />,
-};
-
 export const Loading: StoryObj<typeof meta> = {
   render: () => (
     <>
-      <ReviewScore loading />
-      <ReviewScore rating={4.6} count={128} />
       <ReviewCard loading lines={1} product status />
       <ReviewCard
         rating={2}

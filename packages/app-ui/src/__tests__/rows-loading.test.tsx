@@ -6,8 +6,6 @@ import { DeskMessage } from '../blocks/desk/desk-message';
 import { PinnedRow } from '../blocks/desk/pinned-row';
 import { LedgerRow } from '../components/ledger-row/ledger-row';
 import { ListRow } from '../components/list-row/list-row';
-import { PreviewRow, SwatchStack } from '../components/preview-row/preview-row';
-import { Text } from '../components/text/text';
 import { defaultThemes } from '../index';
 import { CardGlyph } from '../internal/glyphs';
 
@@ -186,38 +184,6 @@ const cases: [string, ReactElement, ReactElement][] = [
     />,
     <LedgerRow loading icon caption />,
   ],
-  [
-    'PreviewRow',
-    <PreviewRow
-      title="브랜드"
-      caption="로고 · 컬러 · 글꼴"
-      preview={<SwatchStack colors={['red', 'blue', 'green']} />}
-      onPress={noop}
-    />,
-    <PreviewRow
-      loading
-      title="브랜드"
-      caption="로고 · 컬러 · 글꼴"
-      preview="swatches"
-      onPress={noop}
-    />,
-  ],
-  [
-    'PreviewRow value',
-    <PreviewRow
-      title="매출"
-      caption="최근 30일 순매출"
-      preview={<Text>833,000원</Text>}
-      onPress={noop}
-    />,
-    <PreviewRow
-      loading
-      title="매출"
-      caption="최근 30일 순매출"
-      preview="value"
-      onPress={noop}
-    />,
-  ],
 ];
 
 describe('row loading layout', () => {
@@ -248,30 +214,10 @@ describe('row loading content', () => {
     await render(
       <>
         <ListRow loading title="적립금" onPress={noop} />
-        <PreviewRow
-          loading
-          title="매출"
-          caption="최근 30일 순매출"
-          preview="value"
-        />
-        <PreviewRow loading title="요금제" caption preview="badge" />
         <BundleRow loading title="AI가 보낸 답변" />
       </>
     );
-    expect(shownText()).toEqual([
-      '적립금',
-      '매출',
-      '최근 30일 순매출',
-      '요금제',
-      'AI가 보낸 답변',
-    ]);
-  });
-
-  it('keeps the menu row pressable while loading', async () => {
-    const press = jest.fn();
-    await render(<PreviewRow loading title="배송" caption onPress={press} />);
-    fireEvent.press(screen.getByText('배송'));
-    expect(press).toHaveBeenCalledTimes(1);
+    expect(shownText()).toEqual(['적립금', 'AI가 보낸 답변']);
   });
 
   it('keeps a titled row real with a value bar and a live chevron', async () => {

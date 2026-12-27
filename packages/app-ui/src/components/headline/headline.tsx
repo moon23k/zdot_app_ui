@@ -4,7 +4,6 @@ import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import type { DotLabelTone } from '../dot-label/dot-label';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Won } from '../text/figures';
 import { Text } from '../text/text';
@@ -30,7 +29,7 @@ export type FigureHeadLoadingProps = {
 
 export type StatusHeadProps = {
   eyebrow?: string;
-  eyebrowTone?: DotLabelTone;
+  eyebrowTone?: 'success' | 'primary' | 'warning' | 'muted';
   title: string;
   caption?: string;
   loading?: false;

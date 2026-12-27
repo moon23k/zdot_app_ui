@@ -149,6 +149,12 @@ export * from './components/value-rows';
 export * from './components/card-block';
 export * from './components/action-row';
 export * from './components/thumb-strip';
+export {
+  SWIPE_ACTION_WIDTH,
+  SwipeAction,
+  type SwipeActionProps,
+  type SwipeActionTone,
+} from './components/swipe-row/swipe-action';
 export * from './components/switch';
 export * from './components/text';
 export * from './components/text-actions';
@@ -176,11 +182,9 @@ export * from './components/context-menu';
 export * from './components/time-wheel';
 export * from './components/day-toggle-row';
 export * from './components/day-hours-row';
-export * from './components/choice-cards';
 export * from './blocks/detail-studio';
 export * from './templates';
 export * from './components/face';
-export * from './components/dot-label';
 export * from './components/circle-actions';
 export * from './components/menu-grid';
 export * from './components/site-card';

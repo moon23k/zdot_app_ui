@@ -7,7 +7,7 @@ import {
   ReceiptGlyph,
   TruckGlyph,
 } from '../../internal/glyphs';
-import { Panel, SummaryHeader, ValueTiles } from './summary-cards';
+import { SummaryHeader, ValueTiles } from './summary-cards';
 
 function Demo() {
   const [units, setUnits] = useState(2);
@@ -32,15 +32,6 @@ function Demo() {
           { key: 'b', label: '주말', value: '130,000원' },
         ]}
       />
-      <Panel>
-        <Stepper
-          label="계약금"
-          value={20}
-          suffix="%"
-          step={5}
-          onValueChange={() => {}}
-        />
-      </Panel>
     </>
   );
 }

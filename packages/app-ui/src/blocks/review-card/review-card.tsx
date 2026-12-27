@@ -33,20 +33,6 @@ export type ReviewCardLoadingProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export type ReviewScoreProps = {
-  rating: number;
-  count: number;
-  label?: string;
-  loading?: false;
-  style?: StyleProp<ViewStyle>;
-};
-
-export type ReviewScoreLoadingProps = {
-  loading: true;
-  label?: string;
-  style?: StyleProp<ViewStyle>;
-};
-
 const STAR = 14;
 const THUMB = 28;
 const MAX = 5;
@@ -81,40 +67,7 @@ const useStyles = makeStyles((t) => ({
     borderLeftColor: t.colors.muted,
   },
   fit: { maxWidth: '100%' },
-  score: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: t.space[2],
-  },
 }));
-
-export function ReviewScore(props: ReviewScoreProps | ReviewScoreLoadingProps) {
-  const t = useTheme();
-  const s = useStyles();
-  const label = props.label ?? '리뷰';
-  if (props.loading) {
-    return (
-      <View style={[s.score, props.style]}>
-        <SkeletonText variant="bodyLg" span="short" />
-        <StarFillGlyph color={t.colors.warning} size={t.iconSize.sm} />
-        <Text variant="label" tone="muted">
-          {label}
-        </Text>
-        <SkeletonText variant="label" span="short" />
-      </View>
-    );
-  }
-  return (
-    <View style={[s.score, props.style]}>
-      <Text variant="bodyLg" weight="medium">
-        {props.rating.toFixed(1)}
-      </Text>
-      <StarFillGlyph color={t.colors.warning} size={t.iconSize.sm} />
-      <Text variant="label" tone="muted">{`${label} ${props.count}`}</Text>
-    </View>
-  );
-}
 
 export function ReviewCard(props: ReviewCardProps | ReviewCardLoadingProps) {
   if (props.loading) return <ReviewCardLoading {...props} />;
