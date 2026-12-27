@@ -260,7 +260,7 @@ describe('ListRow grammar', () => {
       t.typography.label.fontSize
     );
     expect(colorOf('3대')).toBe(t.colors.mutedForeground);
-    expect(colorOf('2대')).toBe(t.colors.foreground);
+    expect(colorOf('2대')).toBe(t.colors.mutedForeground);
   });
 
   it('colours info rows and rules a hairline above the total', async () => {
