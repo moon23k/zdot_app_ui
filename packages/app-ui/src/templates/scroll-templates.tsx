@@ -212,7 +212,7 @@ function startsWithCards(children: ReactNode) {
     return false;
   }
   const { inset, title, card } = first.props;
-  return !!inset && !title && !card;
+  return inset !== false && !title && !card;
 }
 
 function HeroBlock({

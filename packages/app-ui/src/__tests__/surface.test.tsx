@@ -115,7 +115,7 @@ describe('surface context', () => {
     };
     const view = await render(
       <DetailTemplate surface="card" hero={hero}>
-        <ListSection inset>{card}</ListSection>
+        <ListSection>{card}</ListSection>
       </DetailTemplate>
     );
     expect(gap()).toBe(t.layout.groupGap);
