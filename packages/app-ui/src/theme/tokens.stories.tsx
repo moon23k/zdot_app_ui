@@ -15,7 +15,7 @@ const variants: TypographyVariant[] = [
   'caption',
 ];
 
-const layoutKeys: (keyof ThemeTokens['layout'])[] = [
+const layoutKeys: Exclude<keyof ThemeTokens['layout'], 'visible'>[] = [
   'screenX',
   'screenTop',
   'titleGap',
@@ -58,12 +58,17 @@ function Tokens() {
         ))}
       </View>
       <View style={s.group}>
-        {layoutKeys.map((key) => (
+        {[
+          ...layoutKeys.map((key) => [key, t.layout[key]] as const),
+          ...Object.entries(t.layout.visible).map(
+            ([key, value]) => [`visible.${key}`, value] as const
+          ),
+        ].map(([key, value]) => (
           <View key={key} style={s.row}>
             <Text variant="caption" tone="muted" style={s.name}>
-              {key} {t.layout[key]}
+              {key} {value}
             </Text>
-            <View style={[s.bar, { width: t.layout[key] }]} />
+            <View style={[s.bar, { width: value }]} />
           </View>
         ))}
       </View>

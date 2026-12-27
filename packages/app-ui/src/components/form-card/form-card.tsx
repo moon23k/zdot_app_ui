@@ -17,10 +17,14 @@ import {
   SectionContext,
   StackGapContext,
   SurfaceContext,
+  LeadContext,
   flatten,
-  useSectionMark,
+  useLeadInset,
+  useSectionLevel,
   useSurface,
 } from '../../internal/surface';
+import { VisibleStack } from '../../internal/edge';
+import { apart } from '../../theme/rhythm';
 import { SectionHead } from '../../internal/section-head';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -69,8 +73,13 @@ const useStyles = makeStyles((t) => ({
   spaced: { marginTop: t.layout.groupGap },
   sunken: { backgroundColor: t.colors.background },
   flat: { backgroundColor: t.colors.surface },
-  band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
   inner: { paddingHorizontal: t.layout.screenX },
+  group: { marginTop: t.layout.visible.group },
+  titledGroup: { marginTop: apart(t, t.layout.visible.group, 'label') },
+  flatHead: {
+    zIndex: 1,
+    paddingBottom: apart(t, t.layout.visible.part, 'label'),
+  },
   head: { paddingBottom: t.space[1] },
   footer: {
     flexDirection: 'row',
@@ -162,7 +171,8 @@ export function FormCard({
   const surface = useSurface();
   const bleed = useContext(BleedContext);
   const flat = fill === 'surface' && surface === 'plain';
-  const band = useSectionMark(flat);
+  const level = useSectionLevel() !== null;
+  useLeadInset(t.layout.visible.group, flat && level);
   const { slots, mark } = useSlots();
   const items = flatten(children);
   const shown = items.filter((item) => {
@@ -190,22 +200,8 @@ export function FormCard({
   const bottom = edgeOf(shown[shown.length - 1]?.key);
   const head = !!(title || aside || count !== undefined);
   const pad = t.layout.screenX;
-  const paddingTop = flat
-    ? band
-      ? t.space[5]
-      : 0
-    : head
-      ? t.space[3]
-      : (top ?? pad);
-  const paddingBottom = footer
-    ? 0
-    : flat
-      ? band
-        ? bottom === null
-          ? t.space[5]
-          : t.space[2]
-        : 0
-      : (bottom ?? pad);
+  const paddingTop = head ? t.space[3] : (top ?? pad);
+  const paddingBottom = footer ? 0 : (bottom ?? pad);
   const body = (
     <>
       {head ? (
@@ -238,9 +234,37 @@ export function FormCard({
   );
   if (flat) {
     return (
-      <View style={[s.flat, { marginHorizontal: -bleed }, style]}>
-        {band ? <View style={s.band} /> : null}
-        <View style={[s.inner, { paddingTop, paddingBottom }]}>{body}</View>
+      <View
+        style={[
+          s.flat,
+          s.inner,
+          { marginHorizontal: -bleed },
+          level && (head ? s.titledGroup : s.group),
+          style,
+        ]}
+      >
+        {head ? (
+          <SectionHead
+            title={title}
+            count={count}
+            aside={aside}
+            style={s.flatHead}
+          />
+        ) : null}
+        <LeadContext.Provider value={null}>
+          <SurfaceContext.Provider value="card">
+            <SectionContext.Provider value={null}>
+              <BleedContext.Provider value={0}>
+                <StackGapContext.Provider value={0}>
+                  <FlushRowContext.Provider value>
+                    <VisibleStack>{children}</VisibleStack>
+                  </FlushRowContext.Provider>
+                </StackGapContext.Provider>
+              </BleedContext.Provider>
+            </SectionContext.Provider>
+          </SurfaceContext.Provider>
+        </LeadContext.Provider>
+        {footer ? <CardFooter footer={footer} inset={pad} /> : null}
       </View>
     );
   }

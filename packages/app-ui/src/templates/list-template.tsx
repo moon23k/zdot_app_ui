@@ -21,6 +21,8 @@ import { renderIcon, type IconSlot } from '../internal/icon';
 import { useTemplateRefresh } from '../internal/refresh';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
+import { ListItemEdge } from '../internal/edge';
+import { textBox } from '../theme/rhythm';
 import { useReducedMotion } from '../internal/use-reduced-motion';
 import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
@@ -61,22 +63,11 @@ export type ListTemplateProps<T> = {
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   surface: { backgroundColor: t.colors.surface },
-  group: {
-    marginHorizontal: t.layout.screenX,
-    backgroundColor: t.colors.surface,
-  },
-  groupFirst: {
-    paddingTop: t.layout.groupGap,
-    borderTopLeftRadius: t.radius.xl,
-    borderTopRightRadius: t.radius.xl,
-  },
-  groupBelow: { marginTop: t.layout.groupGap },
   belowTop: { paddingTop: t.space[2] },
-  lead: { paddingTop: t.layout.screenTop },
-  groupLast: {
-    paddingBottom: t.space[2],
-    borderBottomLeftRadius: t.radius.xl,
-    borderBottomRightRadius: t.radius.xl,
+  lead: {
+    paddingTop:
+      t.layout.visible.row -
+      Math.round((t.headerHeight - textBox(t.typography.title.fontSize)) / 2),
   },
   filters: {
     gap: t.layout.groupGap,
@@ -136,8 +127,7 @@ export function ListTemplate<T>({
   const head = filters ? (
     <View style={[s.filters, below && s.belowTop]}>{filters}</View>
   ) : null;
-  const plain = fill === 'surface';
-  const grouped = fill === 'card' && columns === 1;
+  const plain = fill !== 'background';
   const refresh = useTemplateRefresh(refreshing, onRefresh);
 
   const loading = status === 'loading';
@@ -155,32 +145,23 @@ export function ListTemplate<T>({
   const cell: ListRenderItem<T> = (info) => (
     <Animated.View
       entering={fading ? revealIn(t) : undefined}
-      style={
-        grouped
-          ? [
-              s.group,
-              info.index === 0 && s.groupFirst,
-              info.index === 0 && below && s.groupBelow,
-              info.index === rows.length - 1 && s.groupLast,
-            ]
-          : columns > 1
-            ? s.cell
-            : undefined
-      }
+      style={columns > 1 ? s.cell : undefined}
     >
-      {info.index === 0 && lead && !head && !pinned ? (
-        <LeadRoot>
-          {plain ? (
-            <SectionRoot pull>{renderItem(info)}</SectionRoot>
-          ) : (
-            renderItem(info)
-          )}
-        </LeadRoot>
-      ) : plain && info.index === 0 && !head && !pinned ? (
-        <SectionRoot pull>{renderItem(info)}</SectionRoot>
-      ) : (
-        renderItem(info)
-      )}
+      <ListItemEdge first={info.index === 0}>
+        {info.index === 0 && lead && !head && !pinned ? (
+          <LeadRoot>
+            {plain ? (
+              <SectionRoot pull>{renderItem(info)}</SectionRoot>
+            ) : (
+              renderItem(info)
+            )}
+          </LeadRoot>
+        ) : plain && info.index === 0 && !head && !pinned ? (
+          <SectionRoot pull>{renderItem(info)}</SectionRoot>
+        ) : (
+          renderItem(info)
+        )}
+      </ListItemEdge>
     </Animated.View>
   );
 

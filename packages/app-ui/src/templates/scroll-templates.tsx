@@ -37,6 +37,7 @@ import {
 import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
+import { apart, textBox } from '../theme/rhythm';
 import { makeStyles } from '../utils/styles';
 import {
   BottomBar,
@@ -88,10 +89,12 @@ const MEDIA = 64;
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   plain: { backgroundColor: t.colors.surface },
-  footnote: { textAlign: 'center', paddingTop: t.layout.sectionGap },
+  footnote: { textAlign: 'center', paddingTop: t.layout.visible.group },
   content: {
     flexGrow: 1,
-    paddingTop: t.layout.screenTop,
+    paddingTop:
+      t.layout.visible.row -
+      Math.round((t.headerHeight - textBox(t.typography.title.fontSize)) / 2),
     paddingBottom: t.layout.sectionGap,
   },
   top: {
@@ -101,18 +104,19 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   topAfter: { paddingTop: t.space[2] },
-  notice: { paddingBottom: t.layout.groupGap },
-  noticeAfter: { paddingTop: t.layout.groupGap },
+  topLast: { paddingBottom: t.layout.visible.row },
+  notice: { paddingBottom: t.layout.visible.row },
+  noticeAfter: { paddingTop: t.layout.visible.part },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[3],
-    paddingBottom: t.space[2],
+    paddingBottom: apart(t, t.layout.visible.row, 'label'),
     paddingHorizontal: t.layout.screenX,
   },
   headingText: { flex: 1, gap: t.space[1] },
   hero: {
-    paddingBottom: t.space[6],
+    paddingBottom: apart(t, t.layout.visible.row, 'label'),
     paddingHorizontal: t.layout.screenX,
     gap: t.space[1],
     backgroundColor: t.colors.surface,
@@ -167,7 +171,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[1] + t.space[1] / 2,
   },
   heroBody: { marginTop: t.space[4] },
-  headerGap: { height: t.layout.screenTop },
+  headerGap: { height: t.layout.visible.row },
   media: { width: MEDIA },
   pad: { paddingHorizontal: t.layout.screenX },
 }));
@@ -441,7 +445,13 @@ function ScrollTemplate({
                 </View>
               ) : null}
               {top ? (
-                <View style={[s.top, !!(hero || heading) && s.topAfter]}>
+                <View
+                  style={[
+                    s.top,
+                    !!(hero || heading) && s.topAfter,
+                    !notice && s.topLast,
+                  ]}
+                >
                   {top}
                 </View>
               ) : null}
@@ -455,17 +465,10 @@ function ScrollTemplate({
                   <Notice notice={notice} />
                 </View>
               ) : null}
-              {plain && (hero || heading || top || notice) ? (
-                <SectionRoot
-                  pull={false}
-                  tail={<View ref={contentEnd} onLayout={measureFill} />}
-                >
-                  {children}
-                </SectionRoot>
-              ) : plain ? (
+              {plain ? (
                 <LeadRoot>
                   <SectionRoot
-                    pull
+                    pull={!(hero || heading || top || notice)}
                     tail={<View ref={contentEnd} onLayout={measureFill} />}
                   >
                     {children}
@@ -564,7 +567,7 @@ export function MenuTemplate({
 }: MenuTemplateProps) {
   const s = useStyles();
   return (
-    <ScrollTemplate surface="card" {...rest}>
+    <ScrollTemplate {...rest}>
       {children}
       {footnote ? (
         <Text variant="caption" tone="muted" style={s.footnote}>
@@ -600,7 +603,7 @@ export function DashboardTemplate({
 }: DashboardTemplateProps) {
   const s = useStyles();
   return (
-    <ScrollTemplate surface="card" header={header} {...rest}>
+    <ScrollTemplate header={header} {...rest}>
       {banner}
       {status === undefined ? (
         children

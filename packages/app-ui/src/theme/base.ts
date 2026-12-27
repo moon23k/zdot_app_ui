@@ -361,6 +361,14 @@ export const layout = {
   itemGap: 8,
   footerTop: 12,
   footerBottom: 16,
+  visible: {
+    text: 4,
+    control: 8,
+    part: 12,
+    field: 16,
+    row: 32,
+    group: 48,
+  },
 } as const;
 
 export const controlSize = {

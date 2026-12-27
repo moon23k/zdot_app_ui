@@ -92,6 +92,14 @@ export type ThemeTokens = {
     itemGap: number;
     footerTop: number;
     footerBottom: number;
+    visible: {
+      text: number;
+      control: number;
+      part: number;
+      field: number;
+      row: number;
+      group: number;
+    };
   };
   controlSize: { sm: number; md: number; lg: number };
   buttonSize: { sm: number; md: number; lg: number };

@@ -30,6 +30,8 @@ import { OverlayShown } from '../../internal/overlay';
 import { PressableBase } from '../../internal/pressable-base';
 import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { useTheme } from '../../theme/theme-provider';
+import { useEdge } from '../../internal/edge';
+import { apart, lead } from '../../theme/rhythm';
 import { makeStyles } from '../../utils/styles';
 import { haptic } from '../../internal/haptics';
 import { Text } from '../text/text';
@@ -65,7 +67,8 @@ export type FieldProps = Omit<TextInputProps, 'style'> & {
 const RECESS_HEIGHT = 50;
 
 const useStyles = makeStyles((t) => ({
-  root: { gap: t.space[2] },
+  labeled: { marginTop: apart(t, t.layout.visible.control, 'body') },
+  below: { marginTop: apart(t, t.layout.visible.control, undefined, 'label') },
   frame: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -229,10 +232,14 @@ export function FieldBase({
     transform: [{ translateX: shake.value }],
   }));
 
+  const labeled = !!label || (showCount && input.maxLength !== undefined);
+  const noted = !!(error || warn || hint);
+  useEdge(labeled ? lead(t, 'body') : 0, noted ? lead(t, 'label') : 0, 'field');
+
   return (
     <Animated.View
       layout={LinearTransition.duration(t.motion.duration.press)}
-      style={[s.root, style]}
+      style={style}
     >
       <FieldLabel
         label={label}
@@ -248,6 +255,7 @@ export function FieldBase({
       <Animated.View
         style={[
           s.frame,
+          labeled && s.labeled,
           input.multiline && s.multi,
           raised && s.raised,
           recess && s.recess,
@@ -364,6 +372,7 @@ export function FieldBase({
           entering={
             reduced ? undefined : FadeIn.duration(t.motion.duration.press)
           }
+          style={s.below}
         >
           <Text
             variant="label"
@@ -375,7 +384,7 @@ export function FieldBase({
           </Text>
         </Animated.View>
       ) : warn ? (
-        <View style={s.noteRow}>
+        <View style={[s.noteRow, s.below]}>
           <AlertGlyph
             filled
             color={t.colors.warningText}
@@ -387,7 +396,7 @@ export function FieldBase({
           </Text>
         </View>
       ) : hint ? (
-        <Text variant="label" tone="muted" style={s.note}>
+        <Text variant="label" tone="muted" style={[s.note, s.below]}>
           {hint}
         </Text>
       ) : null}

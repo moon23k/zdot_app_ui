@@ -1,3 +1,4 @@
+import { lead } from '../theme/rhythm';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { CountTabs } from '../components/count-tabs/count-tabs';
@@ -138,10 +139,15 @@ describe('photo list rows', () => {
     expect(widthOf(t.photoSize.md)).toBe(0);
   });
 
-  it('pads a text row 12 and a photo row 8 so 56 + 8 × 2 = 72', async () => {
-    expect([t.layout.rowY, t.layout.rowPhotoY, t.layout.screenX]).toEqual([
-      12, 8, 16,
-    ]);
+  it('pads rows so text rows sit 32 apart and photo rows 12 from the line', async () => {
+    expect(t.layout.visible).toEqual({
+      text: 4,
+      control: 8,
+      part: 12,
+      field: 16,
+      row: 32,
+      group: 48,
+    });
     await render(
       <>
         <ListRow testID="text" title="글자 줄" description="설명" />
@@ -162,18 +168,22 @@ describe('photo list rows', () => {
         />
       </>
     );
-    expect(flat(screen.getByTestId('text'))).toMatchObject({
-      paddingVertical: t.layout.rowY,
+    const text = flat(screen.getByTestId('text'));
+    expect(text).toMatchObject({
+      paddingTop: t.layout.visible.row / 2 - lead(t, 'body'),
+      paddingBottom: t.layout.visible.row / 2 - lead(t, 'label'),
       paddingHorizontal: t.layout.screenX,
     });
-    expect(flat(screen.getByTestId('photo')).paddingVertical).toBe(
-      t.layout.rowPhotoY
+    expect(
+      text.paddingBottom + lead(t, 'label') + text.paddingTop + lead(t, 'body')
+    ).toBe(t.layout.visible.row);
+    expect(flat(screen.getByTestId('photo'))).toMatchObject({
+      paddingTop: t.layout.visible.part,
+      paddingBottom: t.layout.visible.part,
+    });
+    expect(flat(screen.getByTestId('large')).paddingTop).toBe(
+      t.layout.visible.part
     );
-    expect(t.photoSize.md + t.layout.rowPhotoY * 2).toBe(72);
-    expect(flat(screen.getByTestId('large')).paddingVertical).toBe(
-      t.layout.rowY
-    );
-    expect(t.photoSize.lg + t.layout.rowY * 2).toBe(108);
     expect(widthOf(t.photoSize.lg)).toBe(1);
   });
 });

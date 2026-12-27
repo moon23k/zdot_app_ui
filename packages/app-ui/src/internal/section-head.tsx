@@ -15,7 +15,7 @@ const useStyles = makeStyles((t) => ({
 
 export function SectionAside({ children }: { children: ReactNode }) {
   return typeof children === 'string' || typeof children === 'number' ? (
-    <Text variant="eyebrow" weight="regular" tone="muted">
+    <Text variant="label" weight="regular" tone="muted">
       {String(children)}
     </Text>
   ) : (
@@ -41,15 +41,15 @@ export function SectionHead({
     <View style={[s.head, style]}>
       {title ? (
         <Text
-          variant="bodyLg"
-          weight="medium"
-          tone="title"
+          variant="label"
+          weight="regular"
+          tone="secondary"
           accessibilityRole="header"
           style={s.title}
         >
           {title}
           {inline !== undefined ? (
-            <Text variant="bodyLg" weight="regular" tone="muted">
+            <Text variant="label" weight="regular" tone="muted">
               {` ${inline}`}
             </Text>
           ) : null}

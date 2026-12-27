@@ -111,7 +111,7 @@ describe('ListRow in a divided card', () => {
     });
     expect(styleOf('구독 해지')).toMatchObject({ color: colors.danger });
     expect(styleOf('12월 6일까지')).toMatchObject({
-      fontSize: 13,
+      fontSize: 14,
       color: colors.mutedForeground,
     });
   });

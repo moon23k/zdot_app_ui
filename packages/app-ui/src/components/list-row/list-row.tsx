@@ -29,6 +29,10 @@ import { IconButton } from '../icon-button/icon-button';
 import { Photo } from '../photo/photo';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
+import { useEdge } from '../../internal/edge';
+import { useLeadInset } from '../../internal/surface';
+import { lead, type Edge } from '../../theme/rhythm';
+import type { ThemeTokens } from '../../types';
 import { TextActionButton, type TextAction } from '../../internal/text-action';
 import { haptic } from '../../internal/haptics';
 import { Figures, Won, type FiguresScope } from '../text/figures';
@@ -166,7 +170,10 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     backgroundColor: 'transparent',
   },
-  dense: { paddingVertical: t.layout.rowPhotoY },
+  divided: {
+    borderTopWidth: t.lineWidth.hairline,
+    borderTopColor: t.colors.muted,
+  },
   twoLine: { minHeight: t.listRow.twoLine },
   threeLine: { minHeight: t.listRow.threeLine },
   flush: { paddingHorizontal: 0 },
@@ -322,12 +329,28 @@ function valueToneOf(
               : 'foreground';
 }
 
-function heightOf(lines: number) {
-  return lines === 2 ? 'threeLine' : lines === 1 ? 'twoLine' : null;
+function padOf(
+  t: ThemeTokens,
+  box: boolean,
+  first: Edge,
+  last: Edge
+): { paddingTop: number; paddingBottom: number; inset: number } {
+  if (box)
+    return {
+      paddingTop: t.layout.visible.part,
+      paddingBottom: t.layout.visible.part,
+      inset: t.layout.visible.part,
+    };
+  const half = t.layout.visible.row / 2;
+  return {
+    paddingTop: half - lead(t, first),
+    paddingBottom: half - lead(t, last),
+    inset: half,
+  };
 }
 
-function denseOf(lines: number, photo: boolean, large: boolean) {
-  return !large && (lines === 0 || (lines === 1 && photo));
+function heightOf(lines: number) {
+  return lines === 2 ? 'threeLine' : lines === 1 ? 'twoLine' : null;
 }
 
 export function endOf(
@@ -546,7 +569,7 @@ export function ListRow(props: ListRowProps | ListRowLoadingProps) {
 function ListRowLoading({
   title,
   description,
-  descriptionSize = 'sm',
+  descriptionSize = 'md',
   summary,
   overline,
   overlineTone = 'muted',
@@ -583,11 +606,23 @@ function ListRowLoading({
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
   const titleTone = titleToneOf(tone, strong, titleSize);
   const descriptionVariant = descriptionSize === 'md' ? 'label' : 'eyebrow';
+  const pad = padOf(
+    t,
+    !!image ||
+      !!iconActions?.length ||
+      leadingValue !== undefined ||
+      (!!leading && (leadingCircle || leadingTile)),
+    overline ? 'eyebrow' : titleVariant,
+    summary ? 'body' : description ? descriptionVariant : titleVariant
+  );
+  const edge = useEdge(pad.inset, pad.inset, 'row');
+  useLeadInset(pad.inset, true);
   const rowEnd = endOf(end, !!onPress);
   const arrow = tone !== 'danger' && !iconActions?.length && rowEnd !== 'none';
   const rowStyle = [
     s.row,
-    denseOf(lines, image, large) && s.dense,
+    { paddingTop: pad.paddingTop, paddingBottom: pad.paddingBottom },
+    !!image && edge.stacked && !edge.first && s.divided,
     flush && s.flush,
     height && s[height],
     (meta || (image && large)) && s.top,
@@ -707,7 +742,7 @@ function ListRowContent({
   title,
   titleSuffix,
   description,
-  descriptionSize = 'sm',
+  descriptionSize = 'md',
   descriptionAlert,
   summary,
   rowAction,
@@ -771,6 +806,23 @@ function ListRowContent({
   const valueVariant = valueSize === 'sm' ? 'label' : valueVariantOf(tone);
   const valueType = t.typography[valueVariant];
   const valueInk = valueToneOf(valueTone, tone, strong, showChevron);
+  const tall =
+    contacts ||
+    !!rowAction ||
+    leadingValue !== undefined ||
+    (!!leading && (leadingCircle || leadingTile));
+  const pad = padOf(
+    t,
+    photo || tall,
+    overline ? 'eyebrow' : titleVariant,
+    summary
+      ? 'body'
+      : description || descriptionAlert
+        ? descriptionVariant
+        : titleVariant
+  );
+  const edge = useEdge(pad.inset, pad.inset, 'row');
+  useLeadInset(pad.inset, true);
 
   const selectionProps = selection
     ? ({
@@ -781,7 +833,8 @@ function ListRowContent({
 
   const rowStyle = [
     s.row,
-    denseOf(lines, photo, large) && s.dense,
+    { paddingTop: pad.paddingTop, paddingBottom: pad.paddingBottom },
+    photo && edge.stacked && !edge.first && s.divided,
     flush && s.flush,
     height && s[height],
     (meta || large) && s.top,

@@ -1,4 +1,6 @@
 export { createTheme, defaultThemes } from './theme/create-theme';
+export { apart, lead, textBox } from './theme/rhythm';
+export type { Edge } from './theme/rhythm';
 export {
   ThemeProvider,
   useTheme,

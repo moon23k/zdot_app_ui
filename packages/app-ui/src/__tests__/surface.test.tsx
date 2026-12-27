@@ -13,6 +13,7 @@ import {
 } from '../index';
 import { CopyGlyph, PhoneGlyph, SmsGlyph } from '../internal/glyphs';
 import { OverlayShown } from '../internal/overlay';
+import { apart } from '../theme/rhythm';
 
 const t = defaultThemes.light;
 
@@ -52,7 +53,16 @@ function bands() {
 
 function pulled() {
   return walk(screen.toJSON() as never).some(
-    (node) => flat(node.props.style).marginTop === -t.layout.groupGap
+    (node) => flat(node.props.style).marginTop === -t.layout.visible.group
+  );
+}
+
+function groups(titled = true) {
+  const gap = titled
+    ? apart(t, t.layout.visible.group, 'label')
+    : t.layout.visible.group;
+  return walk(screen.toJSON() as never).filter(
+    (node) => flat(node.props.style).marginTop === gap
   );
 }
 
@@ -72,25 +82,28 @@ const sections = (
 );
 
 describe('surface context', () => {
-  it('draws flat sections with a band between them on white templates', async () => {
+  it('spaces flat sections 48 apart with no band on white templates', async () => {
     await render(<DetailTemplate>{sections}</DetailTemplate>);
-    expect(bands()).toHaveLength(2);
+    expect(bands()).toHaveLength(0);
+    expect(groups()).toHaveLength(2);
     expect(pulled()).toBe(true);
     const title = screen.getByText('상품');
     expect(flat(title.props.style)).toMatchObject({
-      fontSize: t.typography.bodyLg.fontSize,
-      color: t.colors.title,
+      fontSize: t.typography.label.fontSize,
+      fontWeight: t.weight.regular,
+      color: t.colors.secondaryForeground,
     });
   });
 
-  it('keeps the band under a hero', async () => {
+  it('keeps the section gap under a hero', async () => {
     await render(
       <DetailTemplate hero={{ title: '48,000원', statusLine: '신규 주문' }}>
         {sections}
       </DetailTemplate>
     );
-    expect(bands()).toHaveLength(2);
-    expect(pulled()).toBe(false);
+    expect(bands()).toHaveLength(0);
+    expect(groups()).toHaveLength(2);
+    expect(pulled()).toBe(true);
     expect(screen.getByText('신규 주문')).toBeTruthy();
     expect(colorOf('신규 주문')).toBe(t.colors.secondaryForeground);
   });
@@ -162,19 +175,20 @@ describe('surface context', () => {
         </Group>
       </DetailTemplate>
     );
-    expect(bands()).toHaveLength(1);
+    expect(bands()).toHaveLength(0);
+    expect(groups(false)).toHaveLength(1);
     expect(pulled()).toBe(false);
   });
 
-  it('draws cards on the dashboard', async () => {
+  it('draws no cards on the dashboard', async () => {
     await render(<DashboardTemplate>{sections}</DashboardTemplate>);
     expect(bands()).toHaveLength(0);
     const card = walk(screen.toJSON() as never).find(
-      (node) =>
-        flat(node.props.style).borderRadius === t.radius.xl &&
-        flat(node.props.style).paddingHorizontal === t.layout.screenX
+      (node) => flat(node.props.style).borderRadius === t.radius.xl
     );
-    expect(card).toBeTruthy();
+    expect(card).toBeUndefined();
+    expect(groups()).toHaveLength(2);
+    expect(pulled()).toBe(true);
   });
 
   it('leaves sheets as cards', async () => {
@@ -201,7 +215,8 @@ describe('surface context', () => {
         </ListSection>
       </DetailTemplate>
     );
-    expect(bands()).toHaveLength(2);
+    expect(bands()).toHaveLength(0);
+    expect(groups()).toHaveLength(2);
     expect(pulled()).toBe(true);
   });
 
@@ -218,7 +233,8 @@ describe('surface context', () => {
         floatingAction={{ label: '추가', onPress: () => {} }}
       />
     );
-    expect(bands()).toHaveLength(1);
+    expect(bands()).toHaveLength(0);
+    expect(groups()).toHaveLength(1);
     expect(pulled()).toBe(true);
     const fab = screen.getByLabelText('추가');
     expect(flat(fab.props.style).height).toBe(t.buttonSize.lg);
@@ -241,7 +257,7 @@ describe('ListRow grammar', () => {
       );
     }
     expect(flat(screen.getByText('보조').props.style).fontSize).toBe(
-      t.typography.eyebrow.fontSize
+      t.typography.label.fontSize
     );
     expect(colorOf('3대')).toBe(t.colors.mutedForeground);
     expect(colorOf('2대')).toBe(t.colors.foreground);

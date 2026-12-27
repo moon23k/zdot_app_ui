@@ -11,6 +11,8 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { OverlayShown } from '../../internal/overlay';
 import { PressableBase } from '../../internal/pressable-base';
 import { SectionHead } from '../../internal/section-head';
+import { VisibleStack } from '../../internal/edge';
+import { apart } from '../../theme/rhythm';
 import {
   BleedContext,
   SectionContext,
@@ -18,7 +20,6 @@ import {
   StackGapContext,
   useLeadInset,
   useScreenSurface,
-  useSectionMark,
   useSectionSlots,
   useSurface,
 } from '../../internal/surface';
@@ -86,11 +87,12 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
   },
   plainHead: {
-    paddingTop: t.space[5],
-    paddingBottom: t.space[1] + t.space[1] / 2,
+    zIndex: 1,
+    paddingBottom: apart(t, t.layout.visible.part, 'label'),
     paddingHorizontal: t.layout.screenX,
   },
-  band: { height: t.layout.groupGap, backgroundColor: t.colors.background },
+  group: { marginTop: t.layout.visible.group },
+  titledGroup: { marginTop: apart(t, t.layout.visible.group, 'label') },
   inset: { paddingHorizontal: t.layout.screenX },
   stackSection: { paddingBottom: t.layout.groupGap },
   stack: { gap: t.layout.groupGap },
@@ -101,7 +103,6 @@ const useStyles = makeStyles((t) => ({
     overflow: 'hidden',
     backgroundColor: t.colors.surface,
   },
-  flatCard: { paddingBottom: t.space[2], backgroundColor: t.colors.surface },
   cardHead: {
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.space[5],
@@ -329,33 +330,41 @@ export function ListSection({
   const screen = useScreenSurface();
   const stacking = stack ?? (inset && !plain && screen === 'card');
   const titled = !!title || !!card;
-  const band = useSectionMark(titled);
-  const { stacked, nodes } = useSectionSlots(titled ? null : children);
+  const { stacked, nodes } = useSectionSlots(titled || plain ? null : children);
   useLeadInset(
-    plain ? t.space[5] : card ? t.space[2] : t.space[4],
-    plain ? !!title : !!card || !!title
+    plain ? t.layout.visible.group : card ? t.space[2] : t.space[4],
+    plain || !!card || !!title
   );
   const head = title ? (
     <SectionHead
       title={title}
       count={count}
       aside={action}
-      style={card ? s.cardHead : plain ? s.plainHead : s.sectionHead}
+      style={plain ? s.plainHead : card ? s.cardHead : s.sectionHead}
     />
   ) : null;
-  const edge = band ? (
-    <View style={[s.band, { marginHorizontal: -bleed }]} />
-  ) : null;
+  if (plain) {
+    return (
+      <LeadContext.Provider value={null}>
+        <View style={title ? s.titledGroup : s.group}>
+          {head}
+          <SectionContext.Provider value={null}>
+            <BleedContext.Provider
+              value={inset ? bleed + t.layout.screenX : bleed}
+            >
+              <StackGapContext.Provider value={0}>
+                <VisibleStack style={inset && s.inset}>{children}</VisibleStack>
+              </StackGapContext.Provider>
+            </BleedContext.Provider>
+          </SectionContext.Provider>
+        </View>
+      </LeadContext.Provider>
+    );
+  }
   if (card) {
     return (
       <LeadContext.Provider value={null}>
-        <View
-          style={[
-            plain ? s.flatCard : s.card,
-            plain && { marginHorizontal: -bleed },
-          ]}
-        >
-          {edge}
+        <View style={s.card}>
           {head}
           <SectionContext.Provider value={null}>
             {children}
@@ -372,7 +381,6 @@ export function ListSection({
   return (
     <LeadContext.Provider value={null}>
       <View style={[s.section, stack && s.stackSection]}>
-        {edge}
         {head}
         <BleedContext.Provider value={inset ? bleed + t.layout.screenX : bleed}>
           <StackGapContext.Provider

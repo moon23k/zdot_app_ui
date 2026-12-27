@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
+import { useTheme } from '../../theme/theme-provider';
+import { VisibleStack, useEdge } from '../../internal/edge';
+import { apart, lead } from '../../theme/rhythm';
 import { Text } from '../text/text';
 
 export type FieldGroupProps = {
@@ -11,8 +14,11 @@ export type FieldGroupProps = {
 };
 
 const useStyles = makeStyles((t) => ({
-  root: { gap: t.space[2] },
-  head: { flexDirection: 'row', gap: t.space[1] },
+  head: {
+    flexDirection: 'row',
+    gap: t.space[1],
+    marginBottom: apart(t, t.layout.visible.control, 'body'),
+  },
 }));
 
 export function FieldGroup({
@@ -21,20 +27,20 @@ export function FieldGroup({
   children,
   style,
 }: FieldGroupProps) {
+  const t = useTheme();
   const s = useStyles();
+  useEdge(lead(t, 'body'), 0, 'field');
   return (
-    <View style={[s.root, style]}>
+    <View style={style}>
       <View style={s.head}>
-        <Text weight="medium" accessibilityRole="header">
-          {label}
-        </Text>
+        <Text accessibilityRole="header">{label}</Text>
         {required ? (
           <Text tone="danger" accessibilityLabel="필수">
             *
           </Text>
         ) : null}
       </View>
-      {children}
+      <VisibleStack>{children}</VisibleStack>
     </View>
   );
 }
