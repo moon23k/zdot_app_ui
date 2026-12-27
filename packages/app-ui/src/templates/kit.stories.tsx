@@ -18,7 +18,7 @@ const brand: KitBrand = {
     main: { hex: '#294C74', name: '다크 데님' },
     accent: { hex: '#466D9A', name: '코발트' },
     secondary: { hex: '#CEE0F7', name: '블루벨' },
-    background: { hex: '#F7EDE7', name: '크림' },
+    background: { hex: '#FFFFFF', name: '흰색' },
     text: { hex: '#160D07', name: '누아르' },
   },
   fonts: { title: { label: '고딕체' }, body: { label: '고딕체' } },

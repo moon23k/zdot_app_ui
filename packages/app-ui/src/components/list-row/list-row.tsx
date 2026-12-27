@@ -38,6 +38,7 @@ import { TextActionButton, type TextAction } from '../../internal/text-action';
 import { isNumericValue, VALUE_MAX, valueFit } from '../../internal/value-fit';
 import { haptic } from '../../internal/haptics';
 import { Figures, Won, type FiguresScope } from '../text/figures';
+import { tabularNums } from '../text/metrics';
 import { Text, type TextTone } from '../text/text';
 
 export type ListRowTone = 'muted' | 'warning' | 'danger';
@@ -315,8 +316,7 @@ function titleToneOf(
 function valueToneOf(
   tone: ValueTone,
   kind: ListRowKind,
-  strong: boolean,
-  arrow: boolean
+  strong: boolean
 ): TextTone {
   return tone === 'danger'
     ? 'danger'
@@ -328,7 +328,7 @@ function valueToneOf(
           ? 'title'
           : strong
             ? 'point'
-            : arrow && kind !== 'info'
+            : kind === 'default'
               ? 'muted'
               : 'foreground';
 }
@@ -844,7 +844,7 @@ function ListRowContent({
   const titleTone = titleToneOf(tone, strong, titleSize);
   const valueVariant = valueSize === 'sm' ? 'label' : valueVariantOf(tone);
   const valueType = t.typography[valueVariant];
-  const valueInk = valueToneOf(valueTone, tone, strong, showChevron);
+  const valueInk = valueToneOf(valueTone, tone, strong);
   const tall =
     contacts ||
     !!rowAction ||
@@ -1098,7 +1098,7 @@ function ListRowContent({
             <Text
               variant={valueVariant}
               tone={valueInk}
-              style={valueFit(value)}
+              style={[valueFit(value), tabularNums]}
               weight={
                 strong || valueTone === 'ink' || tone === 'total'
                   ? 'medium'

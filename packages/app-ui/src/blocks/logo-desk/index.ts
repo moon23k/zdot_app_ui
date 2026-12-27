@@ -9,12 +9,6 @@ export {
 } from './desk-screen';
 export { DeskPage, type DeskPageProps } from './desk-page';
 export {
-  DotPattern,
-  DotSurface,
-  type DeskTone,
-  type DotSurfaceProps,
-} from './dot-surface';
-export {
   ChoiceRow,
   EditChoices,
   type ChoiceItem,

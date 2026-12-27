@@ -12,13 +12,13 @@ export default meta;
 export const Samples: StoryObj = {
   render: () => (
     <View style={styles.row}>
-      <TokenSample kind="surface" color="#FAF7F3" />
+      <TokenSample kind="surface" color="#FFFFFF" />
       <TokenSample kind="button" color="#0E7490" radius={999} />
       <TokenSample kind="button" color="#047857" radius={2} />
       <TokenSample kind="spacing" gap={7} />
       <TokenSample kind="spacing" gap={3} />
-      <TokenSample kind="ratio" color="#F6F1EA" ratio={1} />
-      <TokenSample kind="ratio" color="#F6F1EA" ratio={16 / 9} />
+      <TokenSample kind="ratio" color="#F5F5F5" ratio={1} />
+      <TokenSample kind="ratio" color="#F5F5F5" ratio={16 / 9} />
       <TokenSample kind="emphasis" color="#F1F7F8" />
     </View>
   ),
@@ -52,5 +52,5 @@ export const Strip: StoryObj = {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 16, alignItems: 'center' },
   frame: { width: 328 },
-  fill: { flex: 1, backgroundColor: '#F6F1EA' },
+  fill: { flex: 1, backgroundColor: '#F5F5F5' },
 });

@@ -28,7 +28,7 @@ const palettes = [
       main: '#9D6038',
       secondary: '#F7E0CC',
       accent: '#5B2F12',
-      background: '#FBF0EA',
+      background: '#FFFFFF',
       text: '#1E130E',
     },
   },
@@ -39,7 +39,7 @@ const palettes = [
       main: '#9D6038',
       secondary: '#F4F0D4',
       accent: '#974F5A',
-      background: '#FCF7F1',
+      background: '#FFFFFF',
       text: '#1E130E',
     },
   },
@@ -50,7 +50,7 @@ const palettes = [
       main: '#9D6038',
       secondary: '#F7E0CC',
       accent: '#3E6591',
-      background: '#FBF0EA',
+      background: '#FFFFFF',
       text: '#1E130E',
     },
   },
@@ -86,7 +86,7 @@ function Detail() {
         <ListSection inset>
           <PaletteCard
             name="서교 베이커리"
-            colors={['#F7EFE6', '#8A4B2A', '#F2E2D8', '#2B1A12']}
+            colors={['#FFFFFF', '#8A4B2A', '#F2E2D8', '#2B1A12']}
           />
         </ListSection>
         <ListSection title="어울리는 컬러" card>
@@ -114,7 +114,7 @@ const meta = {
   component: PaletteCard,
   args: {
     name: '서교 베이커리',
-    colors: ['#F7EFE6', '#8A4B2A', '#F2E2D8', '#2B1A12'],
+    colors: ['#FFFFFF', '#8A4B2A', '#F2E2D8', '#2B1A12'],
   },
 } satisfies Meta<typeof PaletteCard>;
 export default meta;

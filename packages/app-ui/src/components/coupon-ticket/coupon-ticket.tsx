@@ -5,6 +5,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { SkeletonText } from '../skeleton/skeleton';
+import { tabularNums } from '../text/metrics';
 import { Text } from '../text/text';
 
 export type CouponTicketProps = {
@@ -266,6 +267,7 @@ function CouponTicketView({
             variant="amount"
             weight="medium"
             tone={ended ? 'disabled' : 'primary'}
+            style={tabularNums}
           >
             {value}
             {unit ? (
@@ -288,6 +290,7 @@ function CouponTicketView({
             variant="bodyLg"
             weight="medium"
             tone={ended ? 'disabled' : 'primary'}
+            style={tabularNums}
           >
             {amount ?? `${value}${unit ?? ''}`}
           </Text>

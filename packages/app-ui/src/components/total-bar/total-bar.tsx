@@ -3,6 +3,7 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Won } from '../text/figures';
+import { tabularNums } from '../text/metrics';
 import { Text } from '../text/text';
 
 export type TotalBarProps = {
@@ -56,7 +57,13 @@ export function TotalBar({
         <Text numberOfLines={1} variant="label" tone="muted">
           {label}
         </Text>
-        <Text numberOfLines={1} variant="title" tone="title" weight="strong">
+        <Text
+          numberOfLines={1}
+          variant="title"
+          tone="title"
+          weight="strong"
+          style={tabularNums}
+        >
           <Won>{value}</Won>
         </Text>
       </View>

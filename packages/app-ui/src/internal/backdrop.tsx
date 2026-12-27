@@ -1,7 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme/theme-provider';
-import { DotPattern } from './dot-surface';
 
 export type Backdrop = 'plain' | 'desk';
 
@@ -11,10 +10,9 @@ export function useBackdrop(): Backdrop {
   return useContext(BackdropContext);
 }
 
-export function useBackdropColor(own?: Backdrop) {
+export function useBackdropColor(_own?: Backdrop) {
   const t = useTheme();
-  const scoped = useBackdrop();
-  return (own ?? scoped) === 'desk' ? t.colors.desk : t.colors.background;
+  return t.colors.background;
 }
 
 export function BackdropScope({
@@ -26,7 +24,6 @@ export function BackdropScope({
 }) {
   return (
     <BackdropContext.Provider value={backdrop}>
-      {backdrop === 'desk' ? <DotPattern /> : null}
       {children}
     </BackdropContext.Provider>
   );

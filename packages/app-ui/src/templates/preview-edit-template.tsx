@@ -69,7 +69,7 @@ const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
-  desk: { backgroundColor: t.colors.desk },
+  desk: { backgroundColor: t.colors.background },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -47,7 +47,7 @@ export type ResultTemplateProps = {
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
-  desk: { backgroundColor: t.colors.desk },
+  desk: { backgroundColor: t.colors.background },
   body: { flex: 1, paddingTop: t.space[2] },
   heading: {
     paddingTop: t.layout.screenTop,

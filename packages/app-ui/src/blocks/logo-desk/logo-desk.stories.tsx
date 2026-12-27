@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskButton, DeskScreen, DeskSheetBody } from './desk-screen';
-import { DotPattern } from './dot-surface';
 import { ChoiceRow, EditChoices, type EditKind } from './edit-choices';
 import { FloatingCard } from './floating-card';
 import { LogoSpread, type DeskLogo } from './logo-spread';
@@ -119,8 +118,7 @@ function Start() {
 function Edit() {
   const [kind, setKind] = useState<EditKind | null>('swap');
   return (
-    <View style={[frame, { height: 520 }]}>
-      <DotPattern tone="sheet" />
+    <View style={[frame, { height: 520, backgroundColor: '#FFFFFF' }]}>
       <DeskSheetBody>
         <EditChoices
           value={kind}

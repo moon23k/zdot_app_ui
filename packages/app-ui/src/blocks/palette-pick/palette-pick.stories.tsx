@@ -49,7 +49,7 @@ const notes = [
 ];
 
 const roles = [
-  { key: 'background', label: '배경', color: '#F7F3F0' },
+  { key: 'background', label: '배경', color: '#FFFFFF' },
   { key: 'main', label: '메인', color: '#4F776E' },
   { key: 'secondary', label: '보조', color: '#C9E9EA' },
   { key: 'accent', label: '강조', color: '#31564E' },

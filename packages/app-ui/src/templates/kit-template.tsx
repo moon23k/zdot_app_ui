@@ -195,7 +195,7 @@ function Glyph({
               cx={12}
               cy={12}
               r={4.2}
-              stroke={t.colors.kitBand}
+              stroke={t.colors.recess}
               strokeWidth={t.lineWidth.hairline}
               strokeDasharray={DASH}
               fill="none"
@@ -296,7 +296,7 @@ function Tab({
       onLayout={onLayout}
       style={s.item}
     >
-      <View style={[s.circle, { backgroundColor: t.colors.kitBand }]}>
+      <View style={[s.circle, { backgroundColor: t.colors.recess }]}>
         <View style={s.clip}>
           <Texture id={id} round />
         </View>
@@ -338,8 +338,7 @@ export function KitTemplate({
   const [contentWidth, setContentWidth] = useState(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [index, setIndex] = useState(0);
-  const ink =
-    contrastRatio(tint, t.colors.kitBand) >= 3 ? tint : t.colors.title;
+  const ink = contrastRatio(tint, t.colors.recess) >= 3 ? tint : t.colors.title;
 
   useEffect(() => {
     const spot = spots.current[index];
@@ -366,7 +365,7 @@ export function KitTemplate({
 
   return (
     <View style={s.root}>
-      <View style={[s.band, { backgroundColor: t.colors.kitBand }]}>
+      <View style={[s.band, { backgroundColor: t.colors.recess }]}>
         <Texture id={bandId} />
         <ScrollView
           ref={tabs}

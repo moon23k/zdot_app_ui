@@ -13,7 +13,6 @@ import { tintShadow } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 import { HeaderIconButton } from '../screen-parts/screen-parts';
 import { DeskGlyph, type DeskIcon } from './desk-icons';
-import { DotSurface } from './dot-surface';
 
 export type DeskNav = {
   icon: DeskIcon;
@@ -75,6 +74,7 @@ function usePinch(onPinch?: () => void) {
 const FOOTER = 80;
 
 const useStyles = makeStyles((t) => ({
+  root: { flex: 1, backgroundColor: t.colors.background },
   nav: {
     height: t.controlSize.sm,
     flexDirection: 'row',
@@ -128,7 +128,9 @@ export function DeskScreen({
   const s = useStyles();
   const pinch = usePinch(onPinch);
   return (
-    <DotSurface style={{ paddingTop: topInset, paddingBottom: bottomInset }}>
+    <View
+      style={[s.root, { paddingTop: topInset, paddingBottom: bottomInset }]}
+    >
       <View style={s.nav}>
         <NavButton nav={left} />
         <NavButton nav={right} />
@@ -137,7 +139,7 @@ export function DeskScreen({
         {scroll ? <ScrollView>{children}</ScrollView> : children}
       </View>
       {footer ? <View style={s.footer}>{footer}</View> : null}
-    </DotSurface>
+    </View>
   );
 }
 

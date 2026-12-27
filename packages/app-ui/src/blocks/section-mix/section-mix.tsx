@@ -24,7 +24,6 @@ import { useTheme } from '../../theme/theme-provider';
 import { tintShadow } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 import { DeskGlyph, type DeskIcon } from '../logo-desk/desk-icons';
-import { DotPattern } from '../logo-desk/dot-surface';
 
 export type MixMore = {
   cost: number;
@@ -83,7 +82,7 @@ const DOCK_FADE = 132;
 const TOP_SPACE = 100;
 
 const useStyles = makeStyles((t) => ({
-  fill: { flex: 1 },
+  fill: { flex: 1, backgroundColor: t.colors.background },
   topBar: {
     position: 'absolute',
     left: 0,
@@ -101,7 +100,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.deskSheet,
+    backgroundColor: t.colors.surface,
     boxShadow: t.shadow.float,
   },
   fade: { position: 'absolute', left: 0, right: 0, zIndex: 5 },
@@ -116,7 +115,7 @@ const useStyles = makeStyles((t) => ({
     top: 0,
     overflow: 'hidden',
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.deskSheet,
+    backgroundColor: t.colors.surface,
   },
   pin: {
     position: 'absolute',
@@ -141,7 +140,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: MORE_RING / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.desk,
+    backgroundColor: t.colors.background,
   },
   map: {
     position: 'absolute',
@@ -149,7 +148,7 @@ const useStyles = makeStyles((t) => ({
     width: MAP_W + MAP_PAD * 2,
     padding: MAP_PAD,
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.deskSheet,
+    backgroundColor: t.colors.surface,
     boxShadow: t.shadow.float,
     zIndex: 4,
   },
@@ -174,7 +173,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.deskSheet,
+    backgroundColor: t.colors.surface,
     boxShadow: t.shadow.float,
   },
   again: { width: AGAIN_W, gap: t.space[1] / 2 },
@@ -218,7 +217,7 @@ function Fade({ edge, height }: { edge: 'top' | 'bottom'; height: number }) {
               <Stop
                 key={offset}
                 offset={String(offset)}
-                stopColor={t.colors.desk}
+                stopColor={t.colors.background}
                 stopOpacity={opacity}
               />
             ))}
@@ -412,7 +411,7 @@ function Carousel({
                 left: side + card - PIN - t.space[2] - 2,
                 backgroundColor: row.pinned
                   ? t.colors.primary
-                  : t.colors.deskSheet,
+                  : t.colors.surface,
               },
             ]}
           >
@@ -628,7 +627,6 @@ export function SectionMix({
 
   return (
     <View style={s.fill}>
-      <DotPattern />
       {overview ? (
         <Overview
           rows={rows}

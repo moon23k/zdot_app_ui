@@ -601,7 +601,7 @@ export function KitDepthPage({ brand }: { brand: KitBrand }) {
   const t = useTheme();
   const s = useStyles();
   const [a, b, c, d] = brand.photos;
-  const ground = { backgroundColor: t.colors.kitBand };
+  const ground = { backgroundColor: t.colors.recess };
   return (
     <View style={s.page}>
       <Module brand={brand} style={ground}>

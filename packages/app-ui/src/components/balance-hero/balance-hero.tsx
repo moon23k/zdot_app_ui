@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
+import { tabularNums } from '../text/metrics';
 import { Text } from '../text/text';
 
 export type BalanceHeroTone = 'success' | 'warning' | 'danger' | 'muted';
@@ -174,7 +175,7 @@ function BalanceHeroView({
             numberOfLines={1}
             adjustsFontSizeToFit
             variant="hero"
-            style={s.value}
+            style={[s.value, tabularNums]}
           >
             {value}
           </Text>

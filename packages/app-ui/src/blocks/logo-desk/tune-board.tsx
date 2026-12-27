@@ -18,7 +18,6 @@ import { haptic } from '../../internal/haptics';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DeskButton } from './desk-screen';
-import { DotPattern } from './dot-surface';
 import { FloatingCard } from './floating-card';
 import { HarmonyWheel, type HarmonyWheelProps } from './harmony-wheel';
 import { useUnit } from './stage';
@@ -291,6 +290,7 @@ const useBoardStyles = makeStyles((t) => ({
     paddingTop: t.space[5],
     paddingBottom: t.space[2],
     gap: t.space[4],
+    backgroundColor: t.colors.surface,
     boxShadow: t.shadow.float,
   },
   chips: { flexDirection: 'row', justifyContent: 'center', gap: t.space[2] },
@@ -353,7 +353,6 @@ export function TuneBoard({
         <HarmonyWheel size={WHEEL * u} {...wheel} />
       </View>
       <View style={s.panel}>
-        <DotPattern tone="sheet" />
         <TuneSlider {...hue} min={0} max={360} unit="°" />
         <TuneSlider {...tone} min={1} max={100} />
         <View style={s.chips}>

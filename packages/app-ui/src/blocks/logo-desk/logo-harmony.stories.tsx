@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ColorShift } from './color-shift';
 import { DeskButton } from './desk-screen';
-import { DotSurface } from './dot-surface';
 import {
   HarmonyBoard,
   type HarmonyColumn,
@@ -65,7 +64,7 @@ function Spread() {
   const [pages, setPages] = useState(2);
   return (
     <View style={frame}>
-      <DotSurface>
+      <View style={{ flex: 1 }}>
         <HarmonyBoard
           uri={uri}
           current={{ label: '지금 색' }}
@@ -74,7 +73,7 @@ function Spread() {
           onPick={() => {}}
           onEndReached={() => setPages((p) => p + 1)}
         />
-      </DotSurface>
+      </View>
     </View>
   );
 }
@@ -85,7 +84,7 @@ function Tune() {
   const [toneKey, setToneKey] = useState<string | null>('t2');
   return (
     <View style={frame}>
-      <DotSurface>
+      <View style={{ flex: 1 }}>
         <TuneBoard
           uri={uri}
           current={{ label: '지금 색', hue: base.hue, color: base.color }}
@@ -127,7 +126,7 @@ function Tune() {
           onTone={setToneKey}
           action={<DeskButton label="800원" kind="cost" onPress={() => {}} />}
         />
-      </DotSurface>
+      </View>
     </View>
   );
 }
