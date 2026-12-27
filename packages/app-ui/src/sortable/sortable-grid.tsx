@@ -40,7 +40,7 @@ export function SortableGrid<T>({
     from: null,
     to: 0,
   });
-  const spacing = gap ?? t.space[2];
+  const spacing = gap ?? t.layout.itemGap;
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= data.length) return;

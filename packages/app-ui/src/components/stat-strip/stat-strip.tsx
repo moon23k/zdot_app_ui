@@ -46,11 +46,27 @@ const useStyles = makeStyles((t) => ({
   wrap: { textAlign: 'center' },
   line: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
   startCell: { alignItems: 'flex-start', paddingHorizontal: t.layout.screenX },
-  figure: { flexDirection: 'row', alignItems: 'baseline' },
+  figure: {
+    maxWidth: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+  },
+  figureCenter: { justifyContent: 'center' },
+  value: { maxWidth: '100%' },
   unit: { marginLeft: t.space[1] / 2 },
 }));
 
 const SUMMARY_LINES = 2;
+
+function limited<T>(items: readonly T[]): readonly T[] {
+  if (__DEV__ && items.length > MAX) {
+    console.warn(
+      `StatStrip shows up to ${MAX} items, but got ${items.length}.`
+    );
+  }
+  return items.slice(0, MAX);
+}
 
 function Label({ children, wrap }: { children: string; wrap?: boolean }) {
   const s = useStyles();
@@ -100,7 +116,7 @@ function StatStripLoading({
   const { start, summary, root, cell, figure } = useShape(layout, variant);
   return (
     <View style={[root, style]}>
-      {items.slice(0, MAX).map((label, i) => (
+      {limited(items).map((label, i) => (
         <View key={label} style={cell(i)}>
           {start ? <Label>{label}</Label> : null}
           <SkeletonText variant={figure} span="short" />
@@ -120,7 +136,7 @@ function StatStripView({
   const { s, start, summary, root, cell, figure } = useShape(layout, variant);
   return (
     <View style={[root, style]}>
-      {items.slice(0, MAX).map((item, i) => {
+      {limited(items).map((item, i) => {
         const tone =
           item.tone === 'danger'
             ? 'danger'
@@ -131,13 +147,14 @@ function StatStripView({
         const body = (
           <>
             {start ? <Label>{item.label}</Label> : null}
-            <View style={s.figure}>
+            <View style={[s.figure, !start && s.figureCenter]}>
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 variant={figure}
                 tone={tone}
                 weight="regular"
+                style={s.value}
               >
                 {item.value}
               </Text>

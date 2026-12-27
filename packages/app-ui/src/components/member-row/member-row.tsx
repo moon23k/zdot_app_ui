@@ -3,12 +3,14 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronGlyph, CloseGlyph } from '../../internal/glyphs';
 import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import type { IconSlot } from '../../internal/icon';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import {
   isTextAction,
   TextActionButton,
   type TextAction,
 } from '../../internal/text-action';
+import { VALUE_MAX } from '../../internal/value-fit';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Face } from '../face/face';
@@ -54,12 +56,22 @@ const useStyles = makeStyles((t) => ({
   },
   two: { minHeight: ROW_TWO },
   flush: { paddingHorizontal: 0 },
+  main: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+  },
   text: { flex: 1, minWidth: 0 },
+  role: { maxWidth: VALUE_MAX, textAlign: 'right' },
+  roleText: { flexShrink: 1, textAlign: 'right' },
   caption: { marginTop: CAPTION_GAP },
   picker: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1] / 2,
+    maxWidth: VALUE_MAX,
   },
   down: { transform: [{ rotate: '90deg' }] },
   close: {
@@ -115,42 +127,61 @@ function MemberRowView({
   const s = useStyles();
   const flush = useContext(FlushRowContext);
   useRowEdge(t.space[1]);
+  const text = (
+    <View style={s.text}>
+      <Text numberOfLines={2} tone="title">
+        {name}
+        {me ? <Text variant="label" tone="muted">{` · ${me}`}</Text> : null}
+      </Text>
+      {caption ? (
+        <Text
+          numberOfLines={1}
+          variant="eyebrow"
+          tone="muted"
+          weight="regular"
+          style={s.caption}
+        >
+          {caption}
+        </Text>
+      ) : null}
+    </View>
+  );
   return (
     <View style={[s.row, !!caption && s.two, flush && s.flush, style]}>
-      <Face uri={face?.uri} icon={icon} />
-      <View style={s.text}>
-        <Text numberOfLines={1} tone="title">
-          {name}
-          {me ? <Text variant="label" tone="muted">{` · ${me}`}</Text> : null}
-        </Text>
-        {caption ? (
-          <Text
-            numberOfLines={1}
-            variant="eyebrow"
-            tone="muted"
-            weight="regular"
-            style={s.caption}
-          >
-            {caption}
-          </Text>
-        ) : null}
-      </View>
-      {role && onRolePress ? (
-        <PressableBase
-          accessibilityRole="button"
-          accessibilityLabel={`${name} 역할, ${role}`}
-          touchHeight={t.minTouchSize}
-          feedback="small"
-          onPress={onRolePress}
-          style={s.picker}
-        >
-          <Text tone="muted">{role}</Text>
-          <View style={s.down}>
-            <ChevronGlyph size={t.iconFixed.rowEnd} color={t.icon.default} />
-          </View>
-        </PressableBase>
-      ) : null}
-      {role && !onRolePress ? <Text tone="muted">{role}</Text> : null}
+      <LeadSlot>
+        <Face uri={face?.uri} icon={icon} />
+      </LeadSlot>
+      {role ? (
+        <View style={s.main}>
+          {text}
+          {onRolePress ? (
+            <PressableBase
+              accessibilityRole="button"
+              accessibilityLabel={`${name} 역할, ${role}`}
+              touchHeight={t.minTouchSize}
+              feedback="small"
+              onPress={onRolePress}
+              style={s.picker}
+            >
+              <Text tone="muted" style={s.roleText}>
+                {role}
+              </Text>
+              <View style={s.down}>
+                <ChevronGlyph
+                  size={t.iconFixed.rowEnd}
+                  color={t.icon.default}
+                />
+              </View>
+            </PressableBase>
+          ) : (
+            <Text tone="muted" style={s.role}>
+              {role}
+            </Text>
+          )}
+        </View>
+      ) : (
+        text
+      )}
       {isTextAction(action) ? <TextActionButton action={action} /> : action}
       {onDismiss ? (
         <PressableBase

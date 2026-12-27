@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import { ButtonGhost } from '../components/button/button';
 import { Checkbox } from '../components/checkbox/checkbox';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton, SkeletonText } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
+import { SplitActions } from '../internal/split-actions';
 import { CloseGlyph } from '../internal/glyphs';
 import {
   RevealScope,
@@ -67,8 +69,6 @@ const useStyles = makeStyles((t) => ({
     paddingTop: t.space[3],
     gap: t.space[3],
   },
-  buttons: { flexDirection: 'row', gap: t.space[2] },
-  button: { flex: 1 },
 }));
 
 export function NoticeTemplate({
@@ -106,7 +106,11 @@ export function NoticeTemplate({
       >
         {title}
       </Text>
-      {description ? <Text variant="bodyLg">{description}</Text> : null}
+      {description ? (
+        <Text variant="bodyLg" style={center ? s.centerText : undefined}>
+          {description}
+        </Text>
+      ) : null}
     </>
   );
   const titleWaits = titleGate.phase !== 'content';
@@ -183,16 +187,17 @@ export function NoticeTemplate({
                 onValueChange={consent.onValueChange}
               />
             ) : null}
-            <View style={s.buttons}>
-              {secondaryAction ? (
+            <SplitActions
+              ghost={ButtonGhost}
+              primaryAction={primaryAction}
+              secondaryAction={secondaryAction}
+              render={(action, second) => (
                 <ActionButton
-                  action={secondaryAction}
-                  variant="ghost"
-                  style={s.button}
+                  action={action}
+                  variant={second ? 'ghost' : undefined}
                 />
-              ) : null}
-              <ActionButton action={primaryAction} style={s.button} />
-            </View>
+              )}
+            />
           </View>
         ) : null}
       </View>

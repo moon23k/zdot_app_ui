@@ -5,7 +5,7 @@ import { RowAction } from '../../components/button/row-action';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
-import { Won } from '../../components/text/figures';
+import { Won, isFigureText } from '../../components/text/figures';
 import { UsersGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
@@ -53,7 +53,8 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
   },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  figure: { flexDirection: 'row', alignItems: 'baseline' },
+  tileLabel: { flexShrink: 1 },
+  figure: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
   unit: { marginLeft: t.space[1] / 2 },
 }));
 
@@ -275,7 +276,7 @@ function TileHead({ label, icon }: Pick<ValueTile, 'label' | 'icon'>) {
       {icon
         ? renderIcon(icon, { color: t.icon.default, size: t.iconSize.md })
         : null}
-      <Text variant="label" tone="muted" numberOfLines={1}>
+      <Text variant="label" tone="muted" numberOfLines={1} style={s.tileLabel}>
         {label}
       </Text>
     </View>
@@ -329,6 +330,8 @@ function ValueTilesView({ items, size = 'md' }: ValueTilesProps) {
                 tone={tone}
                 weight="regular"
                 numberOfLines={1}
+                adjustsFontSizeToFit={isFigureText(item.value)}
+                style={s.fit}
               >
                 <Won>{item.value}</Won>
               </Text>

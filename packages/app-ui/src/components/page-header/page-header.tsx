@@ -43,6 +43,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     paddingBottom: t.space[3],
   },
+  captionText: { flexShrink: 1 },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -191,7 +192,7 @@ export function PageHeader({
               size: t.iconSize.sm,
             })
           : null}
-        <Text variant="label" tone="muted">
+        <Text variant="label" tone="muted" style={s.captionText}>
           {caption}
         </Text>
       </View>

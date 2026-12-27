@@ -2,10 +2,12 @@ import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import {
   Button,
+  ButtonGhost,
   type ButtonSize,
   type ButtonVariant,
 } from '../../components/button/button';
 import { Text } from '../../components/text/text';
+import { SplitActions } from '../../internal/split-actions';
 import { AlertGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { OverlayShown } from '../../internal/overlay';
@@ -15,6 +17,8 @@ import { VisibleStack } from '../../internal/edge';
 import { apart } from '../../theme/rhythm';
 import {
   BleedContext,
+  GroupStackContext,
+  ROOT_SECTION,
   SectionContext,
   LeadContext,
   StackGapContext,
@@ -68,7 +72,7 @@ const useStyles = makeStyles((t) => ({
     top: -t.space[6],
     height: t.space[6],
   },
-  half: { flex: 1 },
+  actions: { flex: 1 },
   notice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -273,14 +277,18 @@ export function BottomBar({
           ) : null}
         </View>
       ) : null}
-      {secondaryAction ? (
-        <View style={s.half}>
-          <ActionButton action={secondaryAction} variant="secondary" />
-        </View>
-      ) : null}
-      <View style={s.half}>
-        <ActionButton action={primaryAction} />
-      </View>
+      <SplitActions
+        ghost={ButtonGhost}
+        primaryAction={primaryAction}
+        secondaryAction={secondaryAction}
+        render={(action, second) => (
+          <ActionButton
+            action={action}
+            variant={second ? 'secondary' : undefined}
+          />
+        )}
+        style={s.actions}
+      />
     </View>
   );
 }
@@ -348,12 +356,16 @@ export function ListSection({
       <LeadContext.Provider value={null}>
         <View style={title ? s.titledGroup : s.group}>
           {head}
-          <SectionContext.Provider value={null}>
+          <SectionContext.Provider value={title ? null : ROOT_SECTION}>
             <BleedContext.Provider
               value={inset ? bleed + t.layout.screenX : bleed}
             >
               <StackGapContext.Provider value={0}>
-                <VisibleStack style={inset && s.inset}>{children}</VisibleStack>
+                <GroupStackContext.Provider value={!title}>
+                  <VisibleStack groups={!title} style={inset && s.inset}>
+                    {children}
+                  </VisibleStack>
+                </GroupStackContext.Provider>
               </StackGapContext.Provider>
             </BleedContext.Provider>
           </SectionContext.Provider>

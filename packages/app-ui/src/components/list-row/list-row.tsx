@@ -17,6 +17,7 @@ import { DrawnCheck } from '../../internal/drawn-check';
 import { ChevronGlyph, LockGlyph } from '../../internal/glyphs';
 import { FILL_FROM, usePop } from '../../internal/motion';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { LeadSlot } from '../../internal/lead-slot';
 import {
   PressableBase,
   type PressableBaseProps,
@@ -34,6 +35,7 @@ import { useLeadInset } from '../../internal/surface';
 import { lead, type Edge } from '../../theme/rhythm';
 import type { ThemeTokens } from '../../types';
 import { TextActionButton, type TextAction } from '../../internal/text-action';
+import { isNumericValue, VALUE_MAX, valueFit } from '../../internal/value-fit';
 import { haptic } from '../../internal/haptics';
 import { Figures, Won, type FiguresScope } from '../text/figures';
 import { Text, type TextTone } from '../text/text';
@@ -210,15 +212,21 @@ const useStyles = makeStyles((t) => ({
     height: (t.photoSize.lg - MOSAIC_GAP) / 2,
   },
   dimmed: { opacity: t.opacity.disabled },
+  main: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+  },
   body: { flex: 1 },
   trailing: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
     flexShrink: 1,
-    maxWidth: '62%',
+    maxWidth: VALUE_MAX,
   },
-  value: { flexShrink: 1 },
+  steady: { flexShrink: 0, maxWidth: '100%' },
   locked: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   mark: {
     width: MARK,
@@ -371,6 +379,20 @@ function EndGlyph({ end }: { end: ListRowEnd }) {
       <ChevronGlyph color={t.icon.muted} size={t.iconFixed.rowEnd} />
     </View>
   );
+}
+
+function LeadGroup({
+  on,
+  top,
+  children,
+}: {
+  on: boolean;
+  top: boolean;
+  children: ReactNode;
+}) {
+  const s = useStyles();
+  if (!on) return <>{children}</>;
+  return <View style={[s.main, top && s.top]}>{children}</View>;
 }
 
 function Leading({
@@ -630,63 +652,91 @@ function ListRowLoading({
     highlighted && s.highlighted,
     style,
   ];
+  const firstLine = overline ? 'eyebrow' : titleVariant;
+  const bulky =
+    image ||
+    leadingValue !== undefined ||
+    (!!leading && (leadingCircle || leadingTile));
   const content = (
     <>
-      {selection ? <View style={s.markSpace} /> : null}
-      <Leading
-        leading={leading}
-        circle={leadingCircle}
-        tile={leadingTile}
-        value={leadingValue}
-      />
-      {image ? (
-        <Skeleton
-          shape="media"
-          width={large ? t.photoSize.lg : t.photoSize.md}
-          radius={t.radius.lg}
-        />
-      ) : null}
-      <View style={s.body}>
-        {overline === true ? (
-          <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
-        ) : overline ? (
-          <Text
-            numberOfLines={1}
-            variant="eyebrow"
-            weight="medium"
-            tone={overlineTone}
-          >
-            {overline}
-          </Text>
+      <LeadGroup
+        on={bulky || !!leading || !!selection}
+        top={meta || (image && large)}
+      >
+        {selection ? (
+          bulky ? (
+            <View style={[s.markSpace, s.mid]} />
+          ) : (
+            <LeadSlot variant={firstLine}>
+              <View style={s.markSpace} />
+            </LeadSlot>
+          )
         ) : null}
-        {title ? (
-          <Text
-            numberOfLines={1}
-            variant={titleVariant}
-            tone={titleTone}
-            weight={strong || titleSize === 'lg' ? 'medium' : undefined}
-          >
-            {title}
-          </Text>
-        ) : (
-          <SkeletonText variant={titleVariant} span="long" style={s.fit} />
-        )}
-        {description === true ? (
-          <SkeletonText variant={descriptionVariant} span="mid" style={s.fit} />
-        ) : description ? (
-          <Text
-            numberOfLines={2}
-            variant={descriptionVariant}
-            weight="regular"
-            tone="muted"
-          >
-            {description}
-          </Text>
+        {leading || leadingValue !== undefined ? (
+          <LeadSlot variant={firstLine}>
+            <Leading
+              leading={leading}
+              circle={leadingCircle}
+              tile={leadingTile}
+              value={leadingValue}
+            />
+          </LeadSlot>
         ) : null}
-        {summary ? (
-          <SkeletonText variant="body" span="short" style={s.fit} />
+        {image ? (
+          <LeadSlot variant={firstLine}>
+            <Skeleton
+              shape="media"
+              width={large ? t.photoSize.lg : t.photoSize.md}
+              radius={t.radius.lg}
+            />
+          </LeadSlot>
         ) : null}
-      </View>
+        <View style={s.body}>
+          {overline === true ? (
+            <SkeletonText variant="eyebrow" span="mid" style={s.fit} />
+          ) : overline ? (
+            <Text
+              numberOfLines={1}
+              variant="eyebrow"
+              weight="medium"
+              tone={overlineTone}
+            >
+              {overline}
+            </Text>
+          ) : null}
+          {title ? (
+            <Text
+              numberOfLines={2}
+              variant={titleVariant}
+              tone={titleTone}
+              weight={strong || titleSize === 'lg' ? 'medium' : undefined}
+            >
+              {title}
+            </Text>
+          ) : (
+            <SkeletonText variant={titleVariant} span="long" style={s.fit} />
+          )}
+          {description === true ? (
+            <SkeletonText
+              variant={descriptionVariant}
+              span="mid"
+              style={s.fit}
+            />
+          ) : description ? (
+            <Text
+              numberOfLines={2}
+              variant={descriptionVariant}
+              weight="regular"
+              tone="muted"
+            >
+              {description}
+            </Text>
+          ) : null}
+          {summary ? (
+            <SkeletonText variant="body" span="short" style={s.fit} />
+          ) : null}
+        </View>
+      </LeadGroup>
       {meta ? <SkeletonText variant="label" span="short" /> : null}
       {trailing || value || arrow || iconActions?.length ? (
         <View style={[s.trailing, image && large && s.mid]}>
@@ -905,67 +955,102 @@ function ListRowContent({
     </>
   );
 
+  const firstLine = overline ? 'eyebrow' : titleVariant;
+  const bulky =
+    photo ||
+    leadingValue !== undefined ||
+    (!!leading && (leadingCircle || leadingTile));
+  const mark = selection ? (
+    <Animated.View
+      style={[
+        s.mark,
+        s[selection],
+        selected && (selection === 'check' ? s.checkOn : s.radioOn),
+        bulky && s.mid,
+        pop,
+      ]}
+    >
+      {selection === 'check' ? (
+        <DrawnCheck
+          on={selected}
+          color={t.colors.primaryForeground}
+          size={t.iconSize.sm}
+        />
+      ) : null}
+    </Animated.View>
+  ) : null;
   const line = (
     <>
-      {selection ? (
-        <Animated.View
-          style={[
-            s.mark,
-            s[selection],
-            selected && (selection === 'check' ? s.checkOn : s.radioOn),
-            large && s.mid,
-            pop,
-          ]}
-        >
-          {selection === 'check' ? (
-            <DrawnCheck
-              on={selected}
-              color={t.colors.primaryForeground}
-              size={t.iconSize.sm}
-            />
-          ) : null}
-        </Animated.View>
-      ) : null}
-      <Leading
-        leading={leading}
-        circle={leadingCircle}
-        tile={leadingTile}
-        value={leadingValue}
-      />
-      {images && images.length > 1 ? (
-        <Mosaic
-          images={images}
-          size={imageSize ?? 'md'}
-          seed={title}
-          dimmed={dimmed}
-        />
-      ) : imageSource || image !== undefined || images ? (
-        <Photo
-          source={imageSource ?? { uri: image ?? images?.[0] ?? '' }}
-          radius={t.radius.lg}
-          seed={title}
-          style={[imageSize === 'lg' ? s.imageLg : s.image, dimmed && s.dimmed]}
-        />
-      ) : null}
-      <View
-        style={[s.body, dimmed && s.dimmed]}
-        onLayout={
-          footer && footerAlign === 'body'
-            ? (event) => setBodyX(event.nativeEvent.layout.x)
-            : undefined
-        }
+      <LeadGroup
+        on={bulky || !!leading || !!selection}
+        top={!!meta || (large && !footer)}
       >
-        {overline && overlineIcon ? (
-          <View style={s.overline}>
-            {renderIcon(overlineIcon, {
-              color:
-                overlineTone === 'muted'
-                  ? t.icon.default
-                  : overlineTone === 'danger'
-                    ? t.icon.danger
-                    : t.colors.warningText,
-              size: t.iconSize.sm,
-            })}
+        {mark && !bulky ? (
+          <LeadSlot variant={firstLine}>{mark}</LeadSlot>
+        ) : (
+          mark
+        )}
+        {leading || leadingValue !== undefined ? (
+          <LeadSlot variant={firstLine}>
+            <Leading
+              leading={leading}
+              circle={leadingCircle}
+              tile={leadingTile}
+              value={leadingValue}
+            />
+          </LeadSlot>
+        ) : null}
+        {photo ? (
+          <LeadSlot variant={firstLine}>
+            {images && images.length > 1 ? (
+              <Mosaic
+                images={images}
+                size={imageSize ?? 'md'}
+                seed={title}
+                dimmed={dimmed}
+              />
+            ) : (
+              <Photo
+                source={imageSource ?? { uri: image ?? images?.[0] ?? '' }}
+                radius={t.radius.lg}
+                seed={title}
+                style={[
+                  imageSize === 'lg' ? s.imageLg : s.image,
+                  dimmed && s.dimmed,
+                ]}
+              />
+            )}
+          </LeadSlot>
+        ) : null}
+        <View
+          style={[s.body, dimmed && s.dimmed]}
+          onLayout={
+            footer && footerAlign === 'body'
+              ? (event) => setBodyX(event.nativeEvent.layout.x)
+              : undefined
+          }
+        >
+          {overline && overlineIcon ? (
+            <View style={s.overline}>
+              {renderIcon(overlineIcon, {
+                color:
+                  overlineTone === 'muted'
+                    ? t.icon.default
+                    : overlineTone === 'danger'
+                      ? t.icon.danger
+                      : t.colors.warningText,
+                size: t.iconSize.sm,
+              })}
+              <Text
+                numberOfLines={1}
+                variant="eyebrow"
+                weight="medium"
+                tone={overlineTone}
+              >
+                {overline}
+              </Text>
+            </View>
+          ) : overline ? (
             <Text
               numberOfLines={1}
               variant="eyebrow"
@@ -974,41 +1059,32 @@ function ListRowContent({
             >
               {overline}
             </Text>
-          </View>
-        ) : overline ? (
-          <Text
-            numberOfLines={1}
-            variant="eyebrow"
-            weight="medium"
-            tone={overlineTone}
-          >
-            {overline}
-          </Text>
-        ) : null}
-        {titleSuffix ? (
-          <View style={s.titleLine}>
-            {titleText}
-            <Text
-              testID="list-row-title-suffix"
-              numberOfLines={1}
-              variant={titleVariant}
-              tone={titleTone}
-            >
-              {titleSuffix}
-            </Text>
-          </View>
-        ) : (
-          titleText
-        )}
-        {rowAction ? (
-          <View style={s.bottom}>
-            <View style={s.bottomText}>{lower}</View>
-            <RowAction {...rowAction} />
-          </View>
-        ) : (
-          lower
-        )}
-      </View>
+          ) : null}
+          {titleSuffix ? (
+            <View style={s.titleLine}>
+              {titleText}
+              <Text
+                testID="list-row-title-suffix"
+                numberOfLines={1}
+                variant={titleVariant}
+                tone={titleTone}
+              >
+                {titleSuffix}
+              </Text>
+            </View>
+          ) : (
+            titleText
+          )}
+          {rowAction ? (
+            <View style={s.bottom}>
+              <View style={s.bottomText}>{lower}</View>
+              <RowAction {...rowAction} />
+            </View>
+          ) : (
+            lower
+          )}
+        </View>
+      </LeadGroup>
       {meta ? (
         <Text variant="label" tone="muted">
           {meta}
@@ -1021,7 +1097,14 @@ function ListRowContent({
       pending ||
       contacts ||
       locked ? (
-        <View style={[s.trailing, large && s.mid]}>
+        <View
+          testID="list-row-trailing"
+          style={[
+            s.trailing,
+            !!value && isNumericValue(value) && s.steady,
+            large && s.mid,
+          ]}
+        >
           {locked ? (
             <View testID="list-row-locked" style={s.locked}>
               <Text variant="body" tone="muted">
@@ -1034,8 +1117,7 @@ function ListRowContent({
             <Text
               variant={valueVariant}
               tone={valueInk}
-              numberOfLines={1}
-              style={s.value}
+              style={valueFit(value)}
               weight={
                 strong || valueTone === 'ink' || tone === 'total'
                   ? 'medium'

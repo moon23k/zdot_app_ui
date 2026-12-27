@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRowEdge } from '../../internal/flush-row';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -67,6 +68,7 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.sm,
   },
   text: { flex: 1, minWidth: 0 },
+  amount: { flexShrink: 0, textAlign: 'right' },
   caption: { marginTop: CAPTION_GAP },
   chevronSpace: { width: t.iconFixed.rowEnd, height: t.iconFixed.rowEnd },
   sheet: { transform: [{ rotate: '90deg' }] },
@@ -132,24 +134,28 @@ function LedgerRowContent({
       onPress={onPress}
       style={[s.row, !!caption && s.two, style]}
     >
-      {image ? (
-        <Photo
-          testID="ledger-row-image"
-          source={{ uri: image }}
-          aspectRatio={imageKind === 'page' ? PAGE_W / PAGE_H : 1}
-          radius={imageKind === 'page' ? t.radius.sm : t.radius.lg}
-          style={imageKind === 'page' ? s.page : s.photo}
-        />
-      ) : icon ? (
-        <View style={s.circle}>
-          {renderIcon(icon, {
-            color: t.icon.default,
-            size: t.iconSize.md,
-          })}
-        </View>
+      {image || icon ? (
+        <LeadSlot>
+          {image ? (
+            <Photo
+              testID="ledger-row-image"
+              source={{ uri: image }}
+              aspectRatio={imageKind === 'page' ? PAGE_W / PAGE_H : 1}
+              radius={imageKind === 'page' ? t.radius.sm : t.radius.lg}
+              style={imageKind === 'page' ? s.page : s.photo}
+            />
+          ) : (
+            <View style={s.circle}>
+              {renderIcon(icon, {
+                color: t.icon.default,
+                size: t.iconSize.md,
+              })}
+            </View>
+          )}
+        </LeadSlot>
       ) : null}
       <View style={s.text}>
-        <Text numberOfLines={1} tone="title">
+        <Text numberOfLines={2} tone="title">
           {title}
         </Text>
         {caption ? (
@@ -165,7 +171,7 @@ function LedgerRowContent({
         ) : null}
       </View>
       <Text
-        numberOfLines={1}
+        style={s.amount}
         tone={plus ? 'success' : 'title'}
         weight={minus ? 'regular' : 'medium'}
       >

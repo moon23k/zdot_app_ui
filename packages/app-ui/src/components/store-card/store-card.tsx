@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { CheckGlyph } from '../../internal/glyphs';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -73,14 +74,16 @@ export function StoreCard({
       onPress={onPress}
       style={[s.root, selected && s.on, style]}
     >
-      <SiteThumb
-        uri={image}
-        width={THUMB_WIDTH}
-        height={THUMB_HEIGHT}
-        radius={THUMB_RADIUS}
-      />
+      <LeadSlot>
+        <SiteThumb
+          uri={image}
+          width={THUMB_WIDTH}
+          height={THUMB_HEIGHT}
+          radius={THUMB_RADIUS}
+        />
+      </LeadSlot>
       <View style={s.text}>
-        <Text numberOfLines={1} tone="title" weight="medium">
+        <Text numberOfLines={2} tone="title" weight="medium">
           {name}
         </Text>
         {address ? (

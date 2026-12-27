@@ -7,8 +7,9 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Button } from '../../components/button/button';
+import { Button, ButtonGhost } from '../../components/button/button';
 import { Text } from '../../components/text/text';
+import { SplitActions } from '../../internal/split-actions';
 import { useBackdrop, useBackdropColor } from '../../internal/backdrop';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { useReducedMotion } from '../../internal/use-reduced-motion';
@@ -110,10 +111,9 @@ const useStyles = makeStyles((t) => ({
     right: 0,
     bottom: 0,
   },
-  pill: {
-    borderRadius: t.controlSize.lg / 2,
-    paddingHorizontal: t.space[10],
-  },
+  pair: { alignSelf: 'stretch' },
+  pill: { borderRadius: t.controlSize.lg / 2 },
+  alone: { paddingHorizontal: t.space[10] },
   raised: { boxShadow: t.shadow.md },
   backing: {
     borderRadius: t.controlSize.lg / 2,
@@ -219,6 +219,43 @@ export function StepScreen({
   const solid = Math.round(((veil - below - control / 2) / veil) * 100);
   const desk = useBackdrop() === 'desk';
   const bg = useBackdropColor();
+  const paired = !!primaryAction && !!secondaryAction && !dock;
+  const primary = (action: StepAction) => (
+    <View
+      style={
+        docked
+          ? [s.plain, { backgroundColor: bg }]
+          : floatingAction
+            ? [s.backing, { backgroundColor: bg }]
+            : undefined
+      }
+    >
+      <Button
+        size="lg"
+        onPress={action.onPress}
+        disabled={action.disabled}
+        loading={action.loading}
+        style={
+          floatingAction && !docked
+            ? [s.pill, !paired && s.alone, !action.disabled && s.raised]
+            : undefined
+        }
+      >
+        {action.label}
+      </Button>
+    </View>
+  );
+  const secondary = (action: StepAction) => (
+    <Button
+      size={paired ? 'lg' : 'md'}
+      variant="ghost"
+      onPress={action.onPress}
+      disabled={action.disabled}
+      loading={action.loading}
+    >
+      {action.label}
+    </Button>
+  );
   const content = (
     <>
       {top}
@@ -306,41 +343,23 @@ export function StepScreen({
           {actions}
           {dock && primaryAction ? (
             <Dock chosen={dock} action={primaryAction} />
-          ) : primaryAction ? (
-            <View
-              style={
-                docked
-                  ? [s.plain, { backgroundColor: bg }]
-                  : floatingAction
-                    ? [s.backing, { backgroundColor: bg }]
-                    : undefined
+          ) : null}
+          {paired && primaryAction ? (
+            <SplitActions
+              ghost={ButtonGhost}
+              primaryAction={primaryAction}
+              secondaryAction={secondaryAction}
+              render={(action, second) =>
+                second ? secondary(action) : primary(action)
               }
-            >
-              <Button
-                size="lg"
-                onPress={primaryAction.onPress}
-                disabled={primaryAction.disabled}
-                loading={primaryAction.loading}
-                style={
-                  floatingAction && !docked
-                    ? [s.pill, !primaryAction.disabled && s.raised]
-                    : undefined
-                }
-              >
-                {primaryAction.label}
-              </Button>
-            </View>
-          ) : null}
-          {secondaryAction ? (
-            <Button
-              variant="ghost"
-              onPress={secondaryAction.onPress}
-              disabled={secondaryAction.disabled}
-              loading={secondaryAction.loading}
-            >
-              {secondaryAction.label}
-            </Button>
-          ) : null}
+              style={s.pair}
+            />
+          ) : (
+            <>
+              {primaryAction && !dock ? primary(primaryAction) : null}
+              {secondaryAction ? secondary(secondaryAction) : null}
+            </>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>

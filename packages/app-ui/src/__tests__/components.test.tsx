@@ -124,7 +124,7 @@ describe('Checkbox', () => {
     await render(
       <Checkbox value={false} onValueChange={() => {}} label="약관 동의" />
     );
-    const [box] = screen.getByRole('checkbox').children;
+    const [box] = screen.getByTestId('lead-slot').children;
     expect(box).toHaveStyle({
       borderColor: defaultThemes.light.colors.mutedForeground,
     });

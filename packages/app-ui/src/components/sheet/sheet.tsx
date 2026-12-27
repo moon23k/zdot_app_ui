@@ -22,10 +22,13 @@ import {
   OverlayShown,
   useOverlayTransition,
 } from '../../internal/overlay';
-import { SheetHead, type SheetHeadAction } from '../../internal/sheet-head';
+import {
+  SheetHead,
+  SheetTitle,
+  type SheetHeadAction,
+} from '../../internal/sheet-head';
 import { useDeviceInsets } from '../../theme/inset-provider';
 import { ListRow } from '../list-row/list-row';
-import { Text } from '../text/text';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ToastHost } from '../toast/toast';
@@ -224,11 +227,7 @@ export function Sheet({
                 ) : (
                   <View style={s.handle} />
                 )}
-                {title && !head ? (
-                  <Text accessibilityRole="header" variant="title">
-                    {title}
-                  </Text>
-                ) : null}
+                {title && !head ? <SheetTitle>{title}</SheetTitle> : null}
               </View>
               <OverlayShown.Provider value={shown && visible}>
                 {bleed ? (

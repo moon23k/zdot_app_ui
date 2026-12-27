@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { SplitActions } from '../../internal/split-actions';
 import { RowEdgeContext } from '../../internal/flush-row';
 import { StackGapContext, useSectionSlots } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { Button, type ButtonProps } from '../button/button';
+import { Button, ButtonGhost, type ButtonProps } from '../button/button';
 
 export type SheetAction = Pick<
   ButtonProps,
@@ -67,8 +68,18 @@ export function SheetActions({
   return (
     <Stack>
       {children}
-      <ActionButton action={primaryAction} />
-      {secondaryAction ? <ActionButton action={secondaryAction} ghost /> : null}
+      {secondaryAction ? (
+        <SplitActions
+          ghost={ButtonGhost}
+          primaryAction={primaryAction}
+          secondaryAction={secondaryAction}
+          render={(action, second) => (
+            <ActionButton action={action} ghost={second} />
+          )}
+        />
+      ) : (
+        <ActionButton action={primaryAction} />
+      )}
     </Stack>
   );
 }

@@ -66,6 +66,7 @@ const ICON_GLYPH = 16;
 const BAR_MARK = 24;
 const BAR_RING = 3;
 const BAR_GLYPH = 14;
+const BAR_LINES = 2;
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', paddingVertical: t.space[2] },
@@ -182,10 +183,12 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.background,
   },
   barStep: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
   },
+  barLabel: { flexShrink: 1 },
   barLink: {
     flex: 1,
     minWidth: t.space[3],
@@ -420,6 +423,7 @@ function BarSteps({
   stateOf: (i: number) => State;
 }) {
   const s = useStyles();
+  const share = { maxWidth: `${100 / steps.length}%` } as const;
   return (
     <>
       {steps.map((label, i) => {
@@ -430,7 +434,7 @@ function BarSteps({
               <Fill on={state !== 'todo'} axis="x" ink />
             </View>
           ) : null,
-          <View key={`${label}-${i}`} style={s.barStep}>
+          <View key={`${label}-${i}`} style={[s.barStep, share]}>
             <IconMark state={state} glyph={icons?.[i]} small />
             <Text
               variant="label"
@@ -442,7 +446,8 @@ function BarSteps({
                     : 'muted'
               }
               weight={state === 'now' ? 'medium' : undefined}
-              numberOfLines={1}
+              numberOfLines={BAR_LINES}
+              style={s.barLabel}
             >
               {label}
             </Text>

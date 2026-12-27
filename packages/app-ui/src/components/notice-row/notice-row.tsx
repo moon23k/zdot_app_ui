@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
@@ -35,7 +36,9 @@ export function NoticeRow({ text, action, style }: NoticeRowProps) {
   const s = useStyles();
   const body = (
     <>
-      <View style={s.dot} />
+      <LeadSlot>
+        <View style={s.dot} />
+      </LeadSlot>
       <Text tone="title" style={s.text}>
         {text}
       </Text>

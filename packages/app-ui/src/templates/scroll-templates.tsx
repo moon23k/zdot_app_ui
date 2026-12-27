@@ -170,6 +170,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: t.space[1] + t.space[1] / 2,
   },
+  heroCaptionText: { flexShrink: 1 },
+  statusText: { flexShrink: 1 },
   heroBody: { marginTop: t.space[4] },
   headerGap: { height: t.layout.visible.row },
   media: { width: MEDIA },
@@ -284,6 +286,7 @@ function HeroBlock({
           variant="label"
           tone={hero.captionTone === 'warning' ? 'warning' : 'muted'}
           weight={hero.captionTone === 'warning' ? 'medium' : 'regular'}
+          style={s.heroCaptionText}
         >
           {hero.caption}
         </Text>
@@ -312,7 +315,7 @@ function HeroBlock({
               hero.statusTone === 'danger' && s.statusDanger,
             ]}
           />
-          <Text variant="label" tone="secondary">
+          <Text variant="label" tone="secondary" style={s.statusText}>
             {hero.statusLine}
           </Text>
         </View>

@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { RowEdgeContext, useRowEdge } from '../../internal/flush-row';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
+import { valueFit } from '../../internal/value-fit';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ListRow } from '../list-row/list-row';
@@ -64,7 +65,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'baseline',
     gap: t.space[4],
   },
-  value: { flex: 1, textAlign: 'right' },
+  label: { flexShrink: 1 },
+  value: { flexGrow: 1 },
   struck: { textDecorationLine: 'line-through' },
   rowLoading: {
     flexDirection: 'row',
@@ -156,7 +158,7 @@ function ValueRowsLoading({ rows, style }: ValueRowsLoadingProps) {
       {labels.map((label, i) => (
         <View key={label ?? i} style={s.rowLoading}>
           {label ? (
-            <Text variant="label" tone="muted">
+            <Text variant="label" tone="muted" style={s.label}>
               {label}
             </Text>
           ) : (
@@ -192,13 +194,18 @@ function ValueRowsView({ rows, style }: ValueRowsProps) {
           <Text
             variant="label"
             tone={row.tone === 'warning' ? 'warning' : 'muted'}
+            style={s.label}
           >
             {row.label}
           </Text>
           <Text
             variant="label"
             tone={row.struck ? 'muted' : tone(row.tone)}
-            style={[s.value, row.struck && s.struck]}
+            style={[
+              s.value,
+              valueFit(row.note?.text, row.was, row.value),
+              row.struck && s.struck,
+            ]}
           >
             {row.note ? (
               <Text

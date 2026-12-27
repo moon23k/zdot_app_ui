@@ -4,6 +4,7 @@ import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { FlushRowContext } from '../../internal/flush-row';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -33,12 +34,13 @@ const META_LINES = 2;
 const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: t.space[3],
     paddingHorizontal: t.layout.screenX,
     paddingVertical: t.space[3],
   },
   flush: { paddingHorizontal: 0 },
+  end: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   lead: {
     width: LEAD,
     height: LEAD,
@@ -109,26 +111,32 @@ function AlertRowView({
     .join(', ');
   const content = (
     <>
-      <View style={s.lead}>
-        {icon
-          ? renderIcon(icon, {
-              color: t.colors.secondaryForeground,
-              size: t.iconSize.md,
-            })
-          : null}
-      </View>
+      <LeadSlot>
+        <View style={s.lead}>
+          {icon
+            ? renderIcon(icon, {
+                color: t.colors.secondaryForeground,
+                size: t.iconSize.md,
+              })
+            : null}
+        </View>
+      </LeadSlot>
       <View style={s.body}>
         <View style={s.line}>
-          <Text tone="title" numberOfLines={1} style={s.grow}>
+          <Text tone="title" numberOfLines={2} style={s.grow}>
             {title}
             {counted ? ` ${count}` : null}
           </Text>
-          {time ? (
-            <Text variant="label" tone="muted" numberOfLines={1}>
-              {time}
-            </Text>
+          {time || unread ? (
+            <LeadSlot style={s.end}>
+              {time ? (
+                <Text variant="label" tone="muted" numberOfLines={1}>
+                  {time}
+                </Text>
+              ) : null}
+              {unread ? <View testID="alert-row-unread" style={s.dot} /> : null}
+            </LeadSlot>
           ) : null}
-          {unread ? <View testID="alert-row-unread" style={s.dot} /> : null}
         </View>
         {meta ? (
           <Text variant="label" tone="muted" numberOfLines={META_LINES}>

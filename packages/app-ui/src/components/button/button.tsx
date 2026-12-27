@@ -12,6 +12,7 @@ import {
   PressableBase,
   type PressableBaseProps,
 } from '../../internal/pressable-base';
+import type { SplitGhostProps } from '../../internal/split-actions';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { CreditChip } from '../credit/credit';
@@ -53,11 +54,14 @@ const useStyles = makeStyles((t) => ({
     borderColor: 'transparent',
   },
   content: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: t.space[2],
   },
+  label: { flexShrink: 1 },
+  measure: { position: 'absolute', top: 0, left: 0, opacity: 0 },
   center: {
     position: 'absolute',
     top: 0,
@@ -93,6 +97,40 @@ const useStyles = makeStyles((t) => ({
 }));
 
 const LABEL = { sm: 'label', md: 'body', lg: 'bodyLg' } as const;
+
+export function ButtonGhost({
+  action,
+  second = false,
+  onWidth,
+}: SplitGhostProps<{
+  label: string;
+  cost?: number | null;
+  was?: number | null;
+}>) {
+  const s = useStyles();
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      onLayout={(event) => onWidth(event.nativeEvent.layout.width)}
+      style={[s.base, s.lg, s.measure]}
+    >
+      <View style={s.content}>
+        <Text
+          numberOfLines={1}
+          variant={LABEL.lg}
+          weight={second ? 'medium' : 'strong'}
+        >
+          {action.label}
+        </Text>
+        {action.cost != null ? (
+          <CreditChip value={action.cost} was={action.was} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
 
 export function Button({
   variant = 'primary',
@@ -205,6 +243,7 @@ export function Button({
             variant={LABEL[size]}
             tone={tone}
             weight={flat ? 'strong' : 'medium'}
+            style={s.label}
           >
             {children}
           </Text>

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ComponentProps, ReactNode } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import {
   Button,
   Field,
@@ -73,24 +73,27 @@ describe('SheetSave', () => {
     );
   });
 
-  it('stacks the second action as a ghost button', async () => {
-    await same(
-      <SheetSave
-        primaryAction={{ label: '켜기', onPress: noop }}
-        secondaryAction={{ label: '나중에', onPress: noop }}
-      >
-        {fields}
-      </SheetSave>,
-      <Group>
-        {fields}
-        <Button size="lg" onPress={noop}>
-          켜기
-        </Button>
-        <Button size="lg" variant="ghost" onPress={noop}>
-          나중에
-        </Button>
-      </Group>
+  it('puts the ghost second action beside the first at equal width', async () => {
+    await render(
+      <Sheet open onOpenChange={noop} title="시트" bottomInset={24}>
+        <SheetSave
+          primaryAction={{ label: '켜기', onPress: noop }}
+          secondaryAction={{ label: '나중에', onPress: noop }}
+        >
+          {fields}
+        </SheetSave>
+      </Sheet>
     );
+    const [left, right] = ['나중에', '켜기'].map(
+      (name) => screen.getByRole('button', { name }).parent!
+    );
+    expect(left!.parent).toBe(right!.parent);
+    expect(StyleSheet.flatten(left!.parent!.props.style).flexDirection).toBe(
+      'row'
+    );
+    for (const half of [left!, right!]) {
+      expect(StyleSheet.flatten(half.props.style).flex).toBe(1);
+    }
   });
 
   it('draws a quiet first action as a secondary button', async () => {

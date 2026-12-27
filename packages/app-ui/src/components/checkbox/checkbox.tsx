@@ -1,5 +1,6 @@
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
+import { LeadSlot } from '../../internal/lead-slot';
 import { FILL_FROM, usePop } from '../../internal/motion';
 import {
   PressableBase,
@@ -53,6 +54,11 @@ export function Checkbox({
   const t = useTheme();
   const s = useStyles();
   const pop = usePop(value, FILL_FROM);
+  const box = (
+    <Animated.View style={[s.box, value && s.checked, pop]}>
+      <DrawnCheck on={value} color={t.colors.primaryForeground} size={14} />
+    </Animated.View>
+  );
   return (
     <PressableBase
       accessibilityRole="checkbox"
@@ -67,9 +73,7 @@ export function Checkbox({
       }}
       style={[s.row, style]}
     >
-      <Animated.View style={[s.box, value && s.checked, pop]}>
-        <DrawnCheck on={value} color={t.colors.primaryForeground} size={14} />
-      </Animated.View>
+      {label ? <LeadSlot>{box}</LeadSlot> : box}
       {label ? <Text style={s.label}>{label}</Text> : null}
     </PressableBase>
   );

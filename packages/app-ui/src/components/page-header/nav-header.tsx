@@ -107,9 +107,12 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  lead: { minWidth: t.minTouchSize },
   end: { justifyContent: 'flex-end' },
+  right: { flexDirection: 'row', alignItems: 'center' },
   center: {
     maxWidth: '64%',
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
@@ -298,6 +301,10 @@ export function NavHeader(props: NavHeaderProps) {
     props.right ??
       options?.headerRight?.({ tintColor: t.colors.title, canGoBack: !!back })
   );
+  const [rightWidth, setRightWidth] = useState<number | null>(null);
+  const rightCount = flat(right).length;
+  const rightMin = rightCount ? (rightWidth ?? rightCount * t.minTouchSize) : 0;
+  const leads = leading !== 'none' && !!goBack;
   const title = titleOf(props);
   const titleLoading = props.titleLoading === true;
   const subtitleLoading = props.subtitleLoading === true;
@@ -326,8 +333,8 @@ export function NavHeader(props: NavHeaderProps) {
         ]}
       >
         <View style={s.bar}>
-          <View style={s.side}>
-            {leading !== 'none' && goBack ? (
+          <View style={[s.side, leads && s.lead]}>
+            {leads ? (
               <PressableBase
                 onPress={goBack}
                 accessibilityRole="button"
@@ -372,7 +379,18 @@ export function NavHeader(props: NavHeaderProps) {
               {props.titleTag}
             </View>
           ) : null}
-          <View style={[s.side, s.end]}>{right}</View>
+          <View style={[s.side, s.end, { minWidth: rightMin }]}>
+            {rightCount ? (
+              <View
+                onLayout={(event) =>
+                  setRightWidth(event.nativeEvent.layout.width)
+                }
+                style={s.right}
+              >
+                {right}
+              </View>
+            ) : null}
+          </View>
         </View>
       </View>
     </OverlayContext.Provider>

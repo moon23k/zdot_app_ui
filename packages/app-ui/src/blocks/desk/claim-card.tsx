@@ -2,6 +2,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { valueFit } from '../../internal/value-fit';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -44,7 +45,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     marginTop: t.space[2],
   },
-  value: { flexShrink: 1, textAlign: 'right' },
+  label: { flexShrink: 1 },
   actions: {
     flexDirection: 'row',
     marginTop: t.space[3] + t.space[1] / 2,
@@ -94,15 +95,14 @@ export function ClaimCard({
       <View style={s.rows}>
         {rows.map((row) => (
           <View key={row.label} style={s.row}>
-            <Text variant="label" tone="muted">
+            <Text variant="label" tone="muted" style={s.label}>
               {row.label}
             </Text>
             <Text
-              numberOfLines={2}
               variant="label"
               tone="title"
               weight={row.emphasis ? 'strong' : 'regular'}
-              style={s.value}
+              style={valueFit(row.value)}
             >
               {row.value}
             </Text>

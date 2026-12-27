@@ -3,6 +3,7 @@ import { Text } from '../../components/text/text';
 import Animated from 'react-native-reanimated';
 import { DrawnCheck } from '../../internal/drawn-check';
 import { CheckGlyph } from '../../internal/glyphs';
+import { LeadSlot } from '../../internal/lead-slot';
 import { FILL_FROM, usePop } from '../../internal/motion';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -47,12 +48,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primary,
     borderColor: t.colors.primary,
   },
-  plain: {
-    width: t.iconSize.md,
-    height: t.iconSize.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  plain: { width: t.iconSize.md, alignItems: 'center' },
   view: { textDecorationLine: 'underline' },
 }));
 
@@ -82,13 +78,15 @@ export function ConsentList({
         touchHeight={t.iconSize.md}
         style={s.row}
       >
-        <Animated.View style={[s.circle, all && s.circleOn, pop]}>
-          <DrawnCheck
-            on={all}
-            color={t.colors.primaryForeground}
-            size={t.iconSize.sm}
-          />
-        </Animated.View>
+        <LeadSlot variant="bodyLg">
+          <Animated.View style={[s.circle, all && s.circleOn, pop]}>
+            <DrawnCheck
+              on={all}
+              color={t.colors.primaryForeground}
+              size={t.iconSize.sm}
+            />
+          </Animated.View>
+        </LeadSlot>
         <Text variant="bodyLg" weight="medium" style={s.label}>
           {allLabel}
         </Text>
@@ -106,12 +104,12 @@ export function ConsentList({
             touchHeight={t.iconSize.md}
             style={s.row}
           >
-            <View style={s.plain}>
+            <LeadSlot style={s.plain}>
               <CheckGlyph
                 color={item.checked ? t.colors.primary : t.colors.input}
                 size={t.iconSize.md}
               />
-            </View>
+            </LeadSlot>
             <Text style={s.label}>{label}</Text>
             {item.onView ? (
               <PressableBase

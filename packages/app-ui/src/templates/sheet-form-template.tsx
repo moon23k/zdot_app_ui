@@ -62,7 +62,13 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[2],
   },
-  lead: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
+  lead: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[1],
+  },
+  title: { flexShrink: 1 },
 }));
 
 export function SheetBlock({
@@ -78,7 +84,7 @@ export function SheetBlock({
       <View style={s.head}>
         <View style={s.lead}>
           {lead}
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" style={s.title}>
             {title}
           </Text>
         </View>

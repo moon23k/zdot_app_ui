@@ -54,6 +54,22 @@ const useStyles = makeStyles((t) => ({
   },
 }));
 
+export function SheetTitle({ children }: { children: string }) {
+  const s = useStyles();
+  return (
+    <Text
+      accessibilityRole="header"
+      numberOfLines={1}
+      variant="bodyLg"
+      tone="title"
+      weight="medium"
+      style={s.title}
+    >
+      {children}
+    </Text>
+  );
+}
+
 export function SheetHead({
   title,
   onClose,
@@ -83,18 +99,7 @@ export function SheetHead({
         {ai ? (
           <SparklesGlyph color={t.icon.default} size={t.iconSize.md} />
         ) : null}
-        {title ? (
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            variant="bodyLg"
-            tone="title"
-            weight="medium"
-            style={s.title}
-          >
-            {title}
-          </Text>
-        ) : null}
+        {title ? <SheetTitle>{title}</SheetTitle> : null}
         <View style={s.end}>
           {end}
           {action ? (

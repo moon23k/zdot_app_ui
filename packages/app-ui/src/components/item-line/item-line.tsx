@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -82,12 +83,14 @@ function ItemLineView({
       onPress={onPress}
       style={[s.root, !amount && s.centered, style]}
     >
-      <Photo
-        source={{ uri: image ?? '' }}
-        radius={t.radius.lg}
-        seed={title}
-        style={{ width: side, height: side }}
-      />
+      <LeadSlot>
+        <Photo
+          source={{ uri: image ?? '' }}
+          radius={t.radius.lg}
+          seed={title}
+          style={{ width: side, height: side }}
+        />
+      </LeadSlot>
       <View style={s.text}>
         <Text numberOfLines={2} tone="title">
           {title}

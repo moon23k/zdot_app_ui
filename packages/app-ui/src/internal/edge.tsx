@@ -5,12 +5,13 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentRef,
   type ReactNode,
 } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme/theme-provider';
 import type { ThemeTokens } from '../types';
-import { flatten } from './surface';
+import { LeadContext, flatten, useGroupMark, useTally } from './surface';
 
 export type EdgeKind = 'row' | 'field' | 'box';
 
@@ -46,17 +47,59 @@ export function visibleBetween(
   return t.layout.visible.part;
 }
 
+function GroupItem({
+  id,
+  onGroup,
+  onEmpty,
+  style,
+  children,
+}: {
+  id: string;
+  onGroup: (id: string, by: number) => void;
+  onEmpty: (id: string, empty: boolean) => void;
+  style: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const mark = useGroupMark(id, onGroup, null);
+  useLayoutEffect(() => {
+    box.current?.measure?.((_x, _y, _width, height) =>
+      onEmpty(id, height === 0)
+    );
+  }, [id, onEmpty]);
+  return (
+    <View
+      ref={box}
+      onLayout={(event) => onEmpty(id, event.nativeEvent.layout.height === 0)}
+      style={style}
+    >
+      <LeadContext.Provider value={mark}>{children}</LeadContext.Provider>
+    </View>
+  );
+}
+
 export function VisibleStack({
   children,
+  groups = false,
   style,
 }: {
   children: ReactNode;
+  groups?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
   const [slots, setSlots] = useState<Record<string, EdgeSlot>>({});
   const marks = useRef<Record<string, EdgeMark>>({});
   const items = useRef<Record<string, EdgeItem>>({});
+  const [tally, addGroup] = useTally();
+  const [empty, setEmpty] = useState<Record<string, boolean>>({});
+  const onEmpty = useCallback(
+    (key: string, value: boolean) =>
+      setEmpty((all) =>
+        (all[key] ?? false) === value ? all : { ...all, [key]: value }
+      ),
+    []
+  );
   const markOf = useCallback((key: string) => {
     marks.current[key] ??= (slot) => {
       setSlots((all) => ({ ...all, [key]: slot }));
@@ -77,22 +120,44 @@ export function VisibleStack({
   const list = flatten(children);
   const slotOf = (key: string | undefined) =>
     (key !== undefined && slots[key]) || BOX;
-  const head = slotOf(list[0]?.key);
-  const tail = slotOf(list[list.length - 1]?.key);
+  const holds = list.some((item) => tally[item.key]);
+  const seen = holds
+    ? list.filter((item) => tally[item.key] || !empty[item.key])
+    : list;
+  const head =
+    holds && seen[0] && tally[seen[0].key]
+      ? t.layout.visible.group
+      : slotOf(seen[0]?.key).top;
+  const tail = slotOf(seen[seen.length - 1]?.key);
   return (
-    <View style={[{ marginTop: -head.top, marginBottom: -tail.bottom }, style]}>
+    <View style={[{ marginTop: -head, marginBottom: -tail.bottom }, style]}>
       {list.map((item, i) => {
-        const prev = i > 0 ? slotOf(list[i - 1]?.key) : null;
+        const at = seen.indexOf(item);
+        const prev = at > 0 ? slotOf(seen[at - 1]?.key) : null;
         const cur = slotOf(item.key);
-        const gap = prev
-          ? visibleBetween(t, prev, cur) - prev.bottom - cur.top
-          : 0;
+        const gap = !prev
+          ? 0
+          : tally[item.key]
+            ? -prev.bottom
+            : visibleBetween(t, prev, cur) - prev.bottom - cur.top;
+        const space = gap ? { marginTop: gap } : null;
         return (
           <EdgeContext.Provider
             key={item.key}
             value={itemOf(item.key, i === 0)}
           >
-            <View style={gap ? { marginTop: gap } : null}>{item.node}</View>
+            {groups ? (
+              <GroupItem
+                id={item.key}
+                onGroup={addGroup}
+                onEmpty={onEmpty}
+                style={space}
+              >
+                {item.node}
+              </GroupItem>
+            ) : (
+              <View style={space}>{item.node}</View>
+            )}
           </EdgeContext.Provider>
         );
       })}

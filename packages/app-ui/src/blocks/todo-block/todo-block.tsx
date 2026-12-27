@@ -87,7 +87,7 @@ function Row({ item, unit }: { item: TodoBlockItem; unit: string }) {
   const label = `${item.label}, ${count}`;
   const body = (
     <>
-      <Text numberOfLines={1} style={s.label}>
+      <Text numberOfLines={2} style={s.label}>
         {item.label}
       </Text>
       <View style={s.figure}>

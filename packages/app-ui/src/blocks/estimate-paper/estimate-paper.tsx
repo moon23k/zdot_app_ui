@@ -1,7 +1,9 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LogoTile } from '../../components/logo-tile/logo-tile';
 import { Text } from '../../components/text/text';
+import { LeadSlot } from '../../internal/lead-slot';
 import { PressableBase } from '../../internal/pressable-base';
+import { valueFit } from '../../internal/value-fit';
 import { makeStyles } from '../../utils/styles';
 
 export type EstimatePaperRow = { label: string; value: string };
@@ -47,7 +49,7 @@ const useStyles = makeStyles((t) => ({
   full: { width: '100%' },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   store: { flexShrink: 1 },
-  number: { flex: 1, textAlign: 'right' },
+  number: { flexGrow: 1, flexShrink: 0, textAlign: 'right' },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -79,23 +81,22 @@ export function EstimatePaper({
   const paper = (
     <View testID="estimate-paper" style={[s.paper, !cropped && s.full]}>
       <View style={s.head}>
-        {logo ? <LogoTile uri={logo} size={LOGO} lifted={false} /> : null}
+        {logo ? (
+          <LeadSlot variant="label">
+            <LogoTile uri={logo} size={LOGO} lifted={false} />
+          </LeadSlot>
+        ) : null}
         <Text
           variant="label"
           weight="medium"
           tone="title"
-          numberOfLines={1}
+          numberOfLines={2}
           style={s.store}
         >
           {store}
         </Text>
         {number ? (
-          <Text
-            variant="caption"
-            tone="muted"
-            numberOfLines={1}
-            style={s.number}
-          >
+          <Text variant="caption" tone="muted" style={s.number}>
             {number}
           </Text>
         ) : null}
@@ -106,10 +107,10 @@ export function EstimatePaper({
       <View>
         {rows.map((row, index) => (
           <View key={`${row.label}-${index}`} style={s.row}>
-            <Text variant="label" numberOfLines={1} style={s.label}>
+            <Text variant="label" style={s.label}>
               {row.label}
             </Text>
-            <Text variant="label" numberOfLines={1}>
+            <Text variant="label" style={valueFit(row.value)}>
               {row.value}
             </Text>
           </View>
@@ -118,7 +119,7 @@ export function EstimatePaper({
           <Text weight="medium" tone="title" style={s.label}>
             {total.label}
           </Text>
-          <Text weight="medium" tone="title">
+          <Text weight="medium" tone="title" style={valueFit(total.value)}>
             {total.value}
           </Text>
         </View>
