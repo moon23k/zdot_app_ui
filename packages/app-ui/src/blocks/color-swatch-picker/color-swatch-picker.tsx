@@ -1,4 +1,5 @@
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { CheckDisc } from '../../internal/check-disc';
 import { CheckGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -88,12 +89,6 @@ const useStyles = makeStyles((t) => ({
     position: 'absolute',
     top: t.space[1],
     right: t.space[1],
-    width: MARK,
-    height: MARK,
-    borderRadius: MARK / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.primary,
   },
   sampleLabel: {
     ...t.typography.caption,
@@ -196,11 +191,7 @@ export function ColorSwatchPicker({
                     {c.label}
                   </Text>
                 </View>
-                {selected ? (
-                  <View style={s.mark}>
-                    <CheckGlyph color={t.icon.onAccent} size={12} />
-                  </View>
-                ) : null}
+                {selected ? <CheckDisc size={MARK} style={s.mark} /> : null}
               </>
             ) : (
               <View style={[s.dot, { backgroundColor: c.value }]}>

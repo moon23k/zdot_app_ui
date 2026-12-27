@@ -1,8 +1,7 @@
-import { Text as RNText, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../../components/text/text';
 import { haptic } from '../../internal/haptics';
 import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
 export type RoleSwatch = { key: string; label: string; color: string };
@@ -44,11 +43,6 @@ const useStyles = makeStyles((t) => ({
   dotOn: { borderWidth: t.lineWidth.selected, borderColor: t.colors.primary },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[4] },
   swatch: { width: HEAD, height: HEAD, borderRadius: t.radius.lg },
-  nameKo: {
-    ...t.typography.title,
-    fontFamily: t.fontFamily,
-    color: t.colors.title,
-  },
   row: { gap: t.space[2] },
   chips: { flexDirection: 'row', gap: t.space[1] },
   chip: { flex: 1, height: CHIP, borderRadius: t.radius.md },
@@ -88,7 +82,6 @@ export function RoleTabs({ items, value, onValueChange }: RoleTabsProps) {
 }
 
 export function ToneHead({ color, code, name, nameKo }: ToneHeadProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <View style={s.head}>
@@ -97,9 +90,9 @@ export function ToneHead({ color, code, name, nameKo }: ToneHeadProps) {
         <Text variant="caption" tone="muted">
           {code}
         </Text>
-        <RNText maxFontSizeMultiplier={t.maxFontScale} style={s.nameKo}>
+        <Text variant="title" tone="title">
           {nameKo}
-        </RNText>
+        </Text>
         <Text variant="micro" tone="muted">
           {name}
         </Text>

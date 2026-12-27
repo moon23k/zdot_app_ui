@@ -3,9 +3,8 @@ import { Modal, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
 import { CloseGlyph } from '../../internal/glyphs';
-import { PressableBase } from '../../internal/pressable-base';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 
 export type ScanModalProps = {
   open: boolean;
@@ -26,8 +25,9 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: t.layout.screenX,
-    paddingVertical: t.space[3],
+    paddingLeft: t.layout.screenX,
+    paddingRight: t.space[2],
+    paddingVertical: t.space[1],
   },
   title: { flexDirection: 'row', alignItems: 'baseline', gap: t.space[2] },
   frame: { flex: 1 },
@@ -50,7 +50,6 @@ export function ScanModal({
   onManual,
   children,
 }: ScanModalProps) {
-  const t = useTheme();
   const s = useStyles();
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose}>
@@ -68,15 +67,7 @@ export function ScanModal({
               </Text>
             ) : null}
           </View>
-          <PressableBase
-            accessibilityRole="button"
-            accessibilityLabel="닫기"
-            touchHeight={t.iconSize.md}
-            hitSlop={(t.minTouchSize - t.iconSize.md) / 2}
-            onPress={onClose}
-          >
-            <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
-          </PressableBase>
+          <HeaderIconButton icon={CloseGlyph} label="닫기" onPress={onClose} />
         </View>
         {children({ style: s.frame })}
         {notice || onManual ? (

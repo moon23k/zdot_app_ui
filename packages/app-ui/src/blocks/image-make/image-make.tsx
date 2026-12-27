@@ -6,7 +6,8 @@ import {
   type ComponentRef,
 } from 'react';
 import { FlatList, Image, View, type LayoutChangeEvent } from 'react-native';
-import { CreditCost } from '../../components/credit/credit';
+import { Button } from '../../components/button/button';
+import { CircleActions } from '../../components/circle-actions/circle-actions';
 import { ProgressRing } from '../../components/progress-circle/progress-ring';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -17,11 +18,13 @@ import {
   ChevronGlyph,
   ImagePlusGlyph,
 } from '../../internal/glyphs';
-import { renderIcon, type IconSlot } from '../../internal/icon';
+import { type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { PreviewTile } from '../../components/preview-tile/preview-tile';
 import { RatioGlyphRow } from '../ratio-glyph-row/ratio-glyph-row';
+import { PageDots } from '../screen-parts/screen-parts';
 import { RetryGlyph } from '../../internal/retry-glyph';
+import { SurfaceScope } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { StageFocusContext } from '../detail-studio/photo-stage-template';
 import { makeStyles } from '../../utils/styles';
@@ -199,13 +202,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.veil,
   },
-  retry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[1],
-    minHeight: t.minTouchSize,
-    marginLeft: t.space[1],
-  },
+  retry: { marginLeft: t.space[1], paddingHorizontal: t.space[1] },
 }));
 
 function fit(room: { width: number; height: number }, ratio: number) {
@@ -476,33 +473,8 @@ const useViewerStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
   page: { flex: 1, justifyContent: 'center' },
   rail: { flexGrow: 0 },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: t.space[2],
-    paddingVertical: t.space[3],
-  },
-  dot: {
-    width: t.space[2] - t.lineWidth.selected,
-    height: t.space[2] - t.lineWidth.selected,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.line,
-  },
-  dotOn: { backgroundColor: t.colors.title },
-  tiles: {
-    flexDirection: 'row',
-    gap: t.space[2],
-    paddingHorizontal: t.space[3],
-  },
-  tile: {
-    flex: 1,
-    height: t.space[16],
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.space[1],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.tile,
-  },
+  dots: { paddingVertical: t.space[3] },
+  actions: { paddingHorizontal: t.space[3] },
 }));
 
 export function MakeViewer({
@@ -550,32 +522,15 @@ export function MakeViewer({
         ) : null}
       </View>
       {items.length > 1 ? (
-        <View style={s.dots}>
-          {items.map((item, n) => (
-            <View key={item.key} style={[s.dot, n === index && s.dotOn]} />
-          ))}
-        </View>
+        <PageDots
+          keys={items.map((item) => item.key)}
+          index={index}
+          style={s.dots}
+        />
       ) : null}
-      <View style={s.tiles}>
-        {actions.map((action) => (
-          <PressableBase
-            key={action.key}
-            onPress={action.onPress}
-            feedback="small"
-            accessibilityRole="button"
-            accessibilityLabel={action.label}
-            style={s.tile}
-          >
-            {renderIcon(action.icon, {
-              color: t.icon.default,
-              size: t.iconSize.lg,
-            })}
-            <Text variant="caption" tone="title">
-              {action.label}
-            </Text>
-          </PressableBase>
-        ))}
-      </View>
+      <SurfaceScope surface="plain">
+        <CircleActions items={actions} style={s.actions} />
+      </SurfaceScope>
     </View>
   );
 }
@@ -647,23 +602,19 @@ export function ResultThumbs({
             />
           ))}
       {retry && !pending ? (
-        <PressableBase
+        <Button
+          variant="ghost"
+          cost={retry.cost}
           onPress={retry.onPress}
           disabled={off}
-          feedback="small"
-          accessibilityRole="button"
           accessibilityLabel={retry.label}
-          accessibilityState={{ disabled: off }}
           style={s.retry}
         >
           <RetryGlyph
             color={off ? t.icon.disabled : t.icon.default}
             size={t.iconSize.md}
           />
-          {retry.cost != null ? (
-            <CreditCost value={retry.cost} tone={off ? 'disabled' : 'muted'} />
-          ) : null}
-        </PressableBase>
+        </Button>
       ) : null}
     </View>
   );

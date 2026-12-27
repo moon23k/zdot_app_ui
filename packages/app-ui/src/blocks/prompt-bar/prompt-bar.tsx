@@ -17,6 +17,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { creditText } from '../../components/credit/credit';
+import { IconButton } from '../../components/icon-button/icon-button';
 import { Photo } from '../../components/photo/photo';
 import { Text } from '../../components/text/text';
 import {
@@ -116,15 +117,6 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
-  },
-  plus: {
-    width: t.space[10],
-    height: t.space[10],
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: t.lineWidth.hairline,
-    borderColor: t.colors.border,
   },
   thumb: { width: t.space[10], height: t.space[10] },
   remove: {
@@ -378,16 +370,12 @@ export function PromptBar({
         </View>
         <View style={s.foot}>
           {onAttach ? (
-            <PressableBase
-              onPress={onAttach}
-              disabled={disabled}
-              feedback="small"
-              accessibilityRole="button"
+            <IconButton
+              icon={PlusGlyph}
               accessibilityLabel={attachLabel}
-              style={s.plus}
-            >
-              <PlusGlyph color={t.icon.default} size={t.iconSize.md} />
-            </PressableBase>
+              disabled={disabled}
+              onPress={onAttach}
+            />
           ) : null}
           {attachments.map((item) => (
             <View key={item.key} style={s.thumb}>

@@ -12,6 +12,7 @@ import { CloseGlyph, CropGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { ThemeProvider, useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 
 export type CropBox = { x: number; y: number; width: number; height: number };
 export type CropView = { zoom: number; cx: number; cy: number };
@@ -123,12 +124,6 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: t.space[1],
-  },
-  icon: {
-    width: t.minTouchSize,
-    height: t.minTouchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: { flex: 1, textAlign: 'center' },
   done: {
@@ -323,13 +318,7 @@ function CropBody({
       style={[s.root, { paddingTop: topInset, paddingBottom: bottomInset }]}
     >
       <View style={s.bar}>
-        <PressableBase
-          onPress={onCancel}
-          accessibilityLabel="닫기"
-          style={s.icon}
-        >
-          <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
-        </PressableBase>
+        <HeaderIconButton icon={CloseGlyph} label="닫기" onPress={onCancel} />
         <Text
           accessibilityRole="header"
           variant="bodyLg"

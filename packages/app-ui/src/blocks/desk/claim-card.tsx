@@ -1,7 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Button } from '../../components/button/button';
 import { Text } from '../../components/text/text';
 import { renderIcon, type IconSlot } from '../../internal/icon';
-import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 
@@ -51,12 +51,7 @@ const useStyles = makeStyles((t) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: t.colors.line,
   },
-  action: {
-    flex: 1,
-    height: t.controlSize.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  action: { flex: 1 },
   split: {
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: t.colors.line,
@@ -117,30 +112,29 @@ export function ClaimCard({
       {reject || approve ? (
         <View style={s.actions}>
           {reject ? (
-            <PressableBase
-              accessibilityRole="button"
-              accessibilityLabel={reject.label}
-              feedback="row"
-              disabled={reject.disabled}
-              onPress={reject.onPress}
-              style={s.action}
-            >
-              <Text weight="medium">{reject.label}</Text>
-            </PressableBase>
+            <View style={s.action}>
+              <Button
+                variant="ghost"
+                accessibilityLabel={reject.label}
+                disabled={reject.disabled}
+                onPress={reject.onPress}
+              >
+                {reject.label}
+              </Button>
+            </View>
           ) : null}
           {approve ? (
-            <PressableBase
-              accessibilityRole="button"
-              accessibilityLabel={approve.label}
-              feedback="row"
-              disabled={approve.disabled}
-              onPress={approve.onPress}
-              style={[s.action, !!reject && s.split]}
-            >
-              <Text tone="primary" weight="medium">
+            <View style={[s.action, !!reject && s.split]}>
+              <Button
+                variant="ghost"
+                point
+                accessibilityLabel={approve.label}
+                disabled={approve.disabled}
+                onPress={approve.onPress}
+              >
                 {approve.label}
-              </Text>
-            </PressableBase>
+              </Button>
+            </View>
           ) : null}
         </View>
       ) : (

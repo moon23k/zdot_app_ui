@@ -7,6 +7,7 @@ import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 
 export type StudioBarTool = {
   key: string;
@@ -47,13 +48,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: t.colors.border,
-  },
-  icon: {
-    width: t.minTouchSize,
-    height: t.minTouchSize,
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   mirror: { transform: [{ scaleX: -1 }] },
   center: {
@@ -101,7 +95,6 @@ export function StudioBar({
   const [width, setWidth] = useState(0);
   const [end, setEnd] = useState(0);
   const back = leading === 'back';
-  const Glyph = back ? ChevronGlyph : CloseGlyph;
   const pad = t.space[2];
   const lead = pad + t.minTouchSize * (1 + (leadTools?.length ?? 0));
   const trail = pad + end;
@@ -159,15 +152,12 @@ export function StudioBar({
         </Text>
         {tag ? <View>{tag}</View> : null}
       </View>
-      <PressableBase
+      <HeaderIconButton
+        icon={back ? ChevronGlyph : CloseGlyph}
+        label={closeLabel ?? (back ? '뒤로' : '닫기')}
+        mirror={back}
         onPress={onClose}
-        accessibilityLabel={closeLabel ?? (back ? '뒤로' : '닫기')}
-        style={s.icon}
-      >
-        <View style={back && s.mirror}>
-          <Glyph color={t.icon.strong} size={t.iconSize.lg} />
-        </View>
-      </PressableBase>
+      />
       {leadTools?.map(tool)}
       <View style={s.end} onLayout={(e) => setEnd(e.nativeEvent.layout.width)}>
         {trailing}
@@ -186,13 +176,12 @@ export function StudioBar({
           </Button>
         ) : null}
         {confirm ? (
-          <PressableBase
+          <HeaderIconButton
+            icon={CheckGlyph}
+            label={confirm.label}
+            color={t.icon.accent}
             onPress={confirm.onPress}
-            accessibilityLabel={confirm.label}
-            style={s.tool}
-          >
-            <CheckGlyph color={t.icon.accent} size={t.iconSize.lg} />
-          </PressableBase>
+          />
         ) : null}
       </View>
     </View>

@@ -313,7 +313,7 @@
       "count": 1
     },
     "local/number-side": {
-      "count": 12
+      "count": 9
     }
   },
   "packages/app-ui/src/blocks/setup-guide/setup-guide.tsx": {

@@ -6,24 +6,22 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   View,
   type LayoutChangeEvent,
   type ListRenderItem,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { Button } from '../components/button/button';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
 import { Text } from '../components/text/text';
 import { PlusGlyph } from '../internal/glyphs';
 import { renderIcon, type IconSlot } from '../internal/icon';
-import { PressableBase } from '../internal/pressable-base';
 import { useTemplateRefresh } from '../internal/refresh';
 import { revealIn, SkeletonSlot, useLoadGate } from '../internal/settle';
 import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
 import { useReducedMotion } from '../internal/use-reduced-motion';
-import { touch } from '../theme/base';
 import type { LoadStatus } from '../theme/contract';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
@@ -99,32 +97,12 @@ const useStyles = makeStyles((t) => ({
   fab: {
     position: 'absolute',
     right: t.layout.screenX,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[1],
-    height: touch.android,
-    paddingHorizontal: t.space[5],
-    borderRadius: touch.android / 2,
-    backgroundColor: t.colors.primary,
     boxShadow: t.shadow.md,
   },
   wide: {
     left: t.space[4],
     right: t.space[4],
-    justifyContent: 'center',
-    height: t.controlSize.lg,
-    borderRadius: t.radius.lg + t.space[1] / 2,
     boxShadow: t.shadow.lift,
-  },
-  hidden: { opacity: 0 },
-  spinner: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 }));
 
@@ -272,10 +250,7 @@ export function ListTemplate<T>({
             selectionBar ? null : { paddingBottom: bottomInset },
             floatingAction
               ? {
-                  paddingBottom:
-                    bottomInset +
-                    (floatingAction.wide ? t.controlSize.lg : touch.android) +
-                    t.space[4] * 2,
+                  paddingBottom: bottomInset + t.buttonSize.lg + t.space[4] * 2,
                 }
               : null,
           ]}
@@ -283,44 +258,31 @@ export function ListTemplate<T>({
           onEndReached={onEndReached}
         />
         {floatingAction ? (
-          <PressableBase
-            feedback="surface"
+          <Button
+            size="lg"
             onPress={floatingAction.onPress}
-            disabled={!!floatingAction.loading}
-            disabledStyle={{}}
+            loading={floatingAction.loading}
             accessibilityLabel={floatingAction.label}
-            accessibilityState={{ busy: !!floatingAction.loading }}
             style={[
               s.fab,
               floatingAction.wide && s.wide,
               { bottom: t.space[4] + bottomInset },
             ]}
           >
-            {floatingAction.wide && !floatingAction.icon ? null : (
-              <View style={floatingAction.loading && s.hidden}>
+            {floatingAction.wide && !floatingAction.icon ? (
+              floatingAction.label
+            ) : (
+              <>
                 {renderIcon(floatingAction.icon ?? PlusGlyph, {
                   color: t.icon.onAccent,
                   size: t.iconSize.md,
                 })}
-              </View>
+                <Text variant="bodyLg" weight="strong" tone="onPrimary">
+                  {floatingAction.label}
+                </Text>
+              </>
             )}
-            <Text
-              weight="strong"
-              tone="onPrimary"
-              variant={floatingAction.wide ? 'bodyLg' : 'body'}
-              style={floatingAction.loading && s.hidden}
-            >
-              {floatingAction.label}
-            </Text>
-            {floatingAction.loading ? (
-              <View pointerEvents="none" style={s.spinner}>
-                <ActivityIndicator
-                  size="small"
-                  color={t.colors.primaryForeground}
-                />
-              </View>
-            ) : null}
-          </PressableBase>
+          </Button>
         ) : null}
         {selectionBar ? (
           <View testID="list-selection" style={{ paddingBottom: bottomInset }}>

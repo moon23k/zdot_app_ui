@@ -9,6 +9,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 import {
   FoldVerticalGlyph,
   ResetGlyph,
@@ -64,13 +65,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: t.space[2],
-  },
-  icon: {
-    width: t.minTouchSize,
-    height: t.minTouchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.full,
   },
   slider: {
     flexDirection: 'row',
@@ -276,20 +270,13 @@ export function SpaceSheet({
       ]}
     >
       <View style={s.head}>
-        <PressableBase
-          onPress={onCancel}
-          accessibilityLabel="닫기"
-          style={s.icon}
-        >
-          <CloseGlyph color={t.icon.strong} size={t.iconSize.md} />
-        </PressableBase>
-        <PressableBase
+        <HeaderIconButton icon={CloseGlyph} label="닫기" onPress={onCancel} />
+        <HeaderIconButton
+          icon={CheckGlyph}
+          label="완료"
+          color={t.icon.accent}
           onPress={onDone}
-          accessibilityLabel="완료"
-          style={s.icon}
-        >
-          <CheckGlyph color={t.icon.accent} size={t.iconSize.md} />
-        </PressableBase>
+        />
       </View>
       <StepSlider
         value={value}

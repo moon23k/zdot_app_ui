@@ -221,7 +221,7 @@ describe('surface context', () => {
     expect(bands()).toHaveLength(1);
     expect(pulled()).toBe(true);
     const fab = screen.getByLabelText('추가');
-    expect(flat(fab.props.style).height).toBe(48);
+    expect(flat(fab.props.style).height).toBe(t.buttonSize.lg);
   });
 });
 

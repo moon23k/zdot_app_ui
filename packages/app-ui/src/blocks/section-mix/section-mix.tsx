@@ -16,6 +16,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Button } from '../../components/button/button';
 import { CreditCost } from '../../components/credit/credit';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
@@ -74,7 +75,6 @@ const FALLBACK_TALL = 1.3;
 const PEEK = 0.7;
 const FADED = 0.5;
 const PIN = 28;
-const DOCK = 54;
 const AGAIN_W = 64;
 const MORE_RING = 56;
 const HEAD = 30;
@@ -170,7 +170,7 @@ const useStyles = makeStyles((t) => ({
     zIndex: 6,
   },
   dockButton: {
-    height: DOCK,
+    height: t.buttonSize.lg,
     borderRadius: t.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -178,14 +178,8 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.shadow.float,
   },
   again: { width: AGAIN_W, gap: t.space[1] / 2 },
-  primary: {
-    flex: 1,
-    height: DOCK,
-    borderRadius: t.radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.primary,
-  },
+  shuffle: { width: t.buttonSize.lg },
+  primary: { flex: 1 },
   spine: {
     position: 'absolute',
     borderWidth: t.lineWidth.selected,
@@ -714,7 +708,7 @@ export function SectionMix({
           disabled={shuffle.disabled}
           feedback="small"
           onPress={shuffle.onPress}
-          style={[s.dockButton, { width: DOCK }]}
+          style={[s.dockButton, s.shuffle]}
         >
           <DeskGlyph
             icon="shuffle"
@@ -744,23 +738,16 @@ export function SectionMix({
             </>
           )}
         </PressableBase>
-        <PressableBase
-          accessibilityRole="button"
+        <Button
+          size="lg"
           accessibilityLabel={primary.label}
-          accessibilityState={{ busy: !!primary.loading }}
-          disabled={primary.disabled || primary.loading}
-          feedback="small"
+          disabled={primary.disabled}
+          loading={primary.loading}
           onPress={primary.onPress}
           style={s.primary}
         >
-          {primary.loading ? (
-            <ActivityIndicator color={t.colors.primaryForeground} />
-          ) : (
-            <Text variant="bodyLg" tone="onPrimary" weight="medium">
-              {primary.label}
-            </Text>
-          )}
-        </PressableBase>
+          {primary.label}
+        </Button>
       </View>
     </View>
   );

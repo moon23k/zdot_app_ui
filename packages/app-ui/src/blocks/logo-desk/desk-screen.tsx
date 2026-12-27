@@ -6,11 +6,12 @@ import {
   View,
   type GestureResponderEvent,
 } from 'react-native';
-import { Text } from '../../components/text/text';
+import { Button } from '../../components/button/button';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { tintShadow } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 import { DeskGlyph, type DeskIcon } from './desk-icons';
 import { DotSurface } from './dot-surface';
 
@@ -104,15 +105,13 @@ function NavButton({ nav }: { nav?: DeskNav }) {
   const s = useStyles();
   if (!nav) return <View style={s.navButton} />;
   return (
-    <PressableBase
-      accessibilityRole="button"
-      accessibilityLabel={nav.label}
-      feedback="small"
+    <HeaderIconButton
+      icon={
+        <DeskGlyph icon={nav.icon} color={t.icon.strong} size={t.iconSize.lg} />
+      }
+      label={nav.label}
       onPress={nav.onPress}
-      style={s.navButton}
-    >
-      <DeskGlyph icon={nav.icon} color={t.icon.strong} size={t.iconSize.lg} />
-    </PressableBase>
+    />
   );
 }
 
@@ -160,16 +159,7 @@ const useButtonStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderRadius: t.radius.full,
   },
-  cost: {
-    alignSelf: 'center',
-    height: t.buttonSize.lg,
-    minWidth: COST_MIN,
-    paddingHorizontal: t.space[6],
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.primary,
-  },
+  cost: { alignSelf: 'center', minWidth: COST_MIN },
 }));
 
 export function DeskButton({
@@ -186,27 +176,16 @@ export function DeskButton({
   const glow = `${t.shadow.float}, ${tintShadow(t.shadow.tint, t.colors.primary)}`;
   if (kind === 'cost') {
     return (
-      <PressableBase
-        accessibilityRole="button"
+      <Button
+        size="lg"
         accessibilityLabel={label}
-        accessibilityState={{ disabled: off, busy: loading }}
-        disabled={off}
-        feedback="small"
+        disabled={disabled}
+        loading={loading}
         onPress={onPress}
-        style={[
-          s.cost,
-          { boxShadow: off ? t.shadow.float : glow },
-          off && { backgroundColor: t.colors.disabledSurface },
-        ]}
+        style={s.cost}
       >
-        {loading ? (
-          <ActivityIndicator color={t.colors.primaryForeground} />
-        ) : (
-          <Text variant="bodyLg" tone={off ? 'muted' : 'onPrimary'}>
-            {label}
-          </Text>
-        )}
-      </PressableBase>
+        {label}
+      </Button>
     );
   }
   const accent = kind === 'accent' && !off;

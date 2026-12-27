@@ -18,10 +18,10 @@ import { Photo } from '../../components/photo/photo';
 import { Text } from '../../components/text/text';
 import { CloseGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
-import { PressableBase } from '../../internal/pressable-base';
 import { ThemeProvider, useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { imageSource } from '../image-tile-grid/image-tile-grid';
+import { HeaderIconButton } from '../screen-parts/screen-parts';
 
 export type PhotoViewerItem = {
   key: string;
@@ -150,15 +150,11 @@ function PhotoViewerBody({
   return (
     <View accessibilityViewIsModal style={[s.root, { paddingTop: topInset }]}>
       <View style={s.bar}>
-        <PressableBase
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
-          feedback="small"
+        <HeaderIconButton
+          icon={CloseGlyph}
+          label={closeLabel}
           onPress={onClose}
-          style={s.button}
-        >
-          <CloseGlyph color={t.icon.strong} size={t.iconSize.lg} />
-        </PressableBase>
+        />
         <Text tone="title" style={s.count}>
           {count ? `${current + 1} / ${count}` : ''}
         </Text>
