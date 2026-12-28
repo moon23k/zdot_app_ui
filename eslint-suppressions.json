@@ -197,21 +197,13 @@
     }
   },
   "packages/app-ui/src/blocks/logo-desk/edit-choices.tsx": {
-    "local/number-const": {
-      "count": 1
-    },
     "local/number-side": {
-      "count": 6
+      "count": 4
     }
   },
   "packages/app-ui/src/blocks/logo-desk/floating-card.tsx": {
     "local/number-side": {
       "count": 2
-    }
-  },
-  "packages/app-ui/src/blocks/logo-desk/harmony-board.tsx": {
-    "local/number-side": {
-      "count": 7
     }
   },
   "packages/app-ui/src/blocks/logo-desk/logo-spread.tsx": {

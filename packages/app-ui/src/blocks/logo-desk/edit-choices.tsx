@@ -5,7 +5,6 @@ import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DeskGlyph } from './desk-icons';
 import { FloatingCard } from './floating-card';
-import { RuleGlyph } from './harmony-wheel';
 import { PaletteBands } from './palette-bands';
 import type { PileLogo } from './turn-pile';
 import { useUnit } from './stage';
@@ -70,18 +69,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     padding: t.space[2],
-  },
-  badge: {
-    position: 'absolute',
-    right: t.space[1],
-    bottom: t.space[1],
-    width: BADGE,
-    height: BADGE,
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.liftSm,
   },
 }));
 
@@ -196,7 +183,6 @@ export type ChoiceItem = {
   colors?: readonly string[];
   sample?: { text: string; fontFamily?: string };
   logo?: PileLogo;
-  wheel?: readonly number[];
   round?: boolean;
 };
 
@@ -208,7 +194,6 @@ export type ChoiceRowProps = {
 };
 
 const CHOICE = { width: 72, height: 80, tall: 96 };
-const BADGE = 28;
 
 export function ChoiceRow({
   items,
@@ -216,7 +201,6 @@ export function ChoiceRow({
   onPress,
   tall = false,
 }: ChoiceRowProps) {
-  const t = useTheme();
   const s = useStyles();
   const u = useUnit();
   const w = CHOICE.width * u;
@@ -264,15 +248,6 @@ export function ChoiceRow({
               />
             ) : null}
           </View>
-          {item.wheel ? (
-            <View pointerEvents="none" style={s.badge}>
-              <RuleGlyph
-                angles={item.wheel}
-                size={BADGE * 0.7}
-                color={t.colors.mutedForeground}
-              />
-            </View>
-          ) : null}
         </FloatingCard>
       ))}
     </View>

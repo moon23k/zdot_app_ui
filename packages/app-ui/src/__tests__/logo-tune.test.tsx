@@ -42,44 +42,37 @@ describe('recolorMatrix', () => {
 });
 
 describe('TuneSlider', () => {
-  it('steps by one and skips the blocked range', async () => {
+  it('steps by one and stops at the end', async () => {
     const change = jest.fn();
     await render(
       <TuneSlider
-        label="색상"
-        value={53}
-        min={0}
-        max={360}
-        unit="°"
-        colors={['#ff0000', '#00ff00']}
-        blocked={[
-          [0, 52],
-          [352, 360],
-        ]}
+        label="톤"
+        value={99}
+        min={1}
+        max={100}
+        colors={['#1a1a1a', '#336699']}
         knob="#336699"
         onChange={change}
       />
     );
-    fireEvent.press(screen.getByLabelText('색상 높이기'));
-    expect(change).toHaveBeenLastCalledWith(54);
+    fireEvent.press(screen.getByLabelText('톤 높이기'));
+    expect(change).toHaveBeenLastCalledWith(100);
   });
 
-  it('does not step into a blocked range', async () => {
+  it('does not step past the end', async () => {
     const change = jest.fn();
     await render(
       <TuneSlider
-        label="색상"
-        value={52}
-        min={0}
-        max={360}
-        unit="°"
-        colors={['#ff0000', '#00ff00']}
-        blocked={[[0, 52]]}
+        label="톤"
+        value={1}
+        min={1}
+        max={100}
+        colors={['#1a1a1a', '#336699']}
         knob="#336699"
         onChange={change}
       />
     );
-    fireEvent.press(screen.getByLabelText('색상 낮추기'));
+    fireEvent.press(screen.getByLabelText('톤 낮추기'));
     expect(change).not.toHaveBeenCalled();
   });
 });

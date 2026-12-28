@@ -7,7 +7,6 @@ import {
 } from 'react-native';
 import Svg, {
   Defs,
-  Line,
   LinearGradient,
   Rect,
   Stop,
@@ -15,11 +14,9 @@ import Svg, {
   G,
 } from 'react-native-svg';
 import { haptic } from '../../internal/haptics';
-import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { DeskButton } from './desk-screen';
 import { FloatingCard } from './floating-card';
-import { HarmonyWheel, type HarmonyWheelProps } from './harmony-wheel';
 import { useUnit } from './stage';
 import { TintedLogo, type Recolor } from './tinted-logo';
 
@@ -30,7 +27,6 @@ export type TuneSliderProps = {
   max: number;
   unit?: string;
   colors: readonly string[];
-  blocked?: readonly (readonly [number, number])[];
   knob: string;
   onChange: (value: number) => void;
 };
@@ -38,7 +34,6 @@ export type TuneSliderProps = {
 const TRACK = 10;
 const KNOB = 28;
 const KNOB_DOT = 18;
-const HATCH = 6;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -61,23 +56,6 @@ const useSliderStyles = makeStyles((t) => ({
   dot: { width: KNOB_DOT, height: KNOB_DOT, borderRadius: KNOB_DOT / 2 },
 }));
 
-type Ranges = readonly (readonly [number, number])[];
-
-function inside(v: number, ranges: Ranges, min: number, max: number) {
-  return ranges.some(
-    ([a, b]) => (a <= min ? v >= a : v > a) && (b >= max ? v <= b : v < b)
-  );
-}
-
-function settle(v: number, ranges: Ranges, min: number, max: number): number {
-  const range = ranges.find(([a, b]) => inside(v, [[a, b]], min, max));
-  if (!range) return v;
-  const [a, b] = range;
-  const lo = a <= min ? Infinity : v - a;
-  const hi = b >= max ? Infinity : b - v;
-  return lo <= hi ? a : b;
-}
-
 export function TuneSlider({
   label,
   value,
@@ -85,16 +63,14 @@ export function TuneSlider({
   max,
   unit = '',
   colors,
-  blocked = [],
   knob,
   onChange,
 }: TuneSliderProps) {
-  const t = useTheme();
   const s = useSliderStyles();
   const [width, setWidth] = useState(0);
   const span = Math.max(1, width - KNOB);
-  const latest = useRef({ width, value, min, max, blocked, onChange });
-  latest.current = { width, value, min, max, blocked, onChange };
+  const latest = useRef({ width, value, min, max, onChange });
+  latest.current = { width, value, min, max, onChange };
   const id = `tune${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const pan = useMemo(() => {
@@ -102,10 +78,9 @@ export function TuneSlider({
     const at = (x: number) => {
       const l = latest.current;
       const room = Math.max(1, l.width - KNOB);
-      const raw = Math.round(
+      return Math.round(
         l.min + clamp((x - KNOB / 2) / room, 0, 1) * (l.max - l.min)
       );
-      return settle(raw, l.blocked, l.min, l.max);
     };
     const send = (v: number) => {
       if (v !== latest.current.value) {
@@ -127,12 +102,8 @@ export function TuneSlider({
   }, []);
 
   const step = (dir: 1 | -1) => {
-    let next = value + dir;
-    while (inside(next, blocked, min, max) && next > min && next < max) {
-      next += dir;
-    }
-    next = clamp(next, min, max);
-    if (!inside(next, blocked, min, max) && next !== value) {
+    const next = clamp(value + dir, min, max);
+    if (next !== value) {
       haptic('select');
       onChange(next);
     }
@@ -195,39 +166,6 @@ export function TuneSlider({
                   height={TRACK}
                   fill={`url(#${id}g)`}
                 />
-                {blocked.map(([a, b]) => {
-                  const left = KNOB / 2 + x(a);
-                  const right = KNOB / 2 + x(b);
-                  const from = a <= min ? 0 : left;
-                  const to = b >= max ? width : right;
-                  const lines = Array.from(
-                    { length: Math.ceil((to - from + TRACK) / HATCH) },
-                    (_, i) => from - TRACK + i * HATCH
-                  );
-                  return (
-                    <G key={`${a}-${b}`}>
-                      <Rect
-                        x={from}
-                        y={0}
-                        width={Math.max(0, to - from)}
-                        height={TRACK}
-                        fill={t.colors.surface}
-                        opacity={t.opacity.pressed}
-                      />
-                      {lines.map((lx) => (
-                        <Line
-                          key={lx}
-                          x1={Math.max(from, lx)}
-                          y1={TRACK - Math.max(0, from - lx)}
-                          x2={Math.min(to, lx + TRACK)}
-                          y2={Math.max(0, lx + TRACK - to)}
-                          stroke={t.colors.border}
-                          strokeWidth={t.lineWidth.focus}
-                        />
-                      ))}
-                    </G>
-                  );
-                })}
               </G>
             </Svg>
           ) : null}
@@ -251,9 +189,8 @@ export type ToneChip = Recolor & { key: string; label: string };
 
 export type TuneBoardProps = {
   uri: string;
-  current: { label: string; hue: number; color: string; tint?: string | null };
-  chosen: Recolor & { label: string; hue: number; color: string };
-  wheel: Omit<HarmonyWheelProps, 'size'>;
+  current: { label: string; color: string; tint?: string | null };
+  chosen: Recolor & { label: string; color: string };
   hue: Omit<TuneSliderProps, 'min' | 'max' | 'unit'>;
   tone: Omit<TuneSliderProps, 'min' | 'max' | 'unit'>;
   tones: readonly ToneChip[];
@@ -264,13 +201,13 @@ export type TuneBoardProps = {
 
 const CURRENT = { width: 150, height: 100 };
 const CHOSEN = { width: 176, height: 116 };
-const WHEEL = 176;
 const CHIP = { width: 60, height: 40 };
 const SWATCH = 12;
 
 const useBoardStyles = makeStyles((t) => ({
   fill: { flex: 1 },
   cards: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -281,7 +218,6 @@ const useBoardStyles = makeStyles((t) => ({
   swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2 },
   pad: { flex: 1, alignSelf: 'stretch', padding: t.space[3] },
   image: { width: '100%', height: '100%' },
-  wheel: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   panel: {
     overflow: 'hidden',
     borderTopLeftRadius: t.radius['2xl'],
@@ -301,7 +237,6 @@ export function TuneBoard({
   uri,
   current,
   chosen,
-  wheel,
   hue,
   tone,
   tones,
@@ -348,9 +283,6 @@ export function TuneBoard({
           </FloatingCard>
           <View style={[s.swatch, { backgroundColor: chosen.color }]} />
         </View>
-      </View>
-      <View style={s.wheel}>
-        <HarmonyWheel size={WHEEL * u} {...wheel} />
       </View>
       <View style={s.panel}>
         <TuneSlider {...hue} min={0} max={360} unit="°" />

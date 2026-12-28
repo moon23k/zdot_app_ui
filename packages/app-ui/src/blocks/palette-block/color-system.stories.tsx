@@ -20,42 +20,6 @@ const families = [
   { value: 'neutral', label: '검정', color: '#221B19' },
 ];
 
-const palettes = [
-  {
-    key: 'tonal',
-    label: '톤 온 톤',
-    colors: {
-      main: '#9D6038',
-      secondary: '#F7E0CC',
-      accent: '#5B2F12',
-      background: '#FFFFFF',
-      text: '#1E130E',
-    },
-  },
-  {
-    key: 'analogous',
-    label: '유사색',
-    colors: {
-      main: '#9D6038',
-      secondary: '#F4F0D4',
-      accent: '#974F5A',
-      background: '#FFFFFF',
-      text: '#1E130E',
-    },
-  },
-  {
-    key: 'complementary',
-    label: '보색',
-    colors: {
-      main: '#9D6038',
-      secondary: '#F7E0CC',
-      accent: '#3E6591',
-      background: '#FFFFFF',
-      text: '#1E130E',
-    },
-  },
-];
-
 function Pick() {
   const [family, setFamily] = useState('green');
   return (
@@ -90,19 +54,12 @@ function Detail() {
           />
         </ListSection>
         <ListSection title="어울리는 컬러" card>
-          {palettes.map((p) => (
-            <ListRow
-              key={p.key}
-              title={p.label}
-              trailing={
-                <ColorDots
-                  colors={[p.colors.main, p.colors.secondary, p.colors.accent]}
-                />
-              }
-              end="nav"
-              onPress={() => {}}
-            />
-          ))}
+          <ListRow
+            title="톤 온 톤"
+            trailing={<ColorDots colors={['#9D6038', '#F7E0CC', '#5B2F12']} />}
+            end="nav"
+            onPress={() => {}}
+          />
         </ListSection>
       </DetailTemplate>
     </Phone>

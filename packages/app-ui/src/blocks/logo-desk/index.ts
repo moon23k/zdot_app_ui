@@ -22,20 +22,6 @@ export {
   type FloatingCardProps,
 } from './floating-card';
 export { ColorShift, type ColorShiftProps } from './color-shift';
-export {
-  HarmonyBoard,
-  type HarmonyBoardProps,
-  type HarmonyColumn,
-  type HarmonyGroup,
-  type HarmonyItem,
-} from './harmony-board';
-export {
-  HarmonyWheel,
-  RuleGlyph,
-  type HarmonyWheelProps,
-  type RuleGlyphProps,
-  type WheelDot,
-} from './harmony-wheel';
 export type { LogoShape, LogoStage } from './logo-art';
 export { LogoSpread, type DeskLogo, type LogoSpreadProps } from './logo-spread';
 export {
