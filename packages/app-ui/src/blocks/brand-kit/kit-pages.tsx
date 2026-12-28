@@ -23,7 +23,6 @@ export type KitBrand = {
   logo?: string | null;
   colors: {
     main: KitRole;
-    accent: KitRole;
     secondary: KitRole;
     background: KitRole;
     text: KitRole;
@@ -336,7 +335,7 @@ function Shot({
 export function KitColorPage({ brand }: { brand: KitBrand }) {
   const t = useTheme();
   const s = useStyles();
-  const { main, accent, secondary, background, text } = brand.colors;
+  const { main, secondary, background, text } = brand.colors;
   return (
     <View style={s.page}>
       <View style={s.row}>
@@ -355,16 +354,10 @@ export function KitColorPage({ brand }: { brand: KitBrand }) {
             <Label name="메인" value={main.name} />
           </View>
         </Module>
-        <View style={s.col}>
-          <Module brand={brand} style={s.between}>
-            <Label name="강조" value={accent.name} />
-            <Icons color={accent.hex} />
-          </Module>
-          <Module brand={brand} style={s.between}>
-            <Label name="보조" value={secondary.name} />
-            <Marker brand={brand} />
-          </Module>
-        </View>
+        <Module brand={brand} style={s.between}>
+          <Label name="보조" value={secondary.name} />
+          <Marker brand={brand} />
+        </Module>
       </View>
       <Module
         brand={brand}
@@ -379,14 +372,14 @@ export function KitColorPage({ brand }: { brand: KitBrand }) {
             >
               {brand.copy.title}
             </Ink>
-            <Ink variant="body" color={accent.hex}>
+            <Ink variant="body" color={main.hex}>
               {brand.copy.subtitle}
             </Ink>
           </View>
           <View style={{ gap: t.space[1] }}>
             {brand.copy.rows.slice(1, 2).map((row) => (
               <View key={row.title}>
-                <Small color={accent.hex}>{row.meta}</Small>
+                <Small color={main.hex}>{row.meta}</Small>
                 <Ink color={text.hex}>{row.title}</Ink>
               </View>
             ))}
@@ -416,10 +409,10 @@ export function KitColorPage({ brand }: { brand: KitBrand }) {
             >
               {brand.copy.title}
             </Ink>
-            <Ink variant="body" color={accent.hex}>
+            <Ink variant="body" color={main.hex}>
               {brand.copy.subtitle}
             </Ink>
-            <Rule color={accent.hex} />
+            <Rule color={main.hex} />
             <Ink color={text.hex} lines={2} family={brand.fonts.body.family}>
               {brand.copy.body}
             </Ink>

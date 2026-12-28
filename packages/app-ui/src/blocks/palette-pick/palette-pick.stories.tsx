@@ -49,10 +49,8 @@ const notes = [
 ];
 
 const roles = [
-  { key: 'background', label: '배경', color: '#FFFFFF' },
   { key: 'main', label: '메인', color: '#4F776E' },
   { key: 'secondary', label: '보조', color: '#C9E9EA' },
-  { key: 'accent', label: '강조', color: '#31564E' },
   { key: 'text', label: '글자', color: '#2D251E' },
 ];
 
@@ -67,7 +65,7 @@ const tones = ['#D7E4E0', '#A3C1B9', '#6F9289', '#31564E', '#1C3630'].map(
 function Demo() {
   const [mood, setMood] = useState<string | null>('01');
   const [note, setNote] = useState<string | null>('c');
-  const [role, setRole] = useState('accent');
+  const [role, setRole] = useState('secondary');
   const [tone, setTone] = useState<string | null>('#31564E');
   const [slot, setSlot] = useState('secondary');
   return (
