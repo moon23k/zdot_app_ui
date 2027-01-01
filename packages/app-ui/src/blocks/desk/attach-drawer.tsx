@@ -1,8 +1,9 @@
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import {
   CircleActions,
   type CircleActionItem,
 } from '../../components/circle-actions/circle-actions';
+import { ColumnPager } from '../../components/column-pager/column-pager';
 import { ProductTile } from '../product-tile/product-tile';
 import { makeStyles } from '../../utils/styles';
 
@@ -20,13 +21,9 @@ export type AttachDrawerProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const SHELF = 112;
-
 const useStyles = makeStyles((t) => ({
   root: { gap: t.space[5] },
-  shelf: { marginHorizontal: -t.space[4] },
-  shelfContent: { gap: t.space[3], paddingHorizontal: t.space[4] },
-  tile: { flex: 0, width: SHELF },
+  shelf: { marginHorizontal: -t.layout.screenX },
 }));
 
 export function AttachDrawer({ actions, products, style }: AttachDrawerProps) {
@@ -35,23 +32,21 @@ export function AttachDrawer({ actions, products, style }: AttachDrawerProps) {
     <View style={[s.root, style]}>
       <CircleActions items={actions} />
       {products && products.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={s.shelf}
-          contentContainerStyle={s.shelfContent}
-        >
-          {products.map((p) => (
+        <ColumnPager
+          perView={3}
+          snap={false}
+          items={products}
+          keyOf={(p) => p.key}
+          renderRow={(p) => (
             <ProductTile
-              key={p.key}
               name={p.name}
               price={p.price}
               image={p.image}
               onPress={p.onPress}
-              style={s.tile}
             />
-          ))}
-        </ScrollView>
+          )}
+          style={s.shelf}
+        />
       ) : null}
     </View>
   );
