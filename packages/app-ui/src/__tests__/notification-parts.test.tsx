@@ -191,7 +191,7 @@ describe('MessageStatusLine', () => {
 describe('ListRow locked', () => {
   it('shows the always label with a lock instead of a switch', async () => {
     await render(<ListRow title="클레임" locked />);
-    expect(screen.getByText('항상')).toBeTruthy();
+    expect(screen.getByLabelText('항상')).toBeTruthy();
     expect(screen.getByTestId('list-row-locked')).toBeTruthy();
     expect(screen.getByLabelText('클레임, 항상')).toBeTruthy();
   });

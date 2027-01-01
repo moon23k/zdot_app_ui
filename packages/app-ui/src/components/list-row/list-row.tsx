@@ -28,6 +28,7 @@ import type { SectionAnchor } from '../dropdown-menu/dropdown-menu';
 import { RowAction } from '../button/row-action';
 import { IconButton } from '../icon-button/icon-button';
 import { Photo } from '../photo/photo';
+import { PhotoBadge } from '../photo/photo-pieces';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { FlushRowContext, useRowEdge } from '../../internal/flush-row';
 import { useEdge } from '../../internal/edge';
@@ -77,12 +78,15 @@ export type ListRowProps = Omit<
   descriptionAlert?: string;
   summary?: string;
   rowAction?: ListRowButton;
+  rowActions?: readonly ListRowButton[];
   overline?: string;
   overlineTone?: ListRowTone;
   overlineIcon?: IconSlot;
   leading?: IconSlot;
   image?: string | null;
   imageSource?: ImageSourcePropType;
+  imageBadge?: string;
+  imageBadgeEnd?: string;
   images?: readonly string[];
   imageSize?: 'md' | 'lg';
   dimmed?: boolean;
@@ -108,6 +112,7 @@ export type ListRowProps = Omit<
   leadingTile?: boolean;
   leadingValue?: string;
   locked?: boolean;
+  field?: ReactNode;
   footer?: ReactNode;
   footerAlign?: 'row' | 'body';
 };
@@ -274,6 +279,18 @@ const useStyles = makeStyles((t) => ({
   titleText: { flexShrink: 1 },
   bottom: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[2] },
   bottomText: { flex: 1 },
+  corner: { flex: 1, height: t.photoSize.lg },
+  cornerTop: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: t.space[3],
+  },
+  cornerActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: t.space[2],
+  },
   mid: { alignSelf: 'center' },
   chevron: { marginLeft: -t.space[1], marginRight: -t.space[1] },
   sheet: { transform: [{ rotate: '90deg' }] },
@@ -291,6 +308,15 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
   },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  press: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    gap: t.space[3],
+    minHeight: t.minTouchSize,
+  },
+  field: { width: t.controlSize.lg * 2 },
 }));
 
 type ValueTone = NonNullable<ListRowProps['valueTone']>;
@@ -786,12 +812,15 @@ function ListRowContent({
   descriptionAlert,
   summary,
   rowAction,
+  rowActions,
   overline,
   overlineTone = 'muted',
   overlineIcon,
   leading,
   image,
   imageSource,
+  imageBadge,
+  imageBadgeEnd,
   images,
   imageSize,
   dimmed = false,
@@ -804,7 +833,7 @@ function ListRowContent({
   highlighted = false,
   strong = false,
   titleSize = 'md',
-  titleLines = 2,
+  titleLines = 1,
   titleFigures,
   selection,
   selected = false,
@@ -815,6 +844,7 @@ function ListRowContent({
   leadingTile = false,
   leadingValue,
   locked,
+  field,
   footer,
   footerAlign = 'row',
   pending = false,
@@ -838,6 +868,8 @@ function ListRowContent({
   const height = heightOf(lines);
   const photo = !!imageSource || image !== undefined || !!images;
   const large = photo && imageSize === 'lg';
+  const buttons = rowActions ?? (rowAction ? [rowAction] : []);
+  const corner = large && !footer && !!rowActions?.length;
   const descriptionVariant = descriptionSize === 'md' ? 'label' : 'eyebrow';
   const titleVariant = titleSize === 'lg' ? 'bodyLg' : 'body';
   const titlePx = t.typography[titleVariant].fontSize;
@@ -847,7 +879,8 @@ function ListRowContent({
   const valueInk = valueToneOf(valueTone, tone, strong);
   const tall =
     contacts ||
-    !!rowAction ||
+    !!buttons.length ||
+    !!field ||
     leadingValue !== undefined ||
     (!!leading && (leadingCircle || leadingTile));
   const pad = padOf(
@@ -879,7 +912,7 @@ function ListRowContent({
     large && s.top,
     tone === 'total' && s.total,
     highlighted && s.highlighted,
-    footer ? s.stacked : null,
+    footer || field ? s.stacked : null,
     style,
   ];
 
@@ -968,6 +1001,130 @@ function ListRowContent({
       ) : null}
     </Animated.View>
   ) : null;
+  const actions = buttons.map((item) => (
+    <RowAction key={item.label} {...item} />
+  ));
+  const body = (
+    <View
+      style={[s.body, dimmed && s.dimmed]}
+      onLayout={
+        footer && footerAlign === 'body'
+          ? (event) => setBodyX(event.nativeEvent.layout.x)
+          : undefined
+      }
+    >
+      {overline && overlineIcon ? (
+        <View style={s.overline}>
+          {renderIcon(overlineIcon, {
+            color:
+              overlineTone === 'muted'
+                ? t.icon.default
+                : overlineTone === 'danger'
+                  ? t.icon.danger
+                  : t.colors.warningText,
+            size: t.iconSize.sm,
+          })}
+          <Text
+            numberOfLines={1}
+            variant="eyebrow"
+            weight="medium"
+            tone={overlineTone}
+          >
+            {overline}
+          </Text>
+        </View>
+      ) : overline ? (
+        <Text
+          numberOfLines={1}
+          variant="eyebrow"
+          weight="medium"
+          tone={overlineTone}
+        >
+          {overline}
+        </Text>
+      ) : null}
+      {titleSuffix ? (
+        <View style={s.titleLine}>
+          {titleText}
+          <Text
+            testID="list-row-title-suffix"
+            numberOfLines={1}
+            variant={titleVariant}
+            tone={titleTone}
+          >
+            {titleSuffix}
+          </Text>
+        </View>
+      ) : (
+        titleText
+      )}
+      {buttons.length && !corner ? (
+        <View style={s.bottom}>
+          <View style={s.bottomText}>{lower}</View>
+          {actions}
+        </View>
+      ) : (
+        lower
+      )}
+    </View>
+  );
+  const tail =
+    trailing ||
+    value ||
+    showChevron ||
+    action ||
+    pending ||
+    contacts ||
+    locked ? (
+      <View
+        testID="list-row-trailing"
+        style={[
+          s.trailing,
+          !!value && isNumericValue(value) && s.steady,
+          large && !corner && s.mid,
+        ]}
+      >
+        {locked ? (
+          <View
+            testID="list-row-locked"
+            accessible
+            accessibilityLabel={LOCKED}
+            style={s.locked}
+          >
+            <LockGlyph color={t.icon.muted} size={t.iconSize.md} />
+          </View>
+        ) : null}
+        {value ? (
+          <Text
+            variant={valueVariant}
+            tone={valueInk}
+            style={[valueFit(value), tabularNums]}
+            weight={
+              strong || valueTone === 'ink' || tone === 'total'
+                ? 'medium'
+                : undefined
+            }
+          >
+            <Won size={valueType.fontSize} tracking={valueType.letterSpacing}>
+              {value}
+            </Won>
+          </Text>
+        ) : null}
+        {trailing && !pending ? renderIcon(trailing, icon) : null}
+        {contacts && iconActions ? (
+          <IconActions actions={iconActions} disabled={pending} />
+        ) : null}
+        {pending ? (
+          <ActivityIndicator
+            testID="list-row-pending"
+            size="small"
+            color={t.icon.default}
+          />
+        ) : null}
+        {action ? <TextActionButton action={action} /> : null}
+        {showChevron ? <EndGlyph end={rowEnd} /> : null}
+      </View>
+    ) : null;
   const line = (
     <>
       <LeadGroup on={bulky || !!leading || !!selection} top={large && !footer}>
@@ -1000,6 +1157,14 @@ function ListRowContent({
                 source={imageSource ?? { uri: image ?? images?.[0] ?? '' }}
                 radius={t.radius.lg}
                 seed={title}
+                topStart={
+                  imageBadge ? <PhotoBadge>{imageBadge}</PhotoBadge> : undefined
+                }
+                bottomEnd={
+                  imageBadgeEnd ? (
+                    <PhotoBadge>{imageBadgeEnd}</PhotoBadge>
+                  ) : undefined
+                }
                 style={[
                   imageSize === 'lg' ? s.imageLg : s.image,
                   dimmed && s.dimmed,
@@ -1008,140 +1173,76 @@ function ListRowContent({
             )}
           </LeadSlot>
         ) : null}
-        <View
-          style={[s.body, dimmed && s.dimmed]}
-          onLayout={
-            footer && footerAlign === 'body'
-              ? (event) => setBodyX(event.nativeEvent.layout.x)
-              : undefined
-          }
-        >
-          {overline && overlineIcon ? (
-            <View style={s.overline}>
-              {renderIcon(overlineIcon, {
-                color:
-                  overlineTone === 'muted'
-                    ? t.icon.default
-                    : overlineTone === 'danger'
-                      ? t.icon.danger
-                      : t.colors.warningText,
-                size: t.iconSize.sm,
-              })}
-              <Text
-                numberOfLines={1}
-                variant="eyebrow"
-                weight="medium"
-                tone={overlineTone}
-              >
-                {overline}
-              </Text>
+        {corner ? (
+          <View testID="list-row-corner" style={s.corner}>
+            <View style={s.cornerTop}>
+              {body}
+              {tail}
             </View>
-          ) : overline ? (
-            <Text
-              numberOfLines={1}
-              variant="eyebrow"
-              weight="medium"
-              tone={overlineTone}
-            >
-              {overline}
-            </Text>
-          ) : null}
-          {titleSuffix ? (
-            <View style={s.titleLine}>
-              {titleText}
-              <Text
-                testID="list-row-title-suffix"
-                numberOfLines={1}
-                variant={titleVariant}
-                tone={titleTone}
-              >
-                {titleSuffix}
-              </Text>
+            <View testID="list-row-actions" style={s.cornerActions}>
+              {actions}
             </View>
-          ) : (
-            titleText
-          )}
-          {rowAction ? (
-            <View style={s.bottom}>
-              <View style={s.bottomText}>{lower}</View>
-              <RowAction {...rowAction} />
-            </View>
-          ) : (
-            lower
-          )}
-        </View>
+          </View>
+        ) : (
+          body
+        )}
       </LeadGroup>
-      {trailing ||
-      value ||
-      showChevron ||
-      action ||
-      pending ||
-      contacts ||
-      locked ? (
-        <View
-          testID="list-row-trailing"
-          style={[
-            s.trailing,
-            !!value && isNumericValue(value) && s.steady,
-            large && s.mid,
-          ]}
-        >
-          {locked ? (
-            <View testID="list-row-locked" style={s.locked}>
-              <Text variant="body" tone="muted">
-                {LOCKED}
-              </Text>
-              <LockGlyph color={t.icon.muted} size={t.iconSize.md} />
-            </View>
-          ) : null}
-          {value ? (
-            <Text
-              variant={valueVariant}
-              tone={valueInk}
-              style={[valueFit(value), tabularNums]}
-              weight={
-                strong || valueTone === 'ink' || tone === 'total'
-                  ? 'medium'
-                  : undefined
-              }
-            >
-              <Won size={valueType.fontSize} tracking={valueType.letterSpacing}>
-                {value}
-              </Won>
-            </Text>
-          ) : null}
-          {trailing && !pending ? renderIcon(trailing, icon) : null}
-          {contacts && iconActions ? (
-            <IconActions actions={iconActions} disabled={pending} />
-          ) : null}
-          {pending ? (
-            <ActivityIndicator
-              testID="list-row-pending"
-              size="small"
-              color={t.icon.default}
-            />
-          ) : null}
-          {action ? <TextActionButton action={action} /> : null}
-          {showChevron ? <EndGlyph end={rowEnd} /> : null}
-        </View>
-      ) : null}
+      {corner ? null : tail}
     </>
   );
 
-  const content = footer ? (
+  const press = (pressStyle: StyleProp<ViewStyle>, children: ReactNode) => (
+    <PressableBase
+      {...rest}
+      {...selectionProps}
+      accessibilityState={{
+        ...rest.accessibilityState,
+        ...selectionProps?.accessibilityState,
+        busy: pending,
+      }}
+      disabled={pending || rest.disabled}
+      onPress={
+        selection
+          ? (event) => {
+              haptic('select');
+              onPress?.(event);
+            }
+          : onPress
+      }
+      feedback="row"
+      style={pressStyle}
+    >
+      {children}
+    </PressableBase>
+  );
+
+  const row = field ? (
     <>
-      <View style={s.line}>{line}</View>
-      <View
-        testID="list-row-footer"
-        style={footerAlign === 'body' ? { marginLeft: bodyX } : undefined}
-      >
-        {footer}
-      </View>
+      {onPress ? press(s.press, line) : <View style={s.press}>{line}</View>}
+      <View style={s.field}>{field}</View>
     </>
   ) : (
     line
   );
 
+  const content =
+    footer || field ? (
+      <>
+        <View style={s.line}>{row}</View>
+        {footer ? (
+          <View
+            testID="list-row-footer"
+            style={footerAlign === 'body' ? { marginLeft: bodyX } : undefined}
+          >
+            {footer}
+          </View>
+        ) : null}
+      </>
+    ) : (
+      row
+    );
+
+  if (field) return <View style={rowStyle}>{content}</View>;
   if (!onPress) {
     const { testID, accessibilityHint, accessible } = rest;
     const accessibilityLabel =
@@ -1159,28 +1260,5 @@ function ListRowContent({
       </View>
     );
   }
-  return (
-    <PressableBase
-      {...rest}
-      {...selectionProps}
-      accessibilityState={{
-        ...rest.accessibilityState,
-        ...selectionProps?.accessibilityState,
-        busy: pending,
-      }}
-      disabled={pending || rest.disabled}
-      onPress={
-        selection
-          ? (event) => {
-              haptic('select');
-              onPress(event);
-            }
-          : onPress
-      }
-      feedback="row"
-      style={rowStyle}
-    >
-      {content}
-    </PressableBase>
-  );
+  return press(rowStyle, content);
 }

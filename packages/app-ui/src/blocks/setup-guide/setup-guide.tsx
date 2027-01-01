@@ -92,6 +92,7 @@ function SetupGuideContent({ title, steps, style }: SetupGuideProps) {
           <ListRow
             key={step.key}
             title={step.label}
+            titleLines={2}
             leading={<View style={s.ring} />}
             end="nav"
             onPress={step.onPress}

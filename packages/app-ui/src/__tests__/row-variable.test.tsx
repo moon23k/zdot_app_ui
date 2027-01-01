@@ -221,8 +221,12 @@ describe('long label and value in one row', () => {
 });
 
 describe('row title', () => {
+  it('ListRow cuts at 1 line by default', async () => {
+    await render(<ListRow title={LONG} />);
+    expect(textOf(LONG).props.numberOfLines).toBe(1);
+  });
+
   it.each([
-    ['ListRow', <ListRow title={LONG} />],
     ['ListRow loading', <ListRow loading title={LONG} />],
     ['LedgerRow', <LedgerRow title={LONG} amount={MONEY} />],
     ['MemberRow', <MemberRow name={LONG} />],

@@ -14,6 +14,8 @@ import {
   TruckGlyph,
 } from '../../internal/glyphs';
 import { useTheme } from '../../theme/theme-provider';
+import { ActionRow } from '../action-row/action-row';
+import { RowAction } from '../button/row-action';
 import { FormCard } from '../form-card/form-card';
 import { Switch } from '../switch/switch';
 import { Text } from '../text/text';
@@ -27,7 +29,7 @@ function Grouped() {
     maxWidth: 390,
     gap: t.space[3],
     padding: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
   return (
     <View style={page}>
@@ -272,9 +274,11 @@ function LoadingDemo() {
   );
 }
 
-const meta = { title: 'Components/ListRow', component: Demo } satisfies Meta<
-  typeof Demo
->;
+const meta = {
+  parameters: { stage: 'plain' },
+  title: 'Components/ListRow',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};
@@ -312,4 +316,103 @@ function MosaicDemo() {
 
 export const Mosaic: StoryObj<typeof meta> = {
   render: () => <MosaicDemo />,
+};
+
+const products = [
+  { id: 1060, title: demoProducts.shirt, badge: '품절', on: false },
+  { id: 1080, title: '머그 · 컵', badge: '일부 품절', on: true },
+  { id: 225, title: '캔들 · 향', on: true },
+  { id: 225, title: '무드등', badge: '판매대기', on: false },
+  {
+    id: 431,
+    title: '패브릭 포스터',
+    badge: '일부 품절',
+    sample: true,
+    on: true,
+  },
+  {
+    id: 1063,
+    title: '리넨 쿠션 커버',
+    badge: '판매대기',
+    sample: true,
+    on: false,
+  },
+  { id: 1068, title: '플라워 베이스', sample: true, on: true },
+];
+
+function ProductsDemo() {
+  const t = useTheme();
+  const [on, setOn] = useState(products.map((item) => item.on));
+  return (
+    <View style={{ gap: t.space[3] }}>
+      {products.map((item, i) => (
+        <FormCard key={item.id}>
+          <ListRow
+            image={sample(item.id).uri}
+            imageSize="lg"
+            title={item.title}
+            summary="24,000원"
+            imageBadge={item.badge}
+            imageBadgeEnd={item.sample ? '예시' : undefined}
+            trailing={
+              <Switch
+                size="sm"
+                accessibilityLabel={`${item.title} 판매 중`}
+                value={!!on[i]}
+                onValueChange={(next) =>
+                  setOn((list) =>
+                    list.map((value, n) => (n === i ? next : value))
+                  )
+                }
+              />
+            }
+            end="none"
+            onPress={() => {}}
+          />
+          <ActionRow>
+            <RowAction label="재고 수정" onPress={() => {}} />
+            <RowAction label="상품 수정" onPress={() => {}} />
+          </ActionRow>
+        </FormCard>
+      ))}
+    </View>
+  );
+}
+
+export const Products: StoryObj<typeof meta> = {
+  parameters: { stage: 'card' },
+  render: () => <ProductsDemo />,
+};
+
+function PhotoActionsDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <FormCard>
+      <ListRow
+        image={sample(1068).uri}
+        imageSize="lg"
+        title="플라워 베이스"
+        summary="24,000원"
+        trailing={
+          <Switch
+            size="sm"
+            accessibilityLabel="플라워 베이스 판매 중"
+            value={on}
+            onValueChange={setOn}
+          />
+        }
+        rowActions={[
+          { label: '재고 수정', onPress: () => {} },
+          { label: '상품 수정', onPress: () => {} },
+        ]}
+        end="none"
+        onPress={() => {}}
+      />
+    </FormCard>
+  );
+}
+
+export const PhotoActions: StoryObj<typeof meta> = {
+  parameters: { stage: 'card' },
+  render: () => <PhotoActionsDemo />,
 };

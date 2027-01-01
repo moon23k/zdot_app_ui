@@ -269,11 +269,11 @@ describe('line limit', () => {
     expect(screen.getByTestId('list-row-summary').props.numberOfLines).toBe(1);
   });
 
-  it('cuts a title at 2 lines unless the row asks for 1', async () => {
+  it('cuts a title at 1 line unless the row asks for 2', async () => {
     await render(
       <>
-        <ListRow title={long} />
-        <ListRow title="12월 24일 입금" titleLines={1} />
+        <ListRow title={long} titleLines={2} />
+        <ListRow title="12월 24일 입금" />
       </>
     );
     expect(screen.getByText(long).props.numberOfLines).toBe(2);
@@ -365,5 +365,64 @@ describe('counts on tabs and days', () => {
     expect(counts[0]!.props.children).toBe('');
     expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getByLabelText(/22.*4건/)).toBeTruthy();
+  });
+});
+
+describe('photo row actions', () => {
+  const row = {
+    title: '원목 트레이',
+    summary: '24,000원',
+    image: null,
+    imageSize: 'lg' as const,
+    end: 'none' as const,
+  };
+  const toggle = (
+    <Switch
+      size="sm"
+      value
+      onValueChange={() => {}}
+      accessibilityLabel="판매"
+    />
+  );
+
+  it('puts the buttons in the lower corner and the trailing on top', async () => {
+    const stock = jest.fn();
+    const edit = jest.fn();
+    const open = jest.fn();
+    await render(
+      <ListRow
+        {...row}
+        trailing={toggle}
+        onPress={open}
+        rowActions={[
+          { label: '재고 수정', onPress: stock },
+          { label: '상품 수정', onPress: edit },
+        ]}
+      />
+    );
+    expect(flat(screen.getByTestId('list-row-corner')).height).toBe(
+      t.photoSize.lg
+    );
+    expect(flat(screen.getByTestId('list-row-actions'))).toMatchObject({
+      justifyContent: 'flex-end',
+      gap: t.space[2],
+    });
+    expect(
+      flat(screen.getByTestId('list-row-trailing')).alignSelf
+    ).toBeUndefined();
+    await fireEvent.press(screen.getByText('재고 수정'));
+    await fireEvent.press(screen.getByText('상품 수정'));
+    expect(stock).toHaveBeenCalledTimes(1);
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('keeps the centered trailing without buttons', async () => {
+    await render(<ListRow {...row} trailing={toggle} />);
+    expect(screen.queryByTestId('list-row-corner')).toBeNull();
+    expect(screen.queryByTestId('list-row-actions')).toBeNull();
+    expect(flat(screen.getByTestId('list-row-trailing')).alignSelf).toBe(
+      'center'
+    );
   });
 });
