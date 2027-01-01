@@ -52,6 +52,7 @@ const useStyles = makeStyles((t) => ({
   },
   fillOff: { backgroundColor: t.colors.arcMuted },
   note: { marginTop: NOTE_TOP },
+  end: { width: t.switchSize.md.width },
 }));
 
 export function SlotRow({
@@ -93,7 +94,7 @@ export function SlotRow({
       </Text>
       <View style={s.body}>
         <Text numberOfLines={1} tone="title">
-          {`${now}${UNIT} 예약`}
+          {String(now)}
           <Text tone="muted">{` / ${max}${UNIT}`}</Text>
         </Text>
         <View style={s.track}>
@@ -107,14 +108,16 @@ export function SlotRow({
           </Text>
         ) : null}
       </View>
-      {onOpenChange ? (
-        <Switch
-          value={open}
-          onValueChange={onOpenChange}
-          disabled={switchDisabled}
-          accessibilityLabel={`${time} ${switchLabel}`}
-        />
-      ) : null}
+      <View style={s.end}>
+        {onOpenChange ? (
+          <Switch
+            value={open}
+            onValueChange={onOpenChange}
+            disabled={switchDisabled}
+            accessibilityLabel={`${time} ${switchLabel}`}
+          />
+        ) : null}
+      </View>
     </PressableBase>
   );
 }

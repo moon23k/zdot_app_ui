@@ -26,19 +26,19 @@ export type ClaimCardProps = {
 
 const useStyles = makeStyles((t) => ({
   root: {
-    borderRadius: t.radius.xl,
-    overflow: 'hidden',
-    backgroundColor: t.colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.line,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.line,
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[2],
-    paddingHorizontal: t.space[4],
     paddingTop: t.space[3] + t.space[1] / 2,
   },
   title: { flex: 1 },
-  rows: { paddingHorizontal: t.space[4], paddingTop: t.space[1] },
+  rows: { paddingTop: t.space[1] },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

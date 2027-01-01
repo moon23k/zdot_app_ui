@@ -11,7 +11,9 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { IconButton } from '../../components/icon-button/icon-button';
 import { Text } from '../../components/text/text';
+import { CloseGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { timing } from '../../internal/motion';
@@ -55,7 +57,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     borderTopWidth: t.lineWidth.hairline,
     borderTopColor: t.colors.line,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   info: { flex: 1, gap: t.space[1] },
   tools: { paddingHorizontal: 0, gap: 0 },
@@ -182,6 +184,11 @@ export function SelectionBar({
           })
         ) : (
           <>
+            <IconButton
+              icon={CloseGlyph}
+              accessibilityLabel={clearLabel}
+              onPress={onClear}
+            />
             <View style={s.info} accessibilityLiveRegion="polite">
               <Animated.View style={roll}>
                 <Text weight="medium" style={s.count} numberOfLines={1}>
@@ -194,10 +201,6 @@ export function SelectionBar({
                 </Text>
               ) : null}
             </View>
-            <TextActionButton
-              tone="secondary"
-              action={{ label: clearLabel, onPress: onClear }}
-            />
             {buttons.map((action) => (
               <TextActionButton
                 key={action.label}

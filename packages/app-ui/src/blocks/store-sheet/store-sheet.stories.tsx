@@ -10,18 +10,17 @@ import { BellGlyph } from '../../internal/glyphs';
 import { StoreSheet } from './store-sheet';
 
 const COUNTED = [
-  { value: 'sto_1', name: '로마 베이커리', count: 6 },
+  { value: 'sto_1', name: 'Loma', count: 6 },
   { value: 'sto_2', name: '로마 베이커리 연남점', count: 2 },
   { value: 'sto_3', name: '로마 베이커리 성수점' },
 ];
 
 const STORES = [
-  { value: 'sto_1', name: '반품 많은 리빙샵', description: '대표 · f7-claims' },
-  { value: 'sto_2', name: '바닷가 펜션', description: '대표 · f9-stay' },
+  { value: 'sto_1', name: '반품 많은 리빙샵' },
+  { value: 'sto_2', name: '바닷가 펜션' },
   {
     value: 'sto_3',
     name: '팀으로 운영하는 스토어',
-    description: '매니저 · f15-team',
   },
 ];
 

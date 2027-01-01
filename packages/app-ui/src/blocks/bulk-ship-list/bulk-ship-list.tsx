@@ -139,7 +139,6 @@ export function BulkShipList({
               <Field
                 value={row.trackingNo}
                 onChangeText={(v) => onTrackingChange(row.id, v)}
-                placeholder="송장번호"
                 keyboardType="number-pad"
                 inputMode="numeric"
                 autoCorrect={false}

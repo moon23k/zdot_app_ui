@@ -45,36 +45,23 @@ export type SectionBoardProps = {
 const MOVE_LABELS: [string, string] = ['위로 이동', '아래로 이동'];
 const WAIT_LINE = 120;
 
-const rowHeight = (t: Theme) => t.listRow.threeLine;
+const rowHeight = (t: Theme) => t.photoSize.md + t.layout.rowY * 2;
 
-const thumbSize = (t: Theme) => t.space[16];
+const thumbSize = (t: Theme) => t.photoSize.md;
 
 const useStyles = makeStyles((t) => ({
   scroll: { flex: 1 },
   content: { paddingTop: t.space[1], paddingBottom: t.space[4] },
-  card: {
-    marginHorizontal: t.space[4],
-    borderRadius: t.radius.md * 2,
-    backgroundColor: t.colors.surface,
-  },
   row: {
     height: rowHeight(t),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: t.space[3],
+    paddingLeft: t.layout.screenX,
     paddingRight: t.space[1],
     backgroundColor: t.colors.surface,
   },
-  first: {
-    borderTopLeftRadius: t.radius.md * 2,
-    borderTopRightRadius: t.radius.md * 2,
-  },
-  last: {
-    borderBottomLeftRadius: t.radius.md * 2,
-    borderBottomRightRadius: t.radius.md * 2,
-  },
   pressed: { backgroundColor: t.colors.background },
-  lifted: { borderRadius: t.radius.md * 2, boxShadow: t.shadow.lift },
+  lifted: { boxShadow: t.shadow.lift },
   line: {
     position: 'absolute',
     top: 0,
@@ -121,7 +108,6 @@ const useStyles = makeStyles((t) => ({
 type RowProps = {
   item: SectionBoardItem;
   index: number;
-  count: number;
   active: boolean;
   lifted: boolean;
   onPress: (key: string) => void;
@@ -135,7 +121,6 @@ type RowProps = {
 const Row = memo(function SectionRow({
   item,
   index,
-  count,
   active,
   lifted,
   onPress,
@@ -150,9 +135,7 @@ const Row = memo(function SectionRow({
   const hidden = !!item.hidden;
   if (item.pending) {
     return (
-      <View
-        style={[s.row, index === 0 && s.first, index === count - 1 && s.last]}
-      >
+      <View style={s.row}>
         {index > 0 ? <View pointerEvents="none" style={s.line} /> : null}
         <View style={s.main} accessible accessibilityLabel={item.title}>
           <View style={s.thumb}>
@@ -165,7 +148,7 @@ const Row = memo(function SectionRow({
             )}
           </View>
           <View style={s.text}>
-            <Text weight="medium" tone="muted" numberOfLines={1}>
+            <Text weight="regular" tone="muted" numberOfLines={1}>
               {item.title}
             </Text>
             <Skeleton
@@ -183,15 +166,7 @@ const Row = memo(function SectionRow({
     );
   }
   return (
-    <View
-      style={[
-        s.row,
-        index === 0 && s.first,
-        index === count - 1 && s.last,
-        active && s.pressed,
-        lifted && s.lifted,
-      ]}
-    >
+    <View style={[s.row, active && s.pressed, lifted && s.lifted]}>
       {index > 0 && !lifted ? (
         <View pointerEvents="none" style={s.line} />
       ) : null}
@@ -213,7 +188,7 @@ const Row = memo(function SectionRow({
       >
         <View style={[s.thumb, hidden && s.faded]}>{item.thumb}</View>
         <View style={s.text}>
-          <Text weight="medium" numberOfLines={1} style={hidden && s.faded}>
+          <Text weight="regular" numberOfLines={1} style={hidden && s.faded}>
             {item.title}
           </Text>
           {item.snippet ? (
@@ -355,7 +330,7 @@ export function SectionBoard({
         <View
           ref={card}
           collapsable={false}
-          style={[s.card, { paddingBottom: bottomSpace }]}
+          style={{ paddingBottom: bottomSpace }}
         >
           <Sortable.Grid
             data={[...items]}
@@ -378,7 +353,6 @@ export function SectionBoard({
               <Row
                 item={item}
                 index={index}
-                count={items.length}
                 active={item.key === activeKey}
                 lifted={item.key === lifted}
                 onPress={press}

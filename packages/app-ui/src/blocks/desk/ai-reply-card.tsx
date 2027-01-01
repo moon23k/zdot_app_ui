@@ -1,4 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AiMark } from '../../components/ai-mark/ai-mark';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
@@ -31,10 +31,9 @@ const ANSWER_LINES = 2;
 const useStyles = makeStyles((t) => ({
   root: {
     paddingTop: t.space[4],
-    paddingHorizontal: t.space[4],
     paddingBottom: t.space[4],
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.line,
   },
   head: {
     flexDirection: 'row',

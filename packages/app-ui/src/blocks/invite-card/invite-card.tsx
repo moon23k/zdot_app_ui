@@ -1,4 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
 import { StoreAvatar } from '../../components/store-avatar/store-avatar';
 import { Text } from '../../components/text/text';
@@ -23,7 +23,7 @@ const useStyles = makeStyles((t) => ({
   logo: {
     marginTop: -t.space[10],
     borderWidth: t.space[1],
-    borderColor: t.colors.surface,
+    borderColor: t.colors.background,
   },
   name: { marginTop: t.space[4] },
   line: { marginTop: t.space[1] },
@@ -39,11 +39,9 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[3],
-    padding: t.space[3],
-    borderRadius: t.radius.lg,
-    borderWidth: 1,
-    borderColor: t.colors.line,
-    backgroundColor: t.colors.surface,
+    paddingVertical: t.space[3],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.line,
   },
   small: {
     width: t.space[10],

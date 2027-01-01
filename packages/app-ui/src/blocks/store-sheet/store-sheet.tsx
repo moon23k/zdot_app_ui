@@ -11,7 +11,6 @@ import { makeStyles } from '../../utils/styles';
 export type StoreSheetItem = {
   value: string;
   name: string;
-  description?: string;
   count?: number;
   logo?: string | null;
   cover?: string | null;
@@ -33,11 +32,10 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[3],
-    minHeight: t.listRow.twoLine,
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[2],
   },
-  body: { flex: 1, gap: t.space[1] },
+  body: { flex: 1 },
   check: { width: t.iconSize.md, height: t.iconSize.md },
 }));
 
@@ -87,14 +85,9 @@ export function StoreSheet({
                 size="lg"
               />
               <View style={s.body}>
-                <Text variant="bodyLg" weight="medium" numberOfLines={1}>
+                <Text variant="bodyLg" weight="regular" numberOfLines={1}>
                   {store.name}
                 </Text>
-                {store.description ? (
-                  <Text variant="label" tone="muted" numberOfLines={1}>
-                    {store.description}
-                  </Text>
-                ) : null}
               </View>
               {store.count ? (
                 <CountBadge count={store.count} testID="store-sheet-count" />

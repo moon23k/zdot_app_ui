@@ -37,15 +37,13 @@ const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
     paddingVertical: PAD_Y,
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
   },
   summary: { flexDirection: 'row' },
   cell: { flex: 1, minWidth: 0, alignItems: 'center' },
   summaryCell: { gap: t.space[1] / 2, paddingHorizontal: t.space[1] / 2 },
   wrap: { textAlign: 'center' },
   line: { borderLeftWidth: 1, borderLeftColor: t.colors.muted },
-  startCell: { alignItems: 'flex-start', paddingHorizontal: t.layout.screenX },
+  startCell: { alignItems: 'flex-start' },
   figure: {
     maxWidth: '100%',
     flexDirection: 'row',

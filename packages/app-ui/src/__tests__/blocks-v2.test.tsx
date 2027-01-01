@@ -198,7 +198,7 @@ describe('SelectionBar', () => {
     expect(screen.getByText('3개 선택됨')).toBeTruthy();
     expect(screen.queryByText(/최대 50개/)).toBeNull();
     await fireEvent.press(screen.getByText('송장 입력'));
-    await fireEvent.press(screen.getByText('선택 취소'));
+    await fireEvent.press(screen.getByLabelText('선택 취소'));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onClear).toHaveBeenCalledTimes(1);
     await rerender(

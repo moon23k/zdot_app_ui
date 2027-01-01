@@ -136,7 +136,7 @@ export function PreviewTile({
     </View>
   );
   const caption =
-    showLabel && label && kind !== 'text' ? (
+    showLabel && label && kind !== 'text' && kind !== 'add' ? (
       <Text
         variant="caption"
         tone={on ? 'primary' : dim ? 'inverse' : 'muted'}

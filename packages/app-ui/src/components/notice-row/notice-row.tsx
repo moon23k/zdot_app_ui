@@ -22,9 +22,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     minHeight: t.minTouchSize,
     paddingVertical: t.space[4],
-    paddingHorizontal: t.layout.screenX,
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
   },
   dot: {
     width: DOT,

@@ -9,11 +9,10 @@ function Demo() {
   const page = {
     maxWidth: 390,
     padding: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
   const card = {
-    padding: t.space[5],
-    borderRadius: t.radius.xl,
+    paddingVertical: t.space[5],
     backgroundColor: t.colors.surface,
   };
   return (
@@ -64,6 +63,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/StatStrip',
   component: Demo,
 } satisfies Meta<typeof Demo>;
@@ -76,11 +76,10 @@ function LoadingDemo() {
   const page = {
     maxWidth: 390,
     padding: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
   const card = {
-    padding: t.space[5],
-    borderRadius: t.radius.xl,
+    paddingVertical: t.space[5],
     backgroundColor: t.colors.surface,
   };
   return (
