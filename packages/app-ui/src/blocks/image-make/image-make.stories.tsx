@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { demoPhotoIds, demoPhotoList, sample } from '../../__stories__/helpers';
+import { Phone } from '../../__stories__/phone';
 import { makeStyles } from '../../utils/styles';
 import {
   BackgroundRail,
@@ -172,7 +173,7 @@ function Demo() {
 function ViewerDemo() {
   const [index, setIndex] = useState(1);
   return (
-    <View style={useStyles().screen}>
+    <Phone>
       <StudioBar title="AI 이미지" tone="surface" onClose={() => {}} />
       <MakeViewer
         items={RESULTS}
@@ -195,7 +196,7 @@ function ViewerDemo() {
           { key: 'popup', icon: LayoutGlyph, label: '팝업', onPress: () => {} },
         ]}
       />
-    </View>
+    </Phone>
   );
 }
 

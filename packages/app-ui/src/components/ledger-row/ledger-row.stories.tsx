@@ -17,15 +17,14 @@ function Demo() {
   const page = {
     maxWidth: 390,
     paddingBottom: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
-  const card = { marginHorizontal: t.space[4] };
   return (
     <>
       <Section title="내역 줄 · 아이콘 원 + 시각 + 금액(+ 초록 · − 잉크)">
         <View style={page}>
           <ListSection inset={false} title="12월 2일">
-            <FormCard divided style={card}>
+            <FormCard divided>
               <LedgerRow
                 icon={WandGlyph}
                 image={sample(demoPhotoIds.mug, 120, 184).uri}
@@ -44,7 +43,7 @@ function Demo() {
             </FormCard>
           </ListSection>
           <ListSection inset={false} title="12월 1일">
-            <FormCard divided style={card}>
+            <FormCard divided>
               <LedgerRow
                 icon={WandGlyph}
                 title="AI 이미지"
@@ -76,7 +75,7 @@ function Demo() {
       <Section title="청구 내역 · 금액 + 꺾쇠">
         <View style={page}>
           <ListSection inset={false} title="2026년 10월">
-            <FormCard divided style={card}>
+            <FormCard divided>
               <LedgerRow
                 title="몰닷 구독"
                 caption="10월 31일 · 결제 완료"
@@ -102,14 +101,13 @@ function LoadingDemo() {
   const page = {
     maxWidth: 390,
     paddingBottom: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
-  const card = { marginHorizontal: t.space[4] };
   return (
     <Section title="불러오는 중">
       <View style={page}>
         <ListSection inset={false} title="12월 1일">
-          <FormCard divided style={card}>
+          <FormCard divided>
             <LedgerRow loading icon caption />
             <LedgerRow loading icon caption />
             <LedgerRow loading caption end="nav" />
@@ -121,6 +119,7 @@ function LoadingDemo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/LedgerRow',
   component: Demo,
 } satisfies Meta<typeof Demo>;

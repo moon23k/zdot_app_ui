@@ -13,7 +13,7 @@ import { Phone } from '../__stories__/phone';
 import { KitTemplate } from './kit-template';
 
 const brand: KitBrand = {
-  name: '시나로',
+  name: 'Loma',
   colors: {
     main: { hex: '#294C74', name: '다크 데님' },
     secondary: { hex: '#CEE0F7', name: '블루벨' },

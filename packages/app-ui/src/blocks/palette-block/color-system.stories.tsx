@@ -49,7 +49,7 @@ function Detail() {
       >
         <ListSection inset>
           <PaletteCard
-            name="서교 베이커리"
+            name="Loma"
             colors={['#FFFFFF', '#8A4B2A', '#F2E2D8', '#2B1A12']}
           />
         </ListSection>
@@ -70,7 +70,7 @@ const meta = {
   title: 'Blocks/Brand/ColorSystem',
   component: PaletteCard,
   args: {
-    name: '서교 베이커리',
+    name: 'Loma',
     colors: ['#FFFFFF', '#8A4B2A', '#F2E2D8', '#2B1A12'],
   },
 } satisfies Meta<typeof PaletteCard>;

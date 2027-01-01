@@ -14,10 +14,10 @@ import Svg, {
   G,
 } from 'react-native-svg';
 import { haptic } from '../../internal/haptics';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
-import { DeskButton } from './desk-screen';
+import { DeskButton, DeskPanelContext } from './desk-screen';
 import { FloatingCard } from './floating-card';
-import { useUnit } from './stage';
 import { TintedLogo, type Recolor } from './tinted-logo';
 
 export type TuneSliderProps = {
@@ -199,23 +199,27 @@ export type TuneBoardProps = {
   action: ReactNode;
 };
 
-const CURRENT = { width: 150, height: 100 };
-const CHOSEN = { width: 176, height: 116 };
-const CHIP = { width: 60, height: 40 };
 const SWATCH = 12;
 
 const useBoardStyles = makeStyles((t) => ({
   fill: { flex: 1 },
   cards: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: t.space[4],
     paddingHorizontal: t.space[4],
+    paddingTop: t.space[2],
+    paddingBottom: t.space[4],
   },
-  column: { gap: t.space[3] },
-  swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2 },
+  card: { flex: 1, width: '100%' },
+  chip: { flex: 1 },
+  swatch: {
+    position: 'absolute',
+    left: t.space[4],
+    bottom: t.space[4],
+    width: SWATCH,
+    height: SWATCH,
+    borderRadius: SWATCH / 2,
+  },
   pad: { flex: 1, alignSelf: 'stretch', padding: t.space[3] },
   image: { width: '100%', height: '100%' },
   panel: {
@@ -223,13 +227,13 @@ const useBoardStyles = makeStyles((t) => ({
     borderTopLeftRadius: t.radius['2xl'],
     borderTopRightRadius: t.radius['2xl'],
     paddingHorizontal: t.space[4],
-    paddingTop: t.space[5],
-    paddingBottom: t.space[2],
+    paddingTop: t.space[4],
+    paddingBottom: t.space[4],
     gap: t.space[4],
     backgroundColor: t.colors.surface,
     boxShadow: t.shadow.float,
   },
-  chips: { flexDirection: 'row', justifyContent: 'center', gap: t.space[2] },
+  chips: { flexDirection: 'row', gap: t.space[2] },
   logo: { flex: 1, alignSelf: 'stretch' },
 }));
 
@@ -244,35 +248,32 @@ export function TuneBoard({
   onTone,
   action,
 }: TuneBoardProps) {
+  const t = useTheme();
   const s = useBoardStyles();
-  const u = useUnit();
   return (
     <View style={s.fill}>
       <View style={s.cards}>
-        <View style={s.column}>
-          <FloatingCard
-            width={CURRENT.width * u}
-            height={CURRENT.height * u}
-            radius="xl"
-            tint={current.tint}
-            accessibilityLabel={current.label}
-          >
-            <View style={s.pad}>
-              <Image source={{ uri }} resizeMode="contain" style={s.image} />
-            </View>
-          </FloatingCard>
+        <FloatingCard
+          style={s.card}
+          radius="xl"
+          tint={current.tint}
+          accessibilityLabel={current.label}
+        >
+          <View style={s.pad}>
+            <Image source={{ uri }} resizeMode="contain" style={s.image} />
+          </View>
           <View style={[s.swatch, { backgroundColor: current.color }]} />
-        </View>
-        <View style={s.column}>
-          <FloatingCard
-            width={CHOSEN.width * u}
-            height={CHOSEN.height * u}
-            radius="xl"
-            tint={chosen.ground}
-            ground={chosen.ground}
-            selected
-            accessibilityLabel={chosen.label}
-          >
+        </FloatingCard>
+        <FloatingCard
+          style={s.card}
+          radius="xl"
+          tint={chosen.ground}
+          ground={chosen.ground}
+          selected
+          mark={false}
+          accessibilityLabel={chosen.label}
+        >
+          <View style={s.pad}>
             <TintedLogo
               uri={uri}
               mark={current.tint}
@@ -280,38 +281,41 @@ export function TuneBoard({
               ground={chosen.ground}
               style={s.logo}
             />
-          </FloatingCard>
+          </View>
           <View style={[s.swatch, { backgroundColor: chosen.color }]} />
-        </View>
+        </FloatingCard>
       </View>
-      <View style={s.panel}>
-        <TuneSlider {...hue} min={0} max={360} unit="°" />
-        <TuneSlider {...tone} min={1} max={100} />
-        <View style={s.chips}>
-          {tones.map((chip) => (
-            <FloatingCard
-              key={chip.key}
-              width={CHIP.width * u}
-              height={CHIP.height * u}
-              radius="lg"
-              tint={chip.ground}
-              ground={chip.ground}
-              selected={chip.key === toneKey}
-              onPress={() => onTone(chip.key)}
-              accessibilityLabel={chip.label}
-            >
-              <TintedLogo
-                uri={uri}
-                mark={current.tint}
-                ink={chip.ink}
+      <DeskPanelContext.Provider value>
+        <View style={s.panel}>
+          <TuneSlider {...hue} min={0} max={360} unit="°" />
+          <TuneSlider {...tone} min={1} max={100} />
+          <View style={s.chips}>
+            {tones.map((chip) => (
+              <FloatingCard
+                key={chip.key}
+                height={t.photoSize.md}
+                style={s.chip}
+                radius="lg"
+                tint={chip.ground}
                 ground={chip.ground}
-                style={s.logo}
-              />
-            </FloatingCard>
-          ))}
+                selected={chip.key === toneKey}
+                mark={false}
+                onPress={() => onTone(chip.key)}
+                accessibilityLabel={chip.label}
+              >
+                <TintedLogo
+                  uri={uri}
+                  mark={current.tint}
+                  ink={chip.ink}
+                  ground={chip.ground}
+                  style={s.logo}
+                />
+              </FloatingCard>
+            ))}
+          </View>
+          {action}
         </View>
-        {action}
-      </View>
+      </DeskPanelContext.Provider>
     </View>
   );
 }

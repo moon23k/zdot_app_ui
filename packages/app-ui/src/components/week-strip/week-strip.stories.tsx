@@ -75,6 +75,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/WeekStrip',
   component: Demo,
 } satisfies Meta<typeof Demo>;

@@ -1,15 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import type { LoadStatus } from '../theme/contract';
 import { makeStyles } from '../utils/styles';
 
 const useStyles = makeStyles((t) => ({
   section: { gap: t.space[2], marginBottom: t.space[6], maxWidth: 420 },
-  title: {
-    ...t.typography.caption,
-    color: t.colors.mutedForeground,
-    letterSpacing: 0.4,
-  },
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -28,8 +23,7 @@ export function Section({
 }) {
   const s = useStyles();
   return (
-    <View style={s.section}>
-      <Text style={s.title}>{title.toUpperCase()}</Text>
+    <View accessibilityLabel={title} style={s.section}>
       {children}
     </View>
   );
@@ -48,9 +42,9 @@ export const sample = (id: number, w = 600, h = w) => ({
 });
 
 export const demoStore = {
-  name: '카페 온기',
-  industry: '카페 · 서울 성수동',
-  tagline: '매일 아침 볶은 원두로 내리는 한 잔',
+  name: 'Loma',
+  industry: '카페 · 베이커리',
+  tagline: '',
 };
 
 export const demoStoreNames = {

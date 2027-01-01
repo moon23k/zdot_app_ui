@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { sample, Section } from '../../__stories__/helpers';
+import { useTheme } from '../../theme/theme-provider';
 import { PromptBar } from './prompt-bar';
 
 function Demo() {
+  const t = useTheme();
   const [value, setValue] = useState('잎사귀를 조금 줄여 주세요');
   const [attached, setAttached] = useState(true);
   return (
-    <>
+    <View style={{ marginHorizontal: -t.space[4] }}>
       <Section title="첨부 · 크레딧">
         <PromptBar
           value={value}
@@ -59,7 +62,7 @@ function Demo() {
           loading
         />
       </Section>
-    </>
+    </View>
   );
 }
 

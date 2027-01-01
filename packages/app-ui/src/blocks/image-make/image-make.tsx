@@ -469,8 +469,8 @@ export type MakeViewerProps = {
 
 const useViewerStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.surface },
-  page: { flex: 1, justifyContent: 'center' },
-  rail: { flexGrow: 0 },
+  page: { flexShrink: 1, minHeight: 0 },
+  shot: { alignItems: 'center' },
   dots: { paddingVertical: t.space[3] },
   actions: { paddingHorizontal: t.space[3] },
 }));
@@ -486,13 +486,18 @@ export function MakeViewer({
   const t = useTheme();
   const s = useViewerStyles();
   const [width, setWidth] = useState(0);
+  const [room, setRoom] = useState(0);
+  const height = Math.min(room, width / ratio);
   return (
-    <View style={[s.root, { paddingBottom: bottomInset + t.space[3] }]}>
+    <View
+      style={[s.root, { paddingBottom: bottomInset + t.space[3] }]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
       <View
-        style={s.page}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        style={[s.page, { height: width / ratio }]}
+        onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
       >
-        {width > 0 ? (
+        {height > 0 ? (
           <FlatList
             data={items}
             initialScrollIndex={index}
@@ -509,13 +514,14 @@ export function MakeViewer({
               onIndexChange(Math.round(e.nativeEvent.contentOffset.x / width))
             }
             renderItem={({ item }) => (
-              <Image
-                source={{ uri: item.uri }}
-                resizeMode="cover"
-                style={{ width, height: width / ratio }}
-              />
+              <View style={[s.shot, { width }]}>
+                <Image
+                  source={{ uri: item.uri }}
+                  resizeMode="cover"
+                  style={{ width: height * ratio, height }}
+                />
+              </View>
             )}
-            style={s.rail}
           />
         ) : null}
       </View>
@@ -601,7 +607,7 @@ export function ResultThumbs({
           ))}
       {retry && !pending ? (
         <Button
-          variant="ghost"
+          variant="secondary"
           cost={retry.cost}
           onPress={retry.onPress}
           disabled={off}

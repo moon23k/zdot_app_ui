@@ -12,7 +12,7 @@ const useStyles = makeStyles((t) => ({
     width: 390,
     height: 760,
     paddingTop: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   },
 }));
 

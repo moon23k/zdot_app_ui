@@ -64,6 +64,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/PhotoSlots',
   component: Demo,
 } satisfies Meta<typeof Demo>;

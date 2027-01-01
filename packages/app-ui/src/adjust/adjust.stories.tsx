@@ -210,7 +210,7 @@ const lookOf = (l: Readonly<Record<string, number>>): StoreSampleLook => {
 };
 
 const copy = {
-  store: '소담',
+  store: 'Loma',
   headline: '오래 곁에 두는 물건',
   hero: '매일 쓰는\n작은 물건',
   section: '이번 주 새 상품',

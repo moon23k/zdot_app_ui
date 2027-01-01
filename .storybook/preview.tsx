@@ -6,7 +6,12 @@ import {
   defaultThemes,
   makeStyles,
   ThemeProvider,
+  useTheme,
 } from '../packages/app-ui/src';
+import {
+  BleedContext,
+  SurfaceScope,
+} from '../packages/app-ui/src/internal/surface';
 
 const useStyles = makeStyles((t) => ({
   canvas: {
@@ -14,15 +19,27 @@ const useStyles = makeStyles((t) => ({
     padding: t.space[4],
     backgroundColor: t.colors.background,
   },
+  plain: { backgroundColor: t.colors.surface },
 }));
 
-function Canvas({ children }: { children: ReactNode }) {
-  return <View style={useStyles().canvas}>{children}</View>;
+function Canvas({ plain, children }: { plain: boolean; children: ReactNode }) {
+  const s = useStyles();
+  const t = useTheme();
+  if (!plain) return <View style={s.canvas}>{children}</View>;
+  return (
+    <SurfaceScope surface="plain">
+      <View style={[s.canvas, s.plain]}>
+        <BleedContext.Provider value={t.space[4]}>
+          {children}
+        </BleedContext.Provider>
+      </View>
+    </SurfaceScope>
+  );
 }
 
-const withTheme: Decorator = (Story, { globals }) => (
+const withTheme: Decorator = (Story, { globals, parameters }) => (
   <ThemeProvider themes={defaultThemes} colorScheme={globals.scheme}>
-    <Canvas>
+    <Canvas plain={parameters.stage === 'plain'}>
       <Story />
     </Canvas>
   </ThemeProvider>

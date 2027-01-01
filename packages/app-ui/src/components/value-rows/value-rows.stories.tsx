@@ -21,6 +21,7 @@ const listRows = [
 ];
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/ValueRows',
   component: ValueRows,
   args: { rows },

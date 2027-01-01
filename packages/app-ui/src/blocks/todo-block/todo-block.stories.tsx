@@ -12,7 +12,7 @@ function Page({ children }: { children: ReactNode }) {
   const page = {
     maxWidth: 390,
     padding: t.space[4],
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   };
   return <View style={page}>{children}</View>;
 }
@@ -57,6 +57,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Blocks/TodoBlock',
   component: Demo,
 } satisfies Meta<typeof Demo>;

@@ -16,6 +16,15 @@ export { renderIcon } from './internal/icon';
 export { setHaptics, type HapticKind } from './internal/haptics';
 export { useRefreshSource, type RefreshSource } from './internal/refresh';
 export {
+  ScrollScope,
+  scrollToTop,
+  useScrollEdge,
+  useScrollReport,
+  type ScrollEdge,
+  type ScrollReportOptions,
+  type Scroller,
+} from './internal/scroll-signal';
+export {
   BackdropView,
   type Backdrop,
   type BackdropViewProps,
@@ -38,8 +47,10 @@ export {
   LinkGlyph,
   MenuGlyph,
   MessageGlyph,
+  OrderGlyph,
   PaletteGlyph,
   PersonGlyph,
+  PersonLineGlyph,
   PhoneGlyph,
   PlusGlyph,
   ReceiptGlyph,
@@ -76,6 +87,8 @@ export {
   WalletGlyph,
   GripGlyph,
   EyeOffGlyph,
+  CircleXGlyph,
+  CreditGlyph,
   TrashGlyph,
   FolderGlyph,
   FolderPlusGlyph,
@@ -121,6 +134,7 @@ export * from './components/calendar';
 export * from './components/chip-group';
 export * from './components/dialog';
 export * from './components/dropdown-menu';
+export * from './components/empty-slots';
 export * from './components/empty-state';
 export * from './components/field';
 export * from './components/fill-field';
@@ -194,7 +208,9 @@ export * from './components/order-photo-card';
 export * from './components/headline';
 export * from './components/item-line';
 export * from './components/preview-row';
+export * from './components/column-pager';
 export * from './components/count-tabs';
+export * from './components/tab-pager';
 export * from './components/sort-menu';
 export * from './components/photo-slots';
 export * from './components/coupon-ticket';

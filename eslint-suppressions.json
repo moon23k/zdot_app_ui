@@ -171,11 +171,6 @@
       "count": 1
     }
   },
-  "packages/app-ui/src/blocks/detail-studio/thumb-row.tsx": {
-    "local/number-side": {
-      "count": 2
-    }
-  },
   "packages/app-ui/src/blocks/done-sheet/done-sheet.tsx": {
     "local/number-side": {
       "count": 4
@@ -231,12 +226,7 @@
   },
   "packages/app-ui/src/blocks/logo-desk/tune-board.tsx": {
     "local/number-side": {
-      "count": 13
-    }
-  },
-  "packages/app-ui/src/blocks/mockup-strip/mockup-strip.tsx": {
-    "local/number-side": {
-      "count": 2
+      "count": 7
     }
   },
   "packages/app-ui/src/blocks/oauth-buttons/oauth-buttons.tsx": {
@@ -457,11 +447,6 @@
       "count": 2
     }
   },
-  "packages/app-ui/src/components/order-photo-card/order-photo-card.tsx": {
-    "local/number-const": {
-      "count": 5
-    }
-  },
   "packages/app-ui/src/components/payment-card-face/payment-card-face.tsx": {
     "local/number-const": {
       "count": 1
@@ -566,11 +551,6 @@
     },
     "local/number-side": {
       "count": 3
-    }
-  },
-  "packages/app-ui/src/components/wizard-steps/wizard-steps.tsx": {
-    "local/number-side": {
-      "count": 1
     }
   },
   "packages/app-ui/src/internal/checker.tsx": {

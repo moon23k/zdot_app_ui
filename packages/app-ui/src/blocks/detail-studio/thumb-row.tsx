@@ -23,8 +23,6 @@ export type ThumbRowProps = {
   addDisabled?: boolean;
 };
 
-const REMOVE = 20;
-
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   tile: {
@@ -37,11 +35,11 @@ const useStyles = makeStyles((t) => ({
   photo: { width: '100%', height: '100%', borderRadius: t.radius.md },
   remove: {
     position: 'absolute',
-    top: t.space[1],
-    right: t.space[1],
-    width: REMOVE,
-    height: REMOVE,
-    borderRadius: REMOVE / 2,
+    top: 0,
+    right: 0,
+    width: t.space[4],
+    height: t.space[4],
+    borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: t.colors.surface,
@@ -88,12 +86,12 @@ export function ThumbRow({
           {item.onRemove ? (
             <PressableBase
               onPress={item.onRemove}
-              hitSlop={(t.minTouchSize - REMOVE) / 2}
+              hitSlop={(t.minTouchSize - t.space[4]) / 2}
               accessibilityRole="button"
               accessibilityLabel={`${item.accessibilityLabel} 삭제`}
               style={s.remove}
             >
-              <CloseGlyph color={t.icon.default} size={t.iconSize.sm} />
+              <CloseGlyph color={t.icon.default} size={t.space[2]} />
             </PressableBase>
           ) : null}
         </View>

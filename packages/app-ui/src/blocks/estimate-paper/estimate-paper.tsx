@@ -48,8 +48,9 @@ const useStyles = makeStyles((t) => ({
   },
   full: { width: '100%' },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  names: { flex: 1, minWidth: 0 },
   store: { flexShrink: 1 },
-  number: { flexGrow: 1, flexShrink: 0, textAlign: 'right' },
+  number: { flexShrink: 0 },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -86,20 +87,22 @@ export function EstimatePaper({
             <LogoTile uri={logo} size={LOGO} lifted={false} />
           </LeadSlot>
         ) : null}
-        <Text
-          variant="label"
-          weight="medium"
-          tone="title"
-          numberOfLines={2}
-          style={s.store}
-        >
-          {store}
-        </Text>
-        {number ? (
-          <Text variant="caption" tone="muted" style={s.number}>
-            {number}
+        <View style={s.names}>
+          <Text
+            variant="label"
+            weight="medium"
+            tone="title"
+            numberOfLines={2}
+            style={s.store}
+          >
+            {store}
           </Text>
-        ) : null}
+          {number ? (
+            <Text variant="caption" tone="muted" style={s.number}>
+              {number}
+            </Text>
+          ) : null}
+        </View>
       </View>
       <Text variant="bodyLg" weight="medium" tone="title">
         {title}

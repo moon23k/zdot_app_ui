@@ -37,9 +37,11 @@ function Demo() {
   );
 }
 
-const meta = { title: 'Templates/10 안내', component: Demo } satisfies Meta<
-  typeof Demo
->;
+const meta = {
+  parameters: { stage: 'plain' },
+  title: 'Templates/10 안내',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
 export default meta;
 
 export const Variants: StoryObj<typeof meta> = {};

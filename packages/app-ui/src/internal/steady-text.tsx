@@ -1,12 +1,7 @@
-import {
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type TextStyle,
-} from 'react-native';
+import { Text, View, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { useTheme } from '../theme/theme-provider';
+import { makeStyles } from '../utils/styles';
 
 export type SteadyTextProps = {
   children: string;
@@ -16,10 +11,17 @@ export type SteadyTextProps = {
   animatedStyle?: StyleProp<AnimatedStyle<TextStyle>>;
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   ghost: { opacity: 0 },
-  over: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
-});
+  over: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: -t.space[1],
+    right: -t.space[1],
+  },
+  center: { textAlign: 'center' },
+}));
 
 export function SteadyText({
   children,
@@ -29,6 +31,7 @@ export function SteadyText({
   animatedStyle,
 }: SteadyTextProps) {
   const t = useTheme();
+  const styles = useStyles();
   return (
     <View>
       <Text
@@ -40,13 +43,15 @@ export function SteadyText({
       >
         {children}
       </Text>
-      <Animated.Text
-        numberOfLines={1}
-        maxFontSizeMultiplier={t.maxFontScale}
-        style={[style, styles.over, selected && strongStyle, animatedStyle]}
-      >
-        {children}
-      </Animated.Text>
+      <View pointerEvents="none" style={styles.over}>
+        <Animated.Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={[style, styles.center, selected && strongStyle, animatedStyle]}
+        >
+          {children}
+        </Animated.Text>
+      </View>
     </View>
   );
 }

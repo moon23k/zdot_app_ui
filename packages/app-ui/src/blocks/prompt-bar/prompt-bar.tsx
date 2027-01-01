@@ -10,6 +10,7 @@ import {
 import {
   ActivityIndicator,
   Keyboard,
+  ScrollView,
   TextInput,
   View,
   type ImageSourcePropType,
@@ -23,7 +24,7 @@ import { Text } from '../../components/text/text';
 import {
   CaretDownGlyph,
   CloseGlyph,
-  GridGlyph,
+  ImagesGlyph,
   PlusGlyph,
   WandGlyph,
 } from '../../internal/glyphs';
@@ -137,12 +138,13 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
     paddingBottom: t.space[2],
   },
+  pillRow: { alignItems: 'center', gap: t.space[1] },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.space[1],
     height: t.buttonSize.sm,
-    paddingHorizontal: t.space[3],
+    paddingHorizontal: t.space[2],
     borderRadius: t.radius.full,
     borderWidth: t.lineWidth.hairline,
     borderColor: t.colors.border,
@@ -154,6 +156,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.sm / 2,
   },
   grow: { flex: 1 },
+  cost: { flexShrink: 0 },
   send: {
     width: t.space[10],
     height: t.space[10],
@@ -273,54 +276,70 @@ export function PromptBar({
     <View style={[s.root, { paddingBottom: t.space[2] + bottomInset }, style]}>
       {ratio || count || look || cost ? (
         <View style={s.pills}>
-          {ratio ? (
-            <Pill
-              label={ratio.label}
-              title={ratio.title ?? '비율'}
-              open={ratio.open}
-              disabled={disabled}
-              onPress={ratio.onPress}
-              icon={
-                <RatioShape
-                  ratio={ratio.value}
-                  color={ratio.open ? t.colors.primary : t.icon.default}
+          {ratio || count || look ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={s.pillRow}
+              style={s.grow}
+            >
+              {ratio ? (
+                <Pill
+                  label={ratio.label}
+                  title={ratio.title ?? '비율'}
+                  open={ratio.open}
+                  disabled={disabled}
+                  onPress={ratio.onPress}
+                  icon={
+                    <RatioShape
+                      ratio={ratio.value}
+                      color={ratio.open ? t.colors.primary : t.icon.default}
+                    />
+                  }
                 />
-              }
-            />
-          ) : null}
-          {count ? (
-            <Pill
-              label={count.label}
-              title={count.title ?? '장수'}
-              open={count.open}
-              disabled={disabled}
-              onPress={count.onPress}
-              icon={
-                <GridGlyph
-                  color={count.open ? t.colors.primary : t.icon.default}
-                  size={t.iconSize.sm}
+              ) : null}
+              {count ? (
+                <Pill
+                  label={count.label}
+                  title={count.title ?? '장수'}
+                  open={count.open}
+                  disabled={disabled}
+                  onPress={count.onPress}
+                  icon={
+                    <ImagesGlyph
+                      color={count.open ? t.colors.primary : t.icon.default}
+                      size={t.iconSize.sm}
+                    />
+                  }
                 />
-              }
-            />
-          ) : null}
-          {look ? (
-            <Pill
-              label={look.label}
-              title={look.title ?? '스타일'}
-              open={look.open}
-              disabled={disabled}
-              onPress={look.onPress}
-              icon={
-                <WandGlyph
-                  color={look.open ? t.colors.primary : t.icon.default}
-                  size={t.iconSize.sm}
+              ) : null}
+              {look ? (
+                <Pill
+                  label={look.label}
+                  title={look.title ?? '스타일'}
+                  open={look.open}
+                  disabled={disabled}
+                  onPress={look.onPress}
+                  icon={
+                    <WandGlyph
+                      color={look.open ? t.colors.primary : t.icon.default}
+                      size={t.iconSize.sm}
+                    />
+                  }
                 />
-              }
-            />
-          ) : null}
-          <View style={s.grow} />
+              ) : null}
+            </ScrollView>
+          ) : (
+            <View style={s.grow} />
+          )}
           {cost && !off ? (
-            <Text variant="eyebrow" tone="muted">
+            <Text
+              variant="eyebrow"
+              tone="muted"
+              numberOfLines={1}
+              style={s.cost}
+            >
               {`${creditText(cost)} 크레딧`}
             </Text>
           ) : null}

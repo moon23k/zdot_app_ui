@@ -37,10 +37,8 @@ const useStyles = makeStyles((t) => ({
   },
   row: { flexDirection: 'row', gap: t.space[2] },
   side: { flexShrink: 1, gap: t.space[1] },
-  thread: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[1] },
+  thread: { width: BUBBLE, maxWidth: '100%', gap: t.space[1] },
   bubble: {
-    width: BUBBLE,
-    flexShrink: 1,
     overflow: 'hidden',
     borderTopLeftRadius: t.radius.sm - t.space[1] / 2,
     borderTopRightRadius: t.radius.lg + t.space[1] / 2,
@@ -48,6 +46,7 @@ const useStyles = makeStyles((t) => ({
     borderBottomRightRadius: t.radius.lg + t.space[1] / 2,
     backgroundColor: t.colors.surface,
   },
+  time: { alignSelf: 'flex-end' },
   image: { width: '100%', height: IMAGE, backgroundColor: t.colors.tile },
   body: {
     paddingTop: t.space[3],
@@ -179,7 +178,12 @@ export function AlimtalkPreview({
               ) : null}
             </View>
             {time ? (
-              <Text variant="micro" tone="secondary">
+              <Text
+                variant="micro"
+                tone="secondary"
+                numberOfLines={1}
+                style={s.time}
+              >
                 {time}
               </Text>
             ) : null}

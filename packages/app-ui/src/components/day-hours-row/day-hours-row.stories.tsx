@@ -31,6 +31,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/DayHoursRow',
   component: Demo,
 } satisfies Meta<typeof Demo>;

@@ -21,7 +21,7 @@ function Demo({ start }: { start: 'save' | 'two' | 'scroll' }) {
       </Button>
       <Sheet open={open === 'save'} onOpenChange={close} title="배송지">
         <SheetSave primaryAction={{ label: '저장', onPress: close }}>
-          <Field label="이름" value="카페 온기" />
+          <Field label="이름" value="Loma" />
           <Field label="연락처" value="010-0000-0000" />
           <SheetDeleteRow onPress={close} />
         </SheetSave>

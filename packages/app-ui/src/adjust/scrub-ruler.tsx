@@ -33,7 +33,7 @@ const useStyles = makeStyles((t) => ({
   ticks: {
     position: 'absolute',
     top: t.space[2],
-    left: '50%',
+    left: 0,
     flexDirection: 'row',
     alignItems: 'flex-end',
   },
@@ -50,13 +50,12 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.sm,
     backgroundColor: t.colors.primary,
   },
-  ends: {
+  strip: { position: 'absolute', top: 0, bottom: 0, left: '50%' },
+  end: {
     position: 'absolute',
-    left: 0,
-    right: 0,
     bottom: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    width: t.space[8] * 2,
+    alignItems: 'center',
   },
 }));
 
@@ -140,21 +139,26 @@ export function ScrubRuler({
     >
       <View
         style={[
-          s.ticks,
-          { transform: [{ translateX: -(value - min) * step - TICK / 2 }] },
+          s.strip,
+          {
+            width: (max - min) * step + TICK,
+            transform: [{ translateX: -(value - min) * step - TICK / 2 }],
+          },
         ]}
       >
-        {ticks}
+        <View style={s.ticks}>{ticks}</View>
+        <View style={[s.end, { left: TICK / 2 - step }]}>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {startLabel ?? ''}
+          </Text>
+        </View>
+        <View style={[s.end, { right: TICK / 2 - step }]}>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {endLabel ?? ''}
+          </Text>
+        </View>
       </View>
       <View style={s.needle} />
-      <View style={s.ends}>
-        <Text variant="caption" tone="muted">
-          {startLabel ?? ''}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {endLabel ?? ''}
-        </Text>
-      </View>
     </View>
   );
 }

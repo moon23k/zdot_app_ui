@@ -183,9 +183,9 @@ function Messages() {
         <DeskMessage
           avatar={{
             uri: sample(demoPhotoIds.cafe, 200).uri,
-            name: '서교 베이커리',
+            name: 'Loma',
           }}
-          body="사장님 안녕하세요, 서교 베이커리예요"
+          body="사장님 안녕하세요, Loma예요"
           time="17:50"
         />
         <DeskMessage
@@ -269,6 +269,7 @@ function LoadingLines() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Blocks/Desk',
   component: Rows,
 } satisfies Meta<typeof Rows>;

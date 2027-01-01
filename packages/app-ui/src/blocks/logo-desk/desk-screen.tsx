@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { createContext, useContext, useRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   PanResponder,
@@ -152,6 +152,8 @@ export type DeskButtonProps = {
   loading?: boolean;
 };
 
+export const DeskPanelContext = createContext(false);
+
 const ACCENT = 60;
 const COST_MIN = 116;
 
@@ -162,6 +164,7 @@ const useButtonStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
   },
   cost: { alignSelf: 'center', minWidth: COST_MIN },
+  wide: { alignSelf: 'stretch' },
 }));
 
 export function DeskButton({
@@ -174,6 +177,7 @@ export function DeskButton({
 }: DeskButtonProps) {
   const t = useTheme();
   const s = useButtonStyles();
+  const panel = useContext(DeskPanelContext);
   const off = disabled || loading;
   const glow = `${t.shadow.float}, ${tintShadow(t.shadow.tint, t.colors.primary)}`;
   if (kind === 'cost') {
@@ -184,14 +188,15 @@ export function DeskButton({
         disabled={disabled}
         loading={loading}
         onPress={onPress}
-        style={s.cost}
+        style={panel ? s.wide : s.cost}
       >
         {label}
       </Button>
     );
   }
   const accent = kind === 'accent' && !off;
-  const size = kind === 'accent' ? ACCENT : t.buttonSize.lg;
+  const quiet = panel ? t.buttonSize.md : t.buttonSize.lg;
+  const size = kind === 'accent' ? ACCENT : quiet;
   return (
     <PressableBase
       accessibilityRole="button"
@@ -199,6 +204,7 @@ export function DeskButton({
       accessibilityState={{ disabled: off, busy: loading }}
       disabled={off}
       feedback="small"
+      touchHeight={size}
       onPress={onPress}
       style={[
         s.round,
@@ -220,7 +226,7 @@ export function DeskButton({
           color={
             accent ? t.icon.onAccent : off ? t.icon.disabled : t.icon.strong
           }
-          size={t.iconSize.lg}
+          size={panel ? t.iconSize.md : t.iconSize.lg}
         />
       ) : null}
     </PressableBase>

@@ -21,6 +21,7 @@ import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { blankBar } from '../../theme/base';
 import { useTheme } from '../../theme/theme-provider';
 import type { ThemeTokens, TypographyKey } from '../../types';
+import { gradientStyle } from '../../utils/styles';
 
 export type SkeletonShape = 'text' | 'media' | 'circle' | 'badge';
 
@@ -138,10 +139,10 @@ function Bar({
         <Animated.View
           style={[
             styles.band,
-            {
-              width: span,
-              experimental_backgroundImage: `linear-gradient(90deg, transparent, ${t.colors.surface}, transparent)`,
-            },
+            { width: span },
+            gradientStyle(
+              `linear-gradient(90deg, transparent, ${t.colors.surface}, transparent)`
+            ),
             band,
           ]}
         />
