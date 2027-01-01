@@ -24,3 +24,10 @@ export function apart(
 ): number {
   return visible - lead(t, above) - lead(t, below);
 }
+
+export function belowHeader(
+  t: Pick<ThemeTokens, 'typography' | 'layout' | 'headerHeight'>
+): number {
+  const slack = t.headerHeight - textBox(t.typography.title.fontSize);
+  return t.layout.visible.row - Math.round(slack / 2);
+}

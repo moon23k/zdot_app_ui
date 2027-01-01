@@ -32,6 +32,8 @@ export function useScreenSurface(): Surface | null {
 
 export const BleedContext = createContext(0);
 
+export const LiftContext = createContext(true);
+
 export const StackGapContext = createContext(0);
 
 export type LeadMark = (inset: number) => () => void;
@@ -46,7 +48,7 @@ export function useLeadInset(inset: number, on: boolean) {
   );
 }
 
-export function LeadRoot({ children }: { children: ReactNode }) {
+export function useLeadMark() {
   const [insets, setInsets] = useState<{ id: number; inset: number }[]>([]);
   const next = useRef(0);
   const mark = useCallback<LeadMark>((inset) => {
@@ -54,9 +56,19 @@ export function LeadRoot({ children }: { children: ReactNode }) {
     setInsets((all) => [...all, { id, inset }]);
     return () => setInsets((all) => all.filter((item) => item.id !== id));
   }, []);
-  const pull = insets[0]?.inset ?? 0;
+  return [insets[0]?.inset ?? 0, mark] as const;
+}
+
+export function LeadRoot({
+  grow = false,
+  children,
+}: {
+  grow?: boolean;
+  children: ReactNode;
+}) {
+  const [pull, mark] = useLeadMark();
   return (
-    <View style={pull ? { marginTop: -pull } : null}>
+    <View style={[grow ? GROW : null, pull ? { marginTop: -pull } : null]}>
       {flatten(children).map((item, i) => (
         <LeadContext.Provider key={item.key} value={i === 0 ? mark : null}>
           {item.node}
@@ -81,14 +93,20 @@ export function useSectionLevel(): SectionMark | null {
   return useSurface() === 'plain' ? mark : null;
 }
 
-export function useSectionMark(on: boolean): boolean {
-  const mark = useSectionLevel();
-  const active = on && mark !== null;
-  useLayoutEffect(
-    () => (active && mark ? mark(true) : undefined),
-    [active, mark]
-  );
-  return active;
+export const GroupGapContext = createContext<number | null>(null);
+
+export function useGroupGap(): number {
+  const { group } = useTheme().layout.visible;
+  const own = useContext(GroupGapContext);
+  const overlay = useContext(OverlayShown);
+  return overlay === null ? (own ?? group) : group;
+}
+
+export function useGroupLead(on: boolean): number {
+  const group = useGroupGap();
+  const plain = useSurface() === 'plain';
+  useLeadInset(group, on && plain);
+  return on ? group : 0;
 }
 
 export function flatten(
@@ -121,7 +139,7 @@ export function useGroupMark(
   onGroup: (id: string, by: number) => void,
   parent: LeadMark | null
 ): LeadMark {
-  const group = useTheme().layout.visible.group;
+  const group = useGroupGap();
   return useCallback<LeadMark>(
     (inset) => {
       const counted = inset === group;
@@ -191,11 +209,7 @@ type Slot = { count: number; lead: number };
 
 const EMPTY: Slot = { count: 0, lead: 0 };
 
-export function useSectionSlots(
-  children: ReactNode,
-  root = false,
-  join = false
-) {
+export function useSectionSlots(children: ReactNode, root = false) {
   const t = useTheme();
   const parent = useSectionLevel();
   const [tally, addGroup] = useTally();
@@ -231,10 +245,6 @@ export function useSectionSlots(
     () => (stacked && parent ? parent(lead) : undefined),
     [stacked, lead, parent]
   );
-  const joined =
-    join &&
-    items.some((item) => (tally[item.key] ?? 0) > 1) &&
-    items.every((item, i) => i === 0 || !!tally[item.key]);
   const nodes =
     parent === null
       ? children
@@ -245,14 +255,14 @@ export function useSectionSlots(
               first={i === 0}
               follows={items.slice(0, i).some((prev) => tally[prev.key])}
               count={tally[item.key] ?? 0}
-              gap={root || joined ? 0 : t.layout.groupGap}
+              gap={root ? 0 : t.layout.groupGap}
               onGroup={addGroup}
             >
               {item.node}
             </GroupSlot>
           </SectionContext.Provider>
         ));
-  return { stacked, lead, joined, nodes };
+  return { stacked, lead, nodes };
 }
 
 const GROW = { flexGrow: 1 } as const;

@@ -9,7 +9,7 @@ function Demo() {
       preview={<View />}
       saveAction={{ label: '저장', onPress: () => {} }}
     >
-      <ListRow title="안내 문구" />
+      <ListRow title="한 줄 소개" end="sheet" onPress={() => {}} />
     </SplitPreviewTemplate>
   );
 }

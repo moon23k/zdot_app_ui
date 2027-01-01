@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react-native';
 import type { ReactElement, ReactNode } from 'react';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import {
   Field,
   FormCard,
@@ -12,6 +13,25 @@ import {
   type FieldProps,
   type ValueListRow,
 } from '../index';
+
+type Drawn = {
+  type: string;
+  props: Record<string, unknown>;
+  children: (Drawn | string)[] | null;
+};
+
+const visibleTree = (node: Drawn | string): (Drawn | string)[] => {
+  if (typeof node === 'string') return [node];
+  const children = (node.children ?? []).flatMap(visibleTree);
+  const { style, ...props } = node.props;
+  const { gap, ...look } = StyleSheet.flatten(style as ViewStyle) ?? {};
+  const blank =
+    (node.type === 'View' || !node.type) &&
+    Object.keys(props).every((key) => key === 'onLayout') &&
+    !Object.keys(look).length &&
+    (!gap || (node.children ?? []).length < 2);
+  return blank ? children : [{ ...node, children }];
+};
 
 const text = (node: unknown) =>
   JSON.stringify(node, (key, value: unknown) =>
@@ -26,7 +46,12 @@ async function draw(node: ReactElement, scheme: 'light' | 'dark' = 'light') {
   const view = await render(
     <ThemeProvider colorScheme={scheme}>{node}</ThemeProvider>
   );
-  const out = text(view.toJSON());
+  const out = text(
+    [view.toJSON()]
+      .flat()
+      .filter(Boolean)
+      .flatMap((item) => visibleTree(item as Drawn))
+  );
   await view.unmount();
   return out;
 }

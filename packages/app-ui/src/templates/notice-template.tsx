@@ -18,6 +18,7 @@ import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
+import { BleedContext, SurfaceScope } from '../internal/surface';
 import {
   ActionButton,
   HeaderIconButton,
@@ -136,76 +137,90 @@ export function NoticeTemplate({
       </RevealSlot>
     );
   const content = children ? (
-    <View style={bleed ? undefined : s.pad}>{children}</View>
+    <View style={bleed ? undefined : s.pad}>
+      <BleedContext.Provider value={bleed ? 0 : t.layout.screenX}>
+        {children}
+      </BleedContext.Provider>
+    </View>
   ) : null;
   return (
-    <RevealScope>
-      <View
-        style={[s.root, { paddingTop: topInset }]}
-        accessibilityState={status ? { busy: status === 'loading' } : undefined}
-      >
-        <View style={s.header}>
-          {onClose ? (
-            <HeaderIconButton
-              icon={CloseGlyph}
-              label={closeLabel}
-              onPress={onClose}
-            />
-          ) : null}
-        </View>
-        <ScrollView contentContainerStyle={[s.body, center && s.center]}>
-          {heading}
-          {status === undefined ? (
-            content
-          ) : status === 'error' ? (
-            <View style={s.pad}>
-              <EmptyState
-                variant="error"
-                title={errorText}
-                action={
-                  onRetry ? { label: '다시 시도', onPress: onRetry } : undefined
-                }
-              />
-            </View>
-          ) : (
-            <Settle
-              loading={status === 'loading'}
-              skeleton={
-                <View style={s.pad}>{skeleton ?? <Skeleton lines={3} />}</View>
-              }
-            >
-              {content}
-            </Settle>
-          )}
-        </ScrollView>
-        {primaryAction ? (
-          <View
-            style={[
-              s.footer,
-              { paddingBottom: t.layout.footerBottom + bottomInset },
-            ]}
-          >
-            {consent ? (
-              <Checkbox
-                label={consent.label}
-                value={consent.value}
-                onValueChange={consent.onValueChange}
+    <SurfaceScope surface="plain">
+      <RevealScope>
+        <View
+          style={[s.root, { paddingTop: topInset }]}
+          accessibilityState={
+            status ? { busy: status === 'loading' } : undefined
+          }
+        >
+          <View style={s.header}>
+            {onClose ? (
+              <HeaderIconButton
+                icon={CloseGlyph}
+                label={closeLabel}
+                onPress={onClose}
               />
             ) : null}
-            <SplitActions
-              ghost={ButtonGhost}
-              primaryAction={primaryAction}
-              secondaryAction={secondaryAction}
-              render={(action, second) => (
-                <ActionButton
-                  action={action}
-                  variant={second ? 'ghost' : undefined}
-                />
-              )}
-            />
           </View>
-        ) : null}
-      </View>
-    </RevealScope>
+          <ScrollView contentContainerStyle={[s.body, center && s.center]}>
+            {heading}
+            {status === undefined ? (
+              content
+            ) : status === 'error' ? (
+              <View style={s.pad}>
+                <EmptyState
+                  variant="error"
+                  title={errorText}
+                  action={
+                    onRetry
+                      ? { label: '다시 시도', onPress: onRetry }
+                      : undefined
+                  }
+                />
+              </View>
+            ) : (
+              <Settle
+                loading={status === 'loading'}
+                skeleton={
+                  <View style={s.pad}>
+                    <BleedContext.Provider value={t.layout.screenX}>
+                      {skeleton ?? <Skeleton lines={3} />}
+                    </BleedContext.Provider>
+                  </View>
+                }
+              >
+                {content}
+              </Settle>
+            )}
+          </ScrollView>
+          {primaryAction ? (
+            <View
+              style={[
+                s.footer,
+                { paddingBottom: t.layout.footerBottom + bottomInset },
+              ]}
+            >
+              {consent ? (
+                <Checkbox
+                  label={consent.label}
+                  value={consent.value}
+                  onValueChange={consent.onValueChange}
+                />
+              ) : null}
+              <SplitActions
+                ghost={ButtonGhost}
+                primaryAction={primaryAction}
+                secondaryAction={secondaryAction}
+                render={(action, second) => (
+                  <ActionButton
+                    action={action}
+                    variant={second ? 'secondary' : undefined}
+                  />
+                )}
+              />
+            </View>
+          ) : null}
+        </View>
+      </RevealScope>
+    </SurfaceScope>
   );
 }

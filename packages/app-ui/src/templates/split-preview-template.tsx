@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useTemplateRefresh } from '../internal/refresh';
+import { LeadRoot, SectionRoot, SurfaceScope } from '../internal/surface';
 import { useScreenInsets } from '../theme/inset-provider';
+import { useTheme } from '../theme/theme-provider';
 import { makeStyles } from '../utils/styles';
 import { BottomBar, type TemplateAction } from './parts';
 
@@ -22,7 +24,7 @@ const useStyles = makeStyles((t) => ({
     marginHorizontal: t.layout.screenX,
     overflow: 'hidden',
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   panel: { flex: 1 },
   content: {
@@ -40,22 +42,30 @@ export function SplitPreviewTemplate({
   children,
 }: SplitPreviewTemplateProps) {
   const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
+  const t = useTheme();
   const s = useStyles();
   const refresh = useTemplateRefresh(refreshing, onRefresh);
   return refresh.scope(
-    <KeyboardAvoidingView behavior="padding" style={s.root}>
-      <View style={s.stage}>{preview}</View>
-      <ScrollView
-        style={s.panel}
-        contentContainerStyle={s.content}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={refresh.control}
-      >
-        {children}
-      </ScrollView>
-      {saveAction ? (
-        <BottomBar primaryAction={saveAction} bottomInset={bottomInset} />
-      ) : null}
-    </KeyboardAvoidingView>
+    <SurfaceScope surface="plain">
+      <KeyboardAvoidingView behavior="padding" style={s.root}>
+        <View style={s.stage}>{preview}</View>
+        <ScrollView
+          style={s.panel}
+          contentContainerStyle={[
+            s.content,
+            !saveAction && { paddingBottom: t.layout.groupGap + bottomInset },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={refresh.control}
+        >
+          <LeadRoot>
+            <SectionRoot pull>{children}</SectionRoot>
+          </LeadRoot>
+        </ScrollView>
+        {saveAction ? (
+          <BottomBar primaryAction={saveAction} bottomInset={bottomInset} />
+        ) : null}
+      </KeyboardAvoidingView>
+    </SurfaceScope>
   );
 }

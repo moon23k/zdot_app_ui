@@ -14,16 +14,18 @@ import {
 } from '../../internal/flush-row';
 import {
   BleedContext,
+  LiftContext,
   SectionContext,
   StackGapContext,
   SurfaceContext,
   LeadContext,
   flatten,
-  useLeadInset,
+  useGroupLead,
   useSectionLevel,
   useSurface,
 } from '../../internal/surface';
 import { VisibleStack } from '../../internal/edge';
+import { OverlayShown } from '../../internal/overlay';
 import { apart } from '../../theme/rhythm';
 import { SectionHead } from '../../internal/section-head';
 import { useTheme } from '../../theme/theme-provider';
@@ -46,7 +48,8 @@ export type FormCardProps = {
   divided?: boolean;
   fill?: 'surface' | 'background';
   footer?: FormCardFooter;
-  children: ReactNode;
+  joined?: boolean;
+  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -67,15 +70,28 @@ const useStyles = makeStyles((t) => ({
   card: {
     paddingHorizontal: t.layout.screenX,
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
   },
   footed: { overflow: 'hidden' },
   spaced: { marginTop: t.layout.groupGap },
   sunken: { backgroundColor: t.colors.background },
-  flat: { backgroundColor: t.colors.surface },
+  flat: { backgroundColor: t.colors.background },
+  lifted: { paddingHorizontal: t.layout.screenX * 2 },
+  face: {
+    position: 'absolute',
+    top: -t.layout.screenX,
+    bottom: -t.layout.screenX,
+    left: t.layout.screenX,
+    right: t.layout.screenX,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
+  },
+  faceFooted: { bottom: 0 },
   inner: { paddingHorizontal: t.layout.screenX },
-  group: { marginTop: t.layout.visible.group },
-  titledGroup: { marginTop: apart(t, t.layout.visible.group, 'label') },
+  bare: { paddingHorizontal: 0, marginHorizontal: 0 },
+  soloHead: { zIndex: 1 },
   flatHead: {
     zIndex: 1,
     paddingBottom: apart(t, t.layout.visible.part, 'label'),
@@ -163,6 +179,7 @@ export function FormCard({
   aside,
   fill = 'surface',
   footer,
+  joined = false,
   children,
   style,
 }: FormCardProps) {
@@ -170,9 +187,11 @@ export function FormCard({
   const s = useStyles();
   const surface = useSurface();
   const bleed = useContext(BleedContext);
-  const flat = fill === 'surface' && surface === 'plain';
+  const lift = useContext(LiftContext);
+  const sheet = useContext(OverlayShown) !== null && fill === 'surface';
+  const flat = sheet || (fill === 'surface' && surface === 'plain');
   const level = useSectionLevel() !== null;
-  useLeadInset(t.layout.visible.group, flat && level);
+  const group = useGroupLead(flat && (level || sheet) && !joined);
   const { slots, mark } = useSlots();
   const items = flatten(children);
   const shown = items.filter((item) => {
@@ -233,22 +252,28 @@ export function FormCard({
     </>
   );
   if (flat) {
+    const lifted = !sheet && group > 0 && lift && (!!title || items.length > 0);
     return (
       <View
         style={[
           s.flat,
           s.inner,
+          lifted && s.lifted,
           { marginHorizontal: -bleed },
-          level && (head ? s.titledGroup : s.group),
+          group > 0 && { marginTop: head ? apart(t, group, 'label') : group },
+          sheet && s.bare,
           style,
         ]}
       >
+        {lifted ? (
+          <View pointerEvents="none" style={[s.face, footer && s.faceFooted]} />
+        ) : null}
         {head ? (
           <SectionHead
             title={title}
             count={count}
             aside={aside}
-            style={s.flatHead}
+            style={children === undefined ? s.soloHead : s.flatHead}
           />
         ) : null}
         <LeadContext.Provider value={null}>
@@ -264,7 +289,7 @@ export function FormCard({
             </SectionContext.Provider>
           </SurfaceContext.Provider>
         </LeadContext.Provider>
-        {footer ? <CardFooter footer={footer} inset={pad} /> : null}
+        {footer ? <CardFooter footer={footer} inset={sheet ? 0 : pad} /> : null}
       </View>
     );
   }

@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { VisibleStack } from '../../internal/edge';
 import { RowEdgeContext, useRowEdge } from '../../internal/flush-row';
 import { ChevronGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -104,10 +105,14 @@ function AsOneSlot({ children }: { children: ReactNode }) {
   const [first, ...rest] = Children.toArray(children);
   if (!first) return <NoRows />;
   return (
-    <>
+    <VisibleStack nested>
       {first}
-      <RowEdgeContext.Provider value={null}>{rest}</RowEdgeContext.Provider>
-    </>
+      {rest.map((row, i) => (
+        <RowEdgeContext.Provider key={i} value={null}>
+          {row}
+        </RowEdgeContext.Provider>
+      ))}
+    </VisibleStack>
   );
 }
 

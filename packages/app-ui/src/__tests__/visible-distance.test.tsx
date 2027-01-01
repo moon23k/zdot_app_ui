@@ -1,19 +1,24 @@
 import { render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   CardBlock,
+  CircleActions,
   DashboardTemplate,
   Settle,
+  SheetSave,
+  ValueRows,
   DetailTemplate,
   Field,
   FormCard,
   ListRow,
   Group,
   ListSection,
+  MenuGrid,
   MenuTemplate,
   PreviewEditTemplate,
   ResultTemplate,
+  SegmentedControl,
   SheetBlock,
   SheetFormTemplate,
   Text,
@@ -165,6 +170,8 @@ function contentTop() {
   return find(screen.toJSON() as unknown as Node);
 }
 
+const Blank = () => null;
+
 const line = (title: string) => <ListRow key={title} title={title} />;
 
 function gap(above: { bottom: number }, below: { top: number }) {
@@ -207,6 +214,220 @@ describe('visible distance', () => {
     );
   });
 
+  it('keeps an input and a segmented control a field apart', async () => {
+    const control = (
+      <SegmentedControl
+        items={[
+          { value: 'day', label: '일' },
+          { value: 'hour', label: '시간' },
+        ]}
+        value="day"
+        onValueChange={() => undefined}
+      />
+    );
+    await render(
+      <DetailTemplate>
+        <FormCard>
+          <Field label="이름" value="" onChangeText={() => undefined} />
+          {control}
+          <Field label="가격" value="" onChangeText={() => undefined} />
+          <Text variant="body">안내</Text>
+        </FormCard>
+        <FormCard>
+          {control}
+          <Text variant="body">설명</Text>
+        </FormCard>
+      </DetailTemplate>
+    );
+    const boxes: Box[] = [];
+    layout(screen.toJSON() as unknown as Node, 0, boxes);
+    const [bar, alone] = boxes.filter(
+      (box) =>
+        (box.node.props as { accessibilityRole?: string }).accessibilityRole ===
+        'tablist'
+    );
+    const at = measure();
+    const input = at('이름').bottom + v.control + t.controlSize.lg;
+    expect(Math.round(bar!.top - input)).toBe(v.field);
+    expect(Math.round(at('가격').top - (bar!.top + bar!.height))).toBe(v.field);
+    expect(
+      Math.round(
+        at('설명').top - lead(t, 'body') - (alone!.top + alone!.height)
+      )
+    ).toBe(v.part);
+  });
+
+  const boxOf = (match: (props: Record<string, unknown>) => boolean) => {
+    const boxes: Box[] = [];
+    layout(screen.toJSON() as unknown as Node, 0, boxes);
+    const hit = boxes.find((box) => match(box.node.props))!;
+    return { top: hit.top, bottom: hit.top + hit.height };
+  };
+  const block = (id: string) => (
+    <View testID={id} style={{ height: t.controlSize.lg }} />
+  );
+  const input = <Field label="이름" value="" onChangeText={() => undefined} />;
+  const bar = (
+    <SegmentedControl
+      items={[{ value: 'day', label: '일' }]}
+      value="day"
+      onValueChange={() => undefined}
+    />
+  );
+  const inputEnd = () =>
+    measure()('이름').bottom + v.control + t.controlSize.lg;
+  const id = (name: string) => boxOf((props) => props.testID === name);
+  const tablist = () => boxOf((props) => props.accessibilityRole === 'tablist');
+  const holders: [string, (children: ReactNode) => ReactNode][] = [
+    ['a section Group', (children) => <Group>{children}</Group>],
+    [
+      'a card Group',
+      (children) => (
+        <FormCard>
+          <Group>{children}</Group>
+        </FormCard>
+      ),
+    ],
+    [
+      'SheetSave',
+      (children) => (
+        <SheetSave primaryAction={{ label: '저장', onPress: () => undefined }}>
+          {children}
+        </SheetSave>
+      ),
+    ],
+  ];
+
+  it.each(holders)('spaces children by kind in %s', async (_, hold) => {
+    const draw = (children: ReactNode) =>
+      render(
+        <DetailTemplate>
+          <ListSection>{hold(children)}</ListSection>
+        </DetailTemplate>
+      );
+    const rows = await draw([line('가'), line('나')]);
+    expect(gap(measure()('가'), measure()('나'))).toBe(v.row);
+    await rows.unmount();
+    const listed = await draw(
+      <>
+        {line('가')}
+        <ValueRows variant="list" rows={[{ label: '나' }, { label: '다' }]} />
+        {line('라')}
+      </>
+    );
+    expect(gap(measure()('가'), measure()('나'))).toBe(v.row);
+    expect(gap(measure()('나'), measure()('다'))).toBe(v.row);
+    expect(gap(measure()('다'), measure()('라'))).toBe(v.row);
+    await listed.unmount();
+    const inputs = await draw(
+      <>
+        {input}
+        {bar}
+      </>
+    );
+    expect(gap({ bottom: inputEnd() }, tablist())).toBe(v.field);
+    await inputs.unmount();
+    const mixed = await draw(
+      <>
+        {block('one')}
+        {block('two')}
+        {line('가')}
+        {block('three')}
+      </>
+    );
+    expect(gap(id('one'), id('two'))).toBe(v.part);
+    expect(gap(id('two'), measure()('가'))).toBe(v.row / 2);
+    expect(gap(measure()('가'), id('three'))).toBe(v.row / 2);
+    await mixed.unmount();
+  });
+
+  it('keeps a card a group below other Group content', async () => {
+    await render(
+      <DetailTemplate>
+        <ListSection>
+          <Group>
+            {block('one')}
+            <FormCard title="둘">{line('나')}</FormCard>
+          </Group>
+        </ListSection>
+      </DetailTemplate>
+    );
+    expect(gap(id('one'), measure()('둘'))).toBe(v.group);
+  });
+
+  it('joins a Group to its neighbours by its first and last child', async () => {
+    await render(
+      <DetailTemplate>
+        <FormCard>
+          {line('가')}
+          <Group>
+            {line('나')}
+            {input}
+          </Group>
+          {bar}
+        </FormCard>
+      </DetailTemplate>
+    );
+    expect(gap(measure()('가'), measure()('나'))).toBe(v.row);
+    expect(measure()('이름').top - measure()('나').bottom).toBe(
+      v.row / 2 + lead(t, 'body')
+    );
+    expect(gap({ bottom: inputEnd() }, tablist())).toBe(v.field);
+  });
+
+  it.each([
+    ['straight in a card', (children: ReactNode) => children],
+    ['in a card Group', (children: ReactNode) => <Group>{children}</Group>],
+  ])('keeps cards a group apart from a control %s', async (_, hold) => {
+    await render(
+      <DetailTemplate>
+        <ListSection stack>
+          <FormCard>{hold(input)}</FormCard>
+          <FormCard>
+            {hold(
+              <>
+                {bar}
+                <Field label="가격" value="" onChangeText={() => undefined} />
+              </>
+            )}
+          </FormCard>
+        </ListSection>
+      </DetailTemplate>
+    );
+    expect(tablist().top - inputEnd()).toBe(v.group);
+  });
+
+  it('keeps titled menu grids a group apart', async () => {
+    const menu = (title: string, label: string) => (
+      <MenuGrid title={title} items={[{ key: label, icon: Blank, label }]} />
+    );
+    await render(
+      <DetailTemplate>
+        <ListSection stack>
+          {menu('판매', '배송')}
+          {menu('계정', '기기')}
+        </ListSection>
+      </DetailTemplate>
+    );
+    const first = measure();
+    expect(contentTop()).toBe(header);
+    expect(Math.abs(first('판매').top)).toBeLessThan(1);
+    expect(gap(first('배송'), first('계정'))).toBe(v.group);
+    await screen.unmount();
+    await render(
+      <DetailTemplate>
+        <ListSection stack>
+          <CircleActions items={[{ key: 'a', icon: Blank, label: '주문' }]} />
+          {menu('판매', '배송')}
+        </ListSection>
+      </DetailTemplate>
+    );
+    const at = measure();
+    expect(
+      Math.round(at('판매').top - at('주문').bottom - lead(t, 'caption'))
+    ).toBe(v.group);
+  });
+
   it('keeps groups apart inside an untitled stacking section', async () => {
     await render(
       <DashboardTemplate>
@@ -226,7 +447,7 @@ describe('visible distance', () => {
     const at = measure();
     expect(at('발송 기한').top).toBe(0);
     expect(gap(at('발송 기한'), at('오늘 발송'))).toBe(v.part);
-    expect(gap(at('오늘 발송'), at('문의'))).toBe(v.group);
+    expect(gap(at('오늘 발송'), at('문의'))).toBe(v.row + t.layout.screenX * 2);
   });
 
   it('keeps groups apart straight inside a Group', async () => {
@@ -242,8 +463,8 @@ describe('visible distance', () => {
     const at = measure();
     expect(contentTop()).toBe(header);
     expect(at('하나').top).toBe(0);
-    expect(gap(at('가'), at('둘'))).toBe(v.group);
-    expect(gap(at('나'), at('다'))).toBe(v.group);
+    expect(gap(at('가'), at('둘'))).toBe(v.row + t.layout.screenX * 2);
+    expect(gap(at('나'), at('다'))).toBe(v.row + t.layout.screenX * 2);
   });
 
   it.each([
@@ -266,7 +487,7 @@ describe('visible distance', () => {
     expect(at('하나').top).toBe(0);
     expect(gap(at('가'), at('둘'))).toBe(v.group);
     expect(gap(at('나'), at('다'))).toBe(v.group);
-    expect(sideOf('가')).toBe(t.layout.screenX);
+    expect(sideOf('가')).toBe(t.layout.screenX * 2);
   });
 
   it('insets a CardBlock once and keeps its groups apart', async () => {
@@ -286,8 +507,8 @@ describe('visible distance', () => {
     );
     expect(gap(at('로고'), at('계정'))).toBe(v.group);
     expect(sideOf('팔레트')).toBe(t.layout.screenX);
-    expect(sideOf('로고')).toBe(t.layout.screenX);
-    expect(sideOf('계정')).toBe(t.layout.screenX);
+    expect(sideOf('로고')).toBe(t.layout.screenX * 2);
+    expect(sideOf('계정')).toBe(t.layout.screenX * 2);
   });
 
   it('starts a CardBlock of settled groups at the header step', async () => {
@@ -329,11 +550,11 @@ describe('visible distance', () => {
     expect(gap(at('상세페이지'), at('사진'))).toBe(v.part);
     expect(gap(at('고시'), at('옵션'))).toBe(v.row);
     ['이름', '상세페이지', '사진', '판매', '고시'].forEach((name) =>
-      expect(sideOf(name)).toBe(t.layout.screenX)
+      expect(sideOf(name)).toBe(t.layout.screenX * 2)
     );
     expect(whites()).toHaveLength(0);
     expect(flat(screen.getByTestId('nav-header').props.style)).toMatchObject({
-      backgroundColor: t.colors.surface,
+      backgroundColor: t.colors.background,
     });
   });
 
@@ -467,9 +688,9 @@ describe('visible distance', () => {
       </PreviewEditTemplate>
     );
     const root = () => flat((screen.toJSON() as unknown as Node).props.style);
-    expect(root()).toMatchObject({ backgroundColor: t.colors.surface });
+    expect(root()).toMatchObject({ backgroundColor: t.colors.background });
     expect(flat(screen.getByTestId('nav-header').props.style)).toMatchObject({
-      backgroundColor: t.colors.surface,
+      backgroundColor: t.colors.background,
     });
     await editor.unmount();
     await render(
@@ -485,7 +706,7 @@ describe('visible distance', () => {
         primaryAction={save}
       />
     );
-    expect(root()).toMatchObject({ backgroundColor: t.colors.surface });
+    expect(root()).toMatchObject({ backgroundColor: t.colors.background });
     const boxes: Box[] = [];
     layout(screen.toJSON() as unknown as Node, 0, boxes);
     const dots = boxes.find(

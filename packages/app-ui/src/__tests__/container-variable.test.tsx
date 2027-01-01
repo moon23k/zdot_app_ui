@@ -136,11 +136,12 @@ describe('NavHeader', () => {
     const title = screen.getByRole('header');
     expect(title.props.numberOfLines).toBe(1);
     expect(flat(up(title)).flexShrink).toBe(1);
-    expect(flat(up(button('뒤로'))).minWidth).toBe(TOUCH);
     const icons = up(button('둘'));
     expect(flat(up(icons)).minWidth).toBe(TOUCH * 2);
+    expect(flat(up(button('뒤로'))).minWidth).toBe(TOUCH * 2);
     await layout(icons, 120);
     expect(flat(up(up(button('둘')))).minWidth).toBe(120);
+    expect(flat(up(button('뒤로'))).minWidth).toBe(120);
   });
 });
 
@@ -213,8 +214,8 @@ describe('NoticeTemplate', () => {
 });
 
 describe('group distance', () => {
-  const { group } = tokens.layout.visible;
-  const { groupGap } = tokens.layout;
+  const { groupGap, screenX, visible } = tokens.layout;
+  const group = visible.row + screenX * 2;
   const card = (name: string) => (
     <FormCard key={name}>
       <Text>{name}</Text>
@@ -225,6 +226,10 @@ describe('group distance', () => {
       Number(flat(node)?.marginTop ?? 0)
     );
   const shift = (name: string) => tops(name).reduce((sum, top) => sum + top, 0);
+  const flexGap = (name: string) =>
+    line(screen.getByText(name))
+      .filter((node) => node.children.length > 1)
+      .reduce((sum, node) => sum + Number(flat(node)?.gap ?? 0), 0);
   const before = (name: string) => {
     const root = line(screen.getByText(name)).find(
       (node) => flat(node)?.marginTop === group
@@ -279,7 +284,7 @@ describe('group distance', () => {
     );
     expect(shift('하나')).toBe(0);
     expect(shift('둘')).toBe(0);
-    expect(flat(before('둘')).marginTop).toBe(-groupGap * 2);
+    expect(flexGap('둘')).toBe(0);
   });
 
   it('gives an empty item between groups no room', async () => {
@@ -311,7 +316,8 @@ describe('group distance', () => {
       </DashboardTemplate>
     );
     expect(shift('하나')).toBe(0);
-    expect(flat(before('둘')).marginTop).toBe(-groupGap * 2);
+    expect(shift('둘')).toBe(0);
+    expect(flexGap('둘')).toBe(0);
   });
 
   it('pulls a CardBlock group back past an empty item', async () => {

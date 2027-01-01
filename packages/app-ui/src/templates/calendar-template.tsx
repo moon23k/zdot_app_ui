@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { EmptyState } from '../components/empty-state/empty-state';
 import { Skeleton } from '../components/skeleton/skeleton';
 import { Settle } from '../internal/settle';
+import { BleedContext, SurfaceScope } from '../internal/surface';
 import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
@@ -84,8 +85,14 @@ export function CalendarTemplate({
             { paddingBottom: t.layout.footerBottom + bottomInset },
           ]}
         >
-          <View style={s.field}>{panel.field}</View>
-          {panel.rows}
+          <SurfaceScope surface="plain">
+            <View style={s.field}>
+              <BleedContext.Provider value={t.layout.screenX}>
+                {panel.field}
+              </BleedContext.Provider>
+            </View>
+            {panel.rows}
+          </SurfaceScope>
           {panel.action ? (
             <View style={s.action}>
               <ActionButton action={panel.action} />
