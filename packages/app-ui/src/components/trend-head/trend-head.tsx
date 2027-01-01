@@ -28,7 +28,7 @@ const DOT = 3;
 const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', alignItems: 'flex-end', gap: t.space[3] },
   main: { flex: 1, minWidth: 0, gap: t.space[1] },
-  spark: { width: t.photoSize.lg, height: t.controlSize.sm },
+  spark: { width: t.photoSize.lg, height: t.controlSize.md },
 }));
 
 export function sparkPath(
@@ -74,7 +74,7 @@ export function TrendHead({
   const t = useTheme();
   const s = useStyles();
   const [width, setWidth] = useState<number>(t.photoSize.lg);
-  const height = t.controlSize.sm;
+  const height = t.controlSize.md;
   const onLayout = (event: LayoutChangeEvent) =>
     setWidth(event.nativeEvent.layout.width);
   const path = sparkPath(data, width, height);

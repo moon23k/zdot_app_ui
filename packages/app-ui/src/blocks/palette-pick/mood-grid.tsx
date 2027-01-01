@@ -73,8 +73,8 @@ const useStyles = makeStyles((t) => ({
   custom: {
     flex: 1,
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.raised,
-    boxShadow: t.shadow.liftSm,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
     alignItems: 'center',
     justifyContent: 'center',
     paddingBottom: t.space[3],

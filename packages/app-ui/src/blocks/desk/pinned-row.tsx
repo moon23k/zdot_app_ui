@@ -34,7 +34,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2] + t.space[1] / 2,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.line,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   thumb: { width: THUMB },
   body: { flex: 1, minWidth: 0 },

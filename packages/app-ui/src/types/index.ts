@@ -61,6 +61,10 @@ export type ThemeTokens = {
     tint: string;
     rise: string;
     kit: string;
+    softUp: string;
+    softUpSm: string;
+    softIn: string;
+    softPrimary: string;
   };
   motion: {
     duration: Record<

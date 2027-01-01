@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '../../utils/styles';
 import { Chip, type ChipSize } from '../chip/chip';
@@ -32,6 +33,7 @@ export type ChipGroupProps<T extends string> = (Single<T> | Multiple<T>) & {
   scroll?: boolean;
   even?: boolean;
   check?: boolean;
+  trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -39,17 +41,29 @@ const useStyles = makeStyles((t) => ({
   root: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   evenRow: { flexWrap: 'nowrap' },
   evenChip: { flex: 1, minWidth: 0, paddingHorizontal: 0 },
-  scroll: { marginHorizontal: -t.layout.screenX, flexGrow: 0 },
+  scroll: {
+    marginHorizontal: -t.layout.screenX,
+    marginVertical: -t.space[2],
+    flexGrow: 0,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: -t.layout.screenX,
+    paddingRight: t.layout.screenX,
+  },
+  strip: { flex: 1, marginVertical: -t.space[2] },
   track: {
     flexDirection: 'row',
     gap: t.space[2],
     paddingHorizontal: t.layout.screenX,
+    paddingVertical: t.space[2],
   },
 }));
 
 export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
   const s = useStyles();
-  const { items, size, scroll, even, style } = props;
+  const { items, size, scroll, even, trailing, style } = props;
   const check = props.check ?? !!props.multiple;
 
   const isSelected = (v: T) =>
@@ -95,16 +109,24 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
   });
 
   if (scroll) {
-    return (
+    const strip = (
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole={props.multiple ? undefined : 'radiogroup'}
-        style={[s.scroll, style]}
+        style={trailing ? s.strip : [s.scroll, style]}
         contentContainerStyle={s.track}
       >
         {chips}
       </ScrollView>
+    );
+    return trailing ? (
+      <View style={[s.row, style]}>
+        {strip}
+        <View>{trailing}</View>
+      </View>
+    ) : (
+      strip
     );
   }
 
@@ -114,6 +136,7 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
       style={[s.root, even && s.evenRow, style]}
     >
       {chips}
+      {trailing}
     </View>
   );
 }

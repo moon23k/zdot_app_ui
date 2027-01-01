@@ -80,7 +80,7 @@ const useStyles = makeStyles((t) => ({
   chipSurface: {
     borderWidth: 1,
     borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   badge: {
     flexDirection: 'row',
@@ -92,7 +92,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     borderWidth: 1,
     borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.sm,
   },
   pill: {
@@ -131,7 +131,7 @@ const useStyles = makeStyles((t) => ({
     borderBottomRightRadius: t.space[1],
     backgroundColor: withAlpha(t.colors.primaryEdge, HATCH),
   },
-  cut: { borderLeftWidth: LINE, borderLeftColor: t.colors.surface },
+  cut: { borderLeftWidth: LINE, borderLeftColor: t.colors.background },
   stripe: {
     position: 'absolute',
     top: -t.space[2],

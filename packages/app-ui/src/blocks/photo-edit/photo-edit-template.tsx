@@ -225,7 +225,7 @@ export function EditFooter({ cancel, done }: EditFooterProps) {
   return (
     <View style={s.footer}>
       <Button
-        variant="ghost"
+        variant="secondary"
         size="md"
         onPress={cancel.onPress}
         disabled={cancel.disabled}

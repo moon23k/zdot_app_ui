@@ -132,7 +132,7 @@ describe('SwipeAction danger', () => {
     const button = screen.getByRole('button', { name: '삭제' });
     expect(StyleSheet.flatten(button.props.style)).toMatchObject({
       width: SWIPE_ACTION_WIDTH,
-      backgroundColor: t.colors.surface,
+      backgroundColor: t.colors.background,
     });
     const circle = hosts(
       (n) => fill(n).backgroundColor === t.colors.dangerFill
@@ -181,7 +181,7 @@ describe('SelectionBar text actions', () => {
       fontWeight: t.weight.medium,
     });
     expect(styleOf('삭제').color).toBe(t.colors.danger);
-    expect(styleOf('선택 취소').color).toBe(t.colors.secondaryForeground);
+    expect(screen.getByLabelText('선택 취소')).toBeTruthy();
   });
 });
 

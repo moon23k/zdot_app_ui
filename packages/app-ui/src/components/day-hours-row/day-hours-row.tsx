@@ -41,8 +41,9 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.tile,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.recess,
+    boxShadow: t.shadow.softIn,
   },
 }));
 

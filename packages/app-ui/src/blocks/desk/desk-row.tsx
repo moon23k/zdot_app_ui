@@ -62,7 +62,7 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.space[3],
     paddingRight: t.space[4],
     paddingTop: t.space[3],
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   dotCol: {
     width: DOT,
@@ -75,7 +75,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: DOT / 2,
     backgroundColor: t.colors.primaryEdge,
   },
-  thumb: { width: THUMB },
+  thumb: { width: THUMB, alignSelf: 'flex-start' },
   body: {
     flex: 1,
     minWidth: 0,
@@ -132,6 +132,7 @@ function DeskRowLoading({
         shape="media"
         width={THUMB}
         radius={t.radius.lg + t.space[1] / 2}
+        style={s.thumb}
       />
       <View style={[s.body, !divider && s.plain]}>
         <View style={s.head}>

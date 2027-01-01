@@ -28,7 +28,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     backgroundColor: t.colors.recess,
   },
-  ring: { borderWidth: RING, borderColor: t.colors.surface },
+  ring: { borderWidth: RING, borderColor: t.colors.background },
   photo: { position: 'absolute', top: 0, left: 0 },
 }));
 

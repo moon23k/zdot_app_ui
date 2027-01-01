@@ -164,7 +164,7 @@ export function StudioBar({
         {tools?.map(tool)}
         {action ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             point
             size="md"
             style={s.done}

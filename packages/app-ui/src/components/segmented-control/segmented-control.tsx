@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { useEdge } from '../../internal/edge';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -37,8 +38,9 @@ const useStyles = makeStyles((t) => ({
   root: {
     flexDirection: 'row',
     padding: t.space[1] - 1,
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.full,
     backgroundColor: t.colors.recess,
+    boxShadow: t.shadow.softIn,
   },
   item: {
     flex: 1,
@@ -47,9 +49,9 @@ const useStyles = makeStyles((t) => ({
     height: t.space[8] + t.space[1],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: t.radius.lg - t.space[1] / 2,
+    borderRadius: t.radius.full,
   },
-  on: { backgroundColor: t.colors.surface, boxShadow: t.shadow.sm },
+  on: { backgroundColor: t.colors.background, boxShadow: t.shadow.softUpSm },
   sample: {
     ...t.typography.label,
     fontFamily: t.fontFamily,
@@ -60,17 +62,18 @@ const useStyles = makeStyles((t) => ({
   samplePrimary: { color: t.colors.primary },
   lgRoot: {
     padding: t.space[1],
-    borderRadius: t.radius.xl,
+    borderRadius: t.radius.full,
   },
   lgItem: {
     height: t.controlSize.sm,
-    borderRadius: t.radius.xl - t.space[1],
+    borderRadius: t.radius.full,
   },
 }));
 
 export function SegmentedControl<T extends string>(
   props: SegmentedControlProps<T>
 ) {
+  useEdge(0, 0, 'field');
   if (props.variant === 'pill') {
     return <SegmentedPill {...props} />;
   }

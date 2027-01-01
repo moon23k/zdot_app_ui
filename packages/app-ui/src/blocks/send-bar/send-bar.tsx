@@ -36,7 +36,7 @@ const useStyles = makeStyles((t) => ({
     paddingLeft: t.layout.screenX,
     paddingRight: t.space[3],
     paddingTop: t.space[2] + t.space[1] / 2,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     borderTopWidth: 1,
     borderTopColor: t.colors.muted,
   },
@@ -122,6 +122,7 @@ export function SendBar({
           accessibilityRole="button"
           accessibilityLabel={attachLabel}
           feedback="small"
+          touchHeight={t.controlSize.sm}
           onPress={onAttach}
           style={s.attach}
         >
@@ -148,6 +149,7 @@ export function SendBar({
         disabled={off}
         disabledStyle={{}}
         feedback="small"
+        touchHeight={t.controlSize.sm}
         onPress={onSend}
         style={s.send}
       >

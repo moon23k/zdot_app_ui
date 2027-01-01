@@ -47,7 +47,7 @@ const useStyles = makeStyles((t) => ({
     position: 'absolute',
     flexDirection: 'row',
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.lift,
   },
   cell: {
@@ -64,7 +64,7 @@ const useStyles = makeStyles((t) => ({
     position: 'absolute',
     width: TAIL,
     height: TAIL,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     transform: [{ rotate: '45deg' }],
   },
 }));

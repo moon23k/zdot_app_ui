@@ -74,22 +74,24 @@ const useStyles = makeStyles((t) => ({
   sm: {
     height: t.buttonSize.sm,
     paddingHorizontal: t.space[3],
-    borderRadius: t.radius.md,
+    borderRadius: t.radius.full,
   },
   md: {
     height: t.buttonSize.md,
     paddingHorizontal: t.space[4],
-    borderRadius: t.radius.md,
+    borderRadius: t.radius.full,
   },
   lg: {
     height: t.buttonSize.lg,
     paddingHorizontal: t.space[5],
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.full,
   },
   primary: { backgroundColor: t.colors.primary },
   off: { backgroundColor: t.colors.disabledSurface },
   soft: { backgroundColor: t.colors.muted },
-  secondary: { backgroundColor: t.colors.tile },
+  secondary: { backgroundColor: t.colors.background },
+  primaryLift: { boxShadow: t.shadow.softPrimary },
+  secondaryLift: { boxShadow: t.shadow.softUp },
   bare: { paddingHorizontal: 0 },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: t.colors.danger },
@@ -220,13 +222,15 @@ export function Button({
       live={steady ? undefined : live}
       dim={!flat && !steady}
       nudge={nudge}
-      touchHeight={t.controlSize[size]}
+      touchHeight={t.buttonSize[size]}
       accessibilityState={{ ...accessibilityState, busy: loading }}
       disabledStyle={{}}
       style={[
         s.base,
         s[size],
         s[variant],
+        !still && variant === 'primary' && s.primaryLift,
+        !still && variant === 'secondary' && s.secondaryLift,
         still && (steady ? s.soft : s.off),
         point && s.bare,
         style,

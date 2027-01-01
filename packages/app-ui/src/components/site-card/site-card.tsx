@@ -53,7 +53,8 @@ const useStyles = makeStyles((t) => ({
   root: {
     padding: INSET,
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
   },
   body: {
     flexDirection: 'row',

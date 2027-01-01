@@ -23,7 +23,8 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.colors.tile,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   lg: {
     width: t.controlSize.lg,
@@ -37,7 +38,7 @@ const useStyles = makeStyles((t) => ({
     height: DOT,
     borderRadius: DOT / 2,
     borderWidth: t.lineWidth.selected,
-    borderColor: t.colors.tile,
+    borderColor: t.colors.background,
     backgroundColor: t.colors.primaryEdge,
   },
 }));

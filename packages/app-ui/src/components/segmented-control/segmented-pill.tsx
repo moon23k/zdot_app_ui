@@ -40,7 +40,8 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     padding: t.space[1],
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.recess,
+    boxShadow: t.shadow.softIn,
   },
   lgRoot: { height: t.controlSize.sm },
   thumb: {
@@ -48,8 +49,8 @@ const useStyles = makeStyles((t) => ({
     left: 0,
     top: 0,
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.sm,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   word: {
     minWidth: t.space[16],

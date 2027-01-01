@@ -28,10 +28,11 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     minHeight: t.controlSize.lg,
     paddingHorizontal: t.space[4] - EDGE,
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.xl,
     borderWidth: EDGE,
     borderColor: 'transparent',
     backgroundColor: t.colors.recess,
+    boxShadow: t.shadow.softIn,
   },
   multi: {
     alignItems: 'flex-start',

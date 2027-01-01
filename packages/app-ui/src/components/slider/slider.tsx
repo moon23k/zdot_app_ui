@@ -74,8 +74,8 @@ const useStyles = makeStyles((t) => ({
     height: THUMB,
     borderRadius: t.radius.full,
     backgroundColor:
-      t.scheme === 'dark' ? t.colors.foreground : t.colors.surface,
-    boxShadow: t.shadow.md,
+      t.scheme === 'dark' ? t.colors.foreground : t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   rootSm: { gap: t.space[3] },
   trackSm: {

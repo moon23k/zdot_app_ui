@@ -61,7 +61,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     borderTopLeftRadius: t.radius['2xl'],
     borderTopRightRadius: t.radius['2xl'],
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.md,
   },
   handle: {

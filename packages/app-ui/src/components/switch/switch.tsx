@@ -80,6 +80,7 @@ export function Switch({
             padding: box.inset,
             borderRadius: t.radius.full,
           },
+          !value && { boxShadow: t.shadow.softIn },
           track,
         ]}
       >
@@ -90,6 +91,7 @@ export function Switch({
               width: box.thumb,
               height: box.thumb,
               borderRadius: t.radius.full,
+              boxShadow: t.shadow.sm,
             },
             thumb,
           ]}

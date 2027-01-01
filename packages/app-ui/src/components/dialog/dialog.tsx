@@ -36,7 +36,7 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: t.space[5],
     gap: t.space[5],
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.md,
   },
   center: { textAlign: 'center' },

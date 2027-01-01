@@ -96,8 +96,8 @@ describe('Stepper', () => {
       width: t.buttonSize.sm,
       height: t.buttonSize.sm,
       borderWidth: t.lineWidth.hairline,
-      borderColor: t.colors.line,
-      backgroundColor: t.colors.surface,
+      borderColor: 'transparent',
+      backgroundColor: t.colors.background,
       borderRadius: t.radius.full,
     });
     expect(flat(down).opacity).toBe(t.opacity.disabled);
@@ -115,7 +115,7 @@ describe('Stepper', () => {
 });
 
 describe('IconButton round', () => {
-  it('sits on the tile surface', async () => {
+  it('sits raised on the screen face', async () => {
     await render(
       <IconButton
         icon={PencilGlyph}
@@ -124,9 +124,9 @@ describe('IconButton round', () => {
       />
     );
     expect(flat(screen.getByLabelText('편집'))).toMatchObject({
-      width: 40,
-      height: 40,
-      backgroundColor: t.colors.tile,
+      width: t.controlSize.md,
+      height: t.controlSize.md,
+      backgroundColor: t.colors.background,
     });
   });
 });

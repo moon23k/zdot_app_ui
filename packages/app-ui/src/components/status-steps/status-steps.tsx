@@ -129,7 +129,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: HNOW / 2,
     borderWidth: HRING,
     borderColor: t.colors.primary,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   dotNow: {
     width: NOW,
@@ -238,7 +238,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderWidth: t.lineWidth.focus,
     borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   iconDone: {
     borderColor: t.colors.secondaryForeground,

@@ -17,9 +17,9 @@ const useStyles = makeStyles((t) => ({
   bar: { flexDirection: 'row', gap: t.space[1] },
   segment: {
     flex: 1,
-    height: 4,
+    height: t.space[2],
     borderRadius: t.radius.full,
-    backgroundColor: t.colors.muted,
+    backgroundColor: t.colors.recess,
   },
   done: { backgroundColor: t.colors.primary },
   tabs: { flexDirection: 'row', gap: t.space[1] + t.space[1] / 2 },

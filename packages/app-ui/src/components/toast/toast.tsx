@@ -135,8 +135,8 @@ const useStyles = makeStyles((t) => ({
     minHeight: t.controlSize.lg,
     paddingHorizontal: t.space[4],
     paddingVertical: t.space[3],
-    borderRadius: t.radius.lg,
-    boxShadow: t.shadow.md,
+    borderRadius: t.radius.xl,
+    boxShadow: t.shadow.softUp,
   },
   withAction: {
     alignSelf: 'stretch',
@@ -232,7 +232,7 @@ function ToastHostInner({
   if (!view || !isTop) return null;
 
   const [bg, fg] = {
-    neutral: [t.colors.foreground, t.colors.background],
+    neutral: [t.colors.background, t.colors.foreground],
     success: [t.colors.success, t.colors.successForeground],
     danger: [t.colors.danger, t.colors.dangerForeground],
   }[view.tone];

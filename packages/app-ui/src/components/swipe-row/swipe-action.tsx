@@ -29,7 +29,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'flex-end',
     justifyContent: 'center',
     paddingRight: t.layout.screenX,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   circle: {
     width: t.controlSize.md,

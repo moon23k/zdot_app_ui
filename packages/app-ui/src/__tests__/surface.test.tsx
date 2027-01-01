@@ -51,16 +51,14 @@ function bands() {
   });
 }
 
-function pulled() {
+function pulled(group: number = t.layout.visible.group) {
   return walk(screen.toJSON() as never).some(
-    (node) => flat(node.props.style).marginTop === -t.layout.visible.group
+    (node) => flat(node.props.style).marginTop === -group
   );
 }
 
-function groups(titled = true) {
-  const gap = titled
-    ? apart(t, t.layout.visible.group, 'label')
-    : t.layout.visible.group;
+function groups(titled = true, group: number = t.layout.visible.group) {
+  const gap = titled ? apart(t, group, 'label') : group;
   return walk(screen.toJSON() as never).filter(
     (node) => flat(node.props.style).marginTop === gap
   );
@@ -180,15 +178,17 @@ describe('surface context', () => {
     expect(pulled()).toBe(false);
   });
 
-  it('draws no cards on the dashboard', async () => {
+  it('lifts each dashboard group on a face', async () => {
     await render(<DashboardTemplate>{sections}</DashboardTemplate>);
     expect(bands()).toHaveLength(0);
     const card = walk(screen.toJSON() as never).find(
       (node) => flat(node.props.style).borderRadius === t.radius.xl
     );
-    expect(card).toBeUndefined();
-    expect(groups()).toHaveLength(2);
-    expect(pulled()).toBe(true);
+    expect(card).toBeDefined();
+    const { screenX, visible } = t.layout;
+    const group = visible.row + screenX * 2;
+    expect(groups(true, group)).toHaveLength(2);
+    expect(pulled(group)).toBe(true);
   });
 
   it('leaves sheets as cards', async () => {

@@ -32,14 +32,18 @@ const useStyles = makeStyles((t) => ({
   box: {
     width: BOX,
     height: BOX,
-    borderRadius: t.radius.sm,
+    borderRadius: t.radius.md,
     borderWidth: 1,
-    borderColor: t.colors.mutedForeground,
+    borderColor: 'transparent',
     backgroundColor: t.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checked: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
+  checked: {
+    backgroundColor: t.colors.primary,
+    borderColor: t.colors.primary,
+  },
+  empty: { boxShadow: t.shadow.softUpSm },
   label: { flexShrink: 1 },
 }));
 
@@ -55,7 +59,7 @@ export function Checkbox({
   const s = useStyles();
   const pop = usePop(value, FILL_FROM);
   const box = (
-    <Animated.View style={[s.box, value && s.checked, pop]}>
+    <Animated.View style={[s.box, value ? s.checked : s.empty, pop]}>
       <DrawnCheck on={value} color={t.colors.primaryForeground} size={14} />
     </Animated.View>
   );

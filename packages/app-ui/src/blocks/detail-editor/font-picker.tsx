@@ -85,6 +85,7 @@ export function FontPicker({
           <PressableBase
             feedback="row"
             key={font}
+            touchHeight={t.controlSize.sm}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             accessibilityLabel={NAMES[font]}

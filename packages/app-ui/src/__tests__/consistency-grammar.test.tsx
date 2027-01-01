@@ -113,7 +113,7 @@ describe('bottom tab bar', () => {
     );
   });
 
-  it('floats above the bottom edge as a rounded translucent bar without a border', async () => {
+  it('floats above the bottom edge as a rounded raised bar without a border', async () => {
     await render(
       <FloatingTabBar
         items={items}
@@ -122,18 +122,22 @@ describe('bottom tab bar', () => {
         bottomInset={24}
       />
     );
+    expect(flat(screen.getByTestId('tab-bar-ground'))).toMatchObject({
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: t.space[5],
+      paddingBottom: 24 + t.space[2],
+      backgroundColor: t.colors.background,
+    });
     const bar = flat(screen.getByTestId('tab-bar'));
     expect(bar).toMatchObject({
-      position: 'absolute',
-      left: t.space[5],
-      right: t.space[5],
-      bottom: 24 + t.space[2],
       borderRadius: t.radius.full,
-      boxShadow: t.shadow.lift,
+      boxShadow: t.shadow.softUp,
     });
-    expect(flat(screen.getByTestId('tab-bar-surface')).padding).toBe(
-      t.space[1]
-    );
+    expect(flat(screen.getByTestId('tab-bar-row')).padding).toBe(t.space[1]);
+    expect(screen.getByTestId('tab-bar-row').props.collapsable).toBe(false);
     expect(flat(screen.getAllByRole('tab')[0]!).height).toBe(
       t.tabBarHeight - t.space[1] * 2
     );
@@ -142,7 +146,7 @@ describe('bottom tab bar', () => {
     expect(bar.backgroundColor).toBeUndefined();
     expect(bar.borderTopWidth).toBeUndefined();
     expect(flat(screen.getByTestId('tab-bar-tint')).backgroundColor).toBe(
-      t.colors.glass
+      t.colors.background
     );
     expect(flat(screen.getByTestId('tab-highlight')).backgroundColor).toBe(
       t.colors.glassSelect
@@ -165,12 +169,15 @@ describe('bottom tab bar', () => {
     );
     const glass = screen.getByTestId('glass');
     expect(flat(glass)).toMatchObject({
-      flexDirection: 'row',
       overflow: 'hidden',
       borderRadius: t.radius.full,
     });
     expect(screen.queryByTestId('tab-bar-surface')).toBeNull();
-    expect(within(glass).getAllByTestId('tab-label')).toHaveLength(5);
+    expect(
+      within(within(glass).getByTestId('tab-bar-row')).getAllByTestId(
+        'tab-label'
+      )
+    ).toHaveLength(5);
     expect(flat(screen.getByTestId('tab-bar-tint')).backgroundColor).toBe(
       t.colors.glassTint
     );
@@ -234,10 +241,10 @@ describe('header surface', () => {
     />
   );
 
-  it('turns white on a white template', async () => {
+  it('takes the screen face on a plain template', async () => {
     await render(list('surface'));
     expect(flat(screen.getByTestId('nav-header')).backgroundColor).toBe(
-      t.colors.surface
+      t.colors.background
     );
   });
 
@@ -248,7 +255,7 @@ describe('header surface', () => {
     );
   });
 
-  it('takes an explicit surface and defaults to white', async () => {
+  it('takes an explicit surface and defaults to the screen face', async () => {
     await render(
       <>
         <NavHeader title="기본" />
@@ -256,7 +263,7 @@ describe('header surface', () => {
       </>
     );
     const [plain, card] = screen.getAllByTestId('nav-header');
-    expect(flat(plain!).backgroundColor).toBe(t.colors.surface);
+    expect(flat(plain!).backgroundColor).toBe(t.colors.background);
     expect(flat(card!).backgroundColor).toBe(t.colors.background);
   });
 
@@ -341,7 +348,7 @@ describe('list bottom space', () => {
 });
 
 describe('button scale', () => {
-  it('uses 32/8, 40/8 and 52/12', async () => {
+  it('uses 32, 40 and 52 with pill corners', async () => {
     await render(
       <>
         <Button size="sm" onPress={() => {}}>
@@ -358,15 +365,15 @@ describe('button scale', () => {
     const [sm, md, lg] = screen.getAllByRole('button').map(flat);
     expect(sm).toMatchObject({
       height: t.buttonSize.sm,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.full,
     });
     expect(md).toMatchObject({
       height: t.buttonSize.md,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.full,
     });
     expect(lg).toMatchObject({
       height: t.buttonSize.lg,
-      borderRadius: t.radius.lg,
+      borderRadius: t.radius.full,
     });
     expect([sm.height, md.height, lg.height]).toEqual([32, 40, 52]);
   });
@@ -377,7 +384,7 @@ describe('button scale', () => {
       flat(screen.getByRole('button', { name: '발주 확인' }))
     ).toMatchObject({
       height: t.buttonSize.md,
-      backgroundColor: t.colors.tile,
+      backgroundColor: t.colors.background,
     });
     expect(t.buttonSize.md).toBe(40);
   });
@@ -395,7 +402,7 @@ describe('button scale', () => {
     const faces = screen
       .getAllByRole('button', { name: '닫기' })
       .map((node) => flat(node).backgroundColor);
-    expect(faces).toContain(t.colors.tile);
+    expect(faces).toContain(t.colors.background);
   });
 
   it('writes text actions in gray unless a tone is passed', async () => {
@@ -438,12 +445,12 @@ describe('bottom bar', () => {
     );
     expect(flat(screen.getByTestId('bottom-bar'))).toMatchObject({
       flexDirection: 'row',
-      backgroundColor: t.colors.surface,
+      backgroundColor: t.colors.background,
     });
     const [left, right] = screen.getAllByRole('button');
     expect(left).toBe(screen.getByRole('button', { name: '거절' }));
     expect(right).toBe(screen.getByRole('button', { name: '승인' }));
-    expect(flat(left!).backgroundColor).toBe(t.colors.tile);
+    expect(flat(left!).backgroundColor).toBe(t.colors.background);
     expect(flat(right!).backgroundColor).toBe(t.colors.primary);
     for (const button of [left!, right!]) {
       const half = (button as unknown as Host).parent!;

@@ -41,6 +41,7 @@ export type FloatingTabBarProps<K extends string> = {
   items: readonly FloatingTabBarItem<K>[];
   value: K;
   onValueChange: (key: K) => void;
+  onReselect?: (key: K) => void;
   bottomInset?: number;
   glass?: ComponentType<FloatingTabGlassProps>;
   style?: StyleProp<ViewStyle>;
@@ -59,18 +60,25 @@ export function floatingTabBarSpace(t: Theme, bottomInset = 0) {
 }
 
 const useStyles = makeStyles((t) => ({
-  bar: {
+  ground: {
     position: 'absolute',
-    left: t.space[5],
-    right: t.space[5],
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: t.space[5],
+    backgroundColor: t.colors.background,
+  },
+  bar: {
     borderRadius: t.radius.full,
-    boxShadow: t.shadow.lift,
+    boxShadow: t.shadow.softUp,
   },
   surface: {
-    flexDirection: 'row',
-    padding: t.space[1],
     overflow: 'hidden',
     borderRadius: t.radius.full,
+  },
+  row: {
+    flexDirection: 'row',
+    padding: t.space[1],
   },
   pill: {
     position: 'absolute',
@@ -189,6 +197,7 @@ export function FloatingTabBar<K extends string>({
   items,
   value,
   onValueChange,
+  onReselect,
   bottomInset = 0,
   glass: Glass,
   style,
@@ -199,41 +208,51 @@ export function FloatingTabBar<K extends string>({
   const Surface = Glass ?? PlainSurface;
   return (
     <View
-      testID="tab-bar"
-      accessibilityRole="tablist"
-      style={[s.bar, { bottom: bottomInset + t.space[2] }, style]}
+      testID="tab-bar-ground"
+      style={[s.ground, { paddingBottom: bottomInset + t.space[2] }, style]}
     >
-      <Surface style={s.surface}>
-        <View
-          testID="tab-bar-tint"
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: Glass ? t.colors.glassTint : t.colors.glass },
-          ]}
-        />
-        <Animated.View
-          testID="tab-highlight"
-          pointerEvents="none"
-          style={[s.pill, slide.box]}
-        />
-        {items.map((item) => {
-          const selected = item.key === value;
-          return (
-            <Tab
-              key={item.key}
-              item={item}
-              selected={selected}
-              onPress={() => {
-                if (selected) return;
-                haptic('select');
-                onValueChange(item.key);
-              }}
-              onLayout={slide.measure(item.key)}
+      <View testID="tab-bar" accessibilityRole="tablist" style={s.bar}>
+        <Surface style={s.surface}>
+          <View
+            testID="tab-bar-tint"
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: Glass
+                  ? t.colors.glassTint
+                  : t.colors.background,
+              },
+            ]}
+          />
+          <View testID="tab-bar-row" collapsable={false} style={s.row}>
+            <Animated.View
+              testID="tab-highlight"
+              pointerEvents="none"
+              style={[s.pill, slide.box]}
             />
-          );
-        })}
-      </Surface>
+            {items.map((item) => {
+              const selected = item.key === value;
+              return (
+                <Tab
+                  key={item.key}
+                  item={item}
+                  selected={selected}
+                  onPress={() => {
+                    if (selected) {
+                      onReselect?.(item.key);
+                      return;
+                    }
+                    haptic('select');
+                    onValueChange(item.key);
+                  }}
+                  onLayout={slide.measure(item.key)}
+                />
+              );
+            })}
+          </View>
+        </Surface>
+      </View>
     </View>
   );
 }

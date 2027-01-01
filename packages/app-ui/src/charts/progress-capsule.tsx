@@ -35,9 +35,9 @@ const useStyles = makeStyles((t) => ({
     paddingRight: t.space[4],
     borderRadius: t.radius.full,
     borderWidth: 1,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.lift,
+    borderColor: 'transparent',
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
   },
   ring: {
     width: RING,

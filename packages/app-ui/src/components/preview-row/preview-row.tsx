@@ -16,7 +16,7 @@ const useStyles = makeStyles((t) => ({
   swatch: {
     borderRadius: t.radius.full,
     borderWidth: RING,
-    borderColor: t.colors.surface,
+    borderColor: t.colors.background,
   },
   swatchOverlap: { marginLeft: -SWATCH_OVERLAP - RING },
 }));

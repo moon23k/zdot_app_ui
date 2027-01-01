@@ -43,10 +43,15 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderRadius: t.radius.full,
     borderWidth: t.lineWidth.hairline,
-    borderColor: t.colors.line,
-    backgroundColor: t.colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
-  value: { minWidth: t.controlSize.sm, textAlign: 'center' },
+  value: {
+    minWidth: t.controlSize.sm,
+    paddingHorizontal: t.space[2],
+    textAlign: 'center',
+  },
 }));
 
 function Sign({ plus }: { plus?: boolean }) {

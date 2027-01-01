@@ -228,6 +228,13 @@ export const shadow = {
   tint: '0px 18px 36px -16px rgba(60, 48, 38, 0.55)',
   kit: '0px 1px 1px rgba(22, 13, 7, 0.08), 0px 4px 10px rgba(22, 13, 7, 0.08), inset 0px 1px 0px rgba(255, 255, 255, 0.85), inset 0px -1px 0px rgba(22, 13, 7, 0.05)',
   rise: '0px -6px 14px -9px rgba(30, 20, 12, 0.32), 0px 1px 2px rgba(30, 20, 12, 0.14)',
+  softUp:
+    '-4px -4px 10px rgba(255, 255, 255, 1), 4px 4px 10px rgba(17, 24, 39, 0.09)',
+  softUpSm:
+    '-2px -2px 5px rgba(255, 255, 255, 1), 2px 2px 5px rgba(17, 24, 39, 0.14)',
+  softIn:
+    'inset 2px 2px 4px rgba(17, 24, 39, 0.08), inset -2px -2px 4px rgba(255, 255, 255, 1)',
+  softPrimary: '0px 8px 16px -8px rgba(197, 66, 17, 0.55)',
 } as const;
 
 export const motion = {
@@ -362,8 +369,8 @@ export const layout = {
 } as const;
 
 export const controlSize = {
-  sm: 44,
-  md: 40,
+  sm: 40,
+  md: 44,
   lg: 52,
 } as const;
 

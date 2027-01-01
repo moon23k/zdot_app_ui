@@ -39,6 +39,7 @@ export type PreviewEditTemplateProps = {
   saveAction: TemplateAction;
   onBack?: () => void;
   backLabel?: string;
+  leading?: 'back' | 'close';
   device: PreviewDevice;
   onDeviceChange: (device: PreviewDevice) => void;
   deviceNotes?: Partial<Record<PreviewDevice, string>>;
@@ -68,7 +69,7 @@ const DEVICES: readonly {
 const EDGE = 1.5;
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, backgroundColor: t.colors.surface },
+  root: { flex: 1, backgroundColor: t.colors.background },
   desk: { backgroundColor: t.colors.background },
   row: {
     flexDirection: 'row',
@@ -84,13 +85,13 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.full,
     borderWidth: EDGE,
-    borderColor: t.colors.surface,
-    backgroundColor: t.colors.surface,
-    boxShadow: t.shadow.sm,
+    borderColor: t.colors.background,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   compareOn: {
     borderColor: t.colors.primary,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   card: {
     flex: 1,
@@ -103,7 +104,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.groupGap,
     borderTopWidth: 1,
     borderTopColor: t.colors.border,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   choices: {
     height: t.space[16] + t.space[5],
@@ -119,10 +120,11 @@ const useStyles = makeStyles((t) => ({
     borderWidth: EDGE,
     borderColor: t.colors.background,
     backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   tileOn: {
     borderColor: t.colors.primary,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   tabs: {
     flexDirection: 'row',
@@ -220,7 +222,8 @@ export function PreviewEditTemplate({
   title,
   saveAction,
   onBack,
-  backLabel = '뒤로',
+  backLabel,
+  leading = 'back',
   device,
   onDeviceChange,
   deviceNotes,
@@ -259,7 +262,7 @@ export function PreviewEditTemplate({
       <BackdropScope backdrop={backdrop}>
         <NavHeader
           title={title}
-          leading={onBack ? 'back' : 'none'}
+          leading={onBack ? leading : 'none'}
           leadingLabel={backLabel}
           onLeadingPress={onBack}
           topInset={topInset}

@@ -57,7 +57,8 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     overflow: 'hidden',
     borderRadius: RADIUS,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUpSm,
   },
   stub: {
     width: STUB,
@@ -72,7 +73,7 @@ const useStyles = makeStyles((t) => ({
     minHeight: STUB,
     flexDirection: 'row',
     gap: t.lineWidth.selected,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   photo: { flex: 1, backgroundColor: t.colors.tile },
   image: { width: '100%', height: '100%' },

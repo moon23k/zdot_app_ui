@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import {
   ChipGroup,
+  IconButton,
   SearchField,
   SheetOptions,
   SummaryHeader,
@@ -41,7 +42,7 @@ describe('single choice reads as a checked radio', () => {
     expect(chosen.props.accessibilityState.selected).toBeUndefined();
   });
 
-  it('ChipGroup shows choices as plain text, the chosen one in title color', async () => {
+  it('ChipGroup draws M3 filter chips, the chosen one outlined in primary', async () => {
     await render(
       <ChipGroup
         items={[
@@ -54,10 +55,26 @@ describe('single choice reads as a checked radio', () => {
     );
     const face = (name: string) =>
       StyleSheet.flatten(screen.getByRole('radio', { name }).props.style);
-    expect(face('택배').borderColor).toBeUndefined();
-    expect(face('택배').backgroundColor).toBeUndefined();
-    expect(face('방문 수령').borderRadius).toBeUndefined();
-    expect(screen.getByText('택배')).toHaveStyle({ fontWeight: '500' });
+    expect(face('택배').borderColor).toBe(defaultThemes.light.colors.primary);
+    expect(face('방문 수령').borderColor).toBe('transparent');
+    expect(face('방문 수령').height).toBe(defaultThemes.light.buttonSize.sm);
+    expect(face('방문 수령').borderRadius).toBe(
+      defaultThemes.light.radius.full
+    );
+  });
+
+  it('ChipGroup shows the trailing element after the scrolling chips', async () => {
+    await render(
+      <ChipGroup
+        scroll
+        items={[{ value: 'a', label: '택배' }]}
+        value="a"
+        onValueChange={() => {}}
+        trailing={<IconButton icon={null} accessibilityLabel="정렬" />}
+      />
+    );
+    expect(screen.getByRole('radio', { name: '택배' })).toBeTruthy();
+    expect(screen.getByLabelText('정렬')).toBeTruthy();
   });
 
   it('SheetOptions marks the chosen option checked', async () => {

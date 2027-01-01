@@ -109,6 +109,7 @@ export function OAuthButtons({
           <PressableBase
             feedback="surface"
             key={p}
+            touchHeight={t.controlSize.sm}
             accessibilityLabel={label}
             disabled={loading !== null}
             accessibilityState={{ busy: loading === p }}

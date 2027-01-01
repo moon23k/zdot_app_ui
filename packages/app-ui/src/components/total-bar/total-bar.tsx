@@ -27,7 +27,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     borderTopWidth: 1,
     borderTopColor: t.colors.line,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   text: { flex: 1, minWidth: 0 },
 }));

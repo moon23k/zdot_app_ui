@@ -42,7 +42,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.layout.screenX,
     paddingVertical: t.space[4] + t.space[1] / 2,
     gap: t.space[2],
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   stars: { flexDirection: 'row', gap: STAR_GAP },

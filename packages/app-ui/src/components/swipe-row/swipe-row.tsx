@@ -13,7 +13,7 @@ export type SwipeRowProps = {
 const FRICTION = 2;
 
 const useStyles = makeStyles((t) => ({
-  row: { backgroundColor: t.colors.surface },
+  row: { backgroundColor: t.colors.background },
 }));
 
 export function SwipeRow({

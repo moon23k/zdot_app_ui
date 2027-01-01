@@ -73,7 +73,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.xl,
     borderWidth: BAR_BORDER,
     borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.md,
   },
   tray: {
