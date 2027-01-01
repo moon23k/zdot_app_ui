@@ -168,6 +168,25 @@ describe('PhotoPickGrid', () => {
     await fireEvent.press(boxes[2]!);
     expect(onValueChange).toHaveBeenLastCalledWith(['a', 'c']);
   });
+
+  it('draws only the title when empty and keeps the button', async () => {
+    const onDone = jest.fn();
+    await render(
+      <PhotoPickGrid
+        items={[]}
+        value={[]}
+        onValueChange={jest.fn()}
+        onDone={onDone}
+        empty={{ title: '상품이 없어요' }}
+      />
+    );
+    expect(screen.getByText('상품이 없어요')).toBeTruthy();
+    expect(
+      screen.queryByTestId('photo-pick-grid', { includeHiddenElements: true })
+    ).toBeNull();
+    await fireEvent.press(screen.getByText('완료'));
+    expect(onDone).toHaveBeenCalled();
+  });
 });
 
 describe('ContextMenu', () => {

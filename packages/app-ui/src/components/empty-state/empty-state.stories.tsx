@@ -11,22 +11,15 @@ const useStyles = makeStyles((t) => ({
   screen: {
     height: 360,
     maxWidth: 390,
-    borderRadius: t.radius.lg,
-    borderWidth: 1,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   },
   card: {
     maxWidth: 390,
-    borderRadius: t.radius.lg,
-    borderWidth: 1,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.background,
+    backgroundColor: t.colors.surface,
   },
   frame: {
     height: 360,
     maxWidth: 358,
-    borderRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
   },
   trayBox: { justifyContent: 'flex-end' },
@@ -127,9 +120,11 @@ function Demo() {
   );
 }
 
-const meta = { title: 'Components/EmptyState', component: Demo } satisfies Meta<
-  typeof Demo
->;
+const meta = {
+  parameters: { stage: 'plain' },
+  title: 'Components/EmptyState',
+  component: Demo,
+} satisfies Meta<typeof Demo>;
 export default meta;
 
 export const AllVariants: StoryObj<typeof meta> = {};

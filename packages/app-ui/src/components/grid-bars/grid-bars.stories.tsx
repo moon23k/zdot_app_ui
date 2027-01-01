@@ -90,6 +90,7 @@ function Demo() {
 }
 
 const meta = {
+  parameters: { stage: 'plain' },
   title: 'Components/GridBars',
   component: Demo,
 } satisfies Meta<typeof Demo>;
@@ -113,7 +114,7 @@ function LoadingDemo() {
     <>
       <Section title="최근 30일 · 불러오는 중">
         <View style={card}>
-          <GridBars loading axisLabels />
+          <GridBars loading axisLabels count={MONTH.length} />
         </View>
       </Section>
       <Section title="주간 매출 · 가는 막대 · 불러오는 중">
@@ -125,6 +126,7 @@ function LoadingDemo() {
         <View style={card}>
           <GridBars
             loading
+            count={7}
             ticks={3}
             axisLabels={['월', '화', '수', '목', '금', '토', '일']}
           />

@@ -1,3 +1,4 @@
+export { EmptyBody, type EmptyAdd, type EmptyBodyProps } from './empty-body';
 export {
   ItemState,
   QueryState,

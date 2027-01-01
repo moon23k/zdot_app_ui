@@ -1,4 +1,8 @@
 import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  EmptyState,
+  type EmptyStateProps,
+} from '../../components/empty-state/empty-state';
 import { Photo } from '../../components/photo/photo';
 import { ProgressRing } from '../../components/progress-circle/progress-ring';
 import { Skeleton } from '../../components/skeleton/skeleton';
@@ -6,6 +10,7 @@ import { Text } from '../../components/text/text';
 import { CheckDisc } from '../../internal/check-disc';
 import { ImageGlyph, SparklesGlyph, WandGlyph } from '../../internal/glyphs';
 import { haptic } from '../../internal/haptics';
+import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useLeadInset } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
@@ -29,7 +34,11 @@ export type ArchiveGridLead = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  icon?: IconSlot;
+  slots?: number;
 };
+
+type Slot = { slot: number };
 
 export type ArchiveGridProps = {
   items: readonly ArchiveGridItem[];
@@ -39,6 +48,7 @@ export type ArchiveGridProps = {
   selected?: readonly string[];
   ordered?: boolean;
   lead?: ArchiveGridLead;
+  empty?: Pick<EmptyStateProps, 'title'>;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -139,6 +149,18 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.recess,
   },
+  slot: {
+    width: '100%',
+    aspectRatio: LEAD,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.space[2],
+    paddingHorizontal: t.space[2],
+    borderRadius: t.radius.lg,
+    borderWidth: t.lineWidth.focus,
+    borderStyle: 'dashed',
+    borderColor: t.colors.input,
+  },
 }));
 
 function isLoading(
@@ -169,7 +191,8 @@ export function stackColumns<T>(
 export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
   const t = useTheme();
   const s = useStyles();
-  useLeadInset(t.space[2], true);
+  const empty = isLoading(props) ? undefined : props.empty;
+  useLeadInset(t.space[2], !empty);
 
   if (isLoading(props)) {
     const shapes = LOADING.slice(0, props.count ?? LOADING.length);
@@ -201,6 +224,7 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
     lead,
     style,
   } = props;
+  const vacant = !!lead && lead.slots !== undefined && !items.length;
 
   const tile = (item: ArchiveGridItem) => {
     const on = selected.includes(item.key);
@@ -299,31 +323,78 @@ export function ArchiveGrid(props: ArchiveGridProps | ArchiveGridLoadingProps) {
       feedback="small"
       accessibilityRole="button"
       accessibilityLabel={entry.label}
-      style={s.lead}
+      style={vacant ? s.slot : s.lead}
     >
-      <ImageGlyph color={t.icon.default} size={t.iconSize.md} />
-      <Text variant="caption" tone="secondary">
-        {entry.label}
-      </Text>
+      {vacant ? (
+        <>
+          {renderIcon(entry.icon ?? ImageGlyph, {
+            color: t.icon.muted,
+            size: t.iconSize.md,
+          })}
+          <Text variant="body" numberOfLines={1}>
+            {entry.label}
+          </Text>
+        </>
+      ) : (
+        <ImageGlyph color={t.icon.default} size={t.iconSize.md} />
+      )}
     </PressableBase>
   );
+  const slotTile = (cell: Slot) => (
+    <View
+      key={`__slot${cell.slot}`}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={s.slot}
+    />
+  );
 
-  const cells: (ArchiveGridItem | ArchiveGridLead)[] = lead
-    ? [lead, ...items]
+  const cells: (ArchiveGridItem | ArchiveGridLead | Slot)[] = lead
+    ? [
+        lead,
+        ...Array.from({ length: vacant ? (lead.slots ?? 0) : 0 }, (_, i) => ({
+          slot: i,
+        })),
+        ...items,
+      ]
     : [...items];
   const isLead = (
-    cell: ArchiveGridItem | ArchiveGridLead
+    cell: ArchiveGridItem | ArchiveGridLead | Slot
   ): cell is ArchiveGridLead => cell === lead;
+  const isSlot = (
+    cell: ArchiveGridItem | ArchiveGridLead | Slot
+  ): cell is Slot => 'slot' in cell;
 
-  return (
-    <View testID="archive-grid" style={[s.grid, style]}>
-      {stackColumns(cells, (cell) => (isLead(cell) ? LEAD : shapeOf(cell))).map(
-        (column, c) => (
-          <View key={c} style={s.column}>
-            {column.map((cell) => (isLead(cell) ? leadTile(cell) : tile(cell)))}
-          </View>
-        )
-      )}
+  const title =
+    empty && !vacant ? (
+      <EmptyState variant="section" title={empty.title} />
+    ) : null;
+  if (title && !lead) return <View style={style}>{title}</View>;
+
+  const grid = (
+    <View testID="archive-grid" style={[s.grid, title ? null : style]}>
+      {stackColumns(cells, (cell) =>
+        isLead(cell) || isSlot(cell) ? LEAD : shapeOf(cell)
+      ).map((column, c) => (
+        <View key={c} style={s.column}>
+          {column.map((cell) =>
+            isLead(cell)
+              ? leadTile(cell)
+              : isSlot(cell)
+                ? slotTile(cell)
+                : tile(cell)
+          )}
+        </View>
+      ))}
     </View>
+  );
+
+  return title ? (
+    <View style={style}>
+      {title}
+      {grid}
+    </View>
+  ) : (
+    grid
   );
 }

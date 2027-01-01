@@ -6,6 +6,10 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import {
+  EmptyState,
+  type EmptyStateProps,
+} from '../../components/empty-state/empty-state';
 import { Photo } from '../../components/photo/photo';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
@@ -30,6 +34,7 @@ export type PhotoPickGridProps = {
   doneLabel?: string;
   loading?: boolean;
   loadingCount?: number;
+  empty?: Pick<EmptyStateProps, 'title'>;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -74,6 +79,7 @@ export function PhotoPickGrid({
   doneLabel = '완료',
   loading = false,
   loadingCount = LOADING,
+  empty,
   style,
 }: PhotoPickGridProps) {
   const s = useStyles();
@@ -96,6 +102,50 @@ export function PhotoPickGrid({
     onValueChange([...value, key]);
   };
 
+  const grid = (
+    <View
+      testID="photo-pick-grid"
+      style={s.grid}
+      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+    >
+      {side > 0 && loading
+        ? Array.from({ length: Math.max(0, loadingCount) }, (_, i) => (
+            <Skeleton key={i} width={side} height={side} radius={0} />
+          ))
+        : null}
+      {side > 0 && !loading
+        ? items.map((item, i) => {
+            const on = value.includes(item.key);
+            const blocked = full && !on;
+            return (
+              <PressableBase
+                key={item.key}
+                onPress={() => toggle(item.key)}
+                feedback="none"
+                accessibilityRole="checkbox"
+                accessibilityLabel={item.label ?? `사진 ${i + 1}`}
+                accessibilityState={{ checked: on }}
+                disabled={blocked}
+                disabledStyle={{}}
+                onDisabledPress={() => haptic('error')}
+                style={[s.cell, cell]}
+              >
+                <Photo
+                  source={source(item.image)}
+                  seed={item.key}
+                  radius={0}
+                  style={cell}
+                />
+                <View pointerEvents="none" style={s.mark}>
+                  {on ? <CheckDisc size={MARK} /> : <View style={s.ring} />}
+                </View>
+              </PressableBase>
+            );
+          })
+        : null}
+    </View>
+  );
+
   return (
     <View style={style}>
       <View style={s.head}>
@@ -112,49 +162,11 @@ export function PhotoPickGrid({
           action={{ label: doneLabel, onPress: onDone, disabled: loading }}
         />
       </View>
-      <View
-        testID="photo-pick-grid"
-        style={s.grid}
-        onLayout={(e: LayoutChangeEvent) =>
-          setWidth(e.nativeEvent.layout.width)
-        }
-      >
-        {side > 0 && loading
-          ? Array.from({ length: Math.max(0, loadingCount) }, (_, i) => (
-              <Skeleton key={i} width={side} height={side} radius={0} />
-            ))
-          : null}
-        {side > 0 && !loading
-          ? items.map((item, i) => {
-              const on = value.includes(item.key);
-              const blocked = full && !on;
-              return (
-                <PressableBase
-                  key={item.key}
-                  onPress={() => toggle(item.key)}
-                  feedback="none"
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={item.label ?? `사진 ${i + 1}`}
-                  accessibilityState={{ checked: on }}
-                  disabled={blocked}
-                  disabledStyle={{}}
-                  onDisabledPress={() => haptic('error')}
-                  style={[s.cell, cell]}
-                >
-                  <Photo
-                    source={source(item.image)}
-                    seed={item.key}
-                    radius={0}
-                    style={cell}
-                  />
-                  <View pointerEvents="none" style={s.mark}>
-                    {on ? <CheckDisc size={MARK} /> : <View style={s.ring} />}
-                  </View>
-                </PressableBase>
-              );
-            })
-          : null}
-      </View>
+      {empty && !loading ? (
+        <EmptyState variant="section" title={empty.title} />
+      ) : (
+        grid
+      )}
     </View>
   );
 }

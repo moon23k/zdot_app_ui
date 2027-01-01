@@ -7,7 +7,7 @@ import {
   type ComponentRef,
 } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { AlertGlyph } from '../../internal/glyphs';
+import { AlertGlyph, BoxGlyph, SearchGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
@@ -24,7 +24,7 @@ export type EmptyStateVariant =
   'default' | 'search' | 'error' | 'section' | 'inline';
 
 export type EmptyStateProps = {
-  title: string;
+  title?: string;
   variant?: EmptyStateVariant;
   icon?: IconSlot;
   action?: { label: string; onPress: () => void; icon?: IconSlot };
@@ -98,7 +98,15 @@ export function EmptyState({
   const box = useRef<ComponentRef<typeof View>>(null);
   const [top, setTop] = useState<number | null>(null);
   const area = useContext(EmptyFillBottom);
-  const slot = icon ?? (variant === 'error' ? AlertGlyph : null);
+  const slot =
+    icon ??
+    (variant === 'error'
+      ? AlertGlyph
+      : title
+        ? null
+        : variant === 'search'
+          ? SearchGlyph
+          : BoxGlyph);
   const fit = () => {
     if (area === null) return;
     box.current?.measureInWindow((_x, y, _w, height) => {
@@ -108,60 +116,9 @@ export function EmptyState({
   };
   useEffect(fit, [area]);
 
-  if (variant === 'section' && !icon && !action) {
-    return (
-      <View style={[s.sectionPlain, style]}>
-        <Text variant="bodyLg" tone="muted" style={s.sectionPlainTitle}>
-          {title}
-        </Text>
-      </View>
-    );
-  }
-
-  if (variant === 'section') {
-    return (
-      <View style={[s.section, style]}>
-        {icon
-          ? renderIcon(icon, {
-              color: t.icon.default,
-              size: ICON.section,
-            })
-          : null}
-        <Text variant="label" tone="muted" style={s.sectionTitle}>
-          {title}
-        </Text>
-        {action ? (
-          <PressableBase
-            accessibilityRole="link"
-            onPress={action.onPress}
-            style={s.link}
-          >
-            <Text variant="label" tone="title" weight="medium">
-              {action.label}
-            </Text>
-          </PressableBase>
-        ) : null}
-      </View>
-    );
-  }
-
-  const body = (
+  const controls = (
     <>
-      {slot
-        ? renderIcon(slot, { color: t.icon.default, size: ICON.screen })
-        : null}
-      <Text
-        accessibilityRole="header"
-        variant="bodyLg"
-        tone="title"
-        weight="medium"
-        style={slot ? s.title : s.bare}
-      >
-        {title}
-      </Text>
-      {action && variant === 'inline' ? (
-        <TextActionButton action={action} style={s.button} />
-      ) : action ? (
+      {action ? (
         <Button
           variant="primary"
           size="md"
@@ -186,6 +143,72 @@ export function EmptyState({
           ))}
         </View>
       ) : null}
+    </>
+  );
+
+  const mark = icon ?? (title ? null : BoxGlyph);
+  if (variant === 'section' && !action && (!mark || !title)) {
+    return (
+      <View style={[s.sectionPlain, style]}>
+        {title ? (
+          <Text variant="bodyLg" tone="muted" style={s.sectionPlainTitle}>
+            {title}
+          </Text>
+        ) : (
+          renderIcon(mark!, { color: t.icon.default, size: ICON.section })
+        )}
+      </View>
+    );
+  }
+
+  if (variant === 'section') {
+    return (
+      <View style={[s.section, style]}>
+        {mark
+          ? renderIcon(mark, {
+              color: t.icon.default,
+              size: ICON.section,
+            })
+          : null}
+        {title ? (
+          <Text variant="label" tone="muted" style={s.sectionTitle}>
+            {title}
+          </Text>
+        ) : (
+          <View style={s.sectionTitle} />
+        )}
+        {action ? (
+          <PressableBase
+            accessibilityRole="link"
+            onPress={action.onPress}
+            style={s.link}
+          >
+            <Text variant="label" tone="title" weight="medium">
+              {action.label}
+            </Text>
+          </PressableBase>
+        ) : null}
+      </View>
+    );
+  }
+
+  const body = (
+    <>
+      {slot
+        ? renderIcon(slot, { color: t.icon.default, size: ICON.screen })
+        : null}
+      {title ? (
+        <Text
+          accessibilityRole="header"
+          variant="bodyLg"
+          tone="title"
+          weight="medium"
+          style={slot ? s.title : s.bare}
+        >
+          {title}
+        </Text>
+      ) : null}
+      {controls}
     </>
   );
 

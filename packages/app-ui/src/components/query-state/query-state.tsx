@@ -5,6 +5,7 @@ import type { LoadStatus } from '../../theme/contract';
 import { useTheme } from '../../theme/theme-provider';
 import { EmptyState } from '../empty-state/empty-state';
 import { Skeleton } from '../skeleton/skeleton';
+import { EmptyBody, type EmptyBodyProps } from './empty-body';
 
 export type LoadSource<T = unknown> = {
   data: T | undefined;
@@ -22,6 +23,7 @@ export type QueryStateProps<T> = {
   failText?: string;
   errorText?: (error: unknown, failText: string) => string;
   skeleton?: ReactNode;
+  empty?: EmptyBodyProps;
   fill?: boolean;
   children: (data: T) => ReactNode;
 };
@@ -61,6 +63,7 @@ export function QueryState<T>({
   failText = '불러오지 못했어요',
   errorText,
   skeleton,
+  empty,
   fill = false,
   children,
 }: QueryStateProps<T>) {
@@ -81,9 +84,11 @@ export function QueryState<T>({
       skeleton={skeleton ?? <Skeleton lines={3} />}
       fill={fill}
     >
-      {status === 'ready' && query.data !== undefined
-        ? children(query.data)
-        : null}
+      {status !== 'ready' || query.data === undefined ? null : empty ? (
+        <EmptyBody {...empty} />
+      ) : (
+        children(query.data)
+      )}
     </Settle>
   );
 }

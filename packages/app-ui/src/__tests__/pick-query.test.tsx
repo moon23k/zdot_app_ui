@@ -90,6 +90,50 @@ describe('QueryState', () => {
     expect(screen.getByText('offline 실패')).toBeTruthy();
   });
 
+  it('draws only the title when the caller says it is empty', async () => {
+    const page = (data?: Row[]) => (
+      <QueryState
+        query={source({ data })}
+        empty={{ title: '카테고리가 없어요' }}
+        skeleton={<Text>틀</Text>}
+      >
+        {names}
+      </QueryState>
+    );
+    const view = await render(page());
+    expect(screen.queryByText('카테고리가 없어요')).toBeNull();
+    await view.unmount();
+    await render(page([]));
+    expect(screen.getByText('카테고리가 없어요')).toBeTruthy();
+    expect(
+      screen.queryByText('틀', { includeHiddenElements: true })
+    ).toBeNull();
+  });
+
+  it('draws the add slot instead of the title when add is given', async () => {
+    const onAdd = jest.fn();
+    const page = (data?: Row[]) => (
+      <QueryState
+        query={source({ data })}
+        empty={{
+          title: '카테고리가 없어요',
+          add: { label: '카테고리 추가', onAdd },
+        }}
+      >
+        {names}
+      </QueryState>
+    );
+    const view = await render(page());
+    expect(screen.queryByText('카테고리 추가')).toBeNull();
+    await view.unmount();
+    await render(page([]));
+    expect(screen.queryByText('카테고리가 없어요')).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('button', { name: '카테고리 추가' })
+    );
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps earlier data until the keep time runs out', async () => {
     jest.useFakeTimers();
     const { result } = await renderHook(() =>

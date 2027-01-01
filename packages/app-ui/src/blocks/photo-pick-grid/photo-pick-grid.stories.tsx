@@ -55,3 +55,22 @@ function LoadingDemo() {
 export const Loading: StoryObj<typeof meta> = {
   render: () => <LoadingDemo />,
 };
+
+function EmptyDemo() {
+  const s = useStyles();
+  return (
+    <View style={s.root}>
+      <PhotoPickGrid
+        items={[]}
+        value={[]}
+        onValueChange={() => {}}
+        onDone={() => {}}
+        empty={{ title: '판매 중인 상품이 없어요' }}
+      />
+    </View>
+  );
+}
+
+export const Empty: StoryObj<typeof meta> = {
+  render: () => <EmptyDemo />,
+};

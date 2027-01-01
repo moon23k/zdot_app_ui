@@ -175,7 +175,7 @@ describe('SheetOptions radio', () => {
 });
 
 describe('EmptyState inline', () => {
-  it('offers a text retry', async () => {
+  it('offers a filled retry', async () => {
     const onRetry = jest.fn();
     await render(
       <EmptyState

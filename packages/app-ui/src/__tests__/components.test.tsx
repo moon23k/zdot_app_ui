@@ -76,8 +76,8 @@ describe('Button', () => {
     const [plain, large] = screen
       .getAllByRole('button')
       .map((b) => StyleSheet.flatten(b.props.style));
-    expect(plain!.borderRadius).toBe(radius.md);
-    expect(large!.borderRadius).not.toBe(radius.full);
+    expect(plain!.borderRadius).toBe(radius.full);
+    expect(large!.borderRadius).toBe(radius.full);
   });
 
   it('keeps the disabled state for assistive tech while it can be nudged', async () => {
@@ -120,13 +120,14 @@ describe('Checkbox', () => {
     expect(onValueChange).toHaveBeenCalledWith(true);
   });
 
-  it('outlines the empty box with the muted foreground', async () => {
+  it('raises the empty box off the screen face', async () => {
     await render(
       <Checkbox value={false} onValueChange={() => {}} label="약관 동의" />
     );
     const [box] = screen.getByTestId('lead-slot').children;
     expect(box).toHaveStyle({
-      borderColor: defaultThemes.light.colors.mutedForeground,
+      backgroundColor: defaultThemes.light.colors.surface,
+      boxShadow: defaultThemes.light.shadow.softUpSm,
     });
   });
 
@@ -231,6 +232,27 @@ describe('FloatingTabBar', () => {
     await fireEvent.press(screen.getByLabelText('주문, 신규 주문 1건'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('orders');
+  });
+
+  it('reports a press on the tab already open', async () => {
+    const onValueChange = jest.fn();
+    const onReselect = jest.fn();
+    await render(
+      <FloatingTabBar
+        items={[
+          { key: 'home', label: '홈', icon: 'home' },
+          { key: 'orders', label: '주문', icon: 'orders' },
+        ]}
+        value="home"
+        onValueChange={onValueChange}
+        onReselect={onReselect}
+      />
+    );
+    await fireEvent.press(screen.getByText('홈'));
+    expect(onReselect).toHaveBeenCalledWith('home');
+    expect(onValueChange).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('주문'));
+    expect(onReselect).toHaveBeenCalledTimes(1);
   });
 
   it('marks the selected tab and shows a dot only for badged tabs', async () => {
@@ -464,6 +486,22 @@ describe('Calendar', () => {
       disabled: i === 2,
     })
   );
+
+  it('draws the whole month as skeleton cells when it has no days', async () => {
+    await render(
+      <Calendar
+        stacked
+        days={[]}
+        today="2026-11-03"
+        value={{}}
+        onValueChange={() => {}}
+      />
+    );
+    const cells = JSON.stringify(screen.toJSON()).match(
+      /"width":40,"height":40/g
+    );
+    expect(cells?.length).toBeGreaterThanOrEqual(30);
+  });
 
   it('ends a range on a closed night but not across one', async () => {
     const onValueChange = jest.fn();

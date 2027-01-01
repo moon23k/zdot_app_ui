@@ -5,6 +5,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useSelectMarker } from '../../internal/select-marker';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text, type TextTone } from '../text/text';
 
 export type CalendarDate = {
@@ -313,6 +314,22 @@ export function Calendar({
     );
   };
 
+  const blank = () => {
+    const dates = monthDates(today.slice(0, 7));
+    return (
+      <View style={s.grid}>
+        {Array.from({ length: weekday(dates[0]!) }, (_, i) => (
+          <View key={`blank-${i}`} style={[s.cell, { height }]} />
+        ))}
+        {dates.map((iso) => (
+          <View key={iso} style={[s.cell, { height }]}>
+            <Skeleton shape="circle" width={DOT} height={DOT} style={s.day} />
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   const legend = (month: string) => {
     const first = `${month}-01`;
     const last = `${month}-31`;
@@ -344,6 +361,14 @@ export function Calendar({
       <View style={[s.stacked, style]}>
         {weekdays(true)}
         <ScrollView contentContainerStyle={s.months}>
+          {months.length ? null : (
+            <View>
+              <View style={s.subhead}>
+                <SkeletonText variant="label" span="mid" />
+              </View>
+              {blank()}
+            </View>
+          )}
           {months.map((month) => (
             <View key={month}>
               <Text
@@ -387,14 +412,20 @@ export function Calendar({
   return (
     <View style={style}>
       <View style={s.head}>
-        <Text variant="label" weight="medium" style={s.headTitle}>
-          {title(month)}
-        </Text>
+        {month ? (
+          <Text variant="label" weight="medium" style={s.headTitle}>
+            {title(month)}
+          </Text>
+        ) : (
+          <View style={s.headTitle}>
+            <SkeletonText variant="label" span="mid" />
+          </View>
+        )}
         {arrow(-1)}
         {arrow(1)}
       </View>
       {weekdays(false)}
-      {grid(month)}
+      {month ? grid(month) : blank()}
       {legend(month)}
     </View>
   );

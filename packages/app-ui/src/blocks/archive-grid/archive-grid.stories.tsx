@@ -143,3 +143,18 @@ function LoadingDemo() {
 }
 
 export const Loading: StoryObj<typeof meta> = { render: () => <LoadingDemo /> };
+
+function EmptyDemo() {
+  const s = useStyles();
+  return (
+    <View style={s.root}>
+      <ArchiveGrid
+        items={[]}
+        onPress={() => {}}
+        empty={{ title: '사진이 없어요' }}
+      />
+    </View>
+  );
+}
+
+export const Empty: StoryObj<typeof meta> = { render: () => <EmptyDemo /> };

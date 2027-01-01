@@ -372,4 +372,15 @@ describe('card loading layout', () => {
       t.typography.micro.lineHeight.toFixed(2),
     ]);
   });
+
+  it('draws one resting bar per day while the chart loads', async () => {
+    const view = await render(
+      <GridBars loading barStyle="thin" axisLabels={['월', '화', '수']} />
+    );
+    expect(view.getAllByTestId('grid-bar-loading')).toHaveLength(3);
+    await view.rerender(<GridBars loading axisLabels count={30} />);
+    expect(view.getAllByTestId('grid-bar-loading')).toHaveLength(30);
+    await view.rerender(<GridBars loading axisLabels />);
+    expect(view.queryAllByTestId('grid-bar-loading')).toHaveLength(0);
+  });
 });

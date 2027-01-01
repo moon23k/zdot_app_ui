@@ -28,6 +28,7 @@ export type GridBarsProps = {
 export type GridBarsLoadingProps = {
   loading: true;
   axisLabels?: readonly GridBarsAxisLabel[] | boolean;
+  count?: number;
   barStyle?: GridBarsStyle;
   ticks?: number;
   height?: number;
@@ -285,6 +286,7 @@ function Axis({
 
 function GridBarsLoading({
   axisLabels,
+  count,
   barStyle = 'block',
   ticks = 2,
   height = HEIGHT,
@@ -295,10 +297,18 @@ function GridBarsLoading({
   const lines = Math.max(1, ticks);
   const labels = Array.isArray(axisLabels) ? axisLabels : [];
   const thin = barStyle === 'thin';
+  const bars = count ?? (perBar(labels, barStyle) ? labels.length : 0);
   return (
     <View style={style}>
       <View style={[s.plot, { height }]}>
         <Grid height={height} lines={lines} thin={thin} />
+        <View style={[s.cols, thin && s.wide]}>
+          {Array.from({ length: bars }, (_, i) => (
+            <View key={i} style={s.col}>
+              <View testID="grid-bar-loading" style={thin ? s.thin : s.bar} />
+            </View>
+          ))}
+        </View>
       </View>
       {labels.length ? (
         <Axis labels={labels} barStyle={barStyle} on={null} />

@@ -1,5 +1,9 @@
 import { Fragment, useState } from 'react';
 import { FlatList, Image, View, type ViewStyle } from 'react-native';
+import {
+  EmptyState,
+  type EmptyStateProps,
+} from '../../components/empty-state/empty-state';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { CheckGlyph, PlusGlyph, SparklesGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
@@ -24,6 +28,7 @@ export type AssetGridProps = {
   addLabel?: string;
   onEndReached?: () => void;
   loadingMore?: boolean;
+  empty?: Pick<EmptyStateProps, 'title'>;
   variant?: 'grid' | 'row';
 };
 
@@ -108,6 +113,7 @@ export function AssetGrid({
   addLabel = '사진 올리기',
   onEndReached,
   loadingMore,
+  empty,
   variant = 'grid',
 }: AssetGridProps) {
   const t = useTheme();
@@ -218,6 +224,11 @@ export function AssetGrid({
     </View>
   ) : undefined;
 
+  const title = empty ? (
+    <EmptyState variant="section" title={empty.title} />
+  ) : undefined;
+  if (title && !onAdd) return title;
+
   return (
     <View style={s.root}>
       <FlatList
@@ -232,6 +243,7 @@ export function AssetGrid({
         showsVerticalScrollIndicator={false}
         onEndReached={onEndReached}
         onEndReachedThreshold={0.5}
+        ListHeaderComponent={title}
         ListFooterComponent={footer}
         scrollEventThrottle={16}
         onLayout={(e) => setView(e.nativeEvent.layout.height)}

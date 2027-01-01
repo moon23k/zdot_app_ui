@@ -43,6 +43,25 @@ describe('ArchiveGrid', () => {
     expect(screen.getByRole('progressbar')).toBeTruthy();
   });
 
+  it('draws only the title when empty and keeps the lead tile', async () => {
+    const onAdd = jest.fn();
+    const page = (lead?: { label: string; onPress: () => void }) => (
+      <ArchiveGrid
+        items={[]}
+        onPress={jest.fn()}
+        lead={lead}
+        empty={{ title: '사진이 없어요' }}
+      />
+    );
+    const view = await render(page());
+    expect(screen.getByText('사진이 없어요')).toBeTruthy();
+    expect(screen.queryByTestId('archive-grid')).toBeNull();
+    await view.rerender(page({ label: '사진첩', onPress: onAdd }));
+    expect(screen.getByText('사진이 없어요')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('사진첩'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
   it('opens a photo and blocks locked logos while selecting', async () => {
     const onPress = jest.fn();
     const { rerender } = await render(
