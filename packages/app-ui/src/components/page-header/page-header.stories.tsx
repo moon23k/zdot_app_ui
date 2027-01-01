@@ -26,7 +26,7 @@ function Demo() {
           ]}
         />
         <StoreHeader
-          name="로마 베이커리"
+          name="Loma"
           onPress={() => {}}
           actions={[
             { icon: OpenGlyph, label: '사이트 열기', onPress: () => {} },
@@ -34,7 +34,7 @@ function Demo() {
           ]}
         />
         <StoreHeader
-          name="로마 베이커리 연남점"
+          name="Loma"
           onPress={() => {}}
           action={{
             icon: BellGlyph,
@@ -42,6 +42,15 @@ function Demo() {
             badge: 128,
             onPress: () => {},
           }}
+        />
+        <StoreHeader
+          name="Loma"
+          onPress={() => {}}
+          actions={[
+            { icon: SearchGlyph, label: '검색', onPress: () => {} },
+            { icon: ChecklistGlyph, label: '선택', onPress: () => {} },
+            { icon: BellGlyph, label: '알림', badge: 6, onPress: () => {} },
+          ]}
         />
         <PageHeader
           title="주문"

@@ -1,5 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
+import { StyleSheet, Text } from 'react-native';
 import {
   DetailTemplate,
   FormTemplate,
@@ -8,11 +13,34 @@ import {
   ListSection,
   ListTemplate,
   ResultTemplate,
+  ScrollScope,
   StepScreen,
   SystemTemplate,
   KitTemplate,
   PhotoMosaic,
+  TabPager,
+  useScrollEdge,
 } from '../index';
+
+const mockOffset = { value: 0 };
+
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual('react-native-reanimated'),
+  __esModule: true,
+  default: {
+    ...jest.requireActual('react-native-reanimated').default,
+    ScrollView: (props: { refreshControl?: unknown }) =>
+      jest
+        .requireActual('react')
+        .createElement(
+          jest.requireActual('react-native-reanimated').default.ScrollView,
+          { ...props, key: props.refreshControl ? 'wrapped' : 'bare' }
+        ),
+  },
+  useScrollOffset: () => mockOffset,
+  useSharedValue: (init: unknown) =>
+    jest.requireActual('react').useRef({ value: init }).current,
+}));
 
 const rows = [
   { id: '1', title: '머그컵 2개' },
@@ -55,6 +83,65 @@ describe('ListTemplate', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('draws only the title when there is no data', async () => {
+    const page = (title?: string) => (
+      <List
+        data={[]}
+        empty={title ? { title } : undefined}
+        renderSkeleton={(i) => <Text>{`틀 ${i}`}</Text>}
+      />
+    );
+    const view = await render(page('발송할 주문이 없어요'));
+    expect(screen.getByText('발송할 주문이 없어요')).toBeTruthy();
+    expect(
+      screen.queryByText('틀 0', { includeHiddenElements: true })
+    ).toBeNull();
+    await view.rerender(page());
+    expect(screen.queryByText('발송할 주문이 없어요')).toBeNull();
+    expect(
+      screen.queryByText('틀 0', { includeHiddenElements: true })
+    ).toBeNull();
+  });
+
+  it('draws the add slot instead of the title and action', async () => {
+    const onAdd = jest.fn();
+    await render(
+      <List
+        data={[]}
+        filters={<Text>전체</Text>}
+        empty={{
+          title: '발송할 주문이 없어요',
+          action: { label: '상품 등록하기', onPress: jest.fn() },
+          add: { label: '상품 추가', onAdd, count: 1 },
+        }}
+      />
+    );
+    expect(screen.getByText('전체')).toBeTruthy();
+    expect(screen.queryByText('발송할 주문이 없어요')).toBeNull();
+    expect(screen.queryByText('상품 등록하기')).toBeNull();
+    expect(
+      screen.getAllByTestId('empty-slots-empty', {
+        includeHiddenElements: true,
+      })
+    ).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: '상품 추가' }));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws a custom empty view instead of the title', async () => {
+    await render(
+      <ListTemplate
+        keyExtractor={(item: string) => item}
+        renderItem={() => null}
+        data={[]}
+        empty={{ title: '기본 제목' }}
+        renderEmpty={() => <Text>직접 그린 화면</Text>}
+      />
+    );
+    expect(screen.getByText('직접 그린 화면')).toBeTruthy();
+    expect(screen.queryByText('기본 제목')).toBeNull();
+  });
+
   it('hides rows while loading', async () => {
     await render(<List status="loading" />);
     expect(screen.queryByText('머그컵 2개')).toBeNull();
@@ -73,6 +160,151 @@ describe('ListTemplate', () => {
   it('keeps pinned rows above the list', async () => {
     await render(<List pinned={<ListRow title="오늘 발송 마감" />} />);
     expect(screen.getByText('오늘 발송 마감')).toBeTruthy();
+  });
+
+  it('brings only the filter row back on reverse scroll', async () => {
+    const page = () => (
+      <ScrollScope scrollKey="orders">
+        <List
+          fill="background"
+          intro={<Text>신규 주문</Text>}
+          filters={<Text>발송 대기</Text>}
+          pinned={<ListRow title="오늘 발송 마감" />}
+        />
+      </ScrollScope>
+    );
+    const view = await render(page());
+    const row = within(screen.getByTestId('list-row'));
+    expect(row.getByText('발송 대기')).toBeTruthy();
+    expect(row.queryByText('신규 주문')).toBeNull();
+    expect(row.queryByText('오늘 발송 마감')).toBeNull();
+    expect(
+      within(screen.getByTestId('list-intro')).getByText('신규 주문')
+    ).toBeTruthy();
+    expect(screen.getAllByText('신규 주문')).toHaveLength(1);
+    expect(screen.getAllByText('오늘 발송 마감')).toHaveLength(1);
+    await fireEvent(screen.getByTestId('list-row'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 200, width: 360, height: 60 } },
+    });
+    const scroll = async (y: number) => {
+      mockOffset.value = y;
+      await fireEvent.scroll(screen.getByText('머그컵 2개'), {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          contentSize: { width: 360, height: 2000 },
+          layoutMeasurement: { width: 360, height: 600 },
+        },
+      });
+      await view.rerender(page());
+      const { transform } = StyleSheet.flatten(
+        screen.getByTestId('list-row').props.style
+      );
+      return 200 + transform[0].translateY;
+    };
+    expect(await scroll(400)).toBe(340);
+    expect(await scroll(300)).toBe(296);
+    expect(await scroll(500)).toBe(440);
+    expect(await scroll(100)).toBe(200);
+    expect(await scroll(0)).toBe(200);
+  });
+
+  it('starts over at the top when the scroll view is replaced', async () => {
+    const edge = { atTop: true };
+    function Probe() {
+      edge.atTop = useScrollEdge().atTop;
+      return null;
+    }
+    const page = (onRefresh?: () => void) => (
+      <ScrollScope scrollKey="orders">
+        <Probe />
+        <List filters={<Text>발송 대기</Text>} onRefresh={onRefresh} />
+      </ScrollScope>
+    );
+    const view = await render(page());
+    const shift = () =>
+      StyleSheet.flatten(screen.getByTestId('list-row').props.style)
+        .transform[0].translateY;
+    mockOffset.value = 400;
+    await fireEvent.scroll(screen.getByText('머그컵 2개'), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 400 },
+        contentSize: { width: 360, height: 2000 },
+        layoutMeasurement: { width: 360, height: 600 },
+      },
+    });
+    await view.rerender(page());
+    expect(edge.atTop).toBe(false);
+    expect(shift()).toBeGreaterThan(0);
+    await view.rerender(page(() => {}));
+    await view.rerender(page(() => {}));
+    expect(edge.atTop).toBe(true);
+    expect(shift()).toBe(0);
+  });
+
+  it('reports only the page on screen in a pager', async () => {
+    const edge = { atTop: true };
+    function Probe() {
+      edge.atTop = useScrollEdge().atTop;
+      return null;
+    }
+    const page = (value: 'a' | 'b') => (
+      <ScrollScope scrollKey="desk">
+        <Probe />
+        <TabPager
+          items={[
+            { value: 'a', label: '문의' },
+            { value: 'b', label: '리뷰' },
+          ]}
+          value={value}
+          onValueChange={() => {}}
+          renderPage={(name) => (
+            <List data={[{ id: name, title: `${name} 목록` }]} />
+          )}
+        />
+      </ScrollScope>
+    );
+    const view = await render(page('a'));
+    await fireEvent.scroll(
+      screen.getByText('b 목록', { includeHiddenElements: true }),
+      {
+        nativeEvent: {
+          contentOffset: { x: 0, y: 400 },
+          contentSize: { width: 360, height: 2000 },
+          layoutMeasurement: { width: 360, height: 600 },
+        },
+      }
+    );
+    expect(edge.atTop).toBe(true);
+    await view.rerender(page('b'));
+    expect(edge.atTop).toBe(false);
+    await view.rerender(page('a'));
+    expect(edge.atTop).toBe(true);
+  });
+
+  it('keeps the intro in the list without a filter row or a scope', async () => {
+    const view = await render(
+      <ScrollScope scrollKey="orders">
+        <List intro={<Text>신규 주문</Text>} />
+      </ScrollScope>
+    );
+    expect(screen.getAllByText('신규 주문')).toHaveLength(1);
+    expect(screen.queryByTestId('list-row')).toBeNull();
+    await view.rerender(
+      <List intro={<Text>신규 주문</Text>} filters={<Text>발송 대기</Text>} />
+    );
+    expect(screen.getAllByText('신규 주문')).toHaveLength(1);
+    expect(screen.getAllByText('발송 대기')).toHaveLength(1);
+    expect(screen.queryByTestId('list-row')).toBeNull();
+  });
+
+  it('leaves pinned rows alone without a filter row', async () => {
+    await render(
+      <ScrollScope scrollKey="orders">
+        <List pinned={<ListRow title="오늘 발송 마감" />} />
+      </ScrollScope>
+    );
+    expect(screen.getByText('오늘 발송 마감')).toBeTruthy();
+    expect(screen.queryByTestId('list-row')).toBeNull();
   });
 
   it('holds the wide floating action while it is loading', async () => {
@@ -243,6 +475,12 @@ describe('PhotoMosaic', () => {
     expect(await cells(['p1'])).toBe(1);
     expect(await cells(['p1', 'p2'])).toBe(2);
     expect(await cells(['p1', 'p2', 'p3', 'p4'])).toBe(3);
+  });
+
+  it('counts the hidden photos on the last cell', async () => {
+    await render(<PhotoMosaic images={['p1', 'p2', 'p3', 'p4', 'p5']} />);
+    await fireEvent(screen.root!, 'layout', layout);
+    expect(screen.getByText('+2')).toBeTruthy();
   });
 });
 

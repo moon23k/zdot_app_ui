@@ -1,4 +1,10 @@
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import {
+  useId,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -13,6 +19,13 @@ import { makeStyles } from '../utils/styles';
 import { VisibleStack } from '../internal/edge';
 import { FlushRowContext } from '../internal/flush-row';
 import {
+  DRAG_DISMISS,
+  ScrollScope,
+  ScrolledFill,
+  useScrollKey,
+  useScrollReport,
+} from '../internal/scroll-signal';
+import {
   BleedContext,
   LeadContext,
   LeadRoot,
@@ -20,11 +33,11 @@ import {
   StackGapContext,
   SurfaceContext,
   SurfaceScope,
-  useLeadInset,
+  useGroupLead,
   useSectionLevel,
   useSectionSlots,
 } from '../internal/surface';
-import { apart, textBox } from '../theme/rhythm';
+import { apart, belowHeader } from '../theme/rhythm';
 import { BottomBar, type TemplateAction } from './parts';
 
 export type SheetFormTemplateProps = {
@@ -57,19 +70,15 @@ export type SheetBlockProps = {
 };
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, backgroundColor: t.colors.surface },
+  root: { flex: 1, backgroundColor: t.colors.background },
   tabs: { overflow: 'hidden' },
   content: {
-    paddingTop:
-      t.layout.visible.row -
-      Math.round((t.headerHeight - textBox(t.typography.title.fontSize)) / 2),
+    paddingTop: belowHeader(t),
     paddingBottom: t.layout.sectionGap,
     paddingHorizontal: t.layout.screenX,
   },
   belowTabs: { paddingTop: t.layout.visible.row },
   body: { gap: t.layout.groupGap },
-  group: { paddingTop: apart(t, t.layout.visible.group, 'title') },
-  untitled: { paddingTop: t.layout.visible.group },
   groupHead: {
     zIndex: 1,
     paddingBottom: apart(t, t.layout.visible.part, 'title'),
@@ -78,7 +87,17 @@ const useStyles = makeStyles((t) => ({
     padding: t.layout.screenX,
     gap: t.space[3],
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
+  },
+  lifted: { paddingHorizontal: t.layout.screenX },
+  face: {
+    position: 'absolute',
+    bottom: -t.layout.screenX,
+    left: 0,
+    right: 0,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
   },
   head: {
     flexDirection: 'row',
@@ -100,12 +119,19 @@ export function SheetBlock({
   const s = useStyles();
   const level = useSectionLevel() !== null;
   const headed = !!(title || aside);
-  useLeadInset(t.layout.visible.group, level);
+  const group = useGroupLead(level);
+  const top = headed ? apart(t, group, 'title') : group;
   return (
     <View
       onLayout={onLayout}
-      style={level ? [s.group, !headed && s.untitled] : s.block}
+      style={level ? [s.lifted, { paddingTop: top }] : s.block}
     >
+      {level ? (
+        <View
+          pointerEvents="none"
+          style={[s.face, { top: top - t.layout.screenX }]}
+        />
+      ) : null}
       {headed ? (
         <View style={[s.head, level && s.groupHead, !title && s.asideOnly]}>
           {title ? (
@@ -170,7 +196,20 @@ export function SheetFormTemplate({
   });
   const t = useTheme();
   const s = useStyles();
-  return (
+  const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
+  const id = useId();
+  const outer = useScrollKey();
+  const scrollKey = outer && `${outer}${id}`;
+  const { scrollProps } = useScrollReport(
+    viewport,
+    {
+      onScroll: onScrollY
+        ? (event) => onScrollY(event.nativeEvent.contentOffset.y)
+        : undefined,
+    },
+    scrollKey
+  );
+  const page = (
     <SurfaceScope surface="plain">
       <KeyboardAvoidingView behavior="padding" style={s.root}>
         <NavHeader
@@ -193,11 +232,16 @@ export function SheetFormTemplate({
         />
         {tabs ? (
           <View style={s.tabs}>
+            {scrollKey ? <ScrolledFill /> : null}
             <LeadRoot>{tabs}</LeadRoot>
           </View>
         ) : null}
         <ScrollView
-          ref={scrollRef}
+          ref={(node) => {
+            viewport.current = node;
+            if (typeof scrollRef === 'function') scrollRef(node);
+            else if (scrollRef) scrollRef.current = node;
+          }}
           contentContainerStyle={[
             s.content,
             tabs ? s.belowTabs : null,
@@ -206,12 +250,9 @@ export function SheetFormTemplate({
               : { paddingBottom: t.layout.sectionGap + bottomInset },
           ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={DRAG_DISMISS}
           scrollEventThrottle={32}
-          onScroll={
-            onScrollY
-              ? (event) => onScrollY(event.nativeEvent.contentOffset.y)
-              : undefined
-          }
+          {...scrollProps}
         >
           <LeadRoot>
             <SheetBody>{children}</SheetBody>
@@ -227,4 +268,5 @@ export function SheetFormTemplate({
       </KeyboardAvoidingView>
     </SurfaceScope>
   );
+  return <ScrollScope scrollKey={scrollKey}>{page}</ScrollScope>;
 }

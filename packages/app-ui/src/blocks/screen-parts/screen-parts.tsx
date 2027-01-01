@@ -1,5 +1,6 @@
 import { useContext, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   Button,
   ButtonGhost,
@@ -14,17 +15,21 @@ import { Text } from '../../components/text/text';
 import { SplitActions } from '../../internal/split-actions';
 import { AlertGlyph } from '../../internal/glyphs';
 import { renderIcon, type IconSlot } from '../../internal/icon';
+import { useSwitch } from '../../internal/motion';
 import { OverlayShown } from '../../internal/overlay';
 import { PressableBase } from '../../internal/pressable-base';
+import { useScrollState } from '../../internal/scroll-signal';
 import { SectionHead } from '../../internal/section-head';
 import { VisibleStack } from '../../internal/edge';
 import { apart } from '../../theme/rhythm';
 import {
   BleedContext,
+  LiftContext,
   ROOT_SECTION,
   SectionContext,
   LeadContext,
   StackGapContext,
+  useGroupLead,
   useLeadInset,
   useScreenSurface,
   useSectionSlots,
@@ -56,7 +61,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.layout.itemGap,
     paddingHorizontal: t.layout.screenX,
     paddingTop: t.layout.footerTop,
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   inSheet: { paddingHorizontal: 0 },
   wrap: { flexWrap: 'wrap' },
@@ -82,9 +87,6 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[2],
     marginHorizontal: t.layout.screenX,
     paddingVertical: t.space[3],
-    paddingHorizontal: t.space[4],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.muted,
   },
   noticeText: { flex: 1 },
   section: { paddingBottom: t.space[2] },
@@ -98,9 +100,15 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: apart(t, t.layout.visible.part, 'label'),
     paddingHorizontal: t.layout.screenX,
   },
-  group: { marginTop: t.layout.visible.group },
-  titledGroup: { marginTop: apart(t, t.layout.visible.group, 'label') },
   inset: { paddingHorizontal: t.layout.screenX },
+  face: {
+    position: 'absolute',
+    top: -t.layout.screenX,
+    bottom: -t.layout.screenX,
+    borderRadius: t.radius.xl,
+    backgroundColor: t.colors.background,
+    boxShadow: t.shadow.softUp,
+  },
   stackSection: { paddingBottom: t.layout.groupGap },
   stack: { gap: t.layout.groupGap },
   stacked: { gap: 0 },
@@ -108,7 +116,7 @@ const useStyles = makeStyles((t) => ({
     marginTop: t.space[2],
     paddingBottom: t.space[2],
     overflow: 'hidden',
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
   },
   cardHead: {
     paddingHorizontal: t.layout.screenX,
@@ -214,6 +222,25 @@ export function ActionButton({
   );
 }
 
+export function MoreFade({
+  always = false,
+  style,
+}: {
+  always?: boolean;
+  style: StyleProp<ViewStyle>;
+}) {
+  const { measured, more } = useScrollState();
+  const on = useSwitch(always || !measured || more);
+  const fade = useAnimatedStyle(() => ({ opacity: on.value }));
+  return (
+    <Animated.View
+      testID="more-fade"
+      pointerEvents="none"
+      style={[style, fade]}
+    />
+  );
+}
+
 export type BottomBarSummary = { from: string; to?: string; value?: string };
 
 export type BottomBarProps = {
@@ -233,7 +260,7 @@ export function BottomBar({
   const s = useStyles();
   const sheet = useContext(OverlayShown) !== null;
   const plain = useSurface() === 'plain';
-  const fill = t.colors.surface;
+  const fill = t.colors.background;
   return (
     <View
       testID="bottom-bar"
@@ -245,8 +272,7 @@ export function BottomBar({
       ]}
     >
       {plain && !sheet ? (
-        <View
-          pointerEvents="none"
+        <MoreFade
           style={[
             s.veil,
             gradientStyle(
@@ -337,15 +363,14 @@ export function ListSection({
   const t = useTheme();
   const s = useStyles();
   const bleed = useContext(BleedContext);
+  const lift = useContext(LiftContext);
   const plain = useSurface() === 'plain';
   const screen = useScreenSurface();
   const stacking = stack ?? (inset && !plain && screen === 'card');
   const titled = !!title || !!card;
   const { stacked, nodes } = useSectionSlots(titled || plain ? null : children);
-  useLeadInset(
-    plain ? t.layout.visible.group : card ? t.space[2] : t.space[4],
-    plain || !!card || !!title
-  );
+  const group = useGroupLead(plain);
+  useLeadInset(card ? t.space[2] : t.space[4], !plain && titled);
   const head = title ? (
     <SectionHead
       title={title}
@@ -355,13 +380,27 @@ export function ListSection({
     />
   ) : null;
   if (plain) {
+    const lifted = !!title && lift;
+    const side = Math.max(t.layout.screenX - bleed, 0);
+    const within = lifted ? 0 : bleed;
     return (
       <LeadContext.Provider value={null}>
-        <View style={title ? s.titledGroup : s.group}>
+        <View
+          style={[
+            { marginTop: title ? apart(t, group, 'label') : group },
+            lifted && { paddingHorizontal: side },
+          ]}
+        >
+          {lifted ? (
+            <View
+              pointerEvents="none"
+              style={[s.face, { left: side, right: side }]}
+            />
+          ) : null}
           {head}
           <SectionContext.Provider value={title ? null : ROOT_SECTION}>
             <BleedContext.Provider
-              value={inset ? bleed + t.layout.screenX : bleed}
+              value={inset ? within + t.layout.screenX : within}
             >
               <StackGapContext.Provider value={0}>
                 <VisibleStack groups={!title} style={inset && s.inset}>

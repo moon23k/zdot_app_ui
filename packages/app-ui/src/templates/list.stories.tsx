@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Chip } from '../components/chip/chip';
+import { ActionRow } from '../components/action-row/action-row';
+import { FormCard } from '../components/form-card/form-card';
+import { IconButton } from '../components/icon-button/icon-button';
 import { ListRow } from '../components/list-row/list-row';
+import { PageHeader } from '../components/page-header/page-header';
 import { CountTabs } from '../components/count-tabs/count-tabs';
-import { SearchGlyph } from '../internal/glyphs';
+import { SearchGlyph, SlidersGlyph } from '../internal/glyphs';
+import { ScrollScope } from '../internal/scroll-signal';
 import { useTheme } from '../theme/theme-provider';
 import { useLoadDemo } from '../__stories__/helpers';
 import { Phone, useStoryStyles } from '../__stories__/phone';
@@ -126,10 +131,7 @@ function Screen({
             <Row order={item} />
           </View>
         )}
-        empty={{
-          title: '발송할 주문이 없어요',
-          action: { label: '상품 등록하기', onPress: () => {} },
-        }}
+        empty={{ title: '발송할 주문이 없어요' }}
         error={{ title: '주문을 불러오지 못했어요', onRetry: () => {} }}
       />
     </Phone>
@@ -154,4 +156,95 @@ export const Variants: StoryObj<typeof meta> = {};
 
 export const Loading: StoryObj<typeof meta> = {
   render: () => <LoadingDemo />,
+};
+
+export const Empty: StoryObj<typeof meta> = {
+  render: () => (
+    <Phone tab="orders">
+      <ListTemplate
+        data={[] as Order[]}
+        keyExtractor={(o) => o.id}
+        header={<PageHeader title="주문" />}
+        renderItem={({ item }) => <Row order={item} />}
+        renderSkeleton={() => <ListRow loading description value />}
+        empty={{ title: '발송할 주문이 없어요' }}
+      />
+    </Phone>
+  ),
+};
+
+export const EmptyAdd: StoryObj<typeof meta> = {
+  render: () => (
+    <Phone tab="products">
+      <ListTemplate
+        data={[] as Order[]}
+        keyExtractor={(o) => o.id}
+        header={<PageHeader title="상품" />}
+        filters={
+          <ActionRow align="start">
+            <Chip selected>전체</Chip>
+            <Chip>품절</Chip>
+          </ActionRow>
+        }
+        renderItem={({ item }) => <Row order={item} />}
+        empty={{ add: { label: '상품 추가', onAdd: () => {}, size: 'photo' } }}
+      />
+    </Phone>
+  ),
+};
+
+export const EmptyFiltered: StoryObj<typeof meta> = {
+  render: () => <Screen data={[]} />,
+};
+
+export const DefaultLoading: StoryObj<typeof meta> = {
+  render: () => (
+    <Phone tab="orders">
+      <ListTemplate
+        status="loading"
+        data={[] as Order[]}
+        keyExtractor={(o) => o.id}
+        header={<PageHeader title="주문" />}
+        renderItem={({ item }) => <Row order={item} />}
+      />
+    </Phone>
+  ),
+};
+
+const many = Array.from({ length: 6 }, (_, page) =>
+  orders.map((order) => ({ ...order, id: `${order.id}-${page}` }))
+).flat();
+
+export const ReturningFilters: StoryObj<typeof meta> = {
+  render: () => (
+    <Phone tab="orders">
+      <ScrollScope scrollKey="story-list">
+        <ListTemplate
+          fill="card"
+          data={many}
+          keyExtractor={(o) => o.id}
+          header={<PageHeader title="주문" />}
+          intro={
+            <FormCard>
+              <ListRow title="신규 주문" value="3" onPress={() => {}} />
+              <ListRow title="배송 준비" value="2" onPress={() => {}} />
+              <ListRow title="배송 중" value="1" onPress={() => {}} />
+            </FormCard>
+          }
+          filters={
+            <FormCard>
+              <ActionRow align="between">
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Chip selected>전체 8</Chip>
+                  <Chip>품절 1</Chip>
+                </View>
+                <IconButton icon={SlidersGlyph} accessibilityLabel="필터" />
+              </ActionRow>
+            </FormCard>
+          }
+          renderItem={({ item }) => <Row order={item} />}
+        />
+      </ScrollScope>
+    </Phone>
+  ),
 };

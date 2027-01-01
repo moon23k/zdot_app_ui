@@ -21,6 +21,12 @@ import { CopyGlyph, StoreGlyph } from '../internal/glyphs';
 import { PressableBase } from '../internal/pressable-base';
 import { useTemplateRefresh } from '../internal/refresh';
 import {
+  DRAG_DISMISS,
+  ScrolledFill,
+  useScrollKey,
+  useScrollReport,
+} from '../internal/scroll-signal';
+import {
   RevealScope,
   RevealSlot,
   Settle,
@@ -28,6 +34,7 @@ import {
   useLoadGate,
 } from '../internal/settle';
 import {
+  GroupGapContext,
   LeadRoot,
   SectionRoot,
   SurfaceScope,
@@ -37,7 +44,7 @@ import {
 import type { LoadStatus } from '../theme/contract';
 import { useScreenInsets } from '../theme/inset-provider';
 import { useTheme } from '../theme/theme-provider';
-import { apart, textBox } from '../theme/rhythm';
+import { apart, belowHeader } from '../theme/rhythm';
 import { makeStyles } from '../utils/styles';
 import {
   BottomBar,
@@ -81,6 +88,7 @@ type ScrollTemplateProps = {
   footer?: ReactNode;
   pinned?: ReactNode;
   surface?: Surface;
+  keyboardDismissMode?: typeof DRAG_DISMISS;
   children: ReactNode;
 };
 
@@ -88,12 +96,10 @@ const MEDIA = 64;
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
-  plain: { backgroundColor: t.colors.surface },
+  plain: { backgroundColor: t.colors.background },
   content: {
     flexGrow: 1,
-    paddingTop:
-      t.layout.visible.row -
-      Math.round((t.headerHeight - textBox(t.typography.title.fontSize)) / 2),
+    paddingTop: belowHeader(t),
     paddingBottom: t.layout.sectionGap,
   },
   top: {
@@ -118,7 +124,6 @@ const useStyles = makeStyles((t) => ({
     paddingBottom: apart(t, t.layout.visible.row, 'label'),
     paddingHorizontal: t.layout.screenX,
     gap: t.space[1],
-    backgroundColor: t.colors.surface,
   },
   heroCard: {
     marginHorizontal: t.layout.screenX,
@@ -224,13 +229,24 @@ function HeroBlock({
   hero,
   card,
   gap,
+  onTitleEnd,
 }: {
   hero: TemplateHero;
   card: boolean;
   gap: boolean;
+  onTitleEnd: (end: number) => void;
 }) {
   const t = useTheme();
   const s = useStyles();
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const title = useRef<ComponentRef<typeof Text>>(null);
+  const rootY = useRef(0);
+  const measureTitle = () => {
+    if (!root.current) return;
+    title.current?.measureLayout(root.current, (_x, y, _w, height) =>
+      onTitleEnd(rootY.current + y + height)
+    );
+  };
   const heroCopyIcon = t.iconSize.sm;
   const heroGate = useLoadGate(hero.status === 'loading');
   const heroWaiting = heroGate.phase !== 'content';
@@ -249,6 +265,8 @@ function HeroBlock({
       ) : (
         <RevealSlot gate={heroGate} style={s.heroTitle}>
           <Text
+            ref={title}
+            onLayout={measureTitle}
             accessibilityRole="header"
             variant={titleVariant}
             tone={amount ? 'title' : undefined}
@@ -296,6 +314,11 @@ function HeroBlock({
     ) : null;
   return (
     <View
+      ref={root}
+      onLayout={(event) => {
+        rootY.current = event.nativeEvent.layout.y;
+        measureTitle();
+      }}
       style={[s.hero, card && s.heroCard, gap && s.heroCardGap]}
       accessibilityState={
         hero.status ? { busy: hero.status === 'loading' } : undefined
@@ -355,6 +378,7 @@ function ScrollTemplate({
   footer,
   pinned,
   surface = 'plain',
+  keyboardDismissMode,
   children,
 }: ScrollTemplateProps) {
   const { bottom: bottomInset } = useScreenInsets({ bottom: givenBottom });
@@ -378,6 +402,12 @@ function ScrollTemplate({
         })
       )
     );
+  const tracked = !!useScrollKey();
+  const { scrollProps, setHeadingEnd } = useScrollReport(viewport, {
+    surface,
+    heading: hero?.status === 'loading' ? '' : hero?.title,
+    onLayout: measureFill,
+  });
   return refresh.scope(
     <SurfaceScope surface={surface}>
       <RevealScope>
@@ -385,7 +415,14 @@ function ScrollTemplate({
           behavior="padding"
           style={[s.root, plain && s.plain]}
         >
-          {pinned}
+          {pinned && tracked ? (
+            <View>
+              <ScrolledFill />
+              {pinned}
+            </View>
+          ) : (
+            pinned
+          )}
           <EmptyFillBottom.Provider value={fillArea}>
             <ScrollView
               ref={(node) => {
@@ -393,7 +430,8 @@ function ScrollTemplate({
                 if (typeof scrollRef === 'function') scrollRef(node);
                 else if (scrollRef) scrollRef.current = node;
               }}
-              onLayout={measureFill}
+              {...scrollProps}
+              keyboardDismissMode={keyboardDismissMode}
               contentContainerStyle={[
                 s.content,
                 header ? { paddingTop: 0 } : null,
@@ -413,6 +451,7 @@ function ScrollTemplate({
               {hero ? (
                 <HeroBlock
                   hero={hero}
+                  onTitleEnd={setHeadingEnd}
                   card={!plain}
                   gap={
                     !plain &&
@@ -544,7 +583,13 @@ export type FormTemplateProps = {
 };
 
 export function FormTemplate({ saveAction, ...rest }: FormTemplateProps) {
-  return <ScrollTemplate primaryAction={saveAction} {...rest} />;
+  return (
+    <ScrollTemplate
+      primaryAction={saveAction}
+      keyboardDismissMode={DRAG_DISMISS}
+      {...rest}
+    />
+  );
 }
 
 export type MenuTemplateProps = {
@@ -581,36 +626,40 @@ export function DashboardTemplate({
   children,
   ...rest
 }: DashboardTemplateProps) {
+  const t = useTheme();
   const s = useStyles();
+  const { screenX, visible } = t.layout;
   return (
-    <ScrollTemplate header={header} {...rest}>
-      {banner}
-      {status === undefined ? (
-        children
-      ) : status === 'error' ? (
-        <EmptyState
-          variant="error"
-          title={errorText}
-          action={
-            onRetry ? { label: '다시 시도', onPress: onRetry } : undefined
-          }
-        />
-      ) : (
-        <View accessibilityState={{ busy: status === 'loading' }}>
-          <Settle
-            loading={status === 'loading'}
-            skeleton={
-              skeleton ?? (
-                <View style={s.pad}>
-                  <Skeleton lines={3} />
-                </View>
-              )
+    <GroupGapContext.Provider value={visible.row + screenX * 2}>
+      <ScrollTemplate header={header} {...rest}>
+        {banner}
+        {status === undefined ? (
+          children
+        ) : status === 'error' ? (
+          <EmptyState
+            variant="error"
+            title={errorText}
+            action={
+              onRetry ? { label: '다시 시도', onPress: onRetry } : undefined
             }
-          >
-            {children}
-          </Settle>
-        </View>
-      )}
-    </ScrollTemplate>
+          />
+        ) : (
+          <View accessibilityState={{ busy: status === 'loading' }}>
+            <Settle
+              loading={status === 'loading'}
+              skeleton={
+                skeleton ?? (
+                  <View style={s.pad}>
+                    <Skeleton lines={3} />
+                  </View>
+                )
+              }
+            >
+              {children}
+            </Settle>
+          </View>
+        )}
+      </ScrollTemplate>
+    </GroupGapContext.Provider>
   );
 }

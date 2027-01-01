@@ -4,7 +4,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Text } from '../text/text';
-import { HeaderGlyph, headerBadgeLabel } from './header-count';
+import { HeaderGlyph, foldedBadge, headerBadgeLabel } from './header-count';
 import { HeaderMenu } from './nav-header';
 
 export type PageHeaderAction = {
@@ -139,6 +139,7 @@ export function PageHeaderActions({
               label: item.label,
               onPress: item.onPress,
             }))}
+          badge={foldedBadge(rest.map((item) => item.badge))}
         />
       ) : null}
     </View>

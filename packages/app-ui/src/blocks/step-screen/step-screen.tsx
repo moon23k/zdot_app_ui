@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
 import {
   Image,
   type ImageSourcePropType,
   KeyboardAvoidingView,
   ScrollView,
+  type ScrollViewProps,
   View,
 } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -12,12 +13,14 @@ import { Text } from '../../components/text/text';
 import { SplitActions } from '../../internal/split-actions';
 import { useBackdrop, useBackdropColor } from '../../internal/backdrop';
 import { ChevronGlyph } from '../../internal/glyphs';
+import { useScrollReport } from '../../internal/scroll-signal';
 import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { gradientStyle, makeStyles } from '../../utils/styles';
 import {
   HeaderIconButton,
+  MoreFade,
   Notice,
   type TemplateNotice,
 } from '../screen-parts/screen-parts';
@@ -188,6 +191,12 @@ function Dock({ chosen, action }: { chosen: StepChosen; action: StepAction }) {
   );
 }
 
+function StepScroll(props: ScrollViewProps) {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { scrollProps } = useScrollReport(scroller);
+  return <ScrollView ref={scroller} {...props} {...scrollProps} />;
+}
+
 export function StepScreen({
   top,
   title,
@@ -248,7 +257,7 @@ export function StepScreen({
   const secondary = (action: StepAction) => (
     <Button
       size={paired ? 'lg' : 'md'}
-      variant="ghost"
+      variant="secondary"
       onPress={action.onPress}
       disabled={action.disabled}
       loading={action.loading}
@@ -301,7 +310,7 @@ export function StepScreen({
         {fill ? (
           <View style={[s.fill, title ? s.fillTitled : null]}>{content}</View>
         ) : (
-          <ScrollView
+          <StepScroll
             contentContainerStyle={[
               s.body,
               compact && s.compact,
@@ -314,7 +323,7 @@ export function StepScreen({
             keyboardShouldPersistTaps="handled"
           >
             {content}
-          </ScrollView>
+          </StepScroll>
         )}
         {notice ? <Notice notice={notice} /> : null}
         <View
@@ -329,8 +338,8 @@ export function StepScreen({
           ]}
         >
           {docked ? (
-            <View
-              pointerEvents="none"
+            <MoreFade
+              always={fill}
               style={[
                 s.veil,
                 { height: veil },

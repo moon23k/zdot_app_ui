@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ComponentProps, ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import {
   Button,
   Field,
@@ -232,20 +232,113 @@ describe('SheetDeleteRow', () => {
 });
 
 describe('SheetScroll', () => {
-  it('matches a plain scroll view', async () => {
-    const rows = [1, 2, 3].map((n) => <ListRow key={n} title={`상품 ${n}`} />);
-    await same(
-      <SheetScroll>{rows}</SheetScroll>,
-      <ScrollView>{rows}</ScrollView>
+  const at = (y: number, time: number) => ({
+    touchHistory: {
+      touchBank: [
+        {
+          touchActive: true,
+          currentPageX: 0,
+          currentPageY: y,
+          currentTimeStamp: time,
+          previousPageX: 0,
+          previousPageY: 0,
+          previousTimeStamp: 0,
+        },
+      ],
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: time,
+    },
+    nativeEvent: { touches: [{}] },
+  });
+
+  const open = async () => {
+    const onOpenChange = jest.fn();
+    const onScroll = jest.fn();
+    await render(
+      <Sheet open onOpenChange={onOpenChange} title="시트" bottomInset={24}>
+        <SheetScroll onScroll={onScroll} scrollEventThrottle={200}>
+          <ListRow title="상품" testID="row" />
+        </SheetScroll>
+      </Sheet>
     );
-    await same(
-      <SheetScroll onScroll={noop} scrollEventThrottle={200}>
-        {rows}
-      </SheetScroll>,
-      <ScrollView onScroll={noop} scrollEventThrottle={200}>
-        {rows}
-      </ScrollView>
-    );
+    const above = (prop: string) => {
+      let node = screen.getByTestId('row').parent;
+      while (node && !node.props[prop]) node = node.parent;
+      return node!;
+    };
+    return {
+      area: above('onMoveShouldSetResponderCapture'),
+      list: above('onScrollEndDrag'),
+      onOpenChange,
+      onScroll,
+    };
+  };
+
+  const claim = (
+    area: { props: Record<string, any> },
+    y: number,
+    touch: object = { target: null, currentTarget: null }
+  ) => {
+    area.props.onStartShouldSetResponderCapture(at(0, 1));
+    area.props.onTouchStart(touch);
+    return area.props.onMoveShouldSetResponderCapture(at(y, 100));
+  };
+
+  const drag = async (area: { props: Record<string, any> }, y: number) => {
+    expect(claim(area, 20)).toBe(true);
+    await act(() => area.props.onResponderGrant(at(20, 100)));
+    await act(() => area.props.onResponderMove(at(y, 1000)));
+    await act(() => area.props.onResponderRelease(at(y, 1000)));
+  };
+
+  it('moves the sheet when dragged down from the top', async () => {
+    const setValue = jest.spyOn(Animated.Value.prototype, 'setValue');
+    const { area, onOpenChange } = await open();
+    expect(claim(area, -20)).toBe(false);
+    await drag(area, 60);
+    expect(setValue).toHaveBeenCalledWith(60);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await drag(area, 120);
+    expect(setValue).toHaveBeenCalledWith(120);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    setValue.mockRestore();
+  });
+
+  it('leaves the drag to the list while it is scrolled', async () => {
+    const { area, list, onScroll } = await open();
+    await fireEvent.scroll(list, {
+      nativeEvent: { contentOffset: { x: 0, y: 40 } },
+    });
+    expect(onScroll).toHaveBeenCalledTimes(1);
+    expect(claim(area, 20)).toBe(false);
+  });
+
+  it('bounces again once it leaves the top', async () => {
+    await open();
+    const list = () => {
+      let node = screen.getByTestId('row').parent;
+      while (node && !('bounces' in node.props)) node = node.parent;
+      return node!;
+    };
+    const at0 = { nativeEvent: { contentOffset: { x: 0, y: 0 } } };
+    expect(list().props.bounces).toBe(false);
+    expect(list().props.overScrollMode).toBeUndefined();
+    await fireEvent.scroll(list(), {
+      nativeEvent: { contentOffset: { x: 0, y: 40 } },
+    });
+    expect(list().props.bounces).toBe(true);
+    await fireEvent(list(), 'momentumScrollEnd', at0);
+    expect(list().props.bounces).toBe(false);
+  });
+
+  it('leaves the drag to a scroller inside the list', async () => {
+    const { area } = await open();
+    const root = {};
+    const outer = { tagName: 'RN:ScrollView', parentElement: root };
+    const wheel = { tagName: 'RN:ScrollView', parentElement: outer };
+    expect(claim(area, 20, { target: wheel, currentTarget: root })).toBe(false);
+    expect(claim(area, 20, { target: outer, currentTarget: root })).toBe(true);
   });
 });
 

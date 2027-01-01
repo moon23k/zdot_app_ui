@@ -5,6 +5,7 @@ import type { IconSlot } from '../../internal/icon';
 import { useTheme } from '../../theme/theme-provider';
 import { withAlpha } from '../../utils/color';
 import { gradientStyle, makeStyles } from '../../utils/styles';
+import { MoreFade } from '../screen-parts/screen-parts';
 
 export type ActionBarTool = {
   key: string;
@@ -60,7 +61,7 @@ export function ActionBar({
 }: ActionBarProps) {
   const t = useTheme();
   const s = useStyles();
-  const fill = t.colors.surface;
+  const fill = t.colors.background;
   return (
     <View
       accessibilityRole="toolbar"
@@ -74,8 +75,7 @@ export function ActionBar({
       ]}
     >
       {fade ? (
-        <View
-          pointerEvents="none"
+        <MoreFade
           style={[
             s.fade,
             gradientStyle(

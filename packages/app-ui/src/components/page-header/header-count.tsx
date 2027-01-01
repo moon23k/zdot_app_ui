@@ -17,6 +17,16 @@ export function headerBadgeLabel(
     : label;
 }
 
+export function foldedBadge(
+  badges: readonly (boolean | number | undefined)[]
+): boolean | number {
+  const total = badges.reduce<number>(
+    (sum, badge) => (typeof badge === 'number' ? sum + badge : sum),
+    0
+  );
+  return total > 0 ? total : badges.includes(true);
+}
+
 export function HeaderGlyph({
   icon,
   color,

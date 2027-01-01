@@ -27,12 +27,14 @@ import {
   SheetTitle,
   type SheetHeadAction,
 } from '../../internal/sheet-head';
+import { useReducedMotion } from '../../internal/use-reduced-motion';
 import { useDeviceInsets } from '../../theme/inset-provider';
 import { ListRow } from '../list-row/list-row';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { ToastHost } from '../toast/toast';
 import { SheetActions, type SheetAction } from './sheet-actions';
+import { DRAG_START, SheetDragContext, type SheetDrag } from './sheet-drag';
 
 export type { SheetAction, SheetHeadAction };
 
@@ -57,7 +59,6 @@ export type SheetProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const DRAG_START = 4;
 const DRAG_CLOSE = 80;
 const FLING = 0.5;
 
@@ -71,7 +72,7 @@ const useStyles = makeStyles((t) => ({
     gap: t.space[3],
     borderTopLeftRadius: t.radius['2xl'],
     borderTopRightRadius: t.radius['2xl'],
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.background,
     boxShadow: t.shadow.md,
   },
   grip: { gap: t.space[3] },
@@ -113,6 +114,7 @@ export function Sheet({
   const head = (compact && !!title) || !!action || !!onBack;
   const { height } = useWindowDimensions();
   const { mounted, progress, shown } = useOverlayTransition(open);
+  const reduced = useReducedMotion();
   useRowEdge(null);
   const [showing, setShowing] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -131,36 +133,48 @@ export function Sheet({
     if (dismissible) onOpenChange(false);
   };
 
-  const settle = () =>
+  const settle = useRef(() => {});
+  settle.current = () => {
+    if (reduced) {
+      drag.setValue(0);
+      return;
+    }
     Animated.timing(drag, {
       toValue: 0,
       duration: t.motion.duration.base,
       useNativeDriver,
     }).start();
+  };
+  const dragClose = useRef(() => {});
+  dragClose.current = () => {
+    if (!dismissible) {
+      settle.current();
+      return;
+    }
+    onOpenChange(false);
+  };
+
+  const sheetDrag = useRef<SheetDrag>({
+    move: (dy) => drag.setValue(Math.max(0, dy)),
+    release: (dy, vy) => {
+      if (dy > DRAG_CLOSE || vy > FLING) {
+        dragClose.current();
+        return;
+      }
+      settle.current();
+    },
+    settle: () => settle.current(),
+  }).current;
 
   const grip = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, g) => g.dy > DRAG_START,
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > DRAG_CLOSE || g.vy > FLING) {
-          gripClose.current();
-          return;
-        }
-        settle();
-      },
-      onPanResponderTerminate: () => settle(),
+      onPanResponderMove: (_, g) => sheetDrag.move(g.dy),
+      onPanResponderRelease: (_, g) => sheetDrag.release(g.dy, g.vy),
+      onPanResponderTerminate: () => sheetDrag.settle(),
     })
   ).current;
-  const gripClose = useRef(() => {});
-  gripClose.current = () => {
-    if (!dismissible) {
-      settle();
-      return;
-    }
-    onOpenChange(false);
-  };
   if (!open && !mounted) drag.setValue(0);
 
   const body = primaryAction ? (
@@ -230,13 +244,15 @@ export function Sheet({
                 {title && !head ? <SheetTitle>{title}</SheetTitle> : null}
               </View>
               <OverlayShown.Provider value={shown && visible}>
-                {bleed ? (
-                  <View testID="sheet-bleed" style={s.bleed}>
-                    {body}
-                  </View>
-                ) : (
-                  body
-                )}
+                <SheetDragContext.Provider value={sheetDrag}>
+                  {bleed ? (
+                    <View testID="sheet-bleed" style={s.bleed}>
+                      {body}
+                    </View>
+                  ) : (
+                    body
+                  )}
+                </SheetDragContext.Provider>
               </OverlayShown.Provider>
             </Animated.View>
           </KeyboardAvoidingView>

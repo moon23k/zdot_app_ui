@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { FormCard } from '../components/form-card/form-card';
+import { NavHeader } from '../components/page-header/nav-header';
 import { ListRow } from '../components/list-row/list-row';
 import { CopyGlyph, PhoneGlyph, SmsGlyph } from '../internal/glyphs';
+import { ScrollScope } from '../internal/scroll-signal';
 import { Won } from '../components/text/figures';
 import { Text } from '../components/text/text';
 import { Phone, useStoryStyles } from '../__stories__/phone';
@@ -187,6 +189,32 @@ function RangeSummary() {
   );
 }
 
+function History() {
+  return (
+    <Phone>
+      <ScrollScope scrollKey="history">
+        <NavHeader title="" leading="back" onLeadingPress={() => {}} />
+        <DetailTemplate
+          hero={{ title: '강비회원', caption: '010-2000-0001' }}
+          primaryAction={{ label: '쿠폰 보내기', onPress: () => {} }}
+        >
+          <FormCard title="주문">
+            {Array.from({ length: 20 }, (_, i) => (
+              <ListRow
+                key={i}
+                image={null}
+                title="린넨 쿠션"
+                description={`12월 ${20 - i}일`}
+                value="45,000원"
+              />
+            ))}
+          </FormCard>
+        </DetailTemplate>
+      </ScrollScope>
+    </Phone>
+  );
+}
+
 function Demo() {
   return <Screen />;
 }
@@ -208,4 +236,8 @@ export const OverdueWithCost: StoryObj<typeof meta> = {
 
 export const WithSummary: StoryObj<typeof meta> = {
   render: () => <RangeSummary />,
+};
+
+export const LongScroll: StoryObj<typeof meta> = {
+  render: () => <History />,
 };

@@ -11,10 +11,17 @@ import {
   type ReactNode,
 } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { ChevronGlyph, CloseGlyph, MoreGlyph } from '../../internal/glyphs';
 import { type IconSlot } from '../../internal/icon';
 import { PressableBase } from '../../internal/pressable-base';
 import { useBackdrop } from '../../internal/backdrop';
+import { useSwitch } from '../../internal/motion';
+import {
+  ScrolledFill,
+  useScrollKey,
+  useScrollState,
+} from '../../internal/scroll-signal';
 import { useScreenSurface, type Surface } from '../../internal/surface';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
@@ -25,7 +32,7 @@ import {
 } from '../dropdown-menu/dropdown-menu';
 import { SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
-import { HeaderGlyph, headerBadgeLabel } from './header-count';
+import { HeaderGlyph, foldedBadge, headerBadgeLabel } from './header-count';
 
 export type NavHeaderLeading = 'back' | 'close' | 'none';
 
@@ -53,6 +60,7 @@ export type NavHeaderProps = {
   topInset?: number;
   overlay?: boolean;
   surface?: NavHeaderSurface;
+  scrollKey?: string;
   style?: StyleProp<ViewStyle>;
   navigation?: { goBack: () => void };
   options?: NavHeaderOptions;
@@ -77,6 +85,7 @@ export type HeaderIconProps = {
 export type HeaderMenuProps = {
   items: readonly DropdownMenuItem[];
   label?: string;
+  badge?: boolean | number;
 };
 
 const RIGHT_MAX = 2;
@@ -89,7 +98,7 @@ function useHeaderTint() {
 }
 
 const useStyles = makeStyles((t) => ({
-  plain: { backgroundColor: t.colors.surface },
+  plain: { backgroundColor: t.colors.background },
   card: { backgroundColor: t.colors.background },
   overlay: { backgroundColor: 'transparent' },
   bar: {
@@ -105,7 +114,6 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  lead: { minWidth: t.minTouchSize },
   end: { justifyContent: 'flex-end' },
   right: { flexDirection: 'row', alignItems: 'center' },
   center: {
@@ -175,8 +183,11 @@ export function HeaderIcon({ icon, label, onPress, badge }: HeaderIconProps) {
   );
 }
 
-export function HeaderMenu({ items, label = '더보기' }: HeaderMenuProps) {
-  const t = useTheme();
+export function HeaderMenu({
+  items,
+  label = '더보기',
+  badge,
+}: HeaderMenuProps) {
   const s = useStyles();
   const tint = useHeaderTint();
   const cell = useRef<ComponentRef<typeof View> | null>(null);
@@ -194,11 +205,11 @@ export function HeaderMenu({ items, label = '더보기' }: HeaderMenuProps) {
         <PressableBase
           onPress={press}
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={headerBadgeLabel(label, badge)}
           feedback="small"
           style={s.icon}
         >
-          <MoreGlyph color={tint} size={t.iconSize.lg} />
+          <HeaderGlyph icon={MoreGlyph} color={tint} badge={badge} />
         </PressableBase>
       </View>
       <DropdownMenu
@@ -241,6 +252,7 @@ export function headerRight(right: ReactNode): ReactNode {
           label: node.props.label,
           onPress: node.props.onPress,
         }))}
+        badge={foldedBadge(rest.map((node) => node.props.badge))}
       />
     </>
   );
@@ -271,6 +283,31 @@ function titleOf(props: NavHeaderProps): string {
   return options?.title ?? route?.name ?? '';
 }
 
+function ScrolledTitle({ title, shown }: { title: string; shown: boolean }) {
+  const s = useStyles();
+  const on = useSwitch(shown);
+  const fade = useAnimatedStyle(() => ({ opacity: on.value }));
+  return (
+    <Animated.View
+      testID="scrolled-title"
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      style={[s.center, fade]}
+    >
+      <Text
+        accessibilityRole="header"
+        numberOfLines={1}
+        variant="bodyLg"
+        tone="title"
+        weight="regular"
+        style={s.title}
+      >
+        {title}
+      </Text>
+    </Animated.View>
+  );
+}
+
 export function NavHeader(props: NavHeaderProps) {
   const t = useTheme();
   const s = useStyles();
@@ -284,7 +321,10 @@ export function NavHeader(props: NavHeaderProps) {
     overlay = false,
     style,
   } = props;
-  const surface = props.surface ?? screen ?? 'plain';
+  const scroll = useScrollState(props.scrollKey);
+  const scope = useScrollKey();
+  const tracked = !!(props.scrollKey ?? scope);
+  const surface = props.surface ?? screen ?? scroll.surface ?? 'plain';
   const strong = overlay ? t.colors.surface : t.icon.strong;
   const leading: NavHeaderLeading =
     props.leading ??
@@ -301,6 +341,7 @@ export function NavHeader(props: NavHeaderProps) {
   const rightCount = flat(right).length;
   const rightMin = rightCount ? (rightWidth ?? rightCount * t.minTouchSize) : 0;
   const leads = leading !== 'none' && !!goBack;
+  const sideMin = Math.max(leads ? t.minTouchSize : 0, rightMin);
   const title = titleOf(props);
   const titleLoading = props.titleLoading === true;
   const heading = titleLoading ? (
@@ -327,8 +368,11 @@ export function NavHeader(props: NavHeaderProps) {
           style,
         ]}
       >
+        {tracked && !overlay && !desk && !props.surface ? (
+          <ScrolledFill scrollKey={props.scrollKey} />
+        ) : null}
         <View style={s.bar}>
-          <View style={[s.side, leads && s.lead]}>
+          <View style={[s.side, { minWidth: sideMin }]}>
             {leads ? (
               <PressableBase
                 onPress={goBack}
@@ -354,8 +398,10 @@ export function NavHeader(props: NavHeaderProps) {
               {title || titleLoading ? heading : null}
               {props.titleTag}
             </View>
+          ) : scroll.heading ? (
+            <ScrolledTitle title={scroll.heading} shown={scroll.headingGone} />
           ) : null}
-          <View style={[s.side, s.end, { minWidth: rightMin }]}>
+          <View style={[s.side, s.end, { minWidth: sideMin }]}>
             {rightCount ? (
               <View
                 onLayout={(event) =>

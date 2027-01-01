@@ -124,6 +124,24 @@ describe('PageHeader · StoreHeader', () => {
     expect(screen.queryByRole('button', { name: '세 번째' })).toBeNull();
   });
 
+  it('carries the unread count of a folded action on the more button', async () => {
+    await render(
+      <StoreHeader
+        name="Loma"
+        onPress={() => {}}
+        actions={[
+          { icon: SearchGlyph, label: '검색', onPress: () => {} },
+          { icon: SearchGlyph, label: '선택', onPress: () => {} },
+          { icon: BellGlyph, label: '알림', badge: 6, onPress: () => {} },
+        ]}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: '더보기, 새 알림 6건' })
+    ).toBeTruthy();
+    expect(screen.getByTestId('header-count')).toBeTruthy();
+  });
+
   it('shows the store name without an initial box', async () => {
     await render(
       <StoreHeader
