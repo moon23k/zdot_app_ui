@@ -103,11 +103,6 @@
       "count": 1
     }
   },
-  "packages/app-ui/src/blocks/desk/attach-drawer.tsx": {
-    "local/number-side": {
-      "count": 1
-    }
-  },
   "packages/app-ui/src/blocks/desk/desk-message.tsx": {
     "local/number-side": {
       "count": 3
@@ -358,7 +353,7 @@
   },
   "packages/app-ui/src/components/count-tabs/count-tabs.tsx": {
     "local/number-const": {
-      "count": 4
+      "count": 1
     },
     "local/number-side": {
       "count": 3

@@ -4,6 +4,7 @@ import { Phone } from '../../__stories__/phone';
 import { ListSection, MenuTemplate } from '../../templates';
 import { FormCard } from '../form-card/form-card';
 import { ListRow } from '../list-row/list-row';
+import { EmptyBody } from './empty-body';
 import { ItemState, QueryState, type QuerySource } from './query-state';
 
 type Row = { id: string; name: string };
@@ -88,6 +89,18 @@ export const Empty: StoryObj<typeof meta> = {
             }
           </QueryState>
         </FormCard>
+      </Column>
+    </Section>
+  ),
+};
+
+export const EmptyAdd: StoryObj<typeof meta> = {
+  render: () => (
+    <Section title="empty add">
+      <Column>
+        <EmptyBody
+          add={{ label: '상품 추가', onAdd: () => {}, size: 'photo' }}
+        />
       </Column>
     </Section>
   ),
