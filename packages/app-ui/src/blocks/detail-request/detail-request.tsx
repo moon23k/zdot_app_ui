@@ -6,11 +6,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Photo } from '../../components/photo/photo';
-import { Text } from '../../components/text/text';
+import { PhotoCount } from '../../components/photo/photo-pieces';
 import { ImageGlyph } from '../../internal/glyphs';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
-import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 
 export type PhotoMosaicProps = {
@@ -19,31 +18,20 @@ export type PhotoMosaicProps = {
   accessibilityLabel?: string;
 };
 
-const SCRIM = 0.45;
-
 const useStyles = makeStyles((t) => ({
   mosaic: { flexDirection: 'row', gap: t.space[2] },
   side: { gap: t.space[2] },
-  more: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.md,
-    backgroundColor: withAlpha(t.colors.foreground, SCRIM),
-  },
 }));
 
 function Cell({
   uri,
   aspectRatio,
+  more = 0,
   style,
 }: {
   uri?: string;
   aspectRatio?: number;
+  more?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
@@ -53,6 +41,7 @@ function Cell({
       aspectRatio={aspectRatio}
       radius={t.radius.md}
       fallback={<ImageGlyph color={t.icon.default} size={t.iconSize.md} />}
+      bottomEnd={more > 0 ? <PhotoCount more={more} /> : undefined}
       style={style}
     />
   );
@@ -69,7 +58,6 @@ export function PhotoMosaic({
   const gap = t.space[2];
   const small = Math.max(0, (width - gap * 2) / 3);
   const big = small * 2 + gap;
-  const extra = images.length - 3;
   return (
     <View
       onLayout={(event: LayoutChangeEvent) =>
@@ -108,16 +96,7 @@ export function PhotoMosaic({
           <Cell uri={images[0]} style={{ width: big }} />
           <View style={[s.side, { width: small }]}>
             <Cell uri={images[1]} />
-            <View>
-              <Cell uri={images[2]} />
-              {extra > 0 ? (
-                <View pointerEvents="none" style={s.more}>
-                  <Text variant="label" tone="onPrimary" weight="medium">
-                    {`+${extra}`}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
+            <Cell uri={images[2]} more={images.length - 3} />
           </View>
         </PressableBase>
       ) : null}

@@ -4,12 +4,13 @@ import { Section, sample } from '../../__stories__/helpers';
 import { useTheme } from '../../theme/theme-provider';
 import { OrderPhotoCard } from './order-photo-card';
 
+const GRID_WIDTH = 175;
 const noop = () => {};
 
 function Demo() {
   const t = useTheme();
   return (
-    <View style={{ backgroundColor: t.colors.background, maxWidth: 390 }}>
+    <View style={{ backgroundColor: t.colors.surface, maxWidth: 390 }}>
       <Section title="새 주문 · 다음 카드 가장자리 보임">
         <ScrollView
           horizontal
@@ -44,6 +45,29 @@ function Demo() {
           />
         </ScrollView>
       </Section>
+      <Section title="작업 사례 · 2열">
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: t.layout.itemGap,
+            paddingHorizontal: t.layout.screenX,
+          }}
+        >
+          <OrderPhotoCard
+            width={GRID_WIDTH}
+            image={sample(106, 600, 450).uri}
+            title="거실 도배"
+            onPress={noop}
+          />
+          <OrderPhotoCard
+            width={GRID_WIDTH}
+            image={sample(30, 600, 450).uri}
+            title="주방 타일"
+            badge="비공개"
+            onPress={noop}
+          />
+        </View>
+      </Section>
     </View>
   );
 }
@@ -59,7 +83,7 @@ export const AllVariants: StoryObj<typeof meta> = {};
 function LoadingDemo() {
   const t = useTheme();
   return (
-    <View style={{ backgroundColor: t.colors.background, maxWidth: 390 }}>
+    <View style={{ backgroundColor: t.colors.surface, maxWidth: 390 }}>
       <Section title="새 주문 · 불러오는 중">
         <ScrollView
           horizontal

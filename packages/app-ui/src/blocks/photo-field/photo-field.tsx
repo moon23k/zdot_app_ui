@@ -5,6 +5,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { PhotoBadge } from '../../components/photo/photo-pieces';
 import { Text } from '../../components/text/text';
 import { FieldLabel } from '../../internal/field-label';
 import { CameraGlyph, CloseGlyph } from '../../internal/glyphs';
@@ -55,15 +56,6 @@ const useStyles = makeStyles((t) => ({
   },
   dim: { backgroundColor: `${t.colors.background}B3` },
   light: { gap: t.space[1], backgroundColor: `${t.colors.background}D9` },
-  rep: {
-    position: 'absolute',
-    left: t.space[1],
-    bottom: t.space[1],
-    paddingHorizontal: t.space[2],
-    paddingVertical: t.space[1],
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.scrim,
-  },
   remove: {
     position: 'absolute',
     top: 0,
@@ -81,6 +73,8 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     backgroundColor: t.colors.surface,
   },
+  removeSingle: { padding: t.space[1] },
+  dotSingle: { width: t.space[4], height: t.space[4] },
   add: {
     aspectRatio: 1,
     alignItems: 'center',
@@ -118,14 +112,6 @@ export function PhotoField<T extends FieldPhoto>({
     onPhotosChange(moveItem(photos, from, to));
   };
 
-  const repBadge = (
-    <View pointerEvents="none" style={s.rep}>
-      <Text variant="caption" weight="medium" tone="inverse">
-        대표
-      </Text>
-    </View>
-  );
-
   const addTile = (
     <View>
       <SortableHandle mode="fixed-order">
@@ -161,8 +147,15 @@ export function PhotoField<T extends FieldPhoto>({
           : '';
     const body = (
       <>
-        <Photo source={{ uri: item.uri }} radius={t.radius.md} />
-        {cover && photos.length > 1 && !item.status ? repBadge : null}
+        <Photo
+          source={{ uri: item.uri }}
+          radius={t.radius.md}
+          bottomStart={
+            cover && photos.length > 1 && !item.status ? (
+              <PhotoBadge>대표</PhotoBadge>
+            ) : undefined
+          }
+        />
         {item.status === 'uploading' ? (
           <View style={[s.fill, s.dim]}>
             <ActivityIndicator color={t.colors.foreground} />
@@ -215,10 +208,13 @@ export function PhotoField<T extends FieldPhoto>({
             <PressableBase
               accessibilityLabel={`${prefix} 삭제`}
               onPress={() => onRemove(item.id)}
-              style={s.remove}
+              style={[s.remove, !many && s.removeSingle]}
             >
-              <View style={s.dot}>
-                <CloseGlyph color={t.icon.default} size={t.space[3]} />
+              <View style={[s.dot, !many && s.dotSingle]}>
+                <CloseGlyph
+                  color={t.icon.default}
+                  size={many ? t.space[3] : t.space[2]}
+                />
               </View>
             </PressableBase>
           ) : null}

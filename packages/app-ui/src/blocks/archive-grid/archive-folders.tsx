@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { PhotoCaption } from '../../components/photo/photo-pieces';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { FolderGlyph, FolderPlusGlyph } from '../../internal/glyphs';
@@ -63,6 +64,8 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.muted,
   },
   logoCell: { backgroundColor: t.colors.background },
+  logoLead: { paddingBottom: t.space[12] },
+  plain: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   fill: { width: '100%', height: '100%' },
   logoMark: { width: LOGO, height: LOGO },
   empty: {
@@ -83,7 +86,6 @@ const useStyles = makeStyles((t) => ({
     borderStyle: 'dashed',
     borderColor: t.colors.line,
   },
-  names: { gap: t.space[1] },
   count: { fontVariant: ['tabular-nums'] },
 }));
 
@@ -105,16 +107,37 @@ function Cover({ folder }: { folder: ArchiveFolder }) {
   const t = useTheme();
   const s = useStyles();
   const [first, ...rest] = folder.covers;
+  const plain = !first || !!folder.logo;
+  const caption = (
+    <PhotoCaption text={folder.name} tone={plain ? 'plain' : 'photo'}>
+      <Text
+        variant="caption"
+        tone={plain ? 'muted' : 'default'}
+        numberOfLines={1}
+        style={s.count}
+      >
+        {folder.count}
+      </Text>
+    </PhotoCaption>
+  );
   if (!first) {
     return (
       <View style={s.empty}>
         <FolderGlyph color={t.icon.muted} size={t.iconSize.lg} />
+        <View style={s.plain}>{caption}</View>
       </View>
     );
   }
   const ratio = rest.length ? PART : COVER;
   const cell = (uri: string | undefined, key: string) => (
-    <View key={key} style={[s.cell, folder.logo && s.logoCell]}>
+    <View
+      key={key}
+      style={[
+        s.cell,
+        folder.logo && s.logoCell,
+        folder.logo && key === 'a' && s.logoLead,
+      ]}
+    >
       {uri ? (
         <Photo
           source={{ uri }}
@@ -122,9 +145,11 @@ function Cover({ folder }: { folder: ArchiveFolder }) {
           radius={0}
           resizeMode={folder.logo ? 'contain' : 'cover'}
           aspectRatio={folder.logo ? 1 : ratio}
+          bottomBar={key === 'a' && !plain ? caption : undefined}
           style={folder.logo ? s.logoMark : s.fill}
         />
       ) : null}
+      {key === 'a' && plain ? <View style={s.plain}>{caption}</View> : null}
     </View>
   );
   return (
@@ -166,7 +191,6 @@ export function ArchiveFolders(
       Array.from({ length: props.count ?? LOADING }, (_, i) => (
         <View key={i} style={s.folder}>
           <Skeleton width="100%" aspectRatio={COVER} radius={t.radius.lg} />
-          <Skeleton width={t.space[16]} height={t.space[4]} />
         </View>
       )),
       undefined,
@@ -185,14 +209,6 @@ export function ArchiveFolders(
       style={s.folder}
     >
       <Cover folder={folder} />
-      <View style={s.names}>
-        <Text variant="body" tone="title" numberOfLines={1}>
-          {folder.name}
-        </Text>
-        <Text variant="label" tone="muted" style={s.count}>
-          {folder.count}
-        </Text>
-      </View>
     </PressableBase>
   ));
   if (onCreate) {
@@ -208,9 +224,6 @@ export function ArchiveFolders(
         <View style={s.create}>
           <FolderPlusGlyph color={t.icon.muted} size={t.iconSize.lg} />
         </View>
-        <Text variant="body" tone="muted" numberOfLines={1}>
-          {createLabel}
-        </Text>
       </PressableBase>
     );
   }

@@ -1,10 +1,10 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Photo } from '../../components/photo/photo';
+import { PhotoCount } from '../../components/photo/photo-pieces';
 import { Skeleton, SkeletonText } from '../../components/skeleton/skeleton';
 import { Text } from '../../components/text/text';
 import { PressableBase } from '../../internal/pressable-base';
 import { useTheme } from '../../theme/theme-provider';
-import { withAlpha } from '../../utils/color';
 import { makeStyles } from '../../utils/styles';
 
 export type RequestCardProps = {
@@ -27,28 +27,19 @@ export type RequestCardLoadingProps = {
 };
 
 const PHOTO = 76;
-const SCRIM = 0.55;
 
 const useStyles = makeStyles((t) => ({
   card: {
     marginTop: t.layout.itemGap,
     marginHorizontal: t.layout.screenX,
-    padding: t.space[4],
+    paddingVertical: t.space[4],
     gap: t.space[2],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.line,
   },
   withPhoto: { flexDirection: 'row', gap: t.space[3] },
   body: { flex: 1, minWidth: 0, gap: t.space[2] },
   photo: { width: PHOTO, height: PHOTO },
-  more: {
-    position: 'absolute',
-    right: t.space[1],
-    bottom: t.space[1],
-    paddingHorizontal: t.space[1],
-    borderRadius: t.radius.sm,
-    backgroundColor: withAlpha(t.colors.foreground, SCRIM),
-  },
   head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   name: { flexShrink: 1 },
   space: { flex: 1 },
@@ -151,14 +142,12 @@ function RequestCardView({
       {first ? <View style={s.body}>{body}</View> : body}
       {first ? (
         <View testID="request-card-photo" style={s.photo}>
-          <Photo source={{ uri: first }} radius={t.radius.lg} style={s.photo} />
-          {extra > 0 ? (
-            <View style={s.more}>
-              <Text variant="caption" weight="medium" tone="onPrimary">
-                {`+${extra}`}
-              </Text>
-            </View>
-          ) : null}
+          <Photo
+            source={{ uri: first }}
+            radius={t.radius.lg}
+            bottomEnd={extra > 0 ? <PhotoCount more={extra} /> : undefined}
+            style={s.photo}
+          />
         </View>
       ) : null}
     </PressableBase>

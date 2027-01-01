@@ -27,6 +27,12 @@ export type PhotoProps = Omit<ImageProps, 'source' | 'style'> & {
   fallback?: ReactNode;
   seed?: string;
   checker?: boolean;
+  topStart?: ReactNode;
+  topEnd?: ReactNode;
+  bottomStart?: ReactNode;
+  bottomEnd?: ReactNode;
+  center?: ReactNode;
+  bottomBar?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -53,6 +59,12 @@ function PhotoInner({
   fallback,
   seed,
   checker = false,
+  topStart,
+  topEnd,
+  bottomStart,
+  bottomEnd,
+  center,
+  bottomBar,
   style,
   onLoad,
   onError,
@@ -66,11 +78,17 @@ function PhotoInner({
   const [size, setSize] = useState({ width: 0, height: 0 });
   const shown = useSharedValue(0);
   const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
+  const top = !!topStart || !!topEnd;
+  const corners = !!bottomStart || !!bottomEnd;
+  const bottom = corners || !!bottomBar;
+  const small =
+    size.width > 0 && Math.min(size.width, size.height) <= t.photoSize.lg;
+  const inset = { padding: small ? t.space[1] : t.space[2], gap: t.space[1] };
   const blank = sourceKey(source) === '' || status === 'error';
   return (
     <View
       onLayout={
-        checker
+        checker || top || corners
           ? (e) =>
               setSize({
                 width: e.nativeEvent.layout.width,
@@ -124,6 +142,39 @@ function PhotoInner({
           />
         </Animated.View>
       )}
+      {center ? (
+        <View pointerEvents="box-none" style={[styles.fill, styles.middle]}>
+          {center}
+        </View>
+      ) : null}
+      {top ? (
+        <View pointerEvents="box-none" style={[styles.top, styles.row, inset]}>
+          <View pointerEvents="box-none" style={styles.start}>
+            {topStart}
+          </View>
+          <View pointerEvents="box-none" style={styles.end}>
+            {topEnd}
+          </View>
+        </View>
+      ) : null}
+      {bottom ? (
+        <View pointerEvents="box-none" style={styles.bottom}>
+          {corners ? (
+            <View
+              pointerEvents="box-none"
+              style={[styles.row, styles.low, inset]}
+            >
+              <View pointerEvents="box-none" style={styles.start}>
+                {bottomStart}
+              </View>
+              <View pointerEvents="box-none" style={styles.end}>
+                {bottomEnd}
+              </View>
+            </View>
+          ) : null}
+          {bottomBar}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -138,4 +189,11 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  middle: { alignItems: 'center', justifyContent: 'center' },
+  top: { position: 'absolute', top: 0, left: 0, right: 0 },
+  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  low: { alignItems: 'flex-end' },
+  start: { flexShrink: 1, alignItems: 'flex-start' },
+  end: { flexShrink: 1, alignItems: 'flex-end' },
 });

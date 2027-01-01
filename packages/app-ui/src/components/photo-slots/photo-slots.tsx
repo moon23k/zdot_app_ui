@@ -11,6 +11,7 @@ import { PressableBase } from '../../internal/pressable-base';
 import { RetryGlyph } from '../../internal/retry-glyph';
 import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
+import { PhotoBadge } from '../photo/photo-pieces';
 import { Text } from '../text/text';
 
 export type PhotoSlotStatus = 'uploading' | 'failed';
@@ -56,15 +57,7 @@ const useStyles = makeStyles((t) => ({
   },
   dim: { backgroundColor: `${t.colors.background}B3` },
   light: { backgroundColor: `${t.colors.background}D9` },
-  rep: {
-    position: 'absolute',
-    left: t.space[1],
-    bottom: t.space[1],
-    paddingHorizontal: t.space[2],
-    paddingVertical: t.space[1],
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.scrim,
-  },
+  rep: { position: 'absolute', left: t.space[1], bottom: t.space[1] },
 }));
 
 export function PhotoSlots({
@@ -144,9 +137,7 @@ export function PhotoSlots({
             </View>
             {index === 0 && photos.length > 1 && !state ? (
               <View pointerEvents="none" style={s.rep}>
-                <Text variant="caption" weight="medium" tone="inverse">
-                  대표
-                </Text>
+                <PhotoBadge>대표</PhotoBadge>
               </View>
             ) : null}
             {state === 'uploading' ? (

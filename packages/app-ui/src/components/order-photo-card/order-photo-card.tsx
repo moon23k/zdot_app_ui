@@ -1,14 +1,17 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableBase } from '../../internal/pressable-base';
+import { useTheme } from '../../theme/theme-provider';
 import { makeStyles } from '../../utils/styles';
 import { Button } from '../button/button';
 import { Photo } from '../photo/photo';
+import { PhotoBadge, PhotoCaption } from '../photo/photo-pieces';
 import { Skeleton, SkeletonText } from '../skeleton/skeleton';
 import { Text } from '../text/text';
 import { Won } from '../text/figures';
 
 export type OrderPhotoCardProps = {
   image?: string | null;
+  badge?: string;
   title: string;
   caption?: string;
   amount?: string;
@@ -28,29 +31,10 @@ export type OrderPhotoCardLoadingProps = {
 };
 
 const CARD_WIDTH = 248;
-const INSET = 10;
-const INSET_BOTTOM = 12;
-const PHOTO_RADIUS = 14;
 const PHOTO_ASPECT = 4 / 3;
-const BODY_X = 6;
-const BODY_Y = 10;
 
 const useStyles = makeStyles((t) => ({
-  root: {
-    paddingTop: INSET,
-    paddingHorizontal: INSET,
-    paddingBottom: INSET_BOTTOM,
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.surface,
-  },
-  body: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[3],
-    paddingHorizontal: BODY_X,
-    paddingVertical: BODY_Y,
-  },
-  text: { flex: 1, minWidth: 0 },
+  root: { gap: t.space[2] },
   action: { height: t.controlSize.sm, borderRadius: t.radius.lg },
 }));
 
@@ -66,21 +50,12 @@ function OrderPhotoCardLoading({
   width = CARD_WIDTH,
   style,
 }: OrderPhotoCardLoadingProps) {
+  const t = useTheme();
   const s = useStyles();
   return (
     <View style={[s.root, { width }, style]}>
-      <Skeleton
-        shape="media"
-        aspectRatio={PHOTO_ASPECT}
-        radius={PHOTO_RADIUS}
-      />
-      <View style={s.body}>
-        <View style={s.text}>
-          <SkeletonText variant="body" span="long" />
-          <SkeletonText variant="eyebrow" span="mid" />
-        </View>
-        <SkeletonText variant="body" span="short" />
-      </View>
+      <Skeleton shape="media" aspectRatio={PHOTO_ASPECT} radius={t.radius.lg} />
+      {actionLabel ? <SkeletonText variant="body" span="short" /> : null}
       {actionLabel ? (
         <Button size="md" style={s.action}>
           {actionLabel}
@@ -92,6 +67,7 @@ function OrderPhotoCardLoading({
 
 function OrderPhotoCardView({
   image,
+  badge,
   title,
   caption,
   amount,
@@ -101,37 +77,31 @@ function OrderPhotoCardView({
   width = CARD_WIDTH,
   style,
 }: OrderPhotoCardProps) {
+  const t = useTheme();
   const s = useStyles();
   const content = (
     <>
       <Photo
         source={{ uri: image ?? '' }}
         aspectRatio={PHOTO_ASPECT}
-        radius={PHOTO_RADIUS}
+        radius={t.radius.lg}
         seed={title}
+        topStart={badge ? <PhotoBadge>{badge}</PhotoBadge> : undefined}
+        bottomBar={
+          <PhotoCaption text={title}>
+            {caption ? (
+              <Text variant="caption" numberOfLines={1}>
+                {caption}
+              </Text>
+            ) : null}
+          </PhotoCaption>
+        }
       />
-      <View style={s.body}>
-        <View style={s.text}>
-          <Text numberOfLines={1} tone="title" weight="medium">
-            {title}
-          </Text>
-          {caption ? (
-            <Text
-              numberOfLines={1}
-              variant="eyebrow"
-              tone="muted"
-              weight="regular"
-            >
-              {caption}
-            </Text>
-          ) : null}
-        </View>
-        {amount ? (
-          <Text numberOfLines={1} tone="title">
-            <Won>{amount}</Won>
-          </Text>
-        ) : null}
-      </View>
+      {amount ? (
+        <Text numberOfLines={1} tone="title">
+          <Won>{amount}</Won>
+        </Text>
+      ) : null}
       {actionLabel ? (
         <Button size="md" onPress={onAction} style={s.action}>
           {actionLabel}
@@ -145,7 +115,7 @@ function OrderPhotoCardView({
   return (
     <PressableBase
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={[title, badge].filter(Boolean).join(' ')}
       feedback="surface"
       onPress={onPress}
       style={[s.root, { width }, style]}
