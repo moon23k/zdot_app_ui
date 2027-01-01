@@ -61,7 +61,17 @@ import {
   WALLET,
   WAND,
   SLIDERS,
+  X,
+  PLUS,
+  CHECK,
+  CHEVRON_RIGHT,
+  TAG,
+  SMARTPHONE,
+  CIRCLE_X,
+  CREDIT,
 } from './lucide-icons';
+import Svg, { Path } from 'react-native-svg';
+import { TAB_ICONS, TAB_ICON_VIEW } from './tab-icon-pairs';
 import { vectorGlyph, type IconNode } from './vector-glyph';
 import type { IconRenderProps } from './icon';
 import { useTheme } from '../theme/theme-provider';
@@ -103,43 +113,9 @@ export function ScanGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-export function CloseGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  const bar = {
-    position: 'absolute' as const,
-    width: size * 0.8,
-    height: stroke,
-    borderRadius: stroke,
-    backgroundColor: color,
-    top: (size - stroke) / 2,
-    left: size * 0.1,
-  };
-  return (
-    <View style={{ width: size, height: size }}>
-      <View style={[bar, { transform: [{ rotate: '45deg' }] }]} />
-      <View style={[bar, { transform: [{ rotate: '-45deg' }] }]} />
-    </View>
-  );
-}
+export const CloseGlyph = vectorGlyph(X);
 
-export function CheckGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View
-        style={{
-          width: size * 0.32,
-          height: size * 0.6,
-          marginTop: -size * 0.12,
-          borderRightWidth: stroke,
-          borderBottomWidth: stroke,
-          borderColor: color,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-    </View>
-  );
-}
+export const CheckGlyph = vectorGlyph(CHECK);
 
 const styles = StyleSheet.create({
   scanLine: { position: 'absolute' },
@@ -148,24 +124,7 @@ const styles = StyleSheet.create({
   open: { borderBottomWidth: 0 },
 });
 
-export function ChevronGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View
-        style={{
-          width: size * 0.42,
-          height: size * 0.42,
-          marginLeft: -size * 0.16,
-          borderTopWidth: stroke,
-          borderRightWidth: stroke,
-          borderColor: color,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-    </View>
-  );
-}
+export const ChevronGlyph = vectorGlyph(CHEVRON_RIGHT);
 
 export function AlertGlyph({
   color,
@@ -212,20 +171,7 @@ export function AlertGlyph({
   );
 }
 
-export function PlusGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  const bar = {
-    position: 'absolute' as const,
-    backgroundColor: color,
-    borderRadius: stroke,
-  };
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View style={[bar, { width: size * 0.6, height: stroke }]} />
-      <View style={[bar, { width: stroke, height: size * 0.6 }]} />
-    </View>
-  );
-}
+export const PlusGlyph = vectorGlyph(PLUS);
 
 export function LockGlyph({ color, size }: IconRenderProps) {
   const stroke = strokeOf(size);
@@ -295,9 +241,23 @@ export function GripGlyph({ color, size }: IconRenderProps) {
 export const BellGlyph = vectorGlyph(BELL);
 export const SearchGlyph = vectorGlyph(SEARCH);
 export const ReceiptGlyph = vectorGlyph(RECEIPT);
+
+export function OrderGlyph({ color, size }: IconRenderProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${TAB_ICON_VIEW} ${TAB_ICON_VIEW}`}
+    >
+      <Path d={TAB_ICONS.orders.line} fill={color} />
+    </Svg>
+  );
+}
+
 export const MessageGlyph = vectorGlyph(MESSAGE);
 export const MenuGlyph = vectorGlyph(MENU);
 export const PersonGlyph = vectorGlyph(PERSON, true);
+export const PersonLineGlyph = vectorGlyph(PERSON);
 export const CameraGlyph = vectorGlyph(CAMERA);
 export const TruckGlyph = vectorGlyph(TRUCK);
 export const ReturnGlyph = vectorGlyph(RETURN);
@@ -337,6 +297,8 @@ export const SendGlyph = vectorGlyph(SEND);
 export const ChecklistGlyph = vectorGlyph(CHECKLIST);
 export const OpenGlyph = vectorGlyph(OPEN);
 export const EyeOffGlyph = vectorGlyph(EYE_OFF);
+export const CircleXGlyph = vectorGlyph(CIRCLE_X);
+export const CreditGlyph = vectorGlyph(CREDIT);
 export const TrashGlyph = vectorGlyph(TRASH);
 export const FolderGlyph = vectorGlyph(FOLDER);
 export const FolderPlusGlyph = vectorGlyph(FOLDER_PLUS);
@@ -384,34 +346,7 @@ export function MonitorGlyph({ color, size }: IconRenderProps) {
   );
 }
 
-export function MobileGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View
-        style={{
-          width: size * 0.48,
-          height: size * 0.78,
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          paddingBottom: size * 0.08,
-          borderWidth: stroke,
-          borderRadius: size * 0.12,
-          borderColor: color,
-        }}
-      >
-        <View
-          style={{
-            width: size * 0.12,
-            height: stroke,
-            borderRadius: stroke,
-            backgroundColor: color,
-          }}
-        />
-      </View>
-    </View>
-  );
-}
+export const MobileGlyph = vectorGlyph(SMARTPHONE);
 
 function columnsGlyph(count: number) {
   return function Columns({ color, size }: IconRenderProps) {
@@ -440,66 +375,7 @@ function columnsGlyph(count: number) {
 
 export const ColumnsGlyph = columnsGlyph(3);
 
-export function TagGlyph({ color, size }: IconRenderProps) {
-  const stroke = strokeOf(size);
-  const height = size * 0.46;
-  const body = size * 0.4;
-  const tip = height / Math.SQRT2;
-  const hole = stroke * 1.3;
-  const round = size * 0.08;
-  return (
-    <View style={[styles.center, { width: size, height: size }]}>
-      <View
-        style={{
-          width: body + height / 2,
-          height,
-          transform: [{ rotate: '45deg' }],
-        }}
-      >
-        <View
-          style={{
-            position: 'absolute',
-            left: height / 2,
-            top: 0,
-            width: body,
-            height,
-            borderRightWidth: stroke,
-            borderTopWidth: stroke,
-            borderBottomWidth: stroke,
-            borderTopRightRadius: round,
-            borderBottomRightRadius: round,
-            borderColor: color,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: (height - tip) / 2,
-            top: (height - tip) / 2,
-            width: tip,
-            height: tip,
-            borderLeftWidth: stroke,
-            borderBottomWidth: stroke,
-            borderBottomLeftRadius: round * 0.75,
-            borderColor: color,
-            transform: [{ rotate: '45deg' }],
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: height / 2 - hole / 2,
-            top: (height - hole) / 2,
-            width: hole,
-            height: hole,
-            borderRadius: hole,
-            backgroundColor: color,
-          }}
-        />
-      </View>
-    </View>
-  );
-}
+export const TagGlyph = vectorGlyph(TAG);
 
 export function SortGlyph({ color, size }: IconRenderProps) {
   const stroke = strokeOf(size);
